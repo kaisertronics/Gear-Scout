@@ -4,7 +4,7 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 
 1. ✓ (first slice Nov 6: "What changed on your saved ads" panel on Saved; "edited" not tracked, nothing stored for it) **Long-hold ad refresher** (proposal 99da1e2a): for each starred ad, show on Saved whether it was relisted cheaper (scrapers/relisted_cheaper.py), edited, or sold, from data already stored. No new site visits.
 2. ✓ (Nov 6, scrapers/serial_plate.py) **Serial plate reader** (ae0aaf23): for starred vintage or boutique outboard only, ask the free Gemini key to read a serial from the ad photo, then run it through scrapers/serial_check.py. Show the result on the card, and show nothing when unsure.
-3. **Follow-up draft** (f21eb130): when an offer in scrapers/offer_log.py has had no reply for 48 hours, show a polite message and a slightly higher amount to copy. Draft only, nothing is sent.
+3. ✓ (Nov 6, offer_log.followups on /offers) **Follow-up draft** (f21eb130): when an offer in scrapers/offer_log.py has had no reply for 48 hours, show a polite message and a slightly higher amount to copy. Draft only, nothing is sent.
 4. **Wanted-ad draft** (27f2c4c3): a page or panel that writes a "looking to buy" ad for a U87, Distressor or LA-2A with the budget, ready to copy. Draft only, nothing is posted.
 5. **Gear-funding step 1** (595d4b12): read docs/owner_purchases.md and list each item with its current used value from scrapers/market_value.py, on a simple panel.
 6. **Gear-funding step 2** (863b20a0): add what each item would net after selling fees and shipping (scrapers/resale_profit.py) and how fast that model usually sells.
