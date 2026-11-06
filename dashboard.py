@@ -4837,7 +4837,9 @@ def _keep_caches_warm():
     """Pre-computes the slow parts of page loads (price history, taste,
     sale speeds, market values) at start-up and every 4 minutes, so pages
     open fast even right after a restart or a big scrape."""
+    passes = 0
     while True:
+        passes += 1
         try:
             # Only what's out of date gets redone (it used to force every
             # rebuild every 3 minutes — a constant load on the old Mac).
@@ -4902,15 +4904,17 @@ def _keep_caches_warm():
             _feed_items(load_config_raw())  # the Feed (home page) first
             _page_save("home", "/", _home_page)  # these two also end the saved-copy note after a restart
             _page_save("mics", "/mics", _mics_render)
-            # The Dashboard's default view, ready before anyone asks.
-            with app.test_request_context("/dashboard", headers={"X-Warm": "1"}):
-                if _index_cache["key"] is None and _index_cache["data"] is not None:
-                    # Showing the saved copy from before the restart: rebuild for real now.
-                    data = _build_index_listings(load_config_raw())
-                    _index_cache.update(key=(b"", _last_change_marker()), at=time.time(), data=data)
-                    _snapshot_save("index", data)
-                else:
-                    _index_listings(load_config_raw())
+            # The Dashboard's default view, ready before anyone asks. Every third pass: it's the
+            # costliest step here, and the page already serves its last copy while it rebuilds.
+            if passes % 3 == 1:
+                with app.test_request_context("/dashboard", headers={"X-Warm": "1"}):
+                    if _index_cache["key"] is None and _index_cache["data"] is not None:
+                        # Showing the saved copy from before the restart: rebuild for real now.
+                        data = _build_index_listings(load_config_raw())
+                        _index_cache.update(key=(b"", _last_change_marker()), at=time.time(), data=data)
+                        _snapshot_save("index", data)
+                    else:
+                        _index_listings(load_config_raw())
             _mismatched_count(load_config_raw().get("keywords") or [])
             with app.test_request_context("/telex", headers={"X-Warm": "1"}):
                 telex()  # fills the Telex cache
