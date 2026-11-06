@@ -3,6 +3,14 @@
 Bigger ideas that need your go-ahead (they cost money, need an account, or
 change how you use Gear Scout). Smaller improvements just get done.
 
+## Needs your go-ahead (these would send or post for you)
+
+You approved these, but the routines aren't allowed to message anyone, so they stay parked until you say how far they can go. The draft-only versions are queued.
+
+- **Auto-offer outreach** — sends offers to sellers from your accounts, then on its own within limits you set.
+- **Auto follow-up offers** — sends a nudge or slightly higher offer after 48 hours with no reply.
+- **Wanted-ad poster** — posts "looking to buy" ads on sites that allow it.
+
 - ~~Late-night auction alerts~~ — done 2026-10-03.
 - ~~One-tap search links~~ — done 2026-10-03 (incl. HiBid, LiveAuctioneers, GovDeals, misspellings).
 - **Price-drop watch** — ads that drop their price twice are usually motivated sellers; a "dropping" badge plus a push when a watched model drops below the comp.
