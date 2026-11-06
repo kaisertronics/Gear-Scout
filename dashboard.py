@@ -2579,6 +2579,10 @@ def _inbox(items: list[dict], since: Optional[str]) -> list[dict]:
 
 @app.route("/mics")
 def mics_page():
+    return _mics_render() if request.args else _page_fast("mics", _mics_render)
+
+
+def _mics_render():
     """Mic Focus: the mics being hunted right now, best discount first."""
     from scrapers import market_pulse, price_targets
     ctx = _mics_ctx()
@@ -3061,68 +3065,71 @@ def _finder_cards(name: str, fn, cfg, ttl: float = 300) -> list:
     return _decorate(mic_focus.still_showing(_cached_find(name, fn, cfg, ttl)))
 
 
-# Home needs every finder rebuilt after a restart, which took minutes on this Mac,
-# and a rebuild during the warm-up can stall it for a while later on too. So / never
-# waits long: it shows the last saved copy until a fresh render is ready.
-HOME_SNAPSHOT = Path("/data/home_snapshot.html")
-HOME_SNAPSHOT_WINDOW = 900  # seconds after a start; a warm-up that fails can't leave it stuck
-HOME_WAIT = 2.0             # seconds to wait for a fresh render before showing the saved copy
+# Home and /mics need every finder rebuilt after a restart, which took minutes on this
+# Mac, and a rebuild during the warm-up can stall them later on too. So they never wait
+# long: they show the last saved copy until a fresh render is ready.
+PAGE_SNAPSHOT_WINDOW = 900  # seconds after a start; a warm-up that fails can't leave it stuck
+PAGE_WAIT = 2.0             # seconds to wait for a fresh render before showing the saved copy
 _started_at = time.time()
-_home_warm = threading.Event()
-_home_job: dict = {"render": None}
-_home_job_lock = threading.Lock()
+_page_warm = {"home": threading.Event(), "mics": threading.Event()}
+_page_jobs: dict = {}
+_page_jobs_lock = threading.Lock()
 
 
-def _home_snapshot_write(html: str) -> None:
-    tmp = HOME_SNAPSHOT.with_suffix(".tmp")
+def _page_file(name: str) -> Path:
+    return Path(f"/data/{name}_snapshot.html")
+
+
+def _page_write(name: str, html: str) -> None:
+    tmp = _page_file(name).with_suffix(".tmp")
     tmp.write_text(html)
-    tmp.replace(HOME_SNAPSHOT)
+    tmp.replace(_page_file(name))
 
 
-def _home_snapshot_save():
-    """Renders Home in the background (X-Warm: not a visit) and saves it."""
-    with app.test_request_context("/", headers={"X-Warm": "1"}):
-        _home_snapshot_write(_home_page())
-    _home_warm.set()
+def _page_save(name: str, path: str, render) -> None:
+    """Renders a page in the background (X-Warm: not a visit) and saves it."""
+    with app.test_request_context(path, headers={"X-Warm": "1"}):
+        _page_write(name, render())
+    _page_warm[name].set()
 
 
-def _home_snapshot() -> Optional[str]:
-    """The saved Home with a note on top, or None if there isn't one."""
+def _page_saved(name: str) -> Optional[str]:
+    """The saved page with a note on top, or None if there isn't one."""
     try:
-        html = HOME_SNAPSHOT.read_text()
-        saved = datetime.fromtimestamp(HOME_SNAPSHOT.stat().st_mtime, timezone.utc).isoformat()
+        html = _page_file(name).read_text()
+        saved = datetime.fromtimestamp(_page_file(name).stat().st_mtime, timezone.utc).isoformat()
     except OSError:
         return None
-    note = f'<p class="muted">Showing Home from {_ago(saved)} while it updates. Reload in a minute for the latest.</p>\n'
+    note = f'<p class="muted">Showing this page from {_ago(saved)} while it updates. Reload in a minute for the latest.</p>\n'
     return html.replace('<section class="panel"', note + '<section class="panel"', 1)
 
 
-def _home_fast() -> str:
-    """Home within HOME_WAIT seconds: fresh if it's ready, otherwise the saved copy
+def _page_fast(name: str, render) -> str:
+    """The page within PAGE_WAIT seconds: fresh if it's ready, otherwise the saved copy
     while one render (never two) finishes in the background and updates that copy."""
-    if not _home_warm.is_set() and time.time() - _started_at < HOME_SNAPSHOT_WINDOW:
-        snap = _home_snapshot()
-        if snap:
-            return snap
-    with _home_job_lock:
-        job = _home_job["render"]
+    if not _page_warm[name].is_set() and time.time() - _started_at < PAGE_SNAPSHOT_WINDOW:
+        saved = _page_saved(name)
+        if saved:
+            return saved
+    with _page_jobs_lock:
+        job = _page_jobs.get(name)
         if job is None or job.done():
-            job = _home_job["render"] = Future()
+            job = _page_jobs[name] = Future()
 
             @copy_current_request_context
-            def render(done=job):
+            def work(done=job):
                 try:
-                    html = _home_page()
-                    _home_snapshot_write(html)
+                    html = render()
+                    _page_write(name, html)
                     done.set_result(html)
                 except Exception as e:
-                    logging.exception("Home render failed")
+                    logging.exception("%s render failed", name)
                     done.set_exception(e)
-            threading.Thread(target=render, name="home-render", daemon=True).start()
+            threading.Thread(target=work, name=f"{name}-render", daemon=True).start()
     try:
-        return job.result(timeout=HOME_WAIT)
+        return job.result(timeout=PAGE_WAIT)
     except FutureTimeout:
-        return _home_snapshot() or job.result()
+        return _page_saved(name) or job.result()
 
 
 HOT_MIN_PRICE = 100  # Home's Smokin' hot deals
@@ -3390,7 +3397,7 @@ def feed():
     if not request.args:
         if (cfg.get("mic_focus") or {}).get("enabled"):
             return mics_page()  # Mic Focus: the mics are the front page (the inbox is at /?inbox=1)
-        return _home_fast()  # new results + smokin' hot deals; the old inbox is at /?inbox=1
+        return _page_fast("home", _home_page)  # new results + smokin' hot deals; the old inbox is at /?inbox=1
     terms = wanted.terms(cfg)
     items = _feed_items(cfg)
     if not (request.args.get("term") or request.args.get("show") or request.args.get("sort") or request.args.get("all")):
@@ -4820,7 +4827,8 @@ def _keep_caches_warm():
             except Exception:
                 logging.exception("Cache warm-up: windows failed")
             _feed_items(load_config_raw())  # the Feed (home page) first
-            _home_snapshot_save()  # also ends the restart note on Home
+            _page_save("home", "/", _home_page)  # these two also end the saved-copy note after a restart
+            _page_save("mics", "/mics", _mics_render)
             # The Dashboard's default view, ready before anyone asks.
             with app.test_request_context("/dashboard", headers={"X-Warm": "1"}):
                 if _index_cache["key"] is None and _index_cache["data"] is not None:
