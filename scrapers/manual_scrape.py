@@ -62,7 +62,7 @@ def run_manual_scrape(
         if on_progress:
             on_progress(len(sources) + i, total, f"Searching “{term}”")
         try:
-            _search_sites(term, cfg, {"fast", "ebay"})
+            _search_sites(term, cfg, {"fast", "local", "ebay"})
         except Exception:
             logger.exception("Scrape now: search failed for %r", term)
 

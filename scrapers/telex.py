@@ -52,7 +52,7 @@ def search_term(term: str, cfg: dict, on_progress=None, fast_only: bool = False)
     """Searches one term now (the Telex page's search buttons): the fast
     sites and eBay, plus Facebook (8 regions + groups, ~2 minutes) unless
     fast_only. Same search as the automatic 30-minute sweep."""
-    sites = {"fast", "ebay"} if fast_only else {"fast", "ebay", "fb"}
+    sites = {"fast", "local", "ebay"} if fast_only else {"fast", "local", "ebay", "fb"}
     res = _search_sites(term, cfg, sites)
     return {"term": term, "found": res["found"], "new": res["new"]}
 
@@ -104,7 +104,10 @@ def search_links(term: str) -> list[tuple[str, str]]:
 # back a fast one.
 # ---------------------------------------------------------------------------
 
-FAST_EVERY_MIN = 30      # Reverb, Craigslist, Kijiji, ShopGoodwill, Long & McQuade, OfferUp
+FAST_EVERY_MIN = 30      # Craigslist and OfferUp: local sellers, the owner's priority
+SLOW_EVERY_MIN = 90      # Reverb, Kijiji, ShopGoodwill, Long & McQuade (the fast lane reads Reverb's newest every 2 min)
+TERM_REST_SECONDS = 1    # a breath between terms, so a sweep doesn't hold the Mac's CPU flat out
+LOCAL_TYPES = {"craigslist_region", "offerup"}
 EBAY_EVERY_MIN = 120     # eBay's API has a daily allowance (sold checks use it too)
 EBAY_MIC_EVERY_MIN = 240  # Mic Focus model terms (the fast lane already reads every new mic listing)
 TYPO_EVERY_MIN = 360
@@ -127,7 +130,7 @@ def _site(source: dict) -> str:
         return "fb"
     if "ebay.com" in (source.get("url") or "") or source.get("type") == "ebay":
         return "ebay"
-    return "fast"
+    return "local" if source.get("type") in LOCAL_TYPES else "fast"
 
 
 def _cable_part_number(term: str) -> bool:
@@ -310,11 +313,15 @@ def run_wanted_sweep(cfg: dict, cycle_start: float | None = None) -> list[dict]:
         e_every = ebay_every * 3 if term in sibling_only else ebay_every
         if not focus and term not in owner_terms and term not in sibling_only:
             e_every = max(e_every, EBAY_MIC_EVERY_MIN)
-        sites = {s for s, m in (("fast", fast_every), ("ebay", e_every)) if due(term, s, m)}
-        return run(term, sites, "+".join(sorted(sites))) if sites else None
+        sites = {s for s, m in (("local", fast_every), ("fast", SLOW_EVERY_MIN), ("ebay", e_every)) if due(term, s, m)}
+        if not sites:
+            return None
+        res = run(term, sites, "+".join(sorted(sites)))
+        time.sleep(TERM_REST_SECONDS)
+        return res
 
     from concurrent.futures import ThreadPoolExecutor
-    order = sorted(ts, key=lambda t: (st.get((t, "fast")) or {}).get("searched_at") or "")
+    order = sorted(ts, key=lambda t: (st.get((t, "local")) or {}).get("searched_at") or "")
     with ThreadPoolExecutor(max_workers=int(wcfg.get("terms_at_once", TERMS_AT_ONCE)),
                             thread_name_prefix="sweep") as pool:
         out.extend(pool.map(run_due, order))
@@ -349,7 +356,7 @@ def run_wanted_sweep(cfg: dict, cycle_start: float | None = None) -> list[dict]:
     typos = list(dict.fromkeys(q for t in ts if t not in derived or t in clone_sibs for q in misspellings(t)))
     for q in sorted(typos, key=lambda q: (st.get((q, "fast")) or {}).get("searched_at") or "")[:TYPOS_PER_CYCLE]:
         if due(q, "fast", TYPO_EVERY_MIN):
-            out.append(run(q, {"fast"}, "misspelling"))
+            out.append(run(q, {"fast", "local"}, "misspelling"))
     try:
         Path(SWEEP_MARKER).write_text(json.dumps({"finished": datetime.now(timezone.utc).isoformat(),
                                                   "new": sum(r["new"] for r in out if r)}))

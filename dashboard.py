@@ -3625,6 +3625,8 @@ def health():
         row = {"term": t}
         for site in ("fast", "ebay", "fb"):
             s = st.get((t, site)) or {}
+            if site == "fast":  # Craigslist and OfferUp now run on their own, quicker timer
+                s = max(s, st.get((t, "local")) or {}, key=lambda x: x.get("searched_at") or "")
             row[site] = _ago(s.get("searched_at"))
             row[site + "_new"] = s.get("new") or 0
         row["fb_slow"] = _cable_part_number(t)  # searched on Facebook every 3 days (see telex.run_wanted_sweep)
