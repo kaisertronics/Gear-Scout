@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Wanted ad · Gear Scout{% endblock %}
+{% block content %}
+<style>
+  .wa-tabs a { display: inline-block; padding: 6px 12px; margin: 0 6px 6px 0; border: 1px solid var(--border); border-radius: 6px; text-decoration: none; }
+  .wa-tabs a.active { font-weight: 600; border-width: 2px; }
+  .wa-ad { width: 100%; box-sizing: border-box; min-height: 260px; font: inherit; }
+  .wa-form input { font: inherit; padding: 4px 6px; }
+</style>
+
+<section class="panel">
+  <h2>📣 Wanted-ad draft</h2>
+  <p class="muted">Draft only, nothing is posted. Pick a model, adjust the budget, then copy the text and paste it into a Facebook group, forum or Craigslist yourself.</p>
+  <div class="wa-tabs">
+    {% for k, m in models.items() %}<a href="{{ url_for('wanted_page', model=k) }}" class="{{ 'active' if k == key else '' }}">{{ m[0] }}</a>{% endfor %}
+  </div>
+  <form method="get" class="wa-form">
+    <input type="hidden" name="model" value="{{ key }}">
+    <label>Budget $ <input type="number" name="budget" value="{{ budget }}" min="100" max="20000" step="50" style="width:100px"></label>
+    <label>Your area (optional) <input type="text" name="area" value="{{ area }}" maxlength="60" placeholder="e.g. Austin, TX" style="width:160px"></label>
+    <button class="btn btn-sm" type="submit">Update</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h3>Your ad</h3>
+  <textarea class="wa-ad" id="wa-ad" readonly>{{ ad }}</textarea>
+  <p>
+    <button type="button" class="btn btn-sm" onclick="var t=document.getElementById('wa-ad'); t.select(); if (navigator.clipboard) { navigator.clipboard.writeText(t.value); } else { document.execCommand('copy'); } this.textContent='Copied'">Copy</button>
+    <span class="muted">Draft only, nothing is posted.</span>
+  </p>
+</section>
+{% endblock %}

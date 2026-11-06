@@ -2638,6 +2638,25 @@ def offers_page():
                            followups=offer_log.followups())
 
 
+@app.route("/wanted")
+def wanted_page():
+    """A ready-to-copy 'looking to buy' ad (draft only; nothing is posted or saved)."""
+    from scrapers import wanted_ad
+    key = request.args.get("model", wanted_ad.DEFAULT_KEY)
+    if key not in wanted_ad.MODELS:
+        key = wanted_ad.DEFAULT_KEY
+    used = None
+    try:
+        from scrapers import market_value
+        used = market_value.value(wanted_ad.MODELS[key][2])[0]
+    except Exception:
+        app.logger.exception("wanted ad used value")
+    budget = wanted_ad.parse_budget(request.args.get("budget"), wanted_ad.default_budget(key, used))
+    area = (request.args.get("area") or "")[:60]
+    return render_template("wanted.html", models=wanted_ad.MODELS, key=key, budget=budget, area=area,
+                           ad=wanted_ad.write_ad(key, budget, area))
+
+
 @app.route("/offers/add", methods=["POST"])
 def offers_add():
     """Records one offer + reply (only writes /data/offers.json)."""
