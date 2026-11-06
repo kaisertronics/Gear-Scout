@@ -3223,6 +3223,13 @@ def _home_page():
         posting = posting_times.summary()  # reads one small saved file
     except Exception:
         logging.exception("Home: clone-maker feed failed")
+    maker_auctions = []
+    try:  # starred clone makers' auctions ending in the next 24 hours (saved data only)
+        from scrapers import maker_auctions as _MA
+        maker_auctions = _finder_cards("maker_auctions", _MA.find, cfg)
+        maker_auctions.sort(key=lambda l: l["auction_end"]["ends"])
+    except Exception:
+        logging.exception("Home: maker auctions failed")
     local, local_area = [], {}
     try:  # fresh, in-budget ads close to home, newest post first
         from scrapers import local_deals
@@ -3267,7 +3274,7 @@ def _home_page():
     except Exception:
         logging.exception("Home: price windows failed")
     ctx.update(new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
-               quiet=quiet, motivated=motivated, clones=clones, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
+               quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
                mods=mods, parts_radar=parts_radar, windows=windows)
     return render_template("home.html", **ctx)
 
@@ -4794,6 +4801,7 @@ def _keep_caches_warm():
             except Exception:
                 logging.exception("Cache warm-up: Mics panels failed")
             from scrapers import clone_makers as _CM, mislabeled as _ML, motivated as _MOT, quiet_auctions as _QA
+            from scrapers import maker_auctions as _MAU
             from scrapers import lot_hunter as _LH, fixer_upper as _FU, mod_finder as _MF, parts_radar as _PR, local_deals as _LD, wanted_ads as _WA
             _cfg = load_config_raw()
             try:
@@ -4806,7 +4814,7 @@ def _keep_caches_warm():
                 _HT.stats()  # the Mics page's Hold-value card (own 30-min cache)
             except Exception:
                 logging.exception("Cache warm-up: hold tracker failed")
-            for _n, _f in (("mislabeled", _ML.find), ("quiet", _QA.find), ("motivated", _MOT.find), ("clones", _CM.find), ("local", _LD.find), ("lots", _LH.find), ("wanted_ads", _WA.find), ("fixers", _FU.find), ("mods", _MF.find), ("parts_radar", _PR.find)):
+            for _n, _f in (("mislabeled", _ML.find), ("quiet", _QA.find), ("motivated", _MOT.find), ("clones", _CM.find), ("maker_auctions", _MAU.find), ("local", _LD.find), ("lots", _LH.find), ("wanted_ads", _WA.find), ("fixers", _FU.find), ("mods", _MF.find), ("parts_radar", _PR.find)):
                 try:
                     _cached_find(_n, _f, _cfg, ttl=240)
                 except Exception:

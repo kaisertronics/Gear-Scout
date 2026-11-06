@@ -66,6 +66,13 @@
   </section>
   {% endif %}
 
+  {% if maker_auctions %}
+  <section class="panel" id="maker-auctions">
+    <h2>⏳ Your makers' auctions ending soon <span class="muted">— {{ maker_auctions|length }} auction{{ '' if maker_auctions|length == 1 else 's' }} from makers you star, ending in the next 24 hours · soonest first</span></h2>
+    <div class="listing-grid">{% for l in maker_auctions[:8] %}{{ listing_card(l) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+
   {% if clones %}
   <section class="panel" id="clone-makers">
     <h2>🧬 Clone makers, newest <span class="muted">— {{ clones|length }} ad{{ '' if clones|length == 1 else 's' }} from Vanguard, sE, Peluso, AudioScape, Advanced Audio, United, Serrano and Silent-Arts across every site, last 3 days{% if posting and posting.hot_now %} · busy posting hour: fast sites checked every 15 minutes{% endif %}</span></h2>

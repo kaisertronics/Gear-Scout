@@ -11,7 +11,8 @@
     "title": "Hourly improvements",
     "items": [
       "Hospital equipment (patient monitors, pulse oximeters and similar) no longer shows up as a \"steal\" when a model number happens to match a mic or preamp.",
-      "Groundwork for an overseas bargain finder: Gear Scout now knows how to work out the full cost of a UK or German ad after shipping and customs. Nothing shows on cards yet."
+      "Groundwork for an overseas bargain finder: Gear Scout now knows how to work out the full cost of a UK or German ad after shipping and customs. Nothing shows on cards yet.",
+      "New Home section: auctions from the makers you star (Vanguard, Peluso, sE and the others) that end in the next 24 hours, soonest first. It only appears when there is one."
     ]
   },
   {
