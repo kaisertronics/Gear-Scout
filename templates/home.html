@@ -73,6 +73,13 @@
   </section>
   {% endif %}
 
+  {% if quiet_makers %}
+  <section class="panel" id="quiet-makers">
+    <h2>🤫 Makers gone quiet <span class="muted">— no new ads in {{ 14 }}+ days</span></h2>
+    <p class="muted">{% for m in quiet_makers %}{{ m.maker }} (last ad {{ m.last_seen }}, {{ m.days_quiet }} days ago){{ '' if loop.last else ' · ' }}{% endfor %}</p>
+  </section>
+  {% endif %}
+
   {% if clones %}
   <section class="panel" id="clone-makers">
     <h2>🧬 Clone makers, newest <span class="muted">— {{ clones|length }} ad{{ '' if clones|length == 1 else 's' }} from Vanguard, sE, Peluso, AudioScape, Advanced Audio, United, Serrano and Silent-Arts across every site, last 3 days{% if posting and posting.hot_now %} · busy posting hour: fast sites checked every 15 minutes{% endif %}</span></h2>

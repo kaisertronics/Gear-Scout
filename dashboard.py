@@ -3233,6 +3233,12 @@ def _home_page():
         maker_auctions.sort(key=lambda l: l["auction_end"]["ends"])
     except Exception:
         logging.exception("Home: maker auctions failed")
+    quiet_makers = []
+    try:  # starred makers with no new ads for ~2 weeks (saved data only, cached)
+        from scrapers import quiet_makers as _QM
+        quiet_makers = _QM.find()
+    except Exception:
+        logging.exception("Home: quiet makers failed")
     local, local_area = [], {}
     try:  # fresh, in-budget ads close to home, newest post first
         from scrapers import local_deals
@@ -3277,7 +3283,7 @@ def _home_page():
     except Exception:
         logging.exception("Home: price windows failed")
     ctx.update(new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
-               quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
+               quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
                mods=mods, parts_radar=parts_radar, windows=windows)
     return render_template("home.html", **ctx)
 
