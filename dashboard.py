@@ -22,11 +22,12 @@ import socket
 import subprocess
 import sys
 import threading
+from concurrent.futures import Future, TimeoutError as FutureTimeout
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from flask import Flask, jsonify, redirect, render_template, request, send_from_directory, session, url_for
+from flask import Flask, copy_current_request_context, jsonify, redirect, render_template, request, send_from_directory, session, url_for
 from flask_sock import Sock
 from ruamel.yaml import YAML
 
@@ -3060,35 +3061,68 @@ def _finder_cards(name: str, fn, cfg, ttl: float = 300) -> list:
     return _decorate(mic_focus.still_showing(_cached_find(name, fn, cfg, ttl)))
 
 
-# After a restart Home needs every finder rebuilt, which took minutes on this Mac.
-# Until the warm-up has rebuilt them, / serves the page the warm-up last saved.
+# Home needs every finder rebuilt after a restart, which took minutes on this Mac,
+# and a rebuild during the warm-up can stall it for a while later on too. So / never
+# waits long: it shows the last saved copy until a fresh render is ready.
 HOME_SNAPSHOT = Path("/data/home_snapshot.html")
 HOME_SNAPSHOT_WINDOW = 900  # seconds after a start; a warm-up that fails can't leave it stuck
+HOME_WAIT = 2.0             # seconds to wait for a fresh render before showing the saved copy
 _started_at = time.time()
 _home_warm = threading.Event()
+_home_job: dict = {"render": None}
+_home_job_lock = threading.Lock()
+
+
+def _home_snapshot_write(html: str) -> None:
+    tmp = HOME_SNAPSHOT.with_suffix(".tmp")
+    tmp.write_text(html)
+    tmp.replace(HOME_SNAPSHOT)
 
 
 def _home_snapshot_save():
     """Renders Home in the background (X-Warm: not a visit) and saves it."""
     with app.test_request_context("/", headers={"X-Warm": "1"}):
-        html = _home_page()
-    tmp = HOME_SNAPSHOT.with_suffix(".tmp")
-    tmp.write_text(html)
-    tmp.replace(HOME_SNAPSHOT)
+        _home_snapshot_write(_home_page())
     _home_warm.set()
 
 
 def _home_snapshot() -> Optional[str]:
-    """The saved Home with a note on top, only while the warm-up is still going."""
-    if _home_warm.is_set() or time.time() - _started_at > HOME_SNAPSHOT_WINDOW:
-        return None
+    """The saved Home with a note on top, or None if there isn't one."""
     try:
         html = HOME_SNAPSHOT.read_text()
         saved = datetime.fromtimestamp(HOME_SNAPSHOT.stat().st_mtime, timezone.utc).isoformat()
     except OSError:
         return None
-    note = f'<p class="muted">Gear Scout just restarted. This is Home from {_ago(saved)}, and it\'s updating.</p>\n'
+    note = f'<p class="muted">Showing Home from {_ago(saved)} while it updates. Reload in a minute for the latest.</p>\n'
     return html.replace('<section class="panel"', note + '<section class="panel"', 1)
+
+
+def _home_fast() -> str:
+    """Home within HOME_WAIT seconds: fresh if it's ready, otherwise the saved copy
+    while one render (never two) finishes in the background and updates that copy."""
+    if not _home_warm.is_set() and time.time() - _started_at < HOME_SNAPSHOT_WINDOW:
+        snap = _home_snapshot()
+        if snap:
+            return snap
+    with _home_job_lock:
+        job = _home_job["render"]
+        if job is None or job.done():
+            job = _home_job["render"] = Future()
+
+            @copy_current_request_context
+            def render(done=job):
+                try:
+                    html = _home_page()
+                    _home_snapshot_write(html)
+                    done.set_result(html)
+                except Exception as e:
+                    logging.exception("Home render failed")
+                    done.set_exception(e)
+            threading.Thread(target=render, name="home-render", daemon=True).start()
+    try:
+        return job.result(timeout=HOME_WAIT)
+    except FutureTimeout:
+        return _home_snapshot() or job.result()
 
 
 HOT_MIN_PRICE = 100  # Home's Smokin' hot deals
@@ -3356,7 +3390,7 @@ def feed():
     if not request.args:
         if (cfg.get("mic_focus") or {}).get("enabled"):
             return mics_page()  # Mic Focus: the mics are the front page (the inbox is at /?inbox=1)
-        return _home_snapshot() or _home_page()  # new results + smokin' hot deals; the old inbox is at /?inbox=1
+        return _home_fast()  # new results + smokin' hot deals; the old inbox is at /?inbox=1
     terms = wanted.terms(cfg)
     items = _feed_items(cfg)
     if not (request.args.get("term") or request.args.get("show") or request.args.get("sort") or request.args.get("all")):
