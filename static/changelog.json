@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-11-06",
+    "title": "Hourly improvements",
+    "items": [
+      "Hospital equipment (patient monitors, pulse oximeters and similar) no longer shows up as a \"steal\" when a model number happens to match a mic or preamp.",
+      "Groundwork for an overseas bargain finder: Gear Scout now knows how to work out the full cost of a UK or German ad after shipping and customs. Nothing shows on cards yet."
+    ]
+  },
+  {
     "date": "2026-11-05",
     "title": "Home opens fast after a restart",
     "items": [
