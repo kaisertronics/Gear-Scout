@@ -372,7 +372,7 @@ _OFF_TOPIC = re.compile(
     r"forklifts?|trailers?|semi[\s-]?trucks?|pickup trucks?|4wd|awd|\d+\s?hrs|mowers?|(?<![\w-])(?:atvs?|utvs?)(?![\w-])|snowmobiles?|"
     r"kubota|john deere|bobcat|caterpillar|great dane|forestry|tillers?|stump grinders?|wood chippers?|"
     r"brush cutters?|(?<![\w-])fae(?![\w-])|camcorders?|video cameras?|xdcam|"
-    r"anhydrous|trek|bikes?|bicycles?|double[\s-]?din|backup camera|comics?|comic books?|"
+    r"anhydrous|saucony|asics|hoka|adidas|nike|sneakers?|running shoes?|trek|bikes?|bicycles?|double[\s-]?din|backup camera|comics?|comic books?|"
     r"stratocaster|telecaster|jazzmaster|jazz bass|precision bass|les paul|(?<![\w-])strat(?![\w-])|"
     r"(?:guitar |bass |strat(?:ocaster)? |tele(?:caster)? |single[\s-]?coil |humbucker )?pick-?ups? set|"
     r"strat(?:ocaster)? pickups?|tele(?:caster)? pickups?|(?:acoustic )?guitar pickups?|pickups? set|seymour duncan|dimarzio|lr baggs|pickguards?|"

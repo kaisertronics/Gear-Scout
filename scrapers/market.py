@@ -366,8 +366,8 @@ def refresh_market_prices(titles: list[str], local_index: dict[str, float],
     models: dict[str, str] = {}
     by_title: dict[str, str] = {}
     for title in titles:
-        from scrapers.enrich import is_bundle
-        if is_bundle(title):
+        from scrapers.enrich import is_bundle, is_not_audio
+        if is_bundle(title) or is_not_audio(title):  # no eBay or Reverb lookups spent on non-gear
             continue
         mkey = model_key(title)
         if mkey and mkey in local_index and not is_partial(title):
