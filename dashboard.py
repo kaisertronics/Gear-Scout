@@ -2638,6 +2638,19 @@ def offers_page():
                            followups=offer_log.followups())
 
 
+@app.route("/funding")
+def funding_page():
+    """Your studio buy list with each item's current used price (read-only)."""
+    from scrapers import funding
+    try:
+        from scrapers import market_value
+        data = funding.with_values(funding.DEFAULT_PATH, market_value.value)
+    except Exception:
+        app.logger.exception("funding page")
+        data = {"found": False, "groups": []}
+    return render_template("funding.html", data=data)
+
+
 @app.route("/wanted")
 def wanted_page():
     """A ready-to-copy 'looking to buy' ad (draft only; nothing is posted or saved)."""

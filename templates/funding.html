@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Gear funding · Gear Scout{% endblock %}
+{% block content %}
+<style>
+  .gf-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .gf-name { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+  .gf-nums { text-align: right; flex: 0 1 auto; }
+</style>
+
+<section class="panel">
+  <h2>💰 Your buy list, priced</h2>
+  <p class="muted">Everything on your studio buy list, with what it usually costs used right now. Read-only: nothing here is saved or changed.</p>
+</section>
+
+{% if not data.found %}
+<section class="panel">
+  <p>No buy list found. Once your gear list is added, it will show up here with current used prices.</p>
+</section>
+{% else %}
+{% for g in data.groups %}
+<section class="panel">
+  <h3>{{ g.title }}</h3>
+  {% for it in g['items'] %}
+  <div class="gf-row">
+    <div class="gf-name">{{ it.name }}{% if it.qty > 1 %} <span class="muted">x{{ it.qty }}</span>{% endif %}</div>
+    <div class="gf-nums">
+      {% if it.used_value %}
+        <strong>about ${{ '{:,}'.format(it.used_value|int) }}</strong> used
+        <div class="muted">based on {{ it.samples }} recent ad{{ '' if it.samples == 1 else 's' }}</div>
+      {% else %}
+        <span class="muted">no price data yet</span>
+      {% endif %}
+      {% if it.stated_price %}<div class="muted">your note: ${{ '{:,}'.format(it.stated_price) }}</div>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% endfor %}
+{% endif %}
+{% endblock %}
