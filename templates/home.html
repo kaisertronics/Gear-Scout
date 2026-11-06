@@ -18,6 +18,22 @@
     {% endif %}
   </section>
 
+  {% if local_area %}
+  <section class="panel" id="local">
+    <h2>📍 Local <span class="muted">— {{ local|length }} ad{{ '' if local|length == 1 else 's' }} within {{ local_area.radius }} miles of {{ local_area.zip }}, $100 to $2,000, posted in the last 14 days, newest first</span></h2>
+    {% if local %}
+      <div class="listing-grid">{% for l in local[:12] %}{{ listing_card(l) }}{% endfor %}</div>
+      {% if local|length > 12 %}
+        <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(local[12:])) }}">
+          <summary>Show all {{ local|length }}</summary><div class="listing-grid"></div>
+        </details>
+      {% endif %}
+    {% else %}
+      <p class="muted">Nothing local in your budget right now.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
   <section class="panel" id="deals">
     <h2>🔥 Smokin' hot deals <span class="muted">— {{ hot|length }} · Telex List and mics, 50%+ under used value (United and Dachman: in your price range and 20%+ under used), best deal score first</span></h2>
     <p class="muted">Used value = the middle of what single, used, US listings of that exact model asked over the last year
@@ -54,16 +70,6 @@
   <section class="panel" id="clone-makers">
     <h2>🧬 Clone makers, newest <span class="muted">— {{ clones|length }} ad{{ '' if clones|length == 1 else 's' }} from Vanguard, sE, Peluso, AudioScape, Advanced Audio, United, Serrano and Silent-Arts across every site, last 3 days{% if posting and posting.hot_now %} · busy posting hour: fast sites checked every 15 minutes{% endif %}</span></h2>
     <div class="listing-grid">{% for l in clones[:8] %}{{ listing_card(l) }}{% endfor %}</div>
-  </section>
-  {% endif %}
-
-  {% if pairs %}
-  <section class="panel" id="pair-ups">
-    <h2>👯 Pair-ups <span class="muted">— {{ pairs|length }} model{{ '' if pairs|length == 1 else 's' }} where two separate single ads together cost 12%+ under a used pair · biggest saving first · each card has a message for its seller</span></h2>
-    {% for p in pairs %}
-    <h3 style="margin:.6em 0 .2em">${{ '{:,}'.format(p.total) }} for the two <span class="muted">vs ~${{ '{:,}'.format(p.used_pair) }} used pair · {{ p.pct }}% under{% if p.same_seller %} · same seller (one shipment){% endif %}</span></h3>
-    <div class="listing-grid">{{ listing_card(p.a) }}{{ listing_card(p.b) }}</div>
-    {% endfor %}
   </section>
   {% endif %}
 

@@ -1090,18 +1090,6 @@ def _offer_odds(l):
     return offer_odds.odds_chip(l.get("source_name")) if hasattr(l, "get") else None
 
 
-@app.template_filter("prebuy_questions")
-def _prebuy_questions(l):
-    """2-4 questions to ask the seller before buying, or [] (see scrapers/prebuy_questions.py)."""
-    from scrapers import prebuy_questions
-    if not hasattr(l, "get"):
-        return []
-    local = _is_local_pickup(l.get("source_name") or "")
-    return prebuy_questions.prebuy_questions(
-        l.get("title"), l.get("description"), l.get("category"),
-        has_shipping=not local, is_local=local)
-
-
 @app.template_filter("seller_reply")
 def _seller_reply(l):
     """How often this seller answered your offers, or None (see scrapers/seller_reply.py)."""
@@ -2593,8 +2581,6 @@ def mics_page():
     ctx["waits"] = wait_signal.signals(ctx["history"])  # buy-now / wait / steady badge per model, from that same history
     from scrapers import best_month
     ctx["best_months"] = best_month.best_months(load_config_raw())  # cheapest calendar month per model; empty until the data is thick enough
-    from scrapers import regional_gap
-    ctx["regional_gaps"] = regional_gap.regional_gaps(load_config_raw())  # same model far cheaper in another state (cached 30 min)
     try:
         ctx["price_targets"] = price_targets.status(load_config_raw())
     except Exception:
@@ -2618,12 +2604,6 @@ def mics_page():
     except Exception:
         app.logger.exception("hold-value panel")
         ctx["hold_models"] = None
-    try:  # compact pickup-route panel: only from deals already built (never triggers a rebuild)
-        pp = _pickup_plan(_deals_cache["data"]) if _deals_cache["data"] is not None else None
-        ctx["pickup"] = {"count": pp["count"], "areas": len(pp["clusters"]), "miles": pp["total_miles"]} if pp else None
-    except Exception:
-        app.logger.exception("pickup route panel")
-        ctx["pickup"] = None
     return render_template("mics.html", **ctx)
 
 
@@ -3158,15 +3138,13 @@ def _home_page():
         posting = posting_times.summary()  # reads one small saved file
     except Exception:
         logging.exception("Home: clone-maker feed failed")
-    pairs = []
-    try:  # two single ads of the same model that together beat a pair's used value
-        from scrapers import mic_focus, pair_up
-        found = _cached_find("pairs", pair_up.find, cfg)
-        flat = [x for p in found for x in (p["a"], p["b"])]
-        ok = {l["url"]: l for l in _decorate(mic_focus.still_showing(flat))}
-        pairs = [dict(p, a=ok[p["a"]["url"]], b=ok[p["b"]["url"]]) for p in found if p["a"]["url"] in ok and p["b"]["url"] in ok]
+    local, local_area = [], {}
+    try:  # live, in-budget ads close to home, newest first
+        from scrapers import local_deals
+        local_area = local_deals.area(cfg)
+        local = collapse_reposts(_finder_cards("local", local_deals.find, cfg))
     except Exception:
-        logging.exception("Home: pair-up finder failed")
+        logging.exception("Home: local section failed")
     lots = []
     try:  # multi-item ads priced under the sum of their parts
         from scrapers import lot_hunter
@@ -3204,7 +3182,7 @@ def _home_page():
     except Exception:
         logging.exception("Home: price windows failed")
     ctx.update(new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
-               quiet=quiet, motivated=motivated, clones=clones, posting=posting, pairs=pairs, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
+               quiet=quiet, motivated=motivated, clones=clones, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
                mods=mods, parts_radar=parts_radar, windows=windows)
     return render_template("home.html", **ctx)
 
@@ -3270,24 +3248,6 @@ def shopping():
     ship_groups = bundle_shipping.find_groups(shopping_list.build()["items"], shopping_list.load_state()["bought"])
     return render_template("shopping.html", s=shopping_list.summary(), plan=build_planner.plan(load_config_raw()),
                            ship_groups=ship_groups)
-
-
-def _pickup_plan(deals: Optional[dict]) -> dict:
-    """Weekend pickup route from the (already built) deals data."""
-    from scrapers import pickup_route
-    from scrapers.geo import miles_between, place_coords, zip_coords
-    home_zip = str(load_config_raw().get("home_zip") or "")
-    home = zip_coords(home_zip) if home_zip else None
-    listings = list((deals or {}).get("trusted", [])) + list((deals or {}).get("rough", []))
-    plan = pickup_route.build(listings, home, place_coords, miles_between)
-    plan["home_set"] = bool(home)
-    return plan
-
-
-@app.route("/pickup-route")
-def pickup_route_page():
-    """Weekend pickup route: live local deals grouped by area with a stop order."""
-    return render_template("pickup_route.html", p=_pickup_plan(_all_deals()))
 
 
 @app.route("/shopping/state", methods=["POST"])
@@ -4327,7 +4287,11 @@ def settings_exclude():
 def settings_location():
     cfg = load_config_for_edit()
     cfg["home_zip"] = re.sub(r"\D", "", request.form.get("home_zip", ""))[:5]
+    cfg["local_zip"] = re.sub(r"\D", "", request.form.get("local_zip", ""))[:5] or "98026"
+    radius = re.sub(r"\D", "", request.form.get("local_radius_miles", ""))[:3]
+    cfg["local_radius_miles"] = max(1, int(radius)) if radius else 25
     save_config_raw(cfg)
+    _finder_cache.pop("local", None)  # show the new area on the next Home load
     return redirect(url_for("settings", saved="location"))
 
 
@@ -4382,6 +4346,8 @@ def settings():
         mismatched_count=_mismatched_count(keywords),
         notif_cfg=cfg.get("notifications") or {},
         home_zip=cfg.get("home_zip") or "",
+        local_zip=cfg.get("local_zip") or "98026",
+        local_radius=cfg.get("local_radius_miles") or 25,
         suggested_topic="gearscout-" + secrets.token_hex(8),
         fb_priority_text="\n".join(
             f"[{c}]\n" + "\n".join(str(t) for t in (terms or []))
@@ -4732,26 +4698,25 @@ def _keep_caches_warm():
             except Exception:
                 logging.exception('Cache warm-up: market pulse failed')
             # The Mics page's other panels each scan the listings table when their cache is
-            # cold (price targets ~10 s, history / best month / regional gap seconds each).
+            # cold (price targets ~10 s, history / best month seconds each).
             try:
                 from scrapers import best_month as _BM, flips as _FL, price_history as _PH, price_targets as _PT
-                from scrapers import regional_gap as _RG
                 _wcfg = load_config_raw()
-                for _fn in (_PT.status, _PH.history, _BM.best_months, _RG.regional_gaps, _FL.find):
+                for _fn in (_PT.status, _PH.history, _BM.best_months, _FL.find):
                     _fn(_wcfg)
                 from scrapers import star_sold_tracker as _SST
                 _SST.tracker()
             except Exception:
                 logging.exception("Cache warm-up: Mics panels failed")
             from scrapers import clone_makers as _CM, mislabeled as _ML, motivated as _MOT, quiet_auctions as _QA
-            from scrapers import lot_hunter as _LH, fixer_upper as _FU, mod_finder as _MF, parts_radar as _PR, pair_up as _PU, wanted_ads as _WA
+            from scrapers import lot_hunter as _LH, fixer_upper as _FU, mod_finder as _MF, parts_radar as _PR, local_deals as _LD, wanted_ads as _WA
             _cfg = load_config_raw()
             try:
                 from scrapers import hold_tracker as _HT
                 _HT.stats()  # the Mics page's Hold-value card (own 30-min cache)
             except Exception:
                 logging.exception("Cache warm-up: hold tracker failed")
-            for _n, _f in (("mislabeled", _ML.find), ("quiet", _QA.find), ("motivated", _MOT.find), ("clones", _CM.find), ("pairs", _PU.find), ("lots", _LH.find), ("wanted_ads", _WA.find), ("fixers", _FU.find), ("mods", _MF.find), ("parts_radar", _PR.find)):
+            for _n, _f in (("mislabeled", _ML.find), ("quiet", _QA.find), ("motivated", _MOT.find), ("clones", _CM.find), ("local", _LD.find), ("lots", _LH.find), ("wanted_ads", _WA.find), ("fixers", _FU.find), ("mods", _MF.find), ("parts_radar", _PR.find)):
                 try:
                     _cached_find(_n, _f, _cfg, ttl=240)
                 except Exception:
@@ -4798,7 +4763,7 @@ def _singleflight_builders():
     Wrap them so concurrent callers queue behind one build, then hit its cache."""
     import functools
     import importlib
-    targets = (("best_month", "best_months"), ("price_history", "history"), ("regional_gap", "regional_gaps"),
+    targets = (("best_month", "best_months"), ("price_history", "history"),
                ("market_pulse", "pulse"), ("flips", "find"), ("price_targets", "status"), ("price_targets", "hits"),
                ("wait_signal", "signals"), ("seller_watch", "watched"), ("offer_log", "summary"),
                ("hold_tracker", "stats"))

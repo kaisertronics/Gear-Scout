@@ -1,4 +1,4 @@
-"""Shared bits for the Home finders that hunt across ads (pair-up, lot hunter,
+"""Shared bits for the Home finders that hunt across ads (lot hunter, local,
 wanted-ad sniper, fixer-upper): one windowed read of the listings table, the
 ready-to-send message wording, and the local-pickup test. Read-only; nothing
 here sends anything."""

@@ -78,6 +78,11 @@ def zip_state(zip_code: Optional[str]) -> Optional[str]:
     return _zip_state.get(z)
 
 
+# Towns near home that the ZIP table files under a bigger city.
+_EXTRA_WA = {"shoreline": (47.7557, -122.3415), "lake forest park": (47.7568, -122.2807), "brier": (47.7845, -122.2740),
+             "woodway": (47.7962, -122.3829), "burien": (47.4704, -122.3468), "tukwila": (47.4740, -122.2610)}
+
+
 def place_coords(location: Optional[str]) -> Optional[tuple[float, float]]:
     """"Claremont, CA" -> coordinates. A bare town name ("Sherman Oaks", as
     Craigslist gives it) only resolves if that name exists in one state —
@@ -97,11 +102,11 @@ def place_coords(location: Optional[str]) -> Optional[tuple[float, float]]:
     place = parts[0].lower()
     state = parts[1].upper() if len(parts) > 1 and re.fullmatch(r"[A-Za-z]{2}", parts[1]) else None
     if state:
-        return _place.get((place, state))
+        return _place.get((place, state)) or (_EXTRA_WA.get(place) if state == "WA" else None)
     states = _place_states.get(place)
     if states and len(states) == 1:
         return _place.get((place, next(iter(states))))
-    return None
+    return None if states else _EXTRA_WA.get(place)
 
 
 def miles_between(a: tuple[float, float], b: tuple[float, float]) -> float:

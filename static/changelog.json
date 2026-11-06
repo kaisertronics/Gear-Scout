@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-11-05",
+    "title": "New Local section, three things removed",
+    "items": [
+      "Home has a new 📍 Local section: live ads within 25 miles of 98026, $100 to $2,000, posted in the last 14 days, newest first. Change the ZIP or miles in Settings under Your location.",
+      "Removed Pair-ups, Questions to ask on cards, the Pickup route page and panel, and the Regional price gap panel."
+    ]
+  },
+  {
+    "date": "2026-11-05",
     "title": "Price drops show the amount",
     "items": [
       "When a seller cuts the price (Reverb makers included), the card's red tag now says how much, like \"Price dropped $150 (12%)\", instead of just \"Price drop\"."

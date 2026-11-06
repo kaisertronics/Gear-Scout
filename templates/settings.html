@@ -170,6 +170,14 @@
             <input type="text" name="home_zip" value="{{ home_zip }}" inputmode="numeric" maxlength="5" placeholder="e.g. 78205">
           </label>
         </div>
+        <div class="form-row">
+          <label>Local section ZIP code
+            <input type="text" name="local_zip" value="{{ local_zip }}" inputmode="numeric" maxlength="5">
+          </label>
+          <label>Local section miles
+            <input type="number" name="local_radius_miles" value="{{ local_radius }}" min="1" max="500">
+          </label>
+        </div>
         <button type="submit" class="btn btn-primary">Save location</button>
       </form>
 
