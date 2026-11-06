@@ -3139,10 +3139,10 @@ def _home_page():
     except Exception:
         logging.exception("Home: clone-maker feed failed")
     local, local_area = [], {}
-    try:  # live, in-budget ads close to home, newest first
+    try:  # fresh, in-budget ads close to home, newest post first
         from scrapers import local_deals
         local_area = local_deals.area(cfg)
-        local = collapse_reposts(_finder_cards("local", local_deals.find, cfg))
+        local = collapse_reposts([l for l in _finder_cards("local", local_deals.find, cfg) if local_deals.confirmed(l)])
     except Exception:
         logging.exception("Home: local section failed")
     lots = []

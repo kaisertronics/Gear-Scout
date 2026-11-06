@@ -20,7 +20,7 @@
 
   {% if local_area %}
   <section class="panel" id="local">
-    <h2>📍 Local <span class="muted">— {{ local|length }} ad{{ '' if local|length == 1 else 's' }} within {{ local_area.radius }} miles of {{ local_area.zip }}, $100 to $2,000, posted in the last 14 days, newest first</span></h2>
+    <h2>📍 Local <span class="muted">— {{ local|length }} ad{{ '' if local|length == 1 else 's' }} within {{ local_area.radius }} miles of {{ local_area.zip }}, $100 to $2,000, posted in the last 3 days and seen for sale in the last day, newest first</span></h2>
     {% if local %}
       <div class="listing-grid">{% for l in local[:12] %}{{ listing_card(l) }}{% endfor %}</div>
       {% if local|length > 12 %}

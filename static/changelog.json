@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-05",
+    "title": "Local shows only fresh ads",
+    "items": [
+      "📍 Local now shows ads posted in the last 3 days (by the seller's date when the site gives one) that were seen for sale in the last day, newest first. Older ads that had only just turned up in a search are gone from it, and Local ads now get their sold check first."
+    ]
+  },
+  {
+    "date": "2026-11-05",
     "title": "New Local section, three things removed",
     "items": [
       "Home has a new 📍 Local section: live ads within 25 miles of 98026, $100 to $2,000, posted in the last 14 days, newest first. Change the ZIP or miles in Settings under Your location.",
