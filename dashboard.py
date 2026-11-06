@@ -1090,6 +1090,13 @@ def _offer_odds(l):
     return offer_odds.odds_chip(l.get("source_name")) if hasattr(l, "get") else None
 
 
+@app.template_filter("relisted_cheaper")
+def _relisted_cheaper(l):
+    """The seller's earlier, higher price on another link, or None (see scrapers/relisted_cheaper.py)."""
+    from scrapers import relisted_cheaper
+    return relisted_cheaper.chip(l.get("url")) if hasattr(l, "get") else None
+
+
 @app.template_filter("seller_reply")
 def _seller_reply(l):
     """How often this seller answered your offers, or None (see scrapers/seller_reply.py)."""
@@ -4717,6 +4724,11 @@ def _keep_caches_warm():
             from scrapers import clone_makers as _CM, mislabeled as _ML, motivated as _MOT, quiet_auctions as _QA
             from scrapers import lot_hunter as _LH, fixer_upper as _FU, mod_finder as _MF, parts_radar as _PR, local_deals as _LD, wanted_ads as _WA
             _cfg = load_config_raw()
+            try:
+                from scrapers import relisted_cheaper as _RC
+                _RC.refresh()  # the "Relisted cheaper" card tag
+            except Exception:
+                logging.exception("Cache warm-up: relisted cheaper failed")
             try:
                 from scrapers import hold_tracker as _HT
                 _HT.stats()  # the Mics page's Hold-value card (own 30-min cache)

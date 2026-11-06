@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-05",
+    "title": "Relisted cheaper tag",
+    "items": [
+      "Cards now say \"Relisted cheaper: was $500 on Oct 3\" when a seller puts the same gear back up for less under a new link. That seller may take a lower offer."
+    ]
+  },
+  {
+    "date": "2026-11-05",
     "title": "Hot deals skips cheap parts",
     "items": [
       "Smokin' hot deals now starts at $100, so $20 connectors no longer take up space there. They still show on your Telex List and Shopping list."
