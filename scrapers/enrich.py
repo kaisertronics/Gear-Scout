@@ -736,6 +736,11 @@ def model_key(title: Optional[str]) -> Optional[str]:
     even when written "WA-47" or "WA 47". A pedal/kit/plugin/500-series
     version gets its own key ("universal:la2a|pedal")."""
     title = strip_clone_reference(title)
+    ua = _ua_match(title)
+    if ua:
+        # Apollo / Volt / Satellite: the key already carries generation and
+        # connection; no "|plugin" or "Mk II" suffix on top.
+        return ua[0]
     found = _model_match(title)
     if not found:
         return None
@@ -794,6 +799,9 @@ def model_query(title: Optional[str]) -> Optional[str]:
     """The same model as readable search words ("Sennheiser 421",
     "Tascam Portastudio 414", "Universal LA-2A pedal") — used to look the
     model up on Reverb/eBay."""
+    ua = _ua_match(title)
+    if ua:
+        return ua[1]
     found = _model_match(title)
     if not found:
         return None
@@ -824,10 +832,191 @@ def is_ordinal(digits: str, suffix: str) -> bool:
     return suffix == want
 
 
+# --- Universal Audio interfaces (Apollo, Volt, UAD-2 Satellite) -------------
+# The generic reader above can't tell "Apollo Twin X Duo" from "Apollo Twin
+# MkII Duo" or a Thunderbolt Solo from a USB Solo — they sell for very
+# different money — so UA's interface family has its own reader. Generations
+# and connection types always get their own key.
+
+_UA_SIGNAL = re.compile(r"universal|\bua\b|\buad\b|uad-?2|\buafx\b")
+_UA_NOT_APOLLO = re.compile(
+    r"sontronics|ribbon|soyuz|nasa|astronaut|medal|brochure|lunar|moon|saturn|mission|"
+    r"photo|poster|stamp|patch|magazine|\bspace\b")
+_UA_ACCESSORY = re.compile(
+    r"decksaver|polycarbonate|replacement|\bknob\b|option card\W*$|power supply\W*$|"
+    r"expansion card\W*$")
+_UA_WITH_UNIT = re.compile(r"interface|\bw/|\bwith\b|\+|\(")
+_UA_USB = re.compile(r"\busb|\bwindows\b|\bwin\b|aptwusb|aplsu|apltwxdu")
+_UA_TB = re.compile(r"thunderbolt|\btb[\s-]?[234]?\b|\bapls-?he\b|\bapltwxd\b")
+_UA_MK2 = re.compile(r"mk\s?(?:ii|2)\b|mark\s?(?:ii|2)\b|\btwin\s?(?:2|ii)\b")
+_UA_MK1 = re.compile(r"mk\s?[1i]\b|gen\.?\s?1\b|1st gen|first gen|\boriginal\b|2014\s*-\s*2016")
+_UA_GEN2 = re.compile(r"gen\.?\s?(?:2|ii)\b|2nd gen|second gen|studio\s?\+|2024\s*-\s*present")
+_UA_MIDDLE_CUT = re.compile(r"\s(?:and|&|\+|w/|with|bundle)\s|[,/]")
+
+
+def _ua_conn(text: str) -> Optional[str]:
+    usb, tb = bool(_UA_USB.search(text)), bool(_UA_TB.search(text))
+    if usb and tb:
+        if re.search(r"\b(?:solo|twin|duo|quad|x)\W{0,3}usb", text):
+            return "usb"
+        if re.search(r"\b(?:solo|twin|duo|quad|x)\W{0,3}thunderbolt", text):
+            return "tb"
+        return None
+    return "usb" if usb else "tb" if tb else None
+
+
+def _ua_core(text: str, names: str = "solo|duo|quad") -> Optional[str]:
+    m = re.search(rf"\b({names})\b", text)
+    return m.group(1) if m else None
+
+
+@functools.lru_cache(maxsize=20_000)
+def _ua_match(title: Optional[str]) -> Optional[tuple[str, str]]:
+    """(key, search words) for Universal Audio Apollo / Volt / UAD-2
+    Satellite interfaces, or None. Only fires when UA is the first brand."""
+    raw = title or ""
+    low = raw.lower()
+    if "apollo" not in low and "volt" not in low and "satel" not in low:
+        return None
+    # "FOR SALE", "for parts" aren't "this is made for an Apollo".
+    low = re.sub(r"\bfor(?= (?:sale|parts|repair|trade|windows|mac|pc)\b)", "fr", low)
+    if canonical_brand(low) != "universal-audio":
+        return None
+    acc = _UA_ACCESSORY.search(low)
+    if acc and (not _UA_WITH_UNIT.search(low) or acc.group(0) in ("decksaver", "polycarbonate", "replacement")):
+        return None
+    cut = re.search(r"\b(?:for|fits|compatible with|replacement)\b", low)
+    head = low[:cut.start()] if cut else low
+    signal = bool(_UA_SIGNAL.search(head))
+    spots = []
+    for kind, pat in (("apollo", r"\bapollo\b"), ("volt", r"\bvolt\b"), ("sat", r"\bsatel+ite\b")):
+        m = re.search(pat, head)
+        if m:
+            spots.append((m.start(), kind, m))
+    if not spots:
+        return None
+    _, kind, m = min(spots, key=lambda s: s[0])
+    rest = re.sub(r"^[\W_]+", "", head[m.end():])
+    UA = "Universal Audio"
+
+    def done(model: str, words: str):
+        return f"universal-audio:{model}", f"{UA} {words}"
+
+    if kind == "volt":
+        if not signal:
+            return None
+        v = re.match(r"(?:([124])\s*/?\s*76\b|(176|276|476p?)\b|(4p|[124])\b|(ii)\b)", rest)
+        if not v:
+            return None
+        if v.group(1):
+            num = v.group(1) + "76"
+        else:
+            num = v.group(2) or v.group(3) or "2"
+        num = num.lower()
+        tail = rest[v.end():]
+        if re.match(r"\W*max\b", tail):
+            suffix = "max"
+        elif re.search(r"studio pack", tail):
+            suffix = "pack"
+        elif _UA_GEN2.search(tail):
+            suffix = "gen2"
+        else:
+            suffix = ""
+        model = f"volt{num}{suffix}"  # "volt2", "volt276", "volt2max" (plain ones match the old keys)
+        words = " ".join(p for p in ("Volt", num.upper() if num.endswith("p") else num,
+                                     {"max": "Max", "pack": "Studio Pack", "gen2": "Gen 2"}.get(suffix, "")) if p)
+        return done(model, words)
+
+    if kind == "sat":
+        if not signal or "apollo" in head:
+            return None
+        core = _ua_core(head, "duo|quad|octo")
+        if not core:
+            return None
+        conn = _ua_conn(head)
+        if conn is None and re.search(r"fire\s?wire", head):
+            conn = "fw"  # the 2012 original, before Thunderbolt/USB
+        model = "-".join(p for p in ("satellite", core, conn) if p)
+        return done(model, "UAD-2 Satellite " + core.title()
+                    + {"usb": " USB", "tb": " Thunderbolt", "fw": " FireWire"}.get(conn, ""))
+
+    # Apollo
+    if _UA_NOT_APOLLO.search(low):
+        return None
+    if not (signal or re.search(r"interface|thunderbolt|firewire|rack|\b(?:twin|solo|quad|duo|heritage)\b", head)):
+        return None
+    if re.match(r"x\W?\d|\d+x(?:p)?\b", rest):
+        return None  # the x-series has its own (older) keys — see _ua_xseries
+    seg = _UA_MIDDLE_CUT.split(rest, maxsplit=1)[0]
+    if rest.startswith("twin"):
+        is_x = bool(re.match(r"twin(?:\W{0,3}|\s*)x\b", rest))
+        if is_x:
+            conn = _ua_conn(seg) or _ua_conn(head)
+            parts = ["apollo-twinx"]
+            if _UA_GEN2.search(head):
+                parts.append("gen2")
+            core = _ua_core(seg, "duo|quad")
+            if core:
+                parts.append(core)
+            if conn:
+                parts.append(conn)
+            words = "Apollo Twin X" + (" Gen 2" if "gen2" in parts else "") + (f" {core.title()}" if core else "") \
+                + {"usb": " USB", "tb": " Thunderbolt"}.get(conn, "")
+            return done("-".join(parts), words)
+        if _ua_conn(seg) == "usb" or (_ua_conn(seg) is None and _ua_conn(head) == "usb"):
+            return done("apollo-twin-usb", "Apollo Twin USB")
+        gen = "mk2" if _UA_MK2.search(rest) else "mk1" if _UA_MK1.search(seg) else ""
+        core = _ua_core(seg)
+        parts = ["apollo-twin"] + [p for p in (gen, core) if p]
+        words = "Apollo Twin" + {"mk2": " MkII", "mk1": " Gen 1"}.get(gen, "") + (f" {core.title()}" if core else "")
+        return done("-".join(parts), words)
+    if rest.startswith("solo"):
+        conn = _ua_conn(seg) or _ua_conn(head)
+        return done("-".join(p for p in ("apollo-solo", conn) if p),
+                    "Apollo Solo" + {"usb": " USB", "tb": " Thunderbolt"}.get(conn, ""))
+    n = re.match(r"(8p|8|16)(?![\dx])", rest)
+    if n:
+        num = n.group(1)
+        mk2 = bool(_UA_MK2.search(rest)) or (num == "16" and bool(re.search(r"gen\.?\s?2\b", rest)))
+        core = _ua_core(rest, "quad|duo") if num == "8" else None
+        parts = [p for p in (f"apollo-{num}", "mk2" if mk2 else "", core) if p]
+        words = f"Apollo {num}" + (" MkII" if mk2 else "") + (f" {core.title()}" if core else "")
+        return done("-".join(parts), words)
+    o = re.match(r"(?:2\s+|silver(?:face)?\W+)?(quad|duo|quard)\b", rest)
+    if o:
+        core = "quad" if o.group(1) != "duo" else "duo"
+        return done(f"apollo-{core}", f"Apollo {core.title()}")
+    if rest.startswith("arrow"):
+        return done("apollo-arrow", "Apollo Arrow")
+    return None
+
+
+def _ua_xseries(title: Optional[str]) -> Optional[tuple[str, str]]:
+    """Fallback for Apollo x4/x6/x8/x8p/x16 written in ways the generic reader
+    misses ("Apollo 8X", "Apollo X 8"). Same key style the generic reader uses."""
+    raw = title or ""
+    low = raw.lower()
+    if "apollo" not in low or canonical_brand(raw) != "universal-audio" or _UA_NOT_APOLLO.search(low):
+        return None
+    m = re.search(r"\bapollo\W*(?:x\W?(\d+p?)|(\d+)x(p?))\b", low)
+    if not m:
+        return None
+    num = m.group(1) or (m.group(2) + m.group(3))
+    if num.rstrip("p") not in ("4", "6", "8", "16"):
+        return None
+    return f"universal-audio:x{num}", f"Universal Audio Apollo x{num}"
+
+
 def _model_match(title: Optional[str]) -> Optional[tuple[str, str]]:
+    ua = _ua_match(title)
+    if ua:
+        return ua
     found = _model_match_inner(title)
     if found:
         return found
+    ua = _ua_xseries(title)
+    if ua:
+        return ua
     # "Universal Audio 1176", "Neve 1073 DPA": a bare model number right after
     # a known brand (the word before it may be "Audio", which isn't a brand).
     brand = canonical_brand(title)
