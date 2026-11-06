@@ -736,7 +736,7 @@ def model_key(title: Optional[str]) -> Optional[str]:
     even when written "WA-47" or "WA 47". A pedal/kit/plugin/500-series
     version gets its own key ("universal:la2a|pedal")."""
     title = strip_clone_reference(title)
-    ua = _ua_match(title)
+    ua = _iface_match(title)
     if ua:
         # Apollo / Volt / Satellite: the key already carries generation and
         # connection; no "|plugin" or "Mk II" suffix on top.
@@ -799,7 +799,7 @@ def model_query(title: Optional[str]) -> Optional[str]:
     """The same model as readable search words ("Sennheiser 421",
     "Tascam Portastudio 414", "Universal LA-2A pedal") — used to look the
     model up on Reverb/eBay."""
-    ua = _ua_match(title)
+    ua = _iface_match(title)
     if ua:
         return ua[1]
     found = _model_match(title)
@@ -1007,8 +1007,93 @@ def _ua_xseries(title: Optional[str]) -> Optional[tuple[str, str]]:
     return f"universal-audio:x{num}", f"Universal Audio Apollo x{num}"
 
 
+# --- Focusrite interfaces (Scarlett, Saffire, Clarett, RedNet) --------------
+# Same idea as the UA reader: a Scarlett 2i2 1st Gen and a 4th Gen sell for
+# very different money, so generation (and USB vs Thunderbolt) is in the key.
+# A title with no generation gets a key without one.
+
+_FR_ACCESSORY = re.compile(
+    r"\b(?:case|cases|bag|cable|cables|cover|stand|mount|bracket|adapter|adaptor|"
+    r"power supply|psu|manual|decksaver|sticker|knob|rack ears?)\b")
+_FR_GEN = re.compile(
+    r"\bgen(?:eration)?\.?\s*-?\s*([1-4]|iv|iii|ii|i)\b|\b([1-4])(?:st|nd|rd|th)[\s-]*gen")
+_FR_ROMAN = {"i": "1", "ii": "2", "iii": "3", "iv": "4"}
+
+
+def _fr_gen(text: str) -> Optional[str]:
+    m = _FR_GEN.search(text)
+    if not m:
+        return None
+    g = m.group(1) or m.group(2)
+    return _FR_ROMAN.get(g, g)
+
+
+@functools.lru_cache(maxsize=20_000)
+def _fr_match(title: Optional[str]) -> Optional[tuple[str, str]]:
+    """(key, search words) for Focusrite Scarlett / Saffire / Clarett / RedNet
+    interfaces, or None."""
+    low = (title or "").lower()
+    if not re.search(r"scarlett|saffire|clarett|rednet", low):
+        return None
+    low = re.sub(r"\bfor(?= (?:sale|parts|repair|trade|windows|mac|pc|studio)\b)", "fr", low)
+    if canonical_brand(low) != "focusrite":
+        return None
+    cut = re.search(r"\b(?:for|fits|compatible with|replacement)\b", low)
+    head = low[:cut.start()] if cut else low
+    if _FR_ACCESSORY.search(head) and not re.search(r"interface|\bw/|\bwith\b|\+|\(", head):
+        return None
+    FR = "Focusrite"
+
+    def done(model: str, words: str):
+        return f"focusrite:{model}", f"{FR} {words}"
+
+    m = re.search(r"\bscarlett\b\W*(?:(?:interface|usb|audio)\W+)*(solo|2i2|2i4|4i4|6i6|8i6|18i8|18i20|16i16)\b", head)
+    if m:
+        size = m.group(1)
+        gen = _fr_gen(head)
+        ordinal = {"1": "1st", "2": "2nd", "3": "3rd", "4": "4th"}.get(gen or "", "")
+        model = f"scarlett-{size}" + (f"-gen{gen}" if gen else "")
+        words = f"Scarlett {size.title() if size == 'solo' else size}" + (f" {ordinal} Gen" if gen else "")
+        return done(model, words)
+
+    m = re.search(r"\bsaffire\W*(pro\W*(14|24|40)(?:\W*(dsp))?|6\W*usb|le)\b", head)
+    if m:
+        if m.group(2):
+            num = m.group(2)
+            dsp = bool(m.group(3)) and num == "24"
+            return done(f"saffire-pro{num}" + ("dsp" if dsp else ""),
+                        f"Saffire Pro {num}" + (" DSP" if dsp else ""))
+        if m.group(1).startswith("6"):
+            return done("saffire-6usb", "Saffire 6 USB")
+        return done("saffire-le", "Saffire LE")
+
+    m = re.search(r"\bclarett(\+|\s*plus)?\W*(?:(?:usb|thunderbolt|tb)\W+)?(2pre|4pre|8pre)\b", head)
+    if m:
+        plus = bool(m.group(1))
+        pre = m.group(2)
+        conn = "usb" if re.search(r"\busb", head) else "tb" if re.search(r"thunderbolt|\btb[\s-]?[234]?\b", head) else ""
+        if plus:
+            conn = ""  # the "+" models are all USB-C
+        model = "-".join(p for p in ("clarett", "plus" if plus else "", pre, conn) if p)
+        words = "Clarett" + ("+" if plus else "") + f" {pre.title()}" + {"usb": " USB", "tb": " Thunderbolt"}.get(conn, "")
+        return done(model, words)
+
+    m = re.search(r"\brednet\W*([1-6]|mp8r|a8r|a16r|d16r|d64r|hd32r|x2p|pcie)\b(\W*(?:mk\s?(?:ii|2)|mark\s?(?:ii|2))\b)?", head)
+    if m:
+        num = m.group(1)
+        mk2 = bool(m.group(2))
+        shown = num.upper() if not num.isdigit() else num
+        return done(f"rednet-{num}" + ("-mk2" if mk2 else ""),
+                    f"RedNet {shown}" + (" MkII" if mk2 else ""))
+    return None
+
+
+def _iface_match(title: Optional[str]) -> Optional[tuple[str, str]]:
+    return _ua_match(title) or _fr_match(title)
+
+
 def _model_match(title: Optional[str]) -> Optional[tuple[str, str]]:
-    ua = _ua_match(title)
+    ua = _iface_match(title)
     if ua:
         return ua
     found = _model_match_inner(title)
