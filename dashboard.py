@@ -187,8 +187,11 @@ def _note_owner_activity(resp):
     """Remembers when you last opened a page (not background checks or
     polling), so updates wait instead of restarting Gear Scout while you're
     using it (scripts/safe_deploy.sh reads /data/last_user_request)."""
+    # The health check loads /login every 5 minutes with curl: that isn't you, and it
+    # was refusing about half of all deploys. Only a real browser's page view counts.
     if (resp.mimetype == "text/html" and not request.headers.get("X-GearScout-Test")
-            and not request.headers.get("X-Warm") and time.time() - _last_use["at"] > 20):
+            and not request.headers.get("X-Warm") and request.endpoint != "login"
+            and "Mozilla" in (request.headers.get("User-Agent") or "") and time.time() - _last_use["at"] > 20):
         _last_use["at"] = time.time()
         try:
             Path("/data/last_user_request").touch()
