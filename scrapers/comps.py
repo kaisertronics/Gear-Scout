@@ -33,27 +33,28 @@ def _build_index() -> dict:
 def _build_index_apart() -> dict:
     """Builds the index in a separate process: it's ~15 s of pure Python, and
     run in the dashboard's own process it held the interpreter lock, so every
-    click (search, the Mics page) waited behind it — up to minutes while the
-    scraper's browser was also busy. The result is small to send back."""
-    import multiprocessing
-    from concurrent.futures import ProcessPoolExecutor
-    pool = ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("fork"))
-    try:
-        result = pool.submit(_build_index).result(timeout=180)
-        pool.shutdown(wait=True)
-        return result
-    except Exception:
-        import logging
-        logging.getLogger(__name__).exception("Price index: separate process failed; building here")
-        # A forked child can deadlock (fork from a threaded process); the old
-        # `with` block then waited on it forever and froze the whole scrape cycle.
-        for proc in list((getattr(pool, "_processes", None) or {}).values()):
-            try:
-                proc.kill()
-            except Exception:
-                pass
-        pool.shutdown(wait=False, cancel_futures=True)
-        return _build_index()
+    click (search, the Mics page) waited behind it, up to minutes while the
+    scraper's browser was also busy. A fresh Python, not a fork: a fork from
+    these threaded processes kept deadlocking, costing 3 minutes each time."""
+    import logging
+    import os
+    import pickle
+    import subprocess
+    import sys
+    import tempfile
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    code = ("import pickle, sys; from scrapers.comps import _build_index; "
+            "pickle.dump(_build_index(), open(sys.argv[1], 'wb'))")
+    with tempfile.TemporaryDirectory() as tmp:
+        out = os.path.join(tmp, "index.pickle")
+        try:
+            subprocess.run([sys.executable, "-c", code, out], cwd=root, timeout=180, check=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            with open(out, "rb") as f:
+                return pickle.load(f)
+        except Exception:
+            logging.getLogger(__name__).exception("Price index: separate process failed; building here")
+            return _build_index()
 
 
 def price_index(force: bool = False) -> dict:
