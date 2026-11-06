@@ -3060,6 +3060,37 @@ def _finder_cards(name: str, fn, cfg, ttl: float = 300) -> list:
     return _decorate(mic_focus.still_showing(_cached_find(name, fn, cfg, ttl)))
 
 
+# After a restart Home needs every finder rebuilt, which took minutes on this Mac.
+# Until the warm-up has rebuilt them, / serves the page the warm-up last saved.
+HOME_SNAPSHOT = Path("/data/home_snapshot.html")
+HOME_SNAPSHOT_WINDOW = 900  # seconds after a start; a warm-up that fails can't leave it stuck
+_started_at = time.time()
+_home_warm = threading.Event()
+
+
+def _home_snapshot_save():
+    """Renders Home in the background (X-Warm: not a visit) and saves it."""
+    with app.test_request_context("/", headers={"X-Warm": "1"}):
+        html = _home_page()
+    tmp = HOME_SNAPSHOT.with_suffix(".tmp")
+    tmp.write_text(html)
+    tmp.replace(HOME_SNAPSHOT)
+    _home_warm.set()
+
+
+def _home_snapshot() -> Optional[str]:
+    """The saved Home with a note on top, only while the warm-up is still going."""
+    if _home_warm.is_set() or time.time() - _started_at > HOME_SNAPSHOT_WINDOW:
+        return None
+    try:
+        html = HOME_SNAPSHOT.read_text()
+        saved = datetime.fromtimestamp(HOME_SNAPSHOT.stat().st_mtime, timezone.utc).isoformat()
+    except OSError:
+        return None
+    note = f'<p class="muted">Gear Scout just restarted. This is Home from {_ago(saved)}, and it\'s updating.</p>\n'
+    return html.replace('<section class="panel"', note + '<section class="panel"', 1)
+
+
 HOT_MIN_PRICE = 100  # Home's Smokin' hot deals
 
 
@@ -3325,7 +3356,7 @@ def feed():
     if not request.args:
         if (cfg.get("mic_focus") or {}).get("enabled"):
             return mics_page()  # Mic Focus: the mics are the front page (the inbox is at /?inbox=1)
-        return _home_page()  # new results + smokin' hot deals; the old inbox is at /?inbox=1
+        return _home_snapshot() or _home_page()  # new results + smokin' hot deals; the old inbox is at /?inbox=1
     terms = wanted.terms(cfg)
     items = _feed_items(cfg)
     if not (request.args.get("term") or request.args.get("show") or request.args.get("sort") or request.args.get("all")):
@@ -4755,6 +4786,7 @@ def _keep_caches_warm():
             except Exception:
                 logging.exception("Cache warm-up: windows failed")
             _feed_items(load_config_raw())  # the Feed (home page) first
+            _home_snapshot_save()  # also ends the restart note on Home
             # The Dashboard's default view, ready before anyone asks.
             with app.test_request_context("/dashboard", headers={"X-Warm": "1"}):
                 if _index_cache["key"] is None and _index_cache["data"] is not None:

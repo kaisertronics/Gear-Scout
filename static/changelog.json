@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-05",
+    "title": "Home opens fast after a restart",
+    "items": [
+      "Right after an update, Home now opens straight away with its last saved copy and a short note, instead of making you wait minutes while it rebuilds."
+    ]
+  },
+  {
+    "date": "2026-11-05",
     "title": "Relisted cheaper tag",
     "items": [
       "Cards now say \"Relisted cheaper: was $500 on Oct 3\" when a seller puts the same gear back up for less under a new link. That seller may take a lower offer."
