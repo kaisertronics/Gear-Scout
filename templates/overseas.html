@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Overseas bargains · Gear Scout{% endblock %}
+{% block content %}
+<style>
+  .os-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .os-name { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+  .os-nums { text-align: right; flex: 0 1 auto; }
+</style>
+
+<section class="panel">
+  <h2>🌍 Bargains abroad</h2>
+  <p class="muted">Your starred boutique mics, ribbon mics and outboard gear, searched on eBay UK and eBay Germany. Only ads that ship to the US and cost at least 30% less than the US used price, shipping and customs included, show up. Checked a few times a day in the background; nothing here is bought or sent.
+  {% if checked %}Last checked {{ checked.strftime('%b %-d, %-I:%M %p') }} (UTC).{% endif %}</p>
+</section>
+
+<section class="panel">
+{% if not results %}
+  <p><strong>Nothing abroad is a bargain right now.</strong></p>
+  <p class="muted">Star a ribbon mic, boutique mic or outboard piece and Gear Scout will keep an eye out overseas for you.</p>
+{% else %}
+  {% for r in results %}
+  <div class="os-row">
+    <div class="os-name"><a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a>
+      <div class="muted">{{ r.site }} · asking {{ '{:,.0f}'.format(r.price_local) }} {{ r.currency }}</div>
+    </div>
+    <div class="os-nums">
+      <strong>~${{ '{:,}'.format(r.landed_usd) }}</strong> landed
+      <div>{{ r.pct_under|round|int }}% under the US used price (~${{ '{:,}'.format(r.us_value) }})</div>
+      <div class="muted">{{ r.description }}</div>
+    </div>
+  </div>
+  {% endfor %}
+{% endif %}
+</section>
+{% endblock %}

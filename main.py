@@ -671,6 +671,17 @@ def run_routine_watch():
         logger.exception("Routine watchdog failed")
 
 
+def run_overseas_search():
+    """Every 6 hours: look abroad (eBay UK/Germany, official API) for starred gear."""
+    if _run_lock.locked():
+        return
+    try:
+        from scrapers import overseas_search
+        overseas_search.run_once(load_config())
+    except Exception:
+        logger.exception("Overseas search failed")
+
+
 def run_best_deals_email():
     """8 AM email: today's best deals from the Home page."""
     try:
@@ -804,6 +815,9 @@ def run_schedule():
     # Gear Flip: checks every 5 minutes whether its next pass is due.
     scheduler.add_job(run_gear_flip, IntervalTrigger(minutes=5, timezone=tz_name),
                       name="gear_flip", max_instances=1, coalesce=True, misfire_grace_time=300)
+
+    scheduler.add_job(run_overseas_search, IntervalTrigger(hours=6, timezone=tz_name),
+                      name="overseas_search", max_instances=1, coalesce=True, misfire_grace_time=1800)
 
     logger.info("Scheduler started. Cron: '%s' (%s); background refresh + saved searches every %d min",
                 cron_expr, tz_name, interval)

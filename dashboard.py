@@ -2661,6 +2661,20 @@ def funding_page():
     return render_template("funding.html", data=data, plans=plans)
 
 
+@app.route("/overseas")
+def overseas_page():
+    """Starred boutique mics / outboard found far cheaper abroad (saved results only;
+    a background job refreshes them, this page never calls eBay)."""
+    from scrapers import overseas_search
+    try:
+        results = overseas_search.cached_results()
+        checked = overseas_search.last_run()
+    except Exception:
+        app.logger.exception("overseas page")
+        results, checked = [], None
+    return render_template("overseas.html", results=results, checked=checked)
+
+
 @app.route("/wanted")
 def wanted_page():
     """A ready-to-copy 'looking to buy' ad (draft only; nothing is posted or saved)."""
