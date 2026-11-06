@@ -992,6 +992,20 @@ def _delivered(l) -> Optional[str]:
     return f"${total:,.0f}" if total >= 100 else f"${total:,.2f}"
 
 
+@app.template_filter("drop_note")
+def _drop_note(l) -> Optional[str]:
+    """'Price dropped $150 (12%)' for a card whose price was cut since we last
+    saw it (any site, Reverb included), or None."""
+    from scrapers.enrich import parse_price
+    if not hasattr(l, "get"):
+        return None
+    old, new = parse_price(l.get("previous_price")), parse_price(l.get("price"))
+    if not old or not new or new >= old:
+        return None
+    amt = old - new
+    return f"Price dropped ${amt:,.0f} ({round(amt / old * 100)}%)"
+
+
 @app.template_filter("per_channel")
 def _per_channel(l):
     """'$X per channel' info for multi-channel gear, or None (see scrapers/price_per_channel.py)."""

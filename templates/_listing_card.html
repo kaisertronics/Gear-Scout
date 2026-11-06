@@ -138,7 +138,7 @@
           {% if l.sold %}<span class="flag flag-sold">Sold / removed</span>
           {% elif l.pending %}<span class="flag flag-pending" title="The seller marked this Pending — a sale is in progress. Gear Scout re-checks it every few hours.">⏳ Pending</span>{% endif %}
           {% if l.price_ctx and l.price_ctx.deal %}<span class="flag flag-deal">🔥 Deal · {{ l.price_ctx.pct_under }}% under</span>{% endif %}
-          {% if l.previous_price %}<span class="flag flag-drop">Price drop</span>{% endif %}
+          {% if l.previous_price %}<span class="flag flag-drop">{{ l|drop_note or 'Price drop' }}</span>{% endif %}
           {% if l.needs_repair %}<span class="flag flag-repair">Needs repair</span>{% endif %}
         </div>
       {% endif %}

@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-05",
+    "title": "Price drops show the amount",
+    "items": [
+      "When a seller cuts the price (Reverb makers included), the card's red tag now says how much, like \"Price dropped $150 (12%)\", instead of just \"Price drop\"."
+    ]
+  },
+  {
+    "date": "2026-11-05",
     "title": "Hourly improvements",
     "items": [
       "Ads that read like a studio closing, estate sale, liquidation, whole-studio sale or rack lot now get a \"Closeout\" tag and join the motivated-seller finds.",
