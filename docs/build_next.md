@@ -8,5 +8,5 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 4. ✓ (Nov 6, /wanted, scrapers/wanted_ad.py) **Wanted-ad draft** (27f2c4c3): a page or panel that writes a "looking to buy" ad for a U87, Distressor or LA-2A with the budget, ready to copy. Draft only, nothing is posted.
 5. ✓ (Nov 6, /funding, scrapers/funding.py) **Gear-funding step 1** (595d4b12): read docs/owner_purchases.md and list each item with its current used value from scrapers/market_value.py, on a simple panel.
 6. ✓ (Nov 6, net after fees + sell speed on /funding) **Gear-funding step 2** (863b20a0): add what each item would net after selling fees and shipping (scrapers/resale_profit.py) and how fast that model usually sells.
-7. **Gear-funding step 3** (420a05fa): next to a starred target, show which owned items could pay for it and how soon.
+7. ✓ (Nov 6, funding.cover_plan on /funding) **Gear-funding step 3** (420a05fa): next to a starred target, show which owned items could pay for it and how soon.
 8. **Overseas step 3** (c3d07b39): search eBay UK and Germany through the official eBay API (marketplace ids in scrapers/overseas.py), starred boutique mics, ribbons and outboard only, within the daily API limit. No new scraper.

@@ -17,6 +17,22 @@
   <p>No buy list found. Once your gear list is added, it will show up here with current used prices.</p>
 </section>
 {% else %}
+{% if plans %}
+<section class="panel">
+  <h3>What could pay for your starred ads</h3>
+  <p class="muted">If you wanted one of your starred ads, selling these from your list could cover it. Just an estimate; nothing is listed or sent.</p>
+  {% for p in plans %}
+  <div class="gf-row">
+    <div class="gf-name">{% if p.url %}<a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %} <span class="muted">${{ '{:,}'.format(p.price) }}</span></div>
+    <div class="gf-nums">
+      <div>Sell: {{ p.names|join(', ') }}</div>
+      <div class="muted">you'd net about ${{ '{:,}'.format(p.total_net) }} after fees and shipping</div>
+      <div class="muted">soonest: {{ p.soonest }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
 {% for g in data.groups %}
 <section class="panel">
   <h3>{{ g.title }}</h3>

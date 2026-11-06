@@ -113,7 +113,9 @@ def add_resale(data, speed_fn=None):
                 it["net_each"] = max(0, int(round(v * NET_FACTOR - ship)))
                 total += it["net_each"] * max(1, it.get("qty") or 1)
                 try:
-                    it["sells_in"] = _sale_speed(speed_fn(it["name"]))  # once per item
+                    hrs = speed_fn(it["name"])  # once per item
+                    it["sell_hours"] = hrs
+                    it["sells_in"] = _sale_speed(hrs)
                 except Exception:
                     pass
             except Exception:
@@ -140,4 +142,92 @@ def with_values(path, value_fn):
     return add_resale(data)
 
 
-DEFAULT_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "owner_purchases.md")
+def _span(hours):
+    """Hours -> 'about 3 days' / 'about 5 hours'."""
+    if hours < 1:
+        return "under an hour"
+    if hours < 48:
+        h = round(hours)
+        return f"about {h} hour{'' if h == 1 else 's'}"
+    return f"about {round(hours / 24)} days"
+
+
+def cover_plan(target_price, items):
+    """Pick the fewest owned items (fastest-selling first on ties) whose net total
+    covers target_price. Returns {'names', 'total_net', 'soonest', 'hours',
+    'speed_known'} or None when nothing can cover it or data is missing.
+    Pure; never raises."""
+    try:
+        target = float(target_price)
+        if target <= 0:
+            return None
+        units = []
+        for it in items or []:
+            net = it.get("net_each")
+            if not net or net <= 0:
+                continue
+            hrs = it.get("sell_hours")
+            for _ in range(max(1, int(it.get("qty") or 1))):
+                units.append((it["name"], float(net), hrs))
+        if sum(u[1] for u in units) < target:
+            return None
+        big = float("inf")
+
+        def h(u):
+            return big if u[2] is None else u[2]
+
+        def greedy(order):
+            chosen, tot = [], 0.0
+            for u in order:
+                chosen.append(u)
+                tot += u[1]
+                if tot >= target:
+                    break
+            # drop anything not needed (smallest first)
+            for u in sorted(chosen, key=lambda x: x[1]):
+                if tot - u[1] >= target:
+                    chosen.remove(u)
+                    tot -= u[1]
+            return chosen
+
+        cands = [greedy(sorted(units, key=lambda u: (-u[1], h(u)))),
+                 greedy(sorted(units, key=lambda u: (h(u), -u[1])))]
+        best = min(cands, key=lambda c: (len(c), max(h(u) for u in c)))
+        known = [u[2] for u in best if u[2] is not None]
+        speed_known = len(known) == len(best)
+        hours = max(known) if known else None
+        names = []
+        for u in best:
+            names.append(u[0])
+        counted = [f"{n} x{names.count(n)}" if names.count(n) > 1 else n
+                   for n in dict.fromkeys(names)]
+        if hours is None:
+            soonest = "no sales-speed data yet"
+        else:
+            soonest = _span(hours) + ("" if speed_known else " or longer")
+        return {"names": counted, "total_net": int(round(sum(u[1] for u in best))),
+                "soonest": soonest, "hours": hours, "speed_known": speed_known}
+    except Exception:
+        return None
+
+
+def starred_plans(listings, data):
+    """For each starred listing with a readable price, the cover_plan from the
+    buy-list items in data. Only listings that can be covered are returned."""
+    out = []
+    try:
+        items = [it for g in data.get("groups", []) for it in g.get("items", [])]
+        for L in listings or []:
+            p = _price(L.get("price")) if isinstance(L.get("price"), str) else L.get("price")
+            if not p:
+                continue
+            plan = cover_plan(p, items)
+            if plan:
+                plan.update(title=L.get("title") or "", price=int(p), url=L.get("url") or "")
+                out.append(plan)
+    except Exception:
+        return []
+    return out
+
+
+DEFAULT_PATH =os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "owner_purchases.md")

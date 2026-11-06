@@ -2648,7 +2648,13 @@ def funding_page():
     except Exception:
         app.logger.exception("funding page")
         data = {"found": False, "groups": []}
-    return render_template("funding.html", data=data)
+    plans = []
+    try:
+        if data.get("found"):
+            plans = funding.starred_plans(favorite_listings(limit=100), data)
+    except Exception:
+        app.logger.exception("funding starred plans")
+    return render_template("funding.html", data=data, plans=plans)
 
 
 @app.route("/wanted")
