@@ -3920,8 +3920,15 @@ def favorites():
     except Exception:
         app.logger.exception("star offer notes")
         star_offers = []
+    try:
+        from scrapers import relisted_cheaper as _RCH, saved_changes as _SC
+        saved_changes = _SC.changes(listings, _RCH.chip)
+    except Exception:
+        app.logger.exception("saved changes")
+        saved_changes = []
     return render_template(
         "favorites.html",
+        saved_changes=saved_changes,
         star_offers=star_offers,
         deals=_deals_from(grouped_listings),
         grouped_listings=grouped_listings,

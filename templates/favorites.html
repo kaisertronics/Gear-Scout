@@ -10,6 +10,15 @@
     {% endif %}
   </section>
 
+  {% if saved_changes %}
+  <section class="panel">
+    <h2>What changed on your saved ads</h2>
+    {% for c in saved_changes %}
+      <p class="muted"><a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.title[:70] }}</a>{% if c.price %} — {{ c.price }}{% endif %} · {{ c.note }}</p>
+    {% endfor %}
+  </section>
+  {% endif %}
+
   {% if star_offers %}
   <section class="panel">
     {% for o in star_offers %}
