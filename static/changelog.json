@@ -17,6 +17,7 @@
     "date": "2026-11-06",
     "title": "Hourly improvements",
     "items": [
+      "Your Funding page now shows what each item on your buy list would net if you sold it (after fees and shipping), how fast it usually sells, and a \"sell it all\" total for each group.",
       "New \"Buy list\" page (open /funding): your studio buy list with what each item usually costs used right now, or \"no price data yet\". Read-only.",
       "New \"Wanted ad\" page (linked from the Offers page): pick a Neumann U87, Distressor or LA-2A and get a friendly, ready-to-copy \"looking to buy\" post with your budget filled in. It's a draft only; nothing is posted for you.",
       "The Offers page now starts with a \"Time to follow up\" list: offers with no reply after 2 days get a ready-to-copy, friendly message with a slightly higher offer. Nothing is sent for you, and \"Done\" clears it.",

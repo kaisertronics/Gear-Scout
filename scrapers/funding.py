@@ -74,6 +74,54 @@ def parse(path):
     return {"found": bool(groups), "groups": groups}
 
 
+def _sale_speed(hours):
+    """Hours -> 'usually sells in ~3 days' (same wording style as the deal clock)."""
+    if hours is None:
+        return ""
+    if hours < 1:
+        t = f"{max(1, round(hours * 60))} min"
+    elif hours < 48:
+        t = f"{hours:.0f} hours" if hours >= 1.5 else "1 hour"
+    else:
+        t = f"{hours / 24:.0f} days"
+    return f"usually sells in ~{t}"
+
+
+def add_resale(data, speed_fn=None):
+    """Add what each priced item would net if sold (after fees and shipping, per
+    unit), how fast it usually sells, and a per-group 'sell it all' total.
+    Read-only; never raises."""
+    try:
+        from scrapers.resale_profit import NET_FACTOR, SHIP_MIC, SHIP_CHEAP, CHEAP_BELOW
+        if speed_fn is None:
+            from scrapers.deal_clock import typical_sale_hours as speed_fn
+    except Exception:
+        return data
+    try:
+        groups = list(data.get("groups") or [])
+    except Exception:
+        return data
+    for g in groups:
+        total = 0
+        for it in g.get("items", []):
+            it["net_each"], it["sells_in"] = None, ""
+            try:
+                v = it.get("used_value")
+                if not v:
+                    continue
+                ship = SHIP_CHEAP if v < CHEAP_BELOW else SHIP_MIC
+                it["net_each"] = max(0, int(round(v * NET_FACTOR - ship)))
+                total += it["net_each"] * max(1, it.get("qty") or 1)
+                try:
+                    it["sells_in"] = _sale_speed(speed_fn(it["name"]))  # once per item
+                except Exception:
+                    pass
+            except Exception:
+                it["net_each"] = None
+        g["sell_all_net"] = total
+    return data
+
+
 def with_values(path, value_fn):
     """Same as parse(), plus each item's current used value from value_fn(title)
     (returns (value, n_samples) or None). Never raises."""
@@ -89,7 +137,7 @@ def with_values(path, value_fn):
                 pass
             it["used_value"] = used
             it["samples"] = n
-    return data
+    return add_resale(data)
 
 
 DEFAULT_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "owner_purchases.md")

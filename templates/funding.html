@@ -30,10 +30,15 @@
       {% else %}
         <span class="muted">no price data yet</span>
       {% endif %}
+      {% if it.net_each %}
+        <div class="muted">you'd net about ${{ '{:,}'.format(it.net_each) }}{% if it.qty > 1 %} each{% endif %} after fees and shipping</div>
+        {% if it.sells_in %}<div class="muted">{{ it.sells_in }}</div>{% endif %}
+      {% endif %}
       {% if it.stated_price %}<div class="muted">your note: ${{ '{:,}'.format(it.stated_price) }}</div>{% endif %}
     </div>
   </div>
   {% endfor %}
+  {% if g.sell_all_net %}<p class="muted" style="margin-top:8px">If you sold all of these: about ${{ '{:,}'.format(g.sell_all_net) }} net</p>{% endif %}
 </section>
 {% endfor %}
 {% endif %}
