@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-06",
+    "title": "Mics page opens fast after a restart",
+    "items": [
+      "The Mics page now opens straight away right after an update, the same way Home does, with a short note if it's showing a saved copy."
+    ]
+  },
+  {
+    "date": "2026-11-06",
     "title": "Hourly improvements",
     "items": [
       "Hospital equipment (patient monitors, pulse oximeters and similar) no longer shows up as a \"steal\" when a model number happens to match a mic or preamp.",
