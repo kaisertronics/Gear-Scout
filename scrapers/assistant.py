@@ -59,6 +59,9 @@ def _generate(key: str, prompt: str, json_mode: bool = False, images: Optional[l
     """One Gemini call. `images`: [(mime type, bytes)] shown to the model
     alongside the text (it can look at listing photos)."""
     import base64
+    import sys
+    from scrapers import gemini_pause
+    asked_by = sys._getframe(1).f_globals.get("__name__", "")
     parts = [{"text": prompt}]
     for mime, data in (images or [])[:3]:
         parts.append({"inline_data": {"mime_type": mime, "data": base64.b64encode(data).decode()}})
@@ -74,6 +77,7 @@ def _generate(key: str, prompt: str, json_mode: bool = False, images: Optional[l
     ready = [m for m in models if _busy.get(m, 0) < now] or models
     r = None
     for model in ready[:5]:
+        gemini_pause.count(asked_by)
         try:
             r = requests.post(f"{API}/{model}:generateContent", headers=_headers(key), json=body, timeout=60)
         except requests.RequestException:
