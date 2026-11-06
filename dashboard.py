@@ -2634,7 +2634,8 @@ def _mics_render():
 def offers_page():
     """Offer log: what you offered, what sellers said, which discounts worked."""
     from scrapers import offer_log
-    return render_template("offers.html", s=offer_log.summary(), labels=offer_log.LABELS)
+    return render_template("offers.html", s=offer_log.summary(), labels=offer_log.LABELS,
+                           followups=offer_log.followups())
 
 
 @app.route("/offers/add", methods=["POST"])
@@ -2783,6 +2784,14 @@ def _inject_ebay_connected():
 def offers_remove():
     from scrapers import offer_log
     offer_log.remove(request.form.get("id") or "")
+    return redirect(url_for("offers_page"))
+
+
+@app.route("/offers/followed", methods=["POST"])
+def offers_followed():
+    """Marks a follow-up draft as handled (only writes /data/offers.json; nothing is sent)."""
+    from scrapers import offer_log
+    offer_log.mark_followed(request.form.get("id") or "")
     return redirect(url_for("offers_page"))
 
 

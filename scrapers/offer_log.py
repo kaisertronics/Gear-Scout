@@ -71,6 +71,46 @@ def remove(oid: str) -> bool:
     return True
 
 
+def mark_followed(oid: str) -> bool:
+    """Notes that the follow-up for this offer is done (additive followed_at field)."""
+    items = load()
+    for o in items:
+        if o["id"] == oid:
+            o["followed_at"] = datetime.now(timezone.utc).isoformat()
+            _save(items)
+            return True
+    return False
+
+
+def followups(items: Optional[list[dict]] = None, now: Optional[datetime] = None) -> list[dict]:
+    """Unanswered offers older than 48 hours with a drafted nudge (draft only, nothing is
+    sent). The nudge offers a bit more: about a third of the way to the asking price."""
+    items = load() if items is None else items
+    now = now or datetime.now(timezone.utc)
+    out = []
+    for o in items:
+        if o.get("reply") != "no_reply" or o.get("followed_at"):
+            continue
+        try:
+            at = datetime.fromisoformat(o["at"])
+            if at.tzinfo is None:
+                at = at.replace(tzinfo=timezone.utc)
+            asking, offered = float(o["asking"]), float(o["offered"])
+        except (KeyError, ValueError, TypeError):
+            continue
+        if (now - at).total_seconds() < 48 * 3600:
+            continue
+        amount = int(round((offered + (asking - offered) / 3) / 5.0)) * 5
+        if not offered < amount < asking:
+            continue
+        title = (o.get("title") or "listing").strip()
+        short = title if len(title) <= 50 else title[:47].rstrip() + "..."
+        msg = (f"Hi, just following up on the {short}. Still interested — "
+               f"I could do ${amount:,} if it's still available. Thanks!")
+        out.append({**o, "amount": amount, "message": msg})
+    return sorted(out, key=lambda o: o["at"], reverse=True)
+
+
 def discount(o: dict) -> float:
     """Percent the offer was under the asking price."""
     return round((o["asking"] - o["offered"]) / o["asking"] * 100, 1)

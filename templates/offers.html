@@ -5,7 +5,25 @@
   .of-table { width: 100%; border-collapse: collapse; font-size: 14px; }
   .of-table th, .of-table td { text-align: left; padding: 5px 8px; border-top: 1px solid var(--border); }
   .of-scroll { overflow-x: auto; }
+  .of-fu { border-top: 1px solid var(--border); padding: 8px 0; }
+  .of-fu textarea { width: 100%; box-sizing: border-box; min-height: 64px; font: inherit; }
+  .of-fu form { display: inline; }
 </style>
+
+{% if followups %}
+<section class="panel">
+  <h2>⏰ Time to follow up</h2>
+  <p class="muted">These offers got no reply in over 2 days. Here is a friendly nudge with a slightly higher offer. Nothing is sent: copy it and paste it to the seller yourself.</p>
+  {% for f in followups %}
+  <div class="of-fu">
+    <div>{% if f.url %}<a href="{{ f.url }}" target="_blank" rel="noopener">{{ f.title or f.url }}</a>{% else %}{{ f.title }}{% endif %} <span class="muted">&middot; asking ${{ '{:,.0f}'.format(f.asking) }}, you offered ${{ '{:,.0f}'.format(f.offered) }} on {{ f.at[:10] }}</span></div>
+    <textarea readonly>{{ f.message }}</textarea>
+    <button type="button" class="btn btn-sm" onclick="var t=this.parentNode.querySelector('textarea'); navigator.clipboard && navigator.clipboard.writeText(t.value); this.textContent='Copied'">Copy</button>
+    <form method="post" action="{{ url_for('offers_followed') }}"><input type="hidden" name="id" value="{{ f.id }}"><button class="btn btn-sm" type="submit">Done</button></form>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
 
 <section class="panel">
   <h2>💬 Offer log</h2>
