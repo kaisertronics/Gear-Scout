@@ -77,3 +77,4 @@
 - Hourly: Nov 6 (~1:00am): built Starred-maker auction-ending list on Home (scrapers/maker_auctions.py; hidden when empty). Tests pass.
 - Hourly: Nov 6 (~2:30am): built Makers-gone-quiet panel on Home (scrapers/quiet_makers.py; hidden when empty, currently empty). Tests pass. Deployed dashboard, login 200, no Tracebacks.
 - Hourly: Nov 6 (~3:10am): only Traceback was the known price-index timeout (fallback recovered it). Queue unchanged (rest are sending, BIG, or overlap shipped features). Nothing built; nothing deployed.
+- Hourly: Nov 6 (12:30pm): no Tracebacks, 3 containers up. Built queue item 1 first slice: "What changed on your saved ads" panel on Saved (scrapers/saved_changes.py; hidden when empty). All pages 200, tests pass. Deployed dashboard, login 200, no Tracebacks. Sample audit of Home/Mics not done this run.
