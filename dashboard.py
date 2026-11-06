@@ -750,6 +750,14 @@ def _decorate(listings: list[dict]) -> list[dict]:
             continue
         out.append(l)
     _attach_sparklines(out)
+    try:  # serial read from the photo (cache only; the scout reads in the background)
+        from scrapers import serial_plate
+        _sn = serial_plate.notes(out)
+        for l in out:
+            if not l.get("serial_note") and l.get("url") in _sn:
+                l["serial_note"] = _sn[l["url"]]
+    except Exception:
+        pass
     return out
 
 

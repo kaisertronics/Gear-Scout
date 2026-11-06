@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-06",
+    "title": "Serial plate reader",
+    "items": [
+      "For vintage gear you've starred, Gear Scout now tries to read the serial number off the ad's photo (using your free Gemini key, a few per hour, in the background) and notes what era it points to. If it can't read it clearly, it says nothing."
+    ]
+  },
+  {
+    "date": "2026-11-06",
     "title": "Mics page opens fast after a restart",
     "items": [
       "The Mics page now opens straight away right after an update, the same way Home does, with a short note if it's showing a saved copy."

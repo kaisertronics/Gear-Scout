@@ -1,6 +1,11 @@
-# Owner patterns (from 44 stars, 1,160 hides, 85k+ ads seen — 2026-11-06)
-- Stars focus: ribbon mics (sE VR2, Serrano 87, UT87 at $300–$500), boutique condensers (Vanguard V4/V13/V44S, Advanced CM12/CM269t at $600–$800), and studio preamps/interfaces (AudioScape LA2A clones, Cranborne, Avalon, Universal Apollo at $650–$2,300); Reverb 14 of 44 stars (32%), eBay 5, Facebook ~14, Craigslist ~10; last starred ad 2026-11-02.
-- Star prices: ribbons and mics $300–$950; preamps $650–$1,100; interfaces and studio gear $1,300–$2,300; 14 of 44 sold (32%), confirming long-hold patience and no urgency to flip.
-- Hides: aggressively filters Reverb (447 hides) and eBay (191) to suppress retail noise; scattered FB regions and Craigslist; 1,160 total hides suggest heavy curation of deal feed; prefers fresh local listings over established retailers.
-- No saved tags active (one "preamp,want-it" tag exists but unused), 0 nudges, 2,229 hidden keys tracked; hidden_keys table shows URL duplicates and price points that owner blocks; stable selling patterns indicate no intent to resale.
-- Takeaway: hunt for ribbon and boutique condensers plus SSL/Neve boutique outboard in the $300–$1,000 sweet spot; strong geographic and source filtering; patient acquisition strategy suggesting equipment for personal studio use, not flipping.
+# Owner Behavior Patterns
+
+- **Microphone-first studio focus**: Nearly every starred item is a microphone (condenser, ribbon, or dynamic), with secondary interest in preamps and interfaces; brands include Neumann, sE Electronics, Vanguard, Peluso, and Universal Audio, indicating equipment for personal vocal recording rather than resale or flipping.
+
+- **Sub-$1,500 sweet spot**: Starred items average $1,424 with a median of $750, concentrating between $300–$950 for microphones and $650–$2,300 for preamps and interfaces; they skip items over $2,500 except for rare specialty pieces, showing disciplined hunting for genuine used deals in the project studio price range.
+
+- **Reverb and eBay beat local**: 32% of starred items (14 of 44) come from Reverb — All Used, 11% from eBay — Pro Audio, and only 25% combined from all local sources (Craigslist and Facebook regional), revealing strong preference for vetted secondhand platforms over local pickup.
+
+- **Aggressive filtering across established channels**: 1,160 items hidden versus 44 starred; Reverb and eBay each have large hidden counts (indicating selective browsing), while foreign Facebook seller groups (Soviet/Russian Vintage Ribbons, Czech/Polish) and OfferUp bulk listings are filtered almost entirely, suggesting filtering for spam and amateur deals.
+
+- **Recent activity with zero custom tags**: Latest stars span August–November 2026; no custom tags are used in the database despite the system supporting them, indicating quick star/hide decisions on new feeds rather than organized collections or research lists.
