@@ -1,9 +1,9 @@
 """Serial plate reader. For STARRED vintage / boutique outboard ads only: asks
 the owner's free Gemini key to read a serial number off the ad's photo, then
 runs it through serial_check. Each ad is read at most once (cached in the
-serial_reads table), at most MAX_PER_HOUR new reads per hour, and it stops for
-BACKOFF_HOURS after Gemini says it's busy, so other Gemini features keep their
-share of the free quota. Runs in the background (main.py); pages only read the cache. Shows nothing when the model
+serial_reads table), at most MAX_PER_HOUR new reads per hour, and it stops when
+Gemini says it's busy (scrapers/gemini_pause.py), so other Gemini features keep
+their share of the free quota. Runs in the background (main.py); pages only read the cache. Shows nothing when the model
 is unsure, no serial is visible, or anything fails."""
 import json
 import logging
@@ -14,8 +14,6 @@ from typing import Optional
 logger = logging.getLogger(__name__)
 
 MAX_PER_HOUR = 3
-BACKOFF_HOURS = 6
-BACKOFF_FILE = "/data/serial_plate_backoff"
 
 PLATE_PROMPT = """You're looking at a photo from a used pro-audio listing.
 Listing title: {title}
@@ -75,26 +73,6 @@ def notes(rows: list[dict]) -> dict:
         return {}
 
 
-def _busy(error: Exception) -> bool:
-    """Gemini saying try later, as opposed to a problem with this one photo."""
-    return bool(re.search(r"limit|overload|429|503|try again", str(error), re.I))
-
-
-def _backing_off() -> bool:
-    try:
-        return datetime.now(timezone.utc) < datetime.fromisoformat(open(BACKOFF_FILE).read().strip())
-    except (OSError, ValueError):
-        return False
-
-
-def _back_off() -> None:
-    try:
-        with open(BACKOFF_FILE, "w") as f:
-            f.write((datetime.now(timezone.utc) + timedelta(hours=BACKOFF_HOURS)).isoformat())
-    except OSError:
-        pass
-
-
 def _record(url: str, serial: str) -> None:
     from scrapers.store import _conn
     with _conn() as conn:
@@ -108,7 +86,8 @@ def run(cfg: dict, limit: int = MAX_PER_HOUR) -> int:
     """Reads new starred ads (background). Returns how many were read."""
     try:
         key = ((cfg.get("ai") or {}).get("gemini_api_key") or "").strip()
-        if not key or _backing_off():
+        from scrapers import gemini_pause
+        if not key or gemini_pause.paused():
             return 0
         from scrapers.assistant import _generate, _photo
         from scrapers.store import _conn, favorite_listings
@@ -134,8 +113,8 @@ def run(cfg: dict, limit: int = MAX_PER_HOUR) -> int:
                                            json_mode=True, images=[photo]))
             except Exception as e:
                 logger.info("Serial plate read failed: %s", e)
-                if _busy(e):
-                    _back_off()
+                if gemini_pause.busy(e):
+                    gemini_pause.pause()
                     break
                 _record(r["url"], "")  # this photo is the problem: don't try it again
                 n += 1
