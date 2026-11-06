@@ -3053,6 +3053,9 @@ def _finder_cards(name: str, fn, cfg, ttl: float = 300) -> list:
     return _decorate(mic_focus.still_showing(_cached_find(name, fn, cfg, ttl)))
 
 
+HOT_MIN_PRICE = 100  # Home's Smokin' hot deals
+
+
 def _home_page():
     """Home: new results, smokin' hot deals, outboard (Distressor), a compact
     Mics section, what's coming next, and the "Check these" list last."""
@@ -3063,11 +3066,14 @@ def _home_page():
     since = ctx["since_iso"]
     # Smokin' hot: the Telex List's 50%+ deals and the mic deals, best score first.
     from scrapers.reposts import collapse_reposts
+    # Cheap Telex List parts (connectors, cables) stay on the Telex List and Shopping list, not here.
+    from scrapers.enrich import parse_price
     hot, seen_urls = [], set()
     for l in collapse_reposts(sorted(ctx["deals"] + ctx["hits"], key=lambda l: -(l.get("score") or 0))):
         if l.get("url") not in seen_urls:
             seen_urls.add(l.get("url"))
-            hot.append(l)
+            if (parse_price(l.get("price")) or HOT_MIN_PRICE) >= HOT_MIN_PRICE:
+                hot.append(l)
     # Outboard targets (the Distressor; others can be added to mic_focus.TARGETS with outboard=True).
     outboard = []
     for t in st["targets"]:
