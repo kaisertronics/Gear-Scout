@@ -174,7 +174,7 @@ def check_url(url: str) -> Optional[bool]:
 LOCAL_FILE = "/data/shown_local.txt"  # Home's Local section: checked first, it only shows ads confirmed in the last day
 SHOWN_FILES = ("/data/shown_feed.txt", "/data/shown_mics.txt", "/data/shown_dashboard.txt", "/data/shown_steals.txt",
                "/data/shown_telex.txt", "/data/shown_telex_groups.txt", LOCAL_FILE,
-               "/data/shown_home.txt")
+               "/data/shown_home.txt", "/data/shown_older.txt")
 SHOWN_RECHECK_HOURS = 4
 
 

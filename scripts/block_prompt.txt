@@ -38,6 +38,9 @@ COST RULE (owner's instruction): use the cheapest model that can do each job. Yo
 
 6. Finish with a 1–2 line summary.
 
+
+FRESHNESS (owner's rule): Never loosen or bypass scrapers/freshness.py on Home, Deals, Steals, Local, digests or alerts without the owner's explicit OK. If a strip goes empty, leave it empty or move it to a clearly labelled older-ads page.
+
 Rules: never stop or restart containers except through scripts/safe_deploy.sh; never delete data from /data or the database (hiding or filtering is fine); never print, change or commit credentials; don't log into or change any accounts; send no emails or messages beyond what Gear Scout already sends itself; don't raise Facebook load; don't solve or bypass CAPTCHAs or bot protection.
 
 Running unattended (nobody can answer permission prompts; a prompt freezes this run and blocks every later hourly run): never put a heredoc, a `python -c` script, a shell loop (for/while/until), `$VAR` / `$(...)` expansion, or `;`-chained commands in a Bash command. Write scripts with the Write tool into your scratchpad, then run them as separate simple commands. Keep commands simple: git (no push), docker, python3 <file>, curl -s, scripts/safe_deploy.sh, and plain read-only tools (ls, cat, grep, head, tail, sed -n, awk, sort, wc, diff, ps, date). Read files with the Read tool. Run git from the project folder as plain `git ...` (not `git -C`). Work in the project folder itself: no git worktrees, no branches, no stash. NEVER use cp, mv, tar, or git archive -o to write outside the project; the only files you write outside the project are scripts made with Write/Edit in your scratchpad. Wait for things with Bash run_in_background, not sleep. Tell the Sonnet/Haiku agents these same rules in their brief.

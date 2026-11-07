@@ -32,6 +32,7 @@ plus `ngrok` for the phone link. Data lives in the Docker volume at /data
 - Keep the Mac's load modest; prefer caching and background work over making a
   page wait. Test pages with header `X-GearScout-Test: 1` (not counted as visits).
 - User-visible changes get an entry at the top of static/changelog.json (What's new).
+- Never loosen or bypass scrapers/freshness.py on Home, Deals, Steals, Local, digests or alerts without the owner's explicit OK. If a strip goes empty, leave it empty or move it to a clearly labelled older-ads page.
 
 ## Before and after every change
 Walk the pages as the owner would (Dashboard, Deals, Steals, Telex List, Price Board

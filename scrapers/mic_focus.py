@@ -623,18 +623,28 @@ def daily_email(cfg: dict) -> bool:
         first = []
     from scrapers import freshness
     rows = freshness.keep(best + mics[:15])
-    # A price cut on an older ad is still news (as in price_drops.alert): cuts only need "still for sale".
+    # A price cut on an older ad is still news (as in price_drops.alert), so a cut only needs to
+    # be still for sale. But an older ad never goes up top: it goes in its own section at the
+    # bottom with its age on the card.
     cuts = [r for r in first if str(r["mic"]["name"]).startswith("Reverb price cut")]
-    ok = {r["url"] for r in freshness.keep([r for r in first if r not in cuts])} | {r["url"] for r in freshness.keep(cuts, live_only=True)}
-    first = [r for r in first if r["url"] in ok]
+    fresh_ok = {r["url"] for r in freshness.keep(first)}
+    older = [r for r in freshness.keep(cuts, live_only=True) if r["url"] not in fresh_ok]
+    first = [r for r in first if r["url"] in fresh_ok]
+    try:
+        days = freshness.posted_days([r["url"] for r in older])
+        older = [dict(r, mic=dict(r["mic"], name=f"Price cut · posted {days.get(r['url'], '?')} days ago")) for r in older]
+    except Exception:
+        older = [dict(r, mic=dict(r["mic"], name="Price cut on an older ad")) for r in older]
     if first:  # fresh Reverb finds on your makers go on top, labeled on each card
         top = {r["url"] for r in first}
         rows = first + [r for r in rows if r["url"] not in top]
-    if not rows:
+    shown = {r["url"] for r in rows}
+    older = [r for r in older if r["url"] not in shown]
+    if not rows and not older:
         return False
     pre = f"{len(first)} fresh on Reverb + " if first else ""
     n = len(rows) - len(first)
-    return _email_hits(cfg, f"Gear Scout: {pre}today's {n} best deal{'s' if n != 1 else ''}", rows)
+    return _email_hits(cfg, f"Gear Scout: {pre}today's {n} best deal{'s' if n != 1 else ''}", rows, older=older)
 
 
 def reverb_first(cfg: dict, skip_urls=(), hours: int = 36, cap: int = 8) -> list[dict]:
@@ -1107,15 +1117,24 @@ def _offer_link(cfg_email: dict, r: dict) -> str:
             f'border-radius:6px;text-decoration:none;font-size:13px;font-weight:700">Offer{f" ${amt:,}" if amt else ""}</a></div>')
 
 
-def _email_hits(cfg: dict, subject: str, rows: list[dict]) -> bool:
+def _email_hits(cfg: dict, subject: str, rows: list[dict], older: Optional[list] = None) -> bool:
+    """`older`: price cuts on older ads, in their own section after the fresh finds."""
     email_cfg = cfg.get("email") or {}
-    if not (email_cfg.get("from") and email_cfg.get("password") and rows):
+    if not (email_cfg.get("from") and email_cfg.get("password") and (rows or older)):
         return False
     from html import escape
     from scrapers.emailer import send_html_email
     dash = (email_cfg.get("dashboard_url") or "").rstrip("/")
     cards = ""
-    for r in rows[:25]:
+    marked = set()
+    if older:
+        rows = rows[:25] + [dict(r, _older=True) for r in older[:10]]
+    for r in rows[:35]:
+        if r.get("_older") and not marked:
+            marked.add(1)
+            cards += ('<tr><td colspan="2" style="padding:16px 0 4px"><div style="font-size:15px;font-weight:700;'
+                      'color:#1e3a5f">Price cuts on older ads</div><div style="font-size:12px;color:#64748b">'
+                      'Up a while, but the seller just dropped the price.</div></td></tr>')
         m = r.get("mic") or {}
         img = (f'<img src="{escape(r["image_url"])}" width="88" height="88" style="width:88px;height:88px;object-fit:cover;border-radius:8px;">'
                if str(r.get("image_url") or "").startswith("http") else "")
@@ -1129,7 +1148,8 @@ def _email_hits(cfg: dict, subject: str, rows: list[dict]) -> bool:
                   f'<div style="font-size:12px;color:#64748b">{escape(str(r.get("source_name") or ""))}'
                   f'{" · " + escape(str(r["location"]).split(" @")[0]) if r.get("location") else ""}</div>'
                   f'{_offer_link(email_cfg, r)}</td></tr>')
-    more = f'<p style="color:#64748b">+ {len(rows) - 25} more on the Home page.</p>' if len(rows) > 25 else ""
+    fresh_n = sum(1 for r in rows if not r.get("_older"))
+    more = f'<p style="color:#64748b">+ {fresh_n - 25} more on the Home page.</p>' if fresh_n > 25 else ""
     link = f'<p><a href="{escape(dash)}/mics">Open Gear Scout →</a></p>' if dash else ""
     html = (f'<!DOCTYPE html><html><body style="margin:0;background:#f8fafc;font-family:-apple-system,Segoe UI,sans-serif">'
             f'<div style="max-width:620px;margin:0 auto;padding:20px"><div style="background:#161512;color:#efe6d2;padding:16px 20px;'

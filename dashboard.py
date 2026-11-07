@@ -2653,6 +2653,23 @@ def _mics_render():
     return render_template("mics.html", **_fresh_lists(ctx))
 
 
+def _older_ads() -> list:
+    """Reverb ads up 30+ days, in budget, at or under used value (cached 30 min). Old on
+    purpose, so they live on the Offers page, not Home, and need only be still for sale."""
+    try:
+        from scrapers import freshness, mic_focus as _MF, reverb_ladder as _RL
+        rows = freshness.keep(_MF.still_showing(_cached_find("reverb_ladder", lambda _c: _RL.ladder(), load_config_raw(),
+                                                             ttl=1800)), live_only=True)
+    except Exception:
+        logging.exception("Older ads failed")
+        return []
+    try:  # their own sold-check list (not counted as Home)
+        Path("/data/shown_older.txt").write_text("\n".join(r["url"] for r in rows if r.get("url")))
+    except OSError:
+        pass
+    return rows
+
+
 @app.route("/offers")
 def offers_page():
     """Offer log: what you offered, what sellers said, which discounts worked."""
@@ -2664,7 +2681,7 @@ def offers_page():
     except Exception:
         app.logger.exception("counter-offer coach")
     return render_template("offers.html", s=offer_log.summary(), labels=offer_log.LABELS,
-                           followups=offer_log.followups(), coach=coach)
+                           followups=offer_log.followups(), coach=coach, older=_older_ads())
 
 
 @app.route("/funding")
@@ -3447,13 +3464,6 @@ def _home_page():
                        if (l.get("age_days") if l.get("age_days") is not None else 999) <= FEED_RECENT_DAYS][:_PL.LIMIT]
     except Exception:
         logging.exception("Home: preamp lane failed")
-    reverb_ladder = []
-    try:  # Reverb ads up 30+ days, in budget, at or under used value (cached 30 min)
-        from scrapers import reverb_ladder as _RL
-        from scrapers import mic_focus as _MF
-        reverb_ladder = _MF.still_showing(_cached_find("reverb_ladder", lambda _c: _RL.ladder(), cfg, ttl=1800))
-    except Exception:
-        logging.exception("Home: Reverb ladder failed")
     parts_radar = []
     try:  # transformers / T4B cells / NOS tubes well under their usual price
         from scrapers import parts_radar as _PR
@@ -3481,16 +3491,8 @@ def _home_page():
                quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
                mods=mods, preamp_lane=preamp_lane, parts_radar=parts_radar, windows=windows)
     ctx = _fresh_lists(ctx)
-    # The Reverb ladder is old ads on purpose (up 30+ days), so the post-age and relist rules
-    # don't apply to it, only "still for sale". Its ads go to the sold check either way, or
-    # none would ever be confirmed.
-    try:
-        from scrapers import freshness
-        ctx["reverb_ladder"] = freshness.keep(reverb_ladder, live_only=True)
-    except Exception:
-        ctx["reverb_ladder"] = reverb_ladder
     try:  # what Home shows gets its sold check first (scrapers/sold_check.SHOWN_FILES)
-        shown = [x["url"] for v in list(ctx.values()) + [reverb_ladder] if isinstance(v, list) for x in v
+        shown = [x["url"] for v in ctx.values() if isinstance(v, list) for x in v
                  if isinstance(x, dict) and x.get("url") and x.get("title")]
         Path("/data/shown_home.txt").write_text("\n".join(dict.fromkeys(shown)))
     except OSError:

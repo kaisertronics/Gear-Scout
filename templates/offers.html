@@ -86,4 +86,18 @@
   </table></div>
 </section>
 {% endif %}
+  {% if older %}
+  <section class="panel" id="older">
+    <h2>⏳ Older ads — up 30+ days, make an offer <span class="muted">— {{ older|length }} Reverb ad{{ '' if older|length == 1 else 's' }} at or under their used value and still for sale. Sellers who have waited this long often take less.</span></h2>
+    <ul class="muted" style="list-style:none;padding:0;margin:0">
+      {% for l in older[:12] %}
+      <li style="padding:6px 0;border-top:1px solid rgba(128,128,128,.2)">
+        <a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.title[:90] }}</a>
+        — asking ${{ '{:,}'.format(l.price) }} · used value ~${{ '{:,}'.format(l.used) }} · try offering ${{ '{:,}'.format(l.offer) }}
+        <br><small>{{ l.note }}</small>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
 {% endblock %}

@@ -46,7 +46,7 @@ store._conn = lambda: Conn()
 mf.still_showing = lambda rows: rows
 
 sent = []
-mf._email_hits = lambda cfg, subject, rows: sent.append((subject, rows)) or True
+mf._email_hits = lambda cfg, subject, rows, older=None: sent.append((subject, rows)) or True
 
 best_row = {"url": "u/dupe", "title": "Universal Audio 1176 other", "source_name": "Reverb",
             "deal": {"pct": 30, "delivered": 1100}, "score": 5}

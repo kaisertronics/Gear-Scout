@@ -154,6 +154,22 @@ def stale_urls(urls, live_only: bool = False) -> dict:
     return out
 
 
+def posted_days(urls) -> dict:
+    """{url: whole days since it was posted (else first seen)}, for showing an ad's age."""
+    from scrapers.store import _conn
+    urls = [u for u in dict.fromkeys(urls) if u]
+    out, now = {}, datetime.now(timezone.utc)
+    with _conn() as conn:
+        for i in range(0, len(urls), 400):
+            chunk = urls[i:i + 400]
+            for u, p, f in conn.execute(f"SELECT url, posted_at, first_seen FROM seen WHERE url IN ({','.join('?' * len(chunk))})",
+                                        chunk):
+                d = _ts(p) or _ts(f)
+                if d and (u not in out or (now - d).days > out[u]):
+                    out[u] = (now - d).days
+    return out
+
+
 def _url(x):
     return x.get("url") if isinstance(x, dict) else getattr(x, "url", None)
 

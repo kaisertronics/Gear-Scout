@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-11-07",
+    "title": "Older ads moved off Home",
+    "items": [
+      "The \"Reverb ads that sat a while\" list (ads up 30+ days, priced to take an offer) moved from Home to the Offers page as \"Older ads\", with a link on Home, so Home only shows fresh ads.",
+      "In the 8 AM email, price cuts on older ads now sit in their own \"Price cuts on older ads\" section at the bottom, each with how long ago it was posted."
+    ]
+  },
+  {
+    "date": "2026-11-07",
     "title": "Hourly improvements",
     "items": [
       "After you tap ✕ to hide an ad, a small \"Hide more like this?\" bar offers to hide that seller or ads with a word from the title. Nothing extra is hidden unless you tap it."
