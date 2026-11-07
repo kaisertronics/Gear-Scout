@@ -98,7 +98,7 @@ def _generate(key: str, prompt: str, json_mode: bool = False, images: Optional[l
         detail = r.text
         try:
             detail = (r.json().get("error") or {}).get("message") or detail
-        except ValueError:
+        except Exception:  # not JSON: log the raw text
             pass
         logger.warning("Gemini %s failed (%s): %s", model.rsplit("/", 1)[-1], r.status_code,
                        " ".join(str(detail).split())[:240])

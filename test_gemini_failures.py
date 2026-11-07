@@ -12,6 +12,9 @@ class R:
         self.status_code = code
         self.text = "requests per day limit exceeded" if code == 429 else ""
 
+    def json(self):
+        raise ValueError("not JSON")
+
 
 def run(codes, monkeypatch, tmp_path):
     monkeypatch.setattr(G, "CALLS_FILE", str(tmp_path / "calls.json"))
