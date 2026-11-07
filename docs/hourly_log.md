@@ -104,3 +104,4 @@
 - Hourly: Nov 7 (12:30pm): built nothing. Accuracy check ~82% (33/40); worst: a WordPress hosting ad from the wanted-ad sniper on Home. New items: 25 Non-gear guard on the wanted-ad sniper, 26 Cables stay out of Home New.
 - Hourly: Nov 7 (6:01AM) runner note: the block run (exit 0) left no log line; 1 commit(s); runner deployed both.
 - Hourly: Nov 7 (3pm): no Tracebacks. Shipped build item 26: cables and small accessories stay out of Home New and Local unless a cable is on the Telex List (scrapers/home_new_filter.py, test_home_new_cables.py); marked item 25 done. Pages: / 200 0.02s, /mics 200 0.01s, /login 200. Deployed dashboard.
+- Hourly: Nov 7 (4:30pm): no Tracebacks. Shipped build item 27: Home shows each ad once across sites and sections (scrapers/reposts.py one_card_per_ad, test_home_dups.py). Self-audit: Home had API 312 x4, VR2 x2 duplicates, now fixed. Pages: / 200 0.03s, /mics 200 0.005s, /login 200. Deployed dashboard.
