@@ -1,5 +1,5 @@
 """Daily stale count for the accuracy step: of the ads Home last showed
-(/data/shown_home.txt, written after the freshness filter), how many now fail the
+(/data/shown_home.txt, written after the freshness filter, Local strip included), how many now fail the
 shared freshness rule, and why. Other shown_* lists (the Telex List page, the old
 Feed) list every match on purpose, so they aren't counted.
   docker exec gear-scout-dashboard python -m scrapers.freshness_check"""
