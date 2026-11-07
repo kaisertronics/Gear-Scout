@@ -3,6 +3,7 @@
     "date": "2026-11-06",
     "title": "Hourly improvements",
     "items": [
+      "The Health page now suggests sharper Telex words: where your list has just a maker name (like Drawmer or Daking), it shows specific models from your starred ads. Suggestions only; your list is never changed.",
       "Used values that rest on only a few comparable ads (and no confirmed sold price) now carry a small \"rough value\" tag, and stay out of Smokin' hot deals and Best deals until more ads or a sold price back them up.",
       "New 🌍 Overseas page (More menu): every 6 hours it checks eBay UK and Germany for your starred boutique mics, ribbons and outboard, and shows only ones 30%+ under the US used value after shipping and customs.",
       "Focusrite Scarlett, Saffire, Clarett and RedNet interfaces now get a used value (generations and sizes kept apart), so they can show up in deal checks.",

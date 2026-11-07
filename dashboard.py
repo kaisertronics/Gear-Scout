@@ -3719,8 +3719,15 @@ def health():
         noisy = term_hit_rate.cached_noisy_lines(cfg)
     except Exception:
         noisy = []
+    try:
+        from scrapers.telex_suggest import suggest_brand_models
+        sharper_brands = suggest_brand_models(_telex_terms(cfg),
+                                              [f.get("title") for f in favorite_listings(limit=300)],
+                                              term_for=_telex_term_for)
+    except Exception:
+        sharper_brands = []
     from scrapers import gemini_pause
-    return render_template("health.html", sites=sites, term_rows=term_rows, lag=lag, checks=checks,
+    return render_template("health.html", sharper_brands=sharper_brands,sites=sites, term_rows=term_rows, lag=lag, checks=checks,
                            gemini=gemini_pause.calls_today(), gemini_paused=gemini_pause.paused(), sweep=sweep, refresh=refresh, email=email, silent=silent, noisy=noisy,
                            fast_every=FAST_EVERY_MIN, ebay_every=EBAY_EVERY_MIN)
 
