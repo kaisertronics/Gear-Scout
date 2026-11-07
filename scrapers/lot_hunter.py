@@ -89,8 +89,11 @@ def _note(a: dict) -> str:
 def pick(rows: list, valuer: Optional[Callable] = None, now: Optional[datetime] = None) -> list:
     """Pure. Fixed-price multi-item ads that clear the thresholds, biggest saving first."""
     from scrapers.finder_rows import total_cost
+    from scrapers.wanted_ads import is_gear_title
     out, seen = [], set()
     for r in rows:
+        if not is_gear_title(r.get("title")):
+            continue
         if r.get("url") in seen or (r.get("description") or "").startswith("Auction") or "C$" in (r.get("price") or ""):
             continue
         cost = total_cost(r)

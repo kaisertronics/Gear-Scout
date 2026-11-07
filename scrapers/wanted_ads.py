@@ -25,6 +25,24 @@ _CUES = [
 ]
 
 
+# Services, hosting, jobs: never studio gear, whatever else the title says.
+_NOT_GEAR = re.compile(
+    r"\bhosting\b|\bwordpress\b|\bwebsites?\b|\bweb\s*(?:design|dev\w*)\b|\bseo\b|\bdomains?\b|\bhiring\b|"
+    r"\bjobs?\b|\bnow\s+hiring\b|\bvacanc\w+|\bcareers?\b|\bper\s+(?:month|hour|week)\b|/\s*(?:mo|month|hr|hour)\b|"
+    r"\ba\s+month\b|\bsubscriptions?\b|\bmarketing\b|\bcleaning\s+services?\b|\bservices?\s+(?:available|offered)\b|"
+    r"\bvps\b|\bapps?\s+development\b|\bcrypto\b|\bloans?\b", re.I)
+
+
+def is_gear_title(title: Optional[str]) -> bool:
+    """True when the title has an audio word or a known brand and isn't a service/job ad."""
+    from scrapers.wanted import _GEAR_WORD
+    from scrapers.enrich import canonical_brand
+    t = title or ""
+    if not t.strip() or _NOT_GEAR.search(t):
+        return False
+    return bool(_GEAR_WORD.search(t) or canonical_brand(t))
+
+
 def cues(title: Optional[str], description: Optional[str] = None) -> list:
     text = f"{title or ''}\n{(description or '')[:600]}"
     return [label for label, rx in _CUES if rx.search(text)]
@@ -60,8 +78,10 @@ def pick(rows: list, value_of: Callable, now: Optional[datetime] = None) -> list
     for r in rows:
         if r.get("url") in seen or not is_local(r.get("source_name")):
             continue
-        kind = placeholder(r.get("price"))
         title = r.get("title") or ""
+        if not is_gear_title(title):
+            continue
+        kind = placeholder(r.get("price"))
         cs = cues(title, r.get("description"))
         if not kind:
             continue            # a real price is shown: the deal finders cover it
