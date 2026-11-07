@@ -3402,6 +3402,17 @@ def _home_page():
         windows = _finder_cards("windows", _PW.find, cfg, ttl=1800)
     except Exception:
         logging.exception("Home: price windows failed")
+    try:  # one card per ad: New first, then strips skip ads already shown above them
+        from scrapers.reposts import one_card_per_ad
+        from scrapers.enrich import dup_key
+        new = one_card_per_ad(new)
+        shown_ads = {dup_key(l.get("title"), l.get("price")) or "u|" + str(l.get("url")) for l in new[:24]}
+        clones = one_card_per_ad(clones, shown_ads)
+        preamp_lane = one_card_per_ad(preamp_lane, shown_ads)
+        windows = one_card_per_ad(windows, shown_ads)
+        motivated = one_card_per_ad(motivated, shown_ads)
+    except Exception:
+        logging.exception("Home: one-card-per-ad failed")
     ctx.update(new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
                quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
                mods=mods, preamp_lane=preamp_lane, reverb_ladder=reverb_ladder, parts_radar=parts_radar, windows=windows)

@@ -10,6 +10,7 @@
     "date": "2026-11-07",
     "title": "Hourly improvements",
     "items": [
+      "On Home, the same ad no longer shows up several times (for example one dealer listing the same preamp on eBay, Reverb and their own shop, or an ad in both New and Clone makers). You get one card, tagged with how many times it was listed.",
       "Patch cables, XLR cables and other small accessories no longer show up in Home's \"New since you last looked\" or the Local strip, unless a cable is on your Telex List. They're still on the Shopping page.",
       "On Home, \"New since you last looked\" now shows mics and preamps priced $300–$950 first within each day (newest first), since that's where most of your stars land. Other ads keep their usual order.",
       "Home has a new \"Preamps & consoles\" strip: up to 8 fresh preamp, interface, channel strip and console/mixer ads priced under their used value, best discount first. It stays hidden when nothing qualifies.",

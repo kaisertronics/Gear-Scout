@@ -62,6 +62,41 @@ def collapse_reposts(listings):
         return listings
 
 
+def one_card_per_ad(listings, seen=None):
+    """Home strips and the New list: show each ad once. The same link repeated,
+    or the same title + price on any site / seller (one dealer lists the same
+    preamp on eBay twice, Reverb and its own shop), keeps the first card (the
+    best-placed) with repost_count = how many different links it had.
+    `seen` (a set, shared between sections) also drops ads an earlier section
+    already showed. Display only; any error returns the input unchanged."""
+    try:
+        from scrapers.enrich import dup_key
+        seen = seen if seen is not None else set()
+        out, at, urls = [], {}, {}
+        for l in listings:
+            if not isinstance(l, dict):
+                out.append(l)
+                continue
+            k = dup_key(l.get("title"), l.get("price")) or ("u|" + str(l.get("url") or id(l)))
+            if k in at:
+                urls[k].add(l.get("url"))
+                continue
+            if k in seen:
+                continue
+            at[k] = len(out)
+            urls[k] = {l.get("url")}
+            out.append(l)
+        for k, i in at.items():
+            n = max(len(urls[k]), out[i].get("repost_count") or 0)
+            if n >= 2 and n != out[i].get("repost_count"):
+                out[i] = dict(out[i], repost_count=n)
+        seen.update(at)
+        return out
+    except Exception:
+        logging.exception("one-card-per-ad failed; showing list as is")
+        return listings
+
+
 class _neg(str):
     """Sorts strings in reverse so min() prefers the newest timestamp."""
     def __lt__(self, other):
