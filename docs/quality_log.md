@@ -35,6 +35,7 @@ the comparison price (comp) right, and is it still for sale?
 | 2026-11-05 (after fixes) | same | 100% | — | — | enrich.py: Wi-Fi routers/range extenders, mirrorless/DSLR cameras, camcorders off-topic. |
 | 2026-11-07 (hourly 12:30pm) | Home (New, Local, Hot) + Deals, ~40 card titles read, no seller pages opened | ~82% (33/40) | — | — | Worst: a Facebook "Managed WordPress Hosting $2.99/mo" ad on Home from the wanted-ad sniper (not gear at all). Also 6 patch/XLR cables (Mogami, ProCo, GLS, Canare, Rode, Hosa) sitting in Home New as if they were gear. |
 | 2026-11-07 (hourly 7:28pm) | Home (New, Local, Hot) + Deals, ~70 card titles read, no seller pages opened | ~89% (62/70) | — | — | Worst: the same ad repeated 2–3 times in Home New (API 312 x3, Fen-Tone, Manley, VR2). Also 7 cables/connector lots still in New (likely Telex List matches) and a blank "Reel to Reel Audio Tapes" ad in the lot strip. |
+| 2026-11-07 (hourly 10:28am) | Home (New, Local, Hot) + Deals, ~44 card titles read, no seller pages opened | ~77% (34/44) | — | — | Stale count: 1 of 81 on Home (1 relist of an older ad). Worst: about 10 cables/connectors (Neutrik, Hosa, Mogami, ProCo, Canare, GLS) still show on Home despite the cable filter, and a run of 9 sE Electronics store-style "new" listings fill the page. Duplicates are fixed. |
 
 Next to watch: whether Reverb ads keep getting through (log shows "Mic deep read failed" if not); Feed sample not done Oct 31.
 
