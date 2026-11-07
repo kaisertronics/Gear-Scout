@@ -279,6 +279,35 @@ def fb_listed_at(text: str):
     return datetime.now(timezone.utc) - timedelta(days=n * days)
 
 
+_US_STATES = frozenset(
+    "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT "
+    "NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split())
+_CITY = r"[A-Za-z][A-Za-z .'\-]{1,40}?"
+_FB_LOC_LISTED = re.compile(r"Listed[^\n]{0,60}?\bago\s+in\s+(" + _CITY + r"),\s*([A-Za-z]{2})\b", re.I)
+_FB_LOC_LINE = re.compile(r"(?m)^\s*(" + _CITY + r"),\s*([A-Z]{2})\s*$")
+
+
+def fb_location(text: str):
+    """The town an ad is in ("Portland, OR"), read from the ad page's own text
+    ("Listed 3 days ago in Portland, OR", or a line that is just the town).
+    US states and DC only; returns None when unsure."""
+    def clean(city, st):
+        st = st.upper()
+        city = " ".join(city.split())
+        if st not in _US_STATES or len(city) < 2 or not re.search(r"[A-Za-z]{2}", city):
+            return None
+        return f"{city.title()}, {st}"
+
+    m = _FB_LOC_LISTED.search(text or "")
+    if m:
+        return clean(m.group(1), m.group(2))
+    for m in _FB_LOC_LINE.finditer((text or "")[:3000]):
+        r = clean(m.group(1), m.group(2))
+        if r:
+            return r
+    return None
+
+
 _FB_AD_SHOWN = re.compile(r"(?m)^Listed .{1,40} ago|send seller a message|message seller", re.I)
 _FB_LOGIN = re.compile(r"forgot (?:password|account)|create new account|log in to continue", re.I)
 
@@ -329,6 +358,10 @@ def check_fb(urls: list[str]):
                         if posted:
                             from scrapers.store import set_posted_at
                             set_posted_at(url, posted)
+                        town = fb_location(text)
+                        if town:
+                            from scrapers.store import set_location
+                            set_location(url, town)
                 except Exception as e:
                     logger.debug("FB sold check failed for %s: %s", url, e)
                 yield url, gone

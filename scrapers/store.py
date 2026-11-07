@@ -194,6 +194,16 @@ def set_posted_at(url: str, posted) -> None:
         conn.commit()
 
 
+def set_location(url: str, location) -> None:
+    """Saves the ad's town ("Portland, OR") when we don't have one yet."""
+    if not location:
+        return
+    with _conn() as conn:
+        conn.execute("UPDATE seen SET location = ? WHERE url = ? AND (location IS NULL OR location = '')",
+                     (location, url))
+        conn.commit()
+
+
 HOME_COUNTRIES = ("US", "CA")  # anything else is overseas and kept out of your results
 HOME_SQL = "(country IS NULL OR country IN ('US', 'CA'))"  # SQL: not overseas
 
