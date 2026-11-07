@@ -3479,10 +3479,18 @@ def _home_page():
         logging.exception("Home: one-card-per-ad failed")
     ctx.update(new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
                quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
-               mods=mods, preamp_lane=preamp_lane, reverb_ladder=reverb_ladder, parts_radar=parts_radar, windows=windows)
+               mods=mods, preamp_lane=preamp_lane, parts_radar=parts_radar, windows=windows)
     ctx = _fresh_lists(ctx)
+    # The Reverb ladder is old ads on purpose (up 30+ days), so the post-age and relist rules
+    # don't apply to it, only "still for sale". Its ads go to the sold check either way, or
+    # none would ever be confirmed.
+    try:
+        from scrapers import freshness
+        ctx["reverb_ladder"] = freshness.keep(reverb_ladder, live_only=True)
+    except Exception:
+        ctx["reverb_ladder"] = reverb_ladder
     try:  # what Home shows gets its sold check first (scrapers/sold_check.SHOWN_FILES)
-        shown = [x["url"] for v in ctx.values() if isinstance(v, list) for x in v
+        shown = [x["url"] for v in list(ctx.values()) + [reverb_ladder] if isinstance(v, list) for x in v
                  if isinstance(x, dict) and x.get("url") and x.get("title")]
         Path("/data/shown_home.txt").write_text("\n".join(dict.fromkeys(shown)))
     except OSError:

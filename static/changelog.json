@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-11-07",
+    "title": "Code review (Nov 7)",
+    "items": [
+      "Home's \"Reverb ads that have sat a while\" list was being emptied by the new freshness rule (those ads are 30+ days old on purpose). It now only needs the ad to still be for sale, and those ads get their still-for-sale check first, so the list fills in as they are confirmed.",
+      "The 8 AM email's \"Reverb price cut\" entries now keep cuts on older ads, as the price-drop alerts do."
+    ]
+  },
+  {
+    "date": "2026-11-07",
     "title": "Nightly (Nov 7): counter-offer coach",
     "items": [
       "When a seller counters your offer, the Offers page now says whether their number is still under today's used value and how much room is left: accept it, or push once more with a suggested amount. Nothing is sent for you.",

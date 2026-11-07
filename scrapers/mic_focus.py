@@ -623,7 +623,10 @@ def daily_email(cfg: dict) -> bool:
         first = []
     from scrapers import freshness
     rows = freshness.keep(best + mics[:15])
-    first = freshness.keep(first)
+    # A price cut on an older ad is still news (as in price_drops.alert): cuts only need "still for sale".
+    cuts = [r for r in first if str(r["mic"]["name"]).startswith("Reverb price cut")]
+    ok = {r["url"] for r in freshness.keep([r for r in first if r not in cuts])} | {r["url"] for r in freshness.keep(cuts, live_only=True)}
+    first = [r for r in first if r["url"] in ok]
     if first:  # fresh Reverb finds on your makers go on top, labeled on each card
         top = {r["url"] for r in first}
         rows = first + [r for r in rows if r["url"] not in top]
