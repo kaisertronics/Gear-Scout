@@ -11,6 +11,7 @@
     "date": "2026-11-07",
     "title": "Hourly improvements",
     "items": [
+      "Synth and modular-only boxes (like CV output boxes and Eurorack modules) no longer show up in Home's New and Local lists unless you put them on your Telex List.",
       "Home's New list now shows at most 3 cables and connectors, with the rest tucked into one \"+N more cables and connectors\" card, so real gear isn't buried.",
       "After you tap ✕ to hide an ad, a small \"Hide more like this?\" bar offers to hide that seller or ads with a word from the title. Nothing extra is hidden unless you tap it."
     ]

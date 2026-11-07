@@ -573,6 +573,11 @@ def _cable_wanted(l: dict) -> bool:
     return any(is_cable_term(t) for t in l.get("wanted") or [])
 
 
+def _telex_names(l: dict) -> bool:
+    """True when any Telex List term matched this ad, so it is what the owner asked for."""
+    return bool(l.get("wanted"))
+
+
 def _decorate(listings: list[dict]) -> list[dict]:
     """Drops listings matching the user's exclude words and adds display
     flags: needs_repair, typical price / deal, and 'was' price after a drop."""
@@ -3359,6 +3364,11 @@ def _home_page():
             new = drop_retail_new(new)
         except Exception:
             logging.exception("Home: retail-new filter failed")
+        try:  # synth / modular / CV-only boxes aren't studio gear unless a Telex term names them
+            from scrapers.odd_gear import drop_odd_gear
+            new = drop_odd_gear(new, _telex_names)
+        except Exception:
+            logging.exception("Home: odd-gear filter failed")
         new.sort(key=listed, reverse=True)
         new = collapse_reposts(new)
         try:
@@ -3427,6 +3437,11 @@ def _home_page():
                                            _is_acc2, _cable_wanted, cfg.get("hide_accessories", True)))
         from scrapers.retail_new import drop_retail_new as _drop_retail
         local = _drop_retail(local)
+        try:
+            from scrapers.odd_gear import drop_odd_gear as _drop_odd
+            local = _drop_odd(local, _telex_names)
+        except Exception:
+            logging.exception("Home: odd-gear filter (local) failed")
         from scrapers.ship_tag import ship_status
         local = [dict(l, ship_status=ship_status(l.get("title"), l.get("description"), l.get("source_name"))) for l in local]
         if request.args.get("ships") == "1":  # applied after the cached list is built
