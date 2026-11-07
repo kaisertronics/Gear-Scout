@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-07",
+    "title": "Hourly improvements",
+    "items": [
+      "After you tap ✕ to hide an ad, a small \"Hide more like this?\" bar offers to hide that seller or ads with a word from the title. Nothing extra is hidden unless you tap it."
+    ]
+  },
+  {
+    "date": "2026-11-07",
     "title": "Code review (Nov 7)",
     "items": [
       "Home's \"Reverb ads that have sat a while\" list was being emptied by the new freshness rule (those ads are 30+ days old on purpose). It now only needs the ad to still be for sale, and those ads get their still-for-sale check first, so the list fills in as they are confirmed.",

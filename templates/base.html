@@ -129,6 +129,7 @@
           // On the inbox the card sits in a box with its ✓ Done button: take the whole box.
           const box = card.closest('.inbox-item');
           if (box && window.gsInboxDrop) window.gsInboxDrop(box); else card.remove();
+          gsHideMore(form.querySelector('input[name="global_id"]').value);
         } catch (err) {
           card.style.opacity = '';
           form.submit();
@@ -218,6 +219,37 @@
     try { grid.innerHTML = await (await fetch(d.dataset.lazy)).text(); }
     catch (err) { grid.innerHTML = '<p class="muted">Couldn’t load — reload the page.</p>'; delete d.dataset.loaded; }
   }, true);
+
+  // After a ✕ hide: "Hide more like this?" with up to 3 buttons. Nothing happens unless tapped.
+  async function gsHideMore(gid) {
+    try {
+      const o = await (await fetch('/listing/hide_options?global_id=' + encodeURIComponent(gid))).json();
+      const opts = [];
+      if (o.seller && o.source) opts.push({ label: 'Hide this seller', url: '/sellers/hide',
+        data: { source: o.source, seller: o.seller }, done: 'Seller hidden' });
+      (o.words || []).slice(0, 2).forEach((w) => opts.push({ label: 'Hide ads with ‘' + w + '’',
+        url: '/listing/hide_word', data: { word: w }, done: 'Will hide ads with ‘' + w + '’' }));
+      if (!opts.length) return;
+      let box = document.getElementById('gs-hidemore');
+      if (!box) { box = document.createElement('div'); box.id = 'gs-hidemore'; box.className = 'gs-hidemore'; document.body.appendChild(box); }
+      box.innerHTML = '';
+      const q = document.createElement('span'); q.textContent = 'Hide more like this?'; box.appendChild(q);
+      opts.forEach((op) => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = op.label;
+        b.addEventListener('click', async () => {
+          box.classList.remove('show');
+          try {
+            const r = await fetch(op.url, { method: 'POST', headers: { 'X-Requested-With': 'fetch' }, body: new URLSearchParams(op.data) });
+            gsToast(r.ok ? op.done : 'Couldn’t do that — try again.');
+          } catch (err) { gsToast('Couldn’t do that — try again.'); }
+        });
+        box.appendChild(b);
+      });
+      requestAnimationFrame(() => box.classList.add('show'));
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.remove('show'), 8000);
+    } catch (err) { /* prompt is optional */ }
+  }
 
   function gsToast(text) {
     const t = document.getElementById('gs-toast');

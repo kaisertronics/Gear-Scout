@@ -4664,6 +4664,44 @@ def listing_hide():
     return redirect(request.form.get("next") or url_for("index"))
 
 
+@app.route("/listing/hide_options")
+def listing_hide_options():
+    """For the 'Hide more like this?' prompt after the owner hides one ad.
+    Read-only: {seller, source, words:[...]}."""
+    gid = request.args.get("global_id", "")
+    out = {"seller": "", "source": "", "words": []}
+    try:
+        from scrapers.store import _conn
+        with _conn() as conn:
+            row = conn.execute("SELECT title, seller, source_name FROM seen WHERE global_id = ?", (gid,)).fetchone()
+        if row:
+            seller = str(row[1] or "").strip()
+            source = str(row[2] or "").strip()
+            if seller and source:
+                out["seller"], out["source"] = seller, source
+            from scrapers.hide_patterns import candidate_words
+            out["words"] = candidate_words(row[0], 2)
+    except Exception:
+        logging.exception("Couldn't build hide options")
+    return jsonify(out)
+
+
+@app.route("/listing/hide_word", methods=["POST"])
+def listing_hide_word():
+    """Adds one word to the 'hide ads containing' list (exclude_words)."""
+    word = re.sub(r"\s+", " ", request.form.get("word", "").strip().lower())
+    if not re.fullmatch(r"[a-z0-9][a-z0-9 -]{2,28}[a-z0-9]", word):
+        return jsonify(ok=False, error="bad word"), 400
+    cfg = load_config_for_edit()
+    words = list(cfg.get("exclude_words") or [])
+    if word not in [str(w).strip().lower() for w in words]:
+        words.append(word)
+        cfg["exclude_words"] = words
+        save_config_raw(cfg)
+        _data_changed()
+    return jsonify(ok=True, word=word)
+
+
 @app.route("/settings/accessories", methods=["POST"])
 def settings_accessories():
     cfg = load_config_for_edit()

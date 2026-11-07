@@ -72,6 +72,37 @@ def _compute() -> dict:
     }
 
 
+def candidate_words(title: str, n: int = 2) -> list:
+    """Up to n words from this title that show up in more ads you hid than ads
+    you starred (best first). Empty if none stand out. Read-only."""
+    words = _words(title)
+    if not words:
+        return []
+    try:
+        from scrapers.store import _conn
+        hw: dict = {}
+        sw: dict = {}
+        c = _conn()
+        try:
+            rows = c.execute(
+                "SELECT title, hidden, favorite FROM seen "
+                "WHERE hidden = 1 OR favorite = 1").fetchall()
+        finally:
+            c.close()
+        for t, hidden, fav in rows:
+            for w in _words(t) & words:
+                if hidden:
+                    hw[w] = hw.get(w, 0) + 1
+                if fav:
+                    sw[w] = sw.get(w, 0) + 1
+    except Exception:
+        logging.exception("Couldn't pick hide words")
+        return []
+    ranked = sorted(((w, n_h) for w, n_h in hw.items() if n_h > sw.get(w, 0)),
+                    key=lambda x: (-x[1], x[0]))
+    return [w for w, _ in ranked if len(w) <= 30][:n]
+
+
 def suggestions() -> dict:
     """{'words': [...], 'sellers': [...]}, cached an hour; empty on any error."""
     with _lock:
