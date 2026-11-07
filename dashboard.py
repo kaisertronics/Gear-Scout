@@ -3337,6 +3337,11 @@ def _home_page():
             new = drop_accessories(new, _is_acc, _cable_wanted, cfg.get("hide_accessories", True))
         except Exception:
             logging.exception("Home: accessory filter failed")
+        try:  # brand-new retail ads stay on Shopping unless well under used value
+            from scrapers.retail_new import drop_retail_new
+            new = drop_retail_new(new)
+        except Exception:
+            logging.exception("Home: retail-new filter failed")
         new.sort(key=listed, reverse=True)
         new = collapse_reposts(new)
         try:
@@ -3403,6 +3408,8 @@ def _home_page():
         from scrapers.home_new_filter import drop_accessories as _drop_acc
         local = collapse_reposts(_drop_acc([l for l in _finder_cards("local", local_deals.find, cfg) if local_deals.confirmed(l)],
                                            _is_acc2, _cable_wanted, cfg.get("hide_accessories", True)))
+        from scrapers.retail_new import drop_retail_new as _drop_retail
+        local = _drop_retail(local)
         from scrapers.ship_tag import ship_status
         local = [dict(l, ship_status=ship_status(l.get("title"), l.get("description"), l.get("source_name"))) for l in local]
         if request.args.get("ships") == "1":  # applied after the cached list is built
