@@ -49,6 +49,15 @@ if [ "$target" != "dashboard" ]; then
     SAFE_DEPLOY_RECHECK=1 exec sh "$0" "$target"
   fi
 fi
+if [ "$target" != "dashboard" ] && [ -z "$FORCE_DEPLOY" ]; then
+  # The scraper sends the morning emails, the Facebook roundup and the Sunday reports:
+  # don't restart it from 5 minutes before a send to 10 minutes after (it waits instead).
+  wait_s=$(docker exec -i gear-scout python - < scripts/send_window.py 2>/dev/null || echo 0)
+  if [ "${wait_s:-0}" -gt 0 ] 2>/dev/null; then
+    echo "Waiting ${wait_s}s: a scheduled email is about to go out or just went out."
+    sleep "$wait_s"
+  fi
+fi
 case "$target" in
   dashboard) docker compose build dashboard >/dev/null && docker compose up -d dashboard ;;
   scout) docker compose build scout >/dev/null && docker compose up -d scout ;;
