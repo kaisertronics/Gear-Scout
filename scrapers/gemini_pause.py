@@ -39,7 +39,15 @@ def _today() -> str:
 
 def count(module: str) -> None:
     """One more Gemini request today, under the feature that asked. Never raises."""
-    name = FEATURES.get(module, "Other")
+    _add("calls", FEATURES.get(module, "Other"))
+
+
+def count_model(model: str) -> None:
+    """One more successful answer today from this model. Never raises."""
+    _add("models", model.rsplit("/", 1)[-1])
+
+
+def _add(group: str, name: str) -> None:
     try:
         with open(CALLS_FILE, "a+") as f:  # both containers write here
             fcntl.flock(f, fcntl.LOCK_EX)
@@ -49,8 +57,9 @@ def count(module: str) -> None:
             except ValueError:
                 d = {}
             if d.get("day") != _today():
-                d = {"day": _today(), "calls": {}}
-            d["calls"][name] = d["calls"].get(name, 0) + 1
+                d = {"day": _today()}
+            d.setdefault(group, {})
+            d[group][name] = d[group].get(name, 0) + 1
             f.seek(0)
             f.truncate()
             f.write(json.dumps(d))
@@ -59,10 +68,12 @@ def count(module: str) -> None:
 
 
 def calls_today() -> dict:
-    """{"day": ..., "total": n, "calls": [(feature, n), ...]}, most used first. UTC day."""
+    """{"day", "total", "calls": [(feature, n)], "models": [(model, answers)]}, most used first. UTC day."""
     try:
         d = json.loads(open(CALLS_FILE).read())
     except (OSError, ValueError):
         d = {}
-    calls = d.get("calls", {}) if d.get("day") == _today() else {}
-    return {"day": _today(), "total": sum(calls.values()), "calls": sorted(calls.items(), key=lambda x: -x[1])}
+    today = d.get("day") == _today()
+    calls, models = (d.get("calls", {}), d.get("models", {})) if today else ({}, {})
+    return {"day": _today(), "total": sum(calls.values()), "calls": sorted(calls.items(), key=lambda x: -x[1]),
+            "models": sorted(models.items(), key=lambda x: -x[1])}

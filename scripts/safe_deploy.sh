@@ -31,10 +31,22 @@ fi
 if [ "$target" != "dashboard" ]; then
   # The 15-minute Mic Focus / Wanted sweep isn't a "scheduled scrape" above:
   # don't cut it off either (Nov 1: a deploy did, mid-sweep).
-  quiet=$(docker exec gear-scout python -c "import sqlite3,datetime as d;c=sqlite3.connect('/data/seen_listings.db');t=c.execute('select max(searched_at) from wanted_sweep').fetchone()[0];print(int((d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(t)).total_seconds()) if t else 9999)" 2>/dev/null || echo 9999)
-  if [ "$quiet" -lt 120 ] && [ -z "$FORCE_DEPLOY" ]; then   # the sweep now runs nearly nonstop; FORCE_DEPLOY restarts mid-sweep (the rotation resumes by least-recently-searched)
-    echo "Not deploying: the 15-minute sweep is running (last search ${quiet}s ago). Try again in a few minutes."
+  # It runs most of the time, so wait up to 11 minutes for the gap between passes instead of refusing.
+  sweep_quiet() { docker exec gear-scout python -c "import sqlite3,datetime as d;c=sqlite3.connect('/data/seen_listings.db');t=c.execute('select max(searched_at) from wanted_sweep').fetchone()[0];print(int((d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(t)).total_seconds()) if t else 9999)" 2>/dev/null || echo 9999; }
+  waited=0
+  quiet=$(sweep_quiet)
+  while [ "$quiet" -lt 120 ] && [ -z "$FORCE_DEPLOY" ] && [ "$waited" -lt 660 ]; do
+    sleep 15
+    waited=$((waited + 15))
+    quiet=$(sweep_quiet)
+  done
+  if [ "$quiet" -lt 120 ] && [ -z "$FORCE_DEPLOY" ]; then   # FORCE_DEPLOY restarts mid-sweep (the rotation resumes by least-recently-searched)
+    echo "Not deploying: the 15-minute sweep is still running after ${waited}s (last search ${quiet}s ago). Try again in a few minutes."
     exit 1
+  fi
+  # A long wait: you may have opened the site or a scheduled run started, so check everything again.
+  if [ "$waited" -gt 0 ] && [ -z "$SAFE_DEPLOY_RECHECK" ]; then
+    SAFE_DEPLOY_RECHECK=1 exec sh "$0" "$target"
   fi
 fi
 case "$target" in

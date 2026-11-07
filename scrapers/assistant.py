@@ -83,10 +83,13 @@ def _generate(key: str, prompt: str, json_mode: bool = False, images: Optional[l
         except requests.RequestException:
             _busy[model] = time.time() + 600
             continue
-        if r.status_code not in (404, 500, 502, 503, 504):
+        if r.status_code not in (404, 429, 500, 502, 503, 504):
+            if r.ok:
+                gemini_pause.count_model(model)
             break
         logger.info("Gemini %s busy (%s), trying another model", model, r.status_code)
-        _busy[model] = time.time() + 600
+        # Free limits differ by model, so a 429 on one doesn't mean the rest are out.
+        _busy[model] = time.time() + (3600 if r.status_code == 429 else 600)
     if r is None or r.status_code in (404, 500, 502, 503, 504):
         raise RuntimeError("Gemini is overloaded right now — try again in a minute.")
     if r.status_code == 429:
