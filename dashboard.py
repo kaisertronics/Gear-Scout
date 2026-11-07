@@ -3274,6 +3274,12 @@ def _home_page():
                 if (l.get("first_seen") or "") > since and l.get("url") not in have:
                     have.add(l.get("url"))
                     new.append(l)
+        try:  # cables and other accessory-only ads stay on Shopping, not Home
+            from scrapers.enrich import is_accessory_only as _is_acc
+            from scrapers.home_new_filter import drop_accessories
+            new = drop_accessories(new, _is_acc, _cable_wanted, cfg.get("hide_accessories", True))
+        except Exception:
+            logging.exception("Home: accessory filter failed")
         new.sort(key=listed, reverse=True)
         new = collapse_reposts(new)
         try:
@@ -3336,7 +3342,10 @@ def _home_page():
     try:  # fresh, in-budget ads close to home, newest post first
         from scrapers import local_deals
         local_area = local_deals.area(cfg)
-        local = collapse_reposts([l for l in _finder_cards("local", local_deals.find, cfg) if local_deals.confirmed(l)])
+        from scrapers.enrich import is_accessory_only as _is_acc2
+        from scrapers.home_new_filter import drop_accessories as _drop_acc
+        local = collapse_reposts(_drop_acc([l for l in _finder_cards("local", local_deals.find, cfg) if local_deals.confirmed(l)],
+                                           _is_acc2, _cable_wanted, cfg.get("hide_accessories", True)))
         from scrapers.ship_tag import ship_status
         local = [dict(l, ship_status=ship_status(l.get("title"), l.get("description"), l.get("source_name"))) for l in local]
         if request.args.get("ships") == "1":  # applied after the cached list is built

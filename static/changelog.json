@@ -10,6 +10,7 @@
     "date": "2026-11-07",
     "title": "Hourly improvements",
     "items": [
+      "Patch cables, XLR cables and other small accessories no longer show up in Home's \"New since you last looked\" or the Local strip, unless a cable is on your Telex List. They're still on the Shopping page.",
       "On Home, \"New since you last looked\" now shows mics and preamps priced $300–$950 first within each day (newest first), since that's where most of your stars land. Other ads keep their usual order.",
       "Home has a new \"Preamps & consoles\" strip: up to 8 fresh preamp, interface, channel strip and console/mixer ads priced under their used value, best discount first. It stays hidden when nothing qualifies.",
       "The Saved page has a new \"Are your saved ads still a good price?\" panel: each star is re-checked against today's used value and labeled a bargain, fair, or overpriced (with a hint to drop the star). Nothing is removed for you.",
