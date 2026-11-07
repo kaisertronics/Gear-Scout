@@ -12,6 +12,19 @@
 
 <p class="muted"><a href="{{ url_for('wanted_page') }}">📣 Write a "wanted" ad</a> for a U87, Distressor or LA-2A (draft only).</p>
 
+{% if coach %}
+<section class="panel">
+  <h2>🤝 Seller countered: accept or push?</h2>
+  <p class="muted">Each counter-offer compared with today's used value. Advice only; nothing is sent.</p>
+  {% for c in coach %}
+  <div class="of-fu">
+    <div>{% if c.url %}<a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.title or c.url }}</a>{% else %}{{ c.title }}{% endif %} <span class="muted">&middot; asking ${{ '{:,.0f}'.format(c.asking) }}, you offered ${{ '{:,.0f}'.format(c.offered) }}</span></div>
+    <div>{{ c.advice }}</div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
 {% if followups %}
 <section class="panel">
   <h2>⏰ Time to follow up</h2>

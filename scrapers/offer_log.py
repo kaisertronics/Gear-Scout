@@ -111,6 +111,37 @@ def followups(items: Optional[list[dict]] = None, now: Optional[datetime] = None
     return sorted(out, key=lambda o: o["at"], reverse=True)
 
 
+def counter_coach(items: Optional[list[dict]] = None, value_fn=None, limit: int = 8) -> list[dict]:
+    """For each countered offer, says whether the seller's counter is still under today's
+    used value and how much room is left (advice only; nothing is sent). value_fn(title)
+    returns the used value or None; failures just skip the entry."""
+    items = load() if items is None else items
+    out = []
+    for o in sorted(items, key=lambda o: o.get("at", ""), reverse=True):
+        if o.get("reply") != "countered" or not o.get("counter") or o.get("followed_at"):
+            continue
+        try:
+            used = value_fn(o.get("title") or "") if value_fn else None
+            counter, offered = float(o["counter"]), float(o["offered"])
+        except Exception:
+            continue
+        if not used or used <= 0:
+            continue
+        room = used - counter
+        pct = round(room / used * 100)
+        mid = int(round((offered + counter) / 2 / 5.0)) * 5
+        if room >= 0.1 * used:
+            advice = f"Their ${counter:,.0f} is about {pct}% under the ~${used:,.0f} used value. A good price: accept it."
+        elif room > 0:
+            advice = (f"Their ${counter:,.0f} is only {pct}% under the ~${used:,.0f} used value. "
+                      f"Push once more, around ${mid:,}, then accept if they hold.")
+        else:
+            advice = (f"Their ${counter:,.0f} is at or above the ~${used:,.0f} used value. "
+                      f"Pass unless it is in great shape, or try ${mid:,}.")
+        out.append({**o, "used": used, "room": room, "advice": advice})
+    return out[:limit]
+
+
 def discount(o: dict) -> float:
     """Percent the offer was under the asking price."""
     return round((o["asking"] - o["offered"]) / o["asking"] * 100, 1)

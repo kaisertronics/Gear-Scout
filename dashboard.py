@@ -2657,8 +2657,14 @@ def _mics_render():
 def offers_page():
     """Offer log: what you offered, what sellers said, which discounts worked."""
     from scrapers import offer_log
+    coach = []
+    try:
+        from scrapers import market_value
+        coach = offer_log.counter_coach(value_fn=lambda t: market_value.value(t)[0])
+    except Exception:
+        app.logger.exception("counter-offer coach")
     return render_template("offers.html", s=offer_log.summary(), labels=offer_log.LABELS,
-                           followups=offer_log.followups())
+                           followups=offer_log.followups(), coach=coach)
 
 
 @app.route("/funding")
