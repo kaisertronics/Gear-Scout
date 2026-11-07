@@ -1088,8 +1088,240 @@ def _fr_match(title: Optional[str]) -> Optional[tuple[str, str]]:
     return None
 
 
+# --- Antelope, RME, Apogee, Dangerous Music, Black Lion, Rupert Neve --------
+# Same idea again: an Antelope Orion 32 and an Orion 32+ Gen 3, an RME UCX and
+# a UCX II, an Apogee Duet 1 and a Duet 3 sell for very different money, so
+# generations / variants always get their own key. Each reader below is a list
+# of (key, pattern, flags, words, style): the pattern finds the model (its
+# first group is an optional sub-model), the flags are the extras that are
+# read from the same stretch of the title ("hd", "synergy", "gen", ...).
+
+_IX_CUT = re.compile(r"\s(?:and|&|w/|with|bundle)\s|,|\s\+\s")
+_IX_FLAGS = {k: (re.compile(p), w) for k, (p, w) in {
+    "plus": (r"(?<=[a-z0-9])\+|\bplus\b", "Plus"),
+    "hd": (r"\bhd\b", "HD"),
+    "pro": (r"\bpro\b", "Pro"),
+    "basic": (r"\bbasic\b", "Basic"),
+    "synergy": (r"synergy", "Synergy Core"),
+    "mk2": (r"\bmk\s?(?:ii|2)\b|\bmark\s?(?:ii|2)\b", "MkII"),
+    "mk3": (r"\bmk\s?(?:iii|3)\b|\bmark\s?(?:iii|3)\b", "MkIII"),
+    "lt": (r"\blt\b", "LT"),
+    "xt": (r"\bxt\b", "XT"),
+    "xtc": (r"\bxtc\b", "XTC"),
+    "fs": (r"\bfs\b(?![\s-]?r\b)", "FS"),
+    "fsr": (r"\bfs[\s-]?r\b", "FS R"),
+    "se": (r"\bse\b", "SE"),
+    "black": (r"black\s?edition", "Black Edition"),
+    "quad": (r"\bquad\b", "Quad"),
+    "dual": (r"\bdual\b", "Dual"),
+    "digi": (r"ravenna|dante|avb|usb", ""),
+}.items()}
+_IX_CONN_WORDS = {"tb": "Thunderbolt", "usb": "USB", "fw": "FireWire"}
+
+
+def _ix_conn(seg: str) -> Optional[str]:
+    found = [c for c, p in (("tb", r"thunderbolt|\btb\b|\btb[234]\b"), ("usb", r"\busb"),
+                            ("fw", r"fire\s?wire|\bfw\b")) if re.search(p, seg)]
+    return found[0] if len(found) == 1 else None  # "USB/Thunderbolt" = can't tell
+
+
+def _ix_flags(seg: str, names: tuple) -> tuple[list, list]:
+    key, words = [], []
+    for n in names:
+        if n == "gen":
+            g = _fr_gen(seg)
+            if g:
+                key.append(f"gen{g}"), words.append(f"Gen {g}")
+        elif n == "rev":
+            m = re.search(r"\brev(?:ision|\.)?\s*([1-4])\b", seg)
+            if m:
+                key.append("rev" + m.group(1)), words.append(f"Rev {m.group(1)}")
+        elif n == "conn":
+            c = _ix_conn(seg)
+            if c:
+                key.append(c), words.append(_IX_CONN_WORDS[c])
+        elif n == "config":
+            m = re.search(r"\b(\d{1,2})\s?x\s?(\d{1,2})\b", seg)
+            if m:
+                key.append(f"{m.group(1)}x{m.group(2)}"), words.append(f"{m.group(1)}x{m.group(2)}")
+        else:
+            pat, label = _IX_FLAGS[n]
+            m = pat.search(seg)
+            if m:
+                key.append(m.group(0).lower() if n == "digi" else n)
+                words.append(m.group(0).upper() if n == "digi" else label)
+    return key, words
+
+
+def _ix_run(head: str, specs: tuple) -> Optional[tuple[str, str]]:
+    best = None
+    for spec in specs:
+        m = re.search(spec[1], head)
+        if m and (best is None or m.start() < best[1].start()):
+            best = (spec, m)
+    if not best:
+        return None
+    (fam, _, flags, label, style), m = best
+    sub = (m.group(1) or "") if m.re.groups else ""
+    sub = re.sub(r"[^a-z0-9]+", "-", sub.lower()).strip("-")
+    seg = head[m.start():]
+    cut = _IX_CUT.search(seg)
+    if cut:
+        seg = seg[:cut.start()]
+    fk, fw = _ix_flags(seg, flags)
+    model = "-".join(p for p in (fam, sub, *fk) if p)
+    sub_words = sub.upper() if style == "u" else sub.replace("-", " ").title()
+    words = " ".join(p for p in (label, sub_words, *fw) if p)
+    return {"shelford-5052": ("shelford-channel", "Shelford Channel")}.get(model, (model, words))
+
+
+_ANT = (
+    ("zen", r"\bzen(?:\W+(go|q|tour|studio|mini)\b)?", ("plus", "synergy", "conn"), "Zen", "t"),
+    ("orion", r"\borion(?:\W*(32|studio)\b)?", ("plus", "hd", "gen", "rev", "synergy", "conn"), "Orion", "t"),
+    ("discrete", r"\bdiscrete\W*(4|8)\b", ("pro", "basic", "synergy"), "Discrete", "t"),
+    ("goliath", r"\bgoliath\b", ("hd", "synergy"), "Goliath", "t"),
+    ("galaxy", r"\bgalaxy\W*(32|64)\b", ("synergy",), "Galaxy", "t"),
+    ("eclipse", r"\beclipse(?:\W*(384|29|2)\b)?", (), "Eclipse", "t"),
+    ("pure2", r"\bpure\W?2\b", (), "Pure 2", "t"),
+    ("trinity", r"\b(?:isochrone\W+)?trinity\b", (), "Isochrone Trinity", "t"),
+    ("10m", r"\b(?:isochrone\W+)?10m\b", (), "Isochrone 10M", "t"),
+    ("ocx", r"\b(?:isochrone\W+)?ocx\b", ("hd",), "Isochrone OCX", "t"),
+    ("isochrone", r"\bisochrone\b(?!\W+(?:trinity|10m|ocx))", (), "Isochrone", "t"),
+    ("amari", r"\bamari\b", (), "Amari", "t"),
+    ("edge", r"\bedge\b", ("quad", "dual"), "Edge", "t"),
+    ("satori", r"\bsatori\b", (), "Satori", "t"),
+    ("rubicon", r"\brubicon\b", (), "Rubicon", "t"),
+    ("verge", r"\bverge\b", (), "Verge", "t"),
+    ("manhattan", r"\bmanhattan\b", (), "Manhattan", "t"),
+    ("mp32", r"\bmp32\b", (), "MP32", "t"),
+    ("mp8", r"\bmp8\b", (), "MP8", "t"),
+)
+_RME = (
+    ("fireface-ufx3", r"\b(?:fire\s?face\W*)?ufx\W{0,2}(?:iii|3)\b", (), "Fireface UFX III", "t"),
+    ("fireface-ufxplus", r"\b(?:fire\s?face\W*)?ufx\s?(?:\+|plus)", (), "Fireface UFX+", "t"),
+    ("fireface-ufx2", r"\b(?:fire\s?face\W*)?ufx\W{0,2}(?:ii|2)\b", (), "Fireface UFX II", "t"),
+    ("fireface-ufx", r"\b(?:fire\s?face\W*)?ufx\b", (), "Fireface UFX", "t"),
+    ("fireface-ucx2", r"\b(?:fire\s?face\W*)?ucx\W{0,2}(?:ii|2)\b", (), "Fireface UCX II", "t"),
+    ("fireface-ucx", r"\b(?:fire\s?face\W*)?ucx\b", (), "Fireface UCX", "t"),
+    ("fireface-802", r"\b(?:fire\s?face\W*)?802\b", ("fs",), "Fireface 802", "t"),
+    ("fireface", r"\bfire\s?face\W*(400|800|uc)\b", (), "Fireface", "u"),
+    ("babyface", r"\bbaby\s?face\b", ("pro", "fs"), "Babyface", "t"),
+    ("digiface", r"\bdigiface\b", ("digi",), "Digiface", "t"),
+    ("madiface", r"\bmadiface(?:\W+(xt|pro|usb)\b)?", (), "MADIface", "u"),
+    ("madi-fx", r"\bmadi[\s-]?fx\b", (), "MADI-FX", "t"),
+    ("adi2-4", r"\badi[\s-]?2/4\b(?:\W+(pro)\b)?", ("se", "black"), "ADI-2/4", "u"),
+    ("adi2", r"\badi[\s-]?2\b(?:\W+(pro|dac|remote)\b)?", ("fsr", "fs", "se", "black"), "ADI-2", "u"),
+    ("adi-8-ds", r"\badi[\s-]?8\W*ds\b", ("mk3",), "ADI-8 DS", "t"),
+    ("octamic", r"\boctamic\b", ("xtc",), "Octamic", "t"),
+    ("quadmic", r"\bquadmic\b", ("mk2",), "Quadmic", "t"),
+    ("micstasy", r"\bmicstasy\b", (), "Micstasy", "t"),
+)
+_APOGEE = (
+    ("duet", r"\bduet\W*([123])\b", (), "Duet", "t"),
+    ("duet", r"\bduet\b", ("conn",), "Duet", "t"),
+    ("quartet", r"\bquartet\b", (), "Quartet", "t"),
+    ("one", r"\bapogee\W+one\b", (), "One", "t"),
+    ("symphony-io", r"\bsymphony\W*i\W?o\b", ("mk2", "config", "conn"), "Symphony I/O", "t"),
+    ("symphony-desktop", r"\bsymphony\W*desktop\b", (), "Symphony Desktop", "t"),
+    ("symphony-ecs", r"\bsymphony\W*ecs\b", (), "Symphony ECS", "t"),
+    ("ensemble", r"\bensemble\b", ("conn",), "Ensemble", "t"),
+    ("element", r"\belement\W*(24|46|88)\b", (), "Element", "t"),
+    ("rosetta", r"\brosetta(?:\W*(200|400|600|800|sx)\b)?", ("mk2", "conn"), "Rosetta", "u"),
+    ("big-ben", r"\bbig\s?ben\b", (), "Big Ben", "t"),
+    ("mini-me", r"\bmini[\s-]?me\b", (), "Mini-Me", "t"),
+    ("mini-dac", r"\bmini[\s-]?dac\b", (), "Mini-DAC", "t"),
+    ("groove", r"\bgroove\b", (), "Groove", "t"),
+    ("jam", r"\bjam\b", (), "Jam", "t"),
+    ("hypemic", r"\bhype\s?mic\b", (), "HypeMiC", "t"),
+    ("mic-plus", r"\bmic\s?plus\b", (), "MiC Plus", "t"),
+    ("ad-16x", r"\bad[\s-]?16x\b", (), "AD-16X", "t"),
+    ("da-16x", r"\bda[\s-]?16x\b", (), "DA-16X", "t"),
+)
+_DANGEROUS = (
+    ("2bus", r"(?<![\w])2[\s-]?bus\b", ("lt", "xt", "plus"), "2-Bus", "t"),
+    ("dbox", r"\bd[\s-]?box\b", ("plus",), "D-Box", "t"),
+    ("monitor", r"\bmonitor\W*(st\W?r|st|sr)\b", (), "Monitor", "u"),
+    ("convert", r"\bconvert\W*(ad|da)\b", ("plus",), "Convert", "u"),
+    ("compressor", r"\bcompressor\b", (), "Compressor", "t"),
+    ("liaison", r"\bliaison\b", (), "Liaison", "t"),
+    ("bax-eq", r"\bbax\b", (), "Bax EQ", "t"),
+)
+_BLACK_LION = (
+    ("revolution", r"\brevolution\b", ("config",), "Revolution", "t"),
+    ("auteur", r"\bauteur\b", ("mk2", "quad"), "Auteur", "t"),
+    ("bluey", r"\bbluey\b", ("mk2",), "Bluey", "t"),
+    ("seventeen", r"\bseventeen\b", ("mk2",), "Seventeen", "t"),
+    ("b173", r"\bb[\s-]?173\b", ("quad", "dual", "mk2"), "B173", "t"),
+    ("b12a", r"\bb[\s-]?12a\b", ("mk2",), "B12A", "t"),
+    ("sparrow", r"\bsparrow\b", (), "Sparrow", "t"),
+)
+_RUPERT = (
+    ("5059", r"\b5059\b", (), "5059 Satellite", "t"),
+    ("5060", r"\b5060\b", (), "5060", "t"),
+    ("542-tape", r"\b542\b", (), "542 Tape", "t"),
+    ("rmp-d8", r"\brmp[\s-]?d8\b", (), "RMP-D8", "t"),
+    ("orion", r"\borion\b", (), "Orion", "t"),
+    ("master-buss-transformer", r"\bmaster\s?buss\s?transformer\b", (), "Master Buss Transformer", "t"),
+    ("portico-ii", r"\bportico\W*(?:ii|2)\b(?:[^,/+]*?\b(master\s?buss|mic\s?pre|channel|compressor)\b)?",
+     (), "Portico II", "t"),
+    ("portico", r"(?:\bportico\W*(?:ii\W*)?)?\b(50(?:12|17|24|32|33|42|43|45|51|52|88)|5211)\b", (), "Portico", "t"),
+    ("shelford", r"\bshelford\b(?:[^,/+]*?\b(channel|5051|5052)\b)?", (), "Shelford", "t"),
+)
+# brand -> (key prefix, words prefix, specs, title gate, brands canonical_brand may say)
+_IX_BRANDS = {
+    "black-lion": ("black-lion", "Black Lion Audio", _BLACK_LION, re.compile(r"black\s?lion"), None),
+    "rme": ("rme", "RME", _RME, re.compile(
+        r"(?<![a-z0-9])rme(?![a-z0-9])|fire\s?face|baby\s?face|digiface|madiface|madi[\s-]?fx|\badi[\s-]?2\b|"
+        r"\badi[\s-]?8\W*ds|micstasy|octamic|quadmic"), ("rme", None)),
+    "apogee": ("apogee", "Apogee", _APOGEE, re.compile(r"apogee"), ("apogee",)),
+    "antelope": ("antelope", "Antelope Audio", _ANT, re.compile(r"antelope"), ("antelope",)),
+    "dangerous-music": ("dangerous-music", "Dangerous Music", _DANGEROUS, re.compile(r"dangerous"),
+                        ("dangerous", "dangerous-music")),
+    "rupert-neve": ("rupert-neve", "Rupert Neve Designs", _RUPERT, re.compile(
+        r"rupert\s+neve|\brnd\b|portico|shelford"), ("rupert-neve", "neve", None)),
+}
+_IX_MOD = re.compile(r"\bmod(?:s|ded|ified|ification|ifications)?\b")
+
+
+@functools.lru_cache(maxsize=20_000)
+def _ix_match(title: Optional[str]) -> Optional[tuple[str, str]]:
+    """(key, search words) for Antelope / RME / Apogee / Dangerous Music /
+    Black Lion Audio / Rupert Neve Designs gear, or None."""
+    low = (title or "").lower()
+    if not re.search(r"antelope|rme|apogee|dangerous|black\s?lion|rupert|rnd|portico|shelford|"
+                     r"fire\s?face|baby\s?face|digiface|madi|adi[\s-]?[28]|micstasy|octamic|quadmic", low):
+        return None
+    low = re.sub(r"\bfor(?= (?:sale|parts|repair|trade|windows|mac|pc|studio)\b)", "fr", low)
+    cut = re.search(r"\b(?:for|fits|compatible with|replacement)\b", low)
+    head = low[:cut.start()] if cut else low
+    if _FR_ACCESSORY.search(head) and not re.search(r"interface|\bw/|\bwith\b|\+|\(", head):
+        return None
+    hits = [(m.start(), b) for b, spec in _IX_BRANDS.items() if (m := spec[3].search(head))]
+    if not hits:
+        return None
+    brand = min(hits)[1]
+    if _IX_BRANDS["black-lion"][3].search(head) and _IX_MOD.search(head):
+        brand = "black-lion"
+    prefix, display, specs, _, allowed = _IX_BRANDS[brand]
+    if allowed is not None and canonical_brand(low) not in allowed:
+        return None
+    if brand == "black-lion" and _IX_MOD.search(head):
+        # A Black Lion-modded Apogee / RME / Antelope: the mod is what's sold.
+        rest = _IX_MOD.sub(" ", re.sub(r"black\s?lion(?:\s+audio)?", " ", head))
+        for b in ("apogee", "rme", "antelope"):
+            sub = _ix_run(rest, _IX_BRANDS[b][2])
+            if sub:
+                return f"black-lion:mod-{b}-{sub[0]}", f"Black Lion Audio Modded {_IX_BRANDS[b][1]} {sub[1]}"
+        other = canonical_brand(rest)
+        return f"black-lion:mod-{other}" if other else "black-lion:mod", "Black Lion Audio Modded"
+    found = _ix_run(head, specs)
+    if not found:
+        return None
+    return f"{prefix}:{found[0]}", f"{display} {found[1]}"
+
+
 def _iface_match(title: Optional[str]) -> Optional[tuple[str, str]]:
-    return _ua_match(title) or _fr_match(title)
+    return _ua_match(title) or _fr_match(title) or _ix_match(title)
 
 
 def _model_match(title: Optional[str]) -> Optional[tuple[str, str]]:

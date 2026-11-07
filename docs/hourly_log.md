@@ -88,3 +88,4 @@
 - Hourly: Nov 6 (1:28pm run, 9:28pm clock): no Tracebacks in either container; queue finished, only proposed item sends pushes so not taken. Page check: / 200 1.9s, /mics 200 1.6s. Nothing built, nothing deployed.
 - Hourly: Nov 6 (2:27pm): no Tracebacks; queue finished, nothing safe to build. Page check: / 200 2.3s, /mics 200 1.8s. Nothing built, nothing deployed.
 - Hourly: Nov 6 (3:29pm): no Tracebacks. Shipped build item 10: Focusrite Scarlett/Saffire/Clarett/RedNet used values (model_key, test_focusrite_values.py); marked item 9 done. Deployed via safe_deploy both (see git log). Page check below if failed.
+- Hourly: Nov 6 (evening): no Tracebacks. Shipped build item 11: Antelope/RME/Apogee/Dangerous/Black Lion/Neve used values (model_key, test_interface_values.py; a few old generic keys like rme:fireface802 are now rme:fireface-802). Page check before deploy: / 200 2.05s, /mics 200 0.54s. Deploy: see git log.
