@@ -10,7 +10,7 @@ from scrapers import freshness
 
 def main() -> None:
     urls = []
-    for path in ("/data/shown_home.txt", "/data/shown_local.txt"):
+    for path in ("/data/shown_home.txt",):  # Local's own file also lists ads it filters out
         try:
             urls += [u for u in open(path).read().split("\n") if u.startswith("http")]
         except OSError:
