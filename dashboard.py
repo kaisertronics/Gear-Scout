@@ -3487,7 +3487,16 @@ def _home_page():
         motivated = one_card_per_ad(motivated, shown_ads)
     except Exception:
         logging.exception("Home: one-card-per-ad failed")
-    ctx.update(new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
+    new_cables = []
+    try:  # at most 3 cable/connector cards in New; the rest fold into one "+N more" card
+        from scrapers.enrich import is_accessory_only as _is_acc3
+        from scrapers.wanted import is_cable_term as _is_cable_term
+        from scrapers.home_new_filter import cap_cables
+        new, new_cables = cap_cables(
+            new, lambda l: not l.get("mic") and (_cable_wanted(l) or (_is_acc3(l.get("title")) and _is_cable_term(l.get("title") or ""))))
+    except Exception:
+        logging.exception("Home: cable cap failed")
+    ctx.update(new_cables=new_cables, new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
                quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
                mods=mods, preamp_lane=preamp_lane, parts_radar=parts_radar, windows=windows)
     ctx = _fresh_lists(ctx)
