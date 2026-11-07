@@ -34,7 +34,8 @@ def candidates(cfg: dict, hours: int = WINDOW_HOURS) -> list[dict]:
         mic_focus._ensure(conn)
         done = {(u, p) for u, p in conn.execute("SELECT url, price FROM mic_alerted")}
     rows = [r for r in rows if (r["url"], str(r.get("price"))) not in done]
-    rows = mic_focus.still_showing(rows)
+    from scrapers import freshness
+    rows = freshness.keep(mic_focus.still_showing(rows), live_only=True)  # a cut on an older ad is still news
     if not rows:
         return []
     old_rows = [dict(r, price=r["previous_price"]) for r in rows]

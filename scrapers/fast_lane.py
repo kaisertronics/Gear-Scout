@@ -153,6 +153,8 @@ def tick(cfg: dict) -> dict:
             mic_focus._ensure(conn)
             done = {(u, p) for u, p in conn.execute("SELECT url, price FROM mic_alerted")}
         hits = [r for r in hits if (r["url"], str(r.get("price"))) not in done]
+        from scrapers import freshness
+        hits = freshness.keep(hits)
         sent = []
         for r in hits:
             m = r["mic"]

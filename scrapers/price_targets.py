@@ -175,7 +175,8 @@ def alert(cfg: dict) -> int:
     with _conn() as conn:
         conn.execute("CREATE TABLE IF NOT EXISTS target_alerted (url TEXT, price TEXT, at TEXT, PRIMARY KEY (url, price))")
         done = {(u, p) for u, p in conn.execute("SELECT url, price FROM target_alerted")}
-    rows = sorted((r for r in rows if (r["url"], r["price"]) not in done), key=lambda r: r["total"])[:10]
+    from scrapers import freshness
+    rows = freshness.keep(sorted((r for r in rows if (r["url"], r["price"]) not in done), key=lambda r: r["total"]))[:10]
     if not rows:
         return 0
     from scrapers.emailer import send_html_email

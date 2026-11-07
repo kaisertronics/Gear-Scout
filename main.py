@@ -343,7 +343,8 @@ def _run_scrape_cycle():
                               max_lookups=60, pause=0.2, cfg=cfg)
     except Exception:
         logger.exception("Market price lookup for new listings failed")
-    new_listings, no_comp_count = _wanted_only(new_listings, cfg), 0
+    from scrapers import freshness
+    new_listings, no_comp_count = freshness.keep(_wanted_only(new_listings, cfg)), 0  # new to us isn't new: old posts and relists stay out
 
     # Sites known to block automated access (shown as "check manually") and
     # eBay pausing for its daily limit are expected, not errors.

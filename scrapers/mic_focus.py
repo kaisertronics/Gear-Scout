@@ -609,18 +609,21 @@ def build(cfg: dict) -> dict:
 def daily_email(cfg: dict) -> bool:
     """8 AM: the best deals on Home (whole Telex List, then mics), no
     warning signs, best score first."""
+    from scrapers import freshness
     data = load()
     best = [dict(r, mic={"name": "Best deal", "pct": r["deal"]["pct"], "ref_kind": "used",
                          "delivered": r["deal"]["delivered"], "qty": 1})
-            for r in still_showing(data.get("deals") or []) if not r.get("warn")][:10]
-    mics = [r for r in still_showing(data.get("rows") or []) if r["mic"]["hit"] and not r.get("warn")]
+            for r in freshness.keep(still_showing(data.get("deals") or [])) if not r.get("warn")][:10]
+    mics = [r for r in freshness.keep(still_showing(data.get("rows") or [])) if r["mic"]["hit"] and not r.get("warn")]
     mics.sort(key=lambda r: -(r.get("score") or r["mic"].get("pct") or 0))
     try:
         first = reverb_first(cfg, {r["url"] for r in best + mics})
     except Exception:
         logger.exception("Reverb-first section failed")
         first = []
-    rows = best + mics[:15]
+    from scrapers import freshness
+    rows = freshness.keep(best + mics[:15])
+    first = freshness.keep(first)
     if first:  # fresh Reverb finds on your makers go on top, labeled on each card
         top = {r["url"] for r in first}
         rows = first + [r for r in rows if r["url"] not in top]
@@ -783,7 +786,8 @@ def alert(cfg: dict) -> int:
     data = build(cfg)
     hits = [r for r in data["rows"] if r["mic"]["hit"] and r["mic"].get("fresh", True)]
     if hits:
-        hits = still_showing(hits)
+        from scrapers import freshness
+        hits = freshness.keep(still_showing(hits))
     with _conn() as conn:
         _ensure(conn)
         done = {(u, p) for u, p in conn.execute("SELECT url, price FROM mic_alerted")}

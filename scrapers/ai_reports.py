@@ -80,6 +80,8 @@ def daily_briefing(cfg: dict) -> bool:
             "SELECT * FROM seen WHERE first_seen >= ? AND hidden = 0 AND duplicate = 0 AND COALESCE(sold, 0) = 0"
             " AND COALESCE(live_only, 0) = 0 AND price IS NOT NULL"
             " AND (country IS NULL OR country IN ('US', 'CA'))", (since,))]
+    from scrapers import freshness
+    rows = freshness.keep(rows)
     market, index, similar, t = load_market(), price_index(), similar_index(), taste()
     from scrapers import wanted
     ms = wanted.matchers(cfg)

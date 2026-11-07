@@ -118,6 +118,8 @@ def alert(cfg: dict) -> int:
             continue
         if any(_same(w, r.get("source_name"), r["seller"]) and r["first_seen"] > w["added"] for w in watched):
             hits.append(r)
+    from scrapers import freshness
+    hits = freshness.keep(hits)
     if not hits:
         return 0
     from scrapers.notify import push_enabled, send_push

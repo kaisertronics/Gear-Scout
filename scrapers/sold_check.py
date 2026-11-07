@@ -173,7 +173,8 @@ def check_url(url: str) -> Optional[bool]:
 
 LOCAL_FILE = "/data/shown_local.txt"  # Home's Local section: checked first, it only shows ads confirmed in the last day
 SHOWN_FILES = ("/data/shown_feed.txt", "/data/shown_mics.txt", "/data/shown_dashboard.txt", "/data/shown_steals.txt",
-               "/data/shown_telex.txt", "/data/shown_telex_groups.txt", LOCAL_FILE)
+               "/data/shown_telex.txt", "/data/shown_telex_groups.txt", LOCAL_FILE,
+               "/data/shown_home.txt")
 SHOWN_RECHECK_HOURS = 4
 
 
@@ -223,10 +224,12 @@ def _shown_first(limit: int, include_fb: bool) -> list[str]:
             feed = {r["url"] for r in data["rows"]}  # the Mics page stands in for the Feed
     except Exception:
         logger.debug("Mic Focus order skipped", exc_info=True)
-    try:
-        local = set(open(LOCAL_FILE).read().split("\n"))
-    except OSError:
-        local = set()
+    local = set()
+    for path in (LOCAL_FILE, "/data/shown_home.txt"):  # Local, then everything on Home: checked first
+        try:
+            local |= set(open(path).read().split("\n"))
+        except OSError:
+            pass
     return [u for u, _ in sorted(set(due), key=lambda r: (r[0] not in local, r[0] not in top, r[0] not in feed, r[1],
                                                            order.get(r[0], 0)))][:limit]
 

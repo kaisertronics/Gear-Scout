@@ -76,7 +76,8 @@ def alert(cfg: dict) -> int:
     with _conn() as conn:
         conn.execute("CREATE TABLE IF NOT EXISTS shoplist_alerted (url TEXT PRIMARY KEY, at TEXT)")
         done = {u for (u,) in conn.execute("SELECT url FROM shoplist_alerted")}
-    rows = sorted((r for r in rows if r["url"] not in done), key=lambda r: r["unit_total"])[:10]
+    from scrapers import freshness
+    rows = freshness.keep(sorted((r for r in rows if r["url"] not in done), key=lambda r: r["unit_total"]))[:10]
     if not rows:
         return 0
     from scrapers.notify import push_enabled, send_push

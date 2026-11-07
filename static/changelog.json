@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-11-07",
+    "title": "No more stale listings",
+    "items": [
+      "Every page, email and phone alert now uses one freshness rule: ads posted more than 3 days ago (Facebook, Craigslist and other local sites) or 7 days ago (eBay, Reverb, shops) are left out, with 4 extra days for things on your Telex List. A relisted old ad counts as old, and anything not seen for sale in the last day drops out. Before this, most of Home and Deals were ads posted weeks or months ago that Gear Scout had only just found.",
+      "Price-cut alerts still include older ads (a cut is news), and auctions follow their end time."
+    ]
+  },
+  {
+    "date": "2026-11-07",
     "title": "Price-cut alerts show the amount",
     "items": [
       "Phone and email alerts for price cuts now say how much the price fell, like \"down $150 (12%)\", the same way the card tag does."

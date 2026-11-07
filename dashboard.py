@@ -1607,6 +1607,8 @@ def deals():
         (lambda a: a > FRESH_DAYS if k == "old" else (k == "all" or a <= float(k)))(l.get("age_days") or 0)))
         for k, _ in DEAL_AGES}
     _verify_top_listings()
+    kept = _fresh_lists({"trusted": trusted, "rough": rough})
+    trusted, rough = kept["trusted"], kept["rough"]
     return render_template("deals.html", trusted=trusted, rough=rough, age=age, sort=sort, ages=DEAL_AGES,
                            price=price, prices=DEAL_PRICES, counts=counts, rebuilding=_deals_state["running"])
 
@@ -1637,6 +1639,8 @@ def steals():
     fresh = sorted((l for l in data["trusted"] if age(l) <= FRESH_DAYS), key=_fresh_order)
     old = sorted((l for l in data["trusted"] if age(l) > FRESH_DAYS), key=lambda l: -l["comp"]["pct"])
     rough = sorted(data["rough"], key=age)
+    kept = _fresh_lists({"fresh": fresh, "old": old, "rough": rough})
+    fresh, old, rough = kept["fresh"], kept["old"], kept["rough"]
     return render_template("steals.html", trusted=fresh, old=old, rough=rough,
                            min_pct=min_pct, levels=STEAL_LEVELS)
 
@@ -2646,7 +2650,7 @@ def _mics_render():
     except Exception:
         app.logger.exception("hold-value panel")
         ctx["hold_models"] = None
-    return render_template("mics.html", **ctx)
+    return render_template("mics.html", **_fresh_lists(ctx))
 
 
 @app.route("/offers")
@@ -3160,6 +3164,7 @@ def _finder_cards(name: str, fn, cfg, ttl: float = 300) -> list:
 # Mac, and a rebuild during the warm-up can stall them later on too. So they never wait
 # long: they show the last saved copy until a fresh render is ready.
 PAGE_SNAPSHOT_WINDOW = 900  # seconds after a start; a warm-up that fails can't leave it stuck
+PAGE_SAVED_MAX_AGE = 20 * 60  # a saved copy older than this isn't shown
 PAGE_WAIT = 2.0             # seconds to wait for a fresh render before showing the saved copy
 _started_at = time.time()
 _page_warm = {"home": threading.Event(), "mics": threading.Event()}
@@ -3188,9 +3193,12 @@ def _page_saved(name: str) -> Optional[str]:
     """The saved page with a note on top, or None if there isn't one."""
     try:
         html = _page_file(name).read_text()
-        saved = datetime.fromtimestamp(_page_file(name).stat().st_mtime, timezone.utc).isoformat()
+        mtime = _page_file(name).stat().st_mtime
+        saved = datetime.fromtimestamp(mtime, timezone.utc).isoformat()
     except OSError:
         return None
+    if time.time() - mtime > PAGE_SAVED_MAX_AGE:
+        return None  # too old: ads on it may have sold or gone stale since, so wait for a fresh page
     note = f'<p class="muted">Showing this page from {_ago(saved)} while it updates. Reload in a minute for the latest.</p>\n'
     return html.replace('<section class="panel"', note + '<section class="panel"', 1)
 
@@ -3224,6 +3232,49 @@ def _page_fast(name: str, render) -> str:
 
 
 HOT_MIN_PRICE = 100  # Home's Smokin' hot deals
+
+
+def _fresh_lists(ctx: dict) -> dict:
+    """Every list of ads in a page's context, minus ads that fail the shared freshness
+    rule (scrapers/freshness.py): old, relisted, sold or not seen live in 24 hours.
+    Lists of groups (an outboard target's rows) are filtered inside."""
+    from scrapers import freshness
+    urls = []
+    for v in ctx.values():
+        if isinstance(v, list):
+            for x in v:
+                if isinstance(x, dict):
+                    if x.get("url") and x.get("title"):
+                        urls.append(x["url"])
+                    for y in x.get("rows") or [] if isinstance(x.get("rows"), list) else []:
+                        if isinstance(y, dict) and y.get("url"):
+                            urls.append(y["url"])
+        elif isinstance(v, dict):
+            for vv in v.values():
+                if isinstance(vv, list):
+                    urls += [y.get("url") for y in vv if isinstance(y, dict) and y.get("url") and y.get("title")]
+    try:
+        bad = freshness.stale_urls(urls)
+    except Exception:
+        logging.exception("Freshness filter failed")
+        return ctx
+    if not bad:
+        return ctx
+    out = dict(ctx)
+    for k, v in ctx.items():
+        if isinstance(v, list):
+            nv = []
+            for x in v:
+                if isinstance(x, dict) and x.get("url") in bad and x.get("title"):
+                    continue
+                if isinstance(x, dict) and isinstance(x.get("rows"), list):
+                    x = dict(x, rows=[y for y in x["rows"] if not (isinstance(y, dict) and y.get("url") in bad)])
+                nv.append(x)
+            out[k] = nv
+        elif isinstance(v, dict) and any(isinstance(vv, list) for vv in v.values()):
+            out[k] = {kk: ([y for y in vv if not (isinstance(y, dict) and y.get("url") in bad and y.get("title"))]
+                           if isinstance(vv, list) else vv) for kk, vv in v.items()}
+    return out
 
 
 def _home_page():
@@ -3416,6 +3467,13 @@ def _home_page():
     ctx.update(new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
                quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
                mods=mods, preamp_lane=preamp_lane, reverb_ladder=reverb_ladder, parts_radar=parts_radar, windows=windows)
+    ctx = _fresh_lists(ctx)
+    try:  # what Home shows gets its sold check first (scrapers/sold_check.SHOWN_FILES)
+        shown = [x["url"] for v in ctx.values() if isinstance(v, list) for x in v
+                 if isinstance(x, dict) and x.get("url") and x.get("title")]
+        Path("/data/shown_home.txt").write_text("\n".join(dict.fromkeys(shown)))
+    except OSError:
+        pass
     return render_template("home.html", **ctx)
 
 

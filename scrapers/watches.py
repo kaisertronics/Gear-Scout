@@ -166,6 +166,8 @@ def notify_watch_hits(cfg: dict, new_by_watch: dict[str, list[dict]]):
     ncfg = cfg.get("notifications") or {}
 
     if push_enabled(cfg):
+        from scrapers import freshness
+        new_by_watch = {q: h for q, h in ((q, freshness.keep(h)) for q, h in new_by_watch.items()) if h}
         for q, hits in new_by_watch.items():
             lines = [f"{h['title'][:80]} — {h['price'] or 'no price'}" + (" (needs repair)" if h["needs_repair"] else "")
                      for h in hits[:6]]

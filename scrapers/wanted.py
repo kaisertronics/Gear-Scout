@@ -303,7 +303,8 @@ def alert_new(cfg: dict) -> int:
     with _conn() as conn:
         _ensure_fast(conn)
         pushed = {u for (u,) in conn.execute("SELECT url FROM wanted_fast")}  # the fast lane already pushed these
-    hits = hits_in(cfg, [r for r in rows if r["url"] not in pushed])
+    from scrapers import freshness
+    hits = hits_in(cfg, freshness.keep([r for r in rows if r["url"] not in pushed]))
     sent = 0
     if hits and push_enabled(cfg):
         if len(hits) <= ALERT_MAX_SINGLE:
