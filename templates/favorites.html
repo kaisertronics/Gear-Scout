@@ -19,6 +19,15 @@
   </section>
   {% endif %}
 
+  {% if wishlist_drift %}
+  <section class="panel">
+    <h2>Are your saved ads still a good price?</h2>
+    {% for d in wishlist_drift %}
+      <p class="muted"><a href="{{ d.url }}" target="_blank" rel="noopener">{{ d.title[:70] }}</a>{% if d.price %} — {{ d.price }}{% endif %} · similar ones usually go for about ${{ d.used }} used · {{ d.label }}{% if d.drop %} — consider dropping this star{% endif %}</p>
+    {% endfor %}
+  </section>
+  {% endif %}
+
   {% if star_offers %}
   <section class="panel">
     {% for o in star_offers %}

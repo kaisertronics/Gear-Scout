@@ -4036,9 +4036,16 @@ def favorites():
     except Exception:
         app.logger.exception("saved changes")
         saved_changes = []
+    try:
+        from scrapers import wishlist_drift as _WD
+        wishlist_drift = _WD.drift(listings)
+    except Exception:
+        app.logger.exception("wishlist drift")
+        wishlist_drift = []
     return render_template(
         "favorites.html",
         saved_changes=saved_changes,
+        wishlist_drift=wishlist_drift,
         star_offers=star_offers,
         deals=_deals_from(grouped_listings),
         grouped_listings=grouped_listings,

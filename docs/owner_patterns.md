@@ -1,6 +1,14 @@
 # Owner Behavior Patterns
 
-Updated: November 7, 2026 (block pass; counts from the live database)
+Updated: November 7, 2026 (live analysis)
+
+## 2026-11-07
+
+- Nov 7: 44 starred vs 1,171 hidden out of 88,025 ads: a 27:1 discard-to-star ratio, with hidden entries growing faster than starred as the database ages.
+- Nov 7: Reverb — All Used sources 32% of stars (14), eBay — Pro Audio 11% (5), Facebook regional 23%, and Craigslist regional 20%, confirming platform rank: Reverb > eBay > local.
+- Nov 7: Starred prices cluster at $1,424 average with half falling in $500–$1,000 range (16 of 44) and 9 over $2,000, while hidden ads are disproportionately sub-$500 consumer gear.
+- Nov 7: Stars are held a long time (median star age 57 days): they work as a wishlist, not instant buys, so the "starred ad changed" tools matter more than speed alone. (The 1,013 confirmed_sales rows are market sale prices, not the owner's purchases.)
+- Nov 7: Microphone alerts fired 1,064 times, price-drop alerts 110 times, and steal alerts 66 times; 23,373 unique models tracked and 2,229 hidden seller patterns stored, indicating dense market surveillance and aggressive duplicate/brand filtering.
 
 - Nov 7: 44 starred vs 1,166 hidden out of ~87K stored ads: the owner dismisses about 27 ads for every one starred.
 - Nov 7: Reverb is the biggest single source of stars (~32%), then eBay; hidden ads skew to eBay general results and Facebook posts.
