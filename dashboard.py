@@ -3332,6 +3332,10 @@ def _home_page():
         from scrapers import local_deals
         local_area = local_deals.area(cfg)
         local = collapse_reposts([l for l in _finder_cards("local", local_deals.find, cfg) if local_deals.confirmed(l)])
+        from scrapers.ship_tag import ship_status
+        local = [dict(l, ship_status=ship_status(l.get("title"), l.get("description"), l.get("source_name"))) for l in local]
+        if request.args.get("ships") == "1":  # applied after the cached list is built
+            local = [l for l in local if l["ship_status"] == "ships"]
     except Exception:
         logging.exception("Home: local section failed")
     lots = []
@@ -3512,6 +3516,8 @@ def mics_settings():
 def feed():
     from scrapers import wanted
     cfg = load_config_raw()
+    if set(request.args) == {"ships"}:
+        return _home_page()  # Home with the Local section's Ships-only filter (not saved as the snapshot)
     if not request.args:
         if (cfg.get("mic_focus") or {}).get("enabled"):
             return mics_page()  # Mic Focus: the mics are the front page (the inbox is at /?inbox=1)
