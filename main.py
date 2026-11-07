@@ -598,7 +598,7 @@ def run_watch_cycle():
             star_nudge.alert(cfg)
         except Exception:
             logger.exception("Starred-ad nudge failed")
-        # Starred vintage ads: read the serial plate off the photo (free Gemini, max 10/hour, cached).
+        # Starred vintage ads: read the serial plate off the photo (free Gemini, max 3/hour, cached).
         try:
             from scrapers import serial_plate
             serial_plate.run(cfg)

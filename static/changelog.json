@@ -4,7 +4,8 @@
     "title": "Code review (Nov 7)",
     "items": [
       "Home's \"Reverb ads that have sat a while\" list was being emptied by the new freshness rule (those ads are 30+ days old on purpose). It now only needs the ad to still be for sale, and those ads get their still-for-sale check first, so the list fills in as they are confirmed.",
-      "The 8 AM email's \"Reverb price cut\" entries now keep cuts on older ads, as the price-drop alerts do."
+      "The 8 AM email's \"Reverb price cut\" entries now keep cuts on older ads, as the price-drop alerts do.",
+      "The Overseas page no longer goes blank when eBay UK/Germany doesn't answer for a few hours; it keeps the last bargains it found."
     ]
   },
   {

@@ -180,7 +180,7 @@ def run_once(cfg: dict, force: bool = False) -> int:
     except Exception:
         model_key = None
     terms = search_terms(favorite_listings(limit=300))
-    results, calls = {}, 0
+    results, calls, answered = {}, 0, 0
     for term in terms:
         for site in SITES:
             if site.get("how") != "api" or not site.get("marketplace_id"):
@@ -193,10 +193,11 @@ def run_once(cfg: dict, force: bool = False) -> int:
             except Exception as ex:
                 logger.warning("Overseas search skipped (%s): %s", site["name"], str(ex)[:120])
                 continue
+            answered += 1
             for it in items:
                 r = evaluate(it, site, term, market_value.value, model_key)
                 if r and (r["url"] not in results or r["landed_usd"] < results[r["url"]]["landed_usd"]):
                     results[r["url"]] = r
-    if calls:
+    if answered:  # if eBay never answered, keep the last saved bargains instead of wiping them
         _save(list(results.values()))
-    return len(results) if calls else -1
+    return len(results) if answered else -1
