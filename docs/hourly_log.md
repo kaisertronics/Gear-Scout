@@ -102,3 +102,4 @@
 - Hourly: Nov 7 (11:30am): no Tracebacks. Shipped build item 23: Home New list shows $300-$950 mics and preamps first within each day (scrapers/sweet_spot.py, test_sweet_spot.py). Deployed dashboard.
 - Hourly: Nov 7 (12:30pm): built nothing. Accuracy check ~82% (33/40); worst: a WordPress hosting ad from the wanted-ad sniper on Home. New items: 25 Non-gear guard on the wanted-ad sniper, 26 Cables stay out of Home New.
 - Hourly: Nov 7 (6:01AM) runner note: the block run (exit 0) left no log line; 1 commit(s); runner deployed both.
+- Hourly: Nov 7 (3pm): no Tracebacks. Shipped build item 26: cables and small accessories stay out of Home New and Local unless a cable is on the Telex List (scrapers/home_new_filter.py, test_home_new_cables.py); marked item 25 done. Pages: / 200 0.02s, /mics 200 0.01s, /login 200. Deployed dashboard.
