@@ -68,7 +68,7 @@ def _read() -> dict:
         d = json.loads(open(CALLS_FILE).read())
     except (OSError, ValueError):
         return {}
-    return d if d.get("day") == _today() else {}
+    return d if d.get("day") == _today() and d.get("pacific") else {}
 
 
 def allowed(module: str) -> bool:
@@ -111,8 +111,8 @@ def _add(group: str, name: str) -> None:
                 d = json.loads(f.read() or "{}")
             except ValueError:
                 d = {}
-            if d.get("day") != _today():
-                d = {"day": _today()}
+            if d.get("day") != _today() or not d.get("pacific"):  # files from before Pacific days start over
+                d = {"day": _today(), "pacific": True}
             d.setdefault(group, {})
             d[group][name] = d[group].get(name, 0) + 1
             f.seek(0)

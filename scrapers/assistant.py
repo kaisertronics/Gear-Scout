@@ -87,14 +87,21 @@ def _generate(key: str, prompt: str, json_mode: bool = False, images: Optional[l
         gemini_pause.count(asked_by)
         try:
             r = requests.post(f"{API}/{model}:generateContent", headers=_headers(key), json=body, timeout=60)
-        except requests.RequestException:
+        except requests.RequestException as e:
+            logger.warning("Gemini %s failed (no answer): %s", model.rsplit("/", 1)[-1], type(e).__name__)
             _busy[model] = time.time() + 600
             continue
         if r.status_code not in (404, 429, 500, 502, 503, 504):
             if r.ok:
                 gemini_pause.count_model(model)
             break
-        logger.info("Gemini %s busy (%s), trying another model", model, r.status_code)
+        detail = r.text
+        try:
+            detail = (r.json().get("error") or {}).get("message") or detail
+        except ValueError:
+            pass
+        logger.warning("Gemini %s failed (%s): %s", model.rsplit("/", 1)[-1], r.status_code,
+                       " ".join(str(detail).split())[:240])
         # Free limits differ by model, so a 429 on one doesn't mean the rest are out.
         _busy[model] = time.time() + (3600 if r.status_code == 429 else 600)
         limited = limited or r.status_code == 429
@@ -108,6 +115,7 @@ def _generate(key: str, prompt: str, json_mode: bool = False, images: Optional[l
     if r.status_code in (400, 401, 403) and "API key" in r.text:
         raise PermissionError("Google rejected the Gemini API key — check it in Settings → AI.")
     if not r.ok:
+        logger.warning("Gemini %s failed (%s): %s", model.rsplit("/", 1)[-1], r.status_code, " ".join(r.text.split())[:240])
         raise RuntimeError(f"Gemini answered with an error ({r.status_code}) — try again in a minute.")
     parts = (((r.json().get("candidates") or [{}])[0].get("content") or {}).get("parts") or [])
     return "".join(p.get("text", "") for p in parts).strip()
