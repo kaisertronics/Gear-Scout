@@ -96,6 +96,17 @@ def scrape_rss(source: dict, keywords: list[str]) -> ScrapeResult:
                 duration_seconds=time.time() - start,
             )
 
+    head = content[:4000].decode("utf-8", "ignore").lower()
+    if "<title>just a moment" in head or "cf-chl" in head or "challenge-platform" in head:
+        # A bot check, not a feed. Gear Scout doesn't get past these; report it as
+        # blocked (like Perfect Circuit) so it doesn't read as a broken source.
+        return ScrapeResult(
+            source_name=name, source_url=page_url, success=False, blocked=True,
+            error="Site served a Cloudflare bot-check page instead of the feed.",
+            fix_hint=f"{name} now asks visitors to pass a bot check, which Gear Scout doesn't get around. "
+                     "Turn the source off in Settings, or check it by hand.",
+            duration_seconds=time.time() - start,
+        )
     feed = feedparser.parse(content)
     if feed.bozo and not feed.entries:
         return ScrapeResult(
