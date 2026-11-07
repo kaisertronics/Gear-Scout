@@ -36,6 +36,26 @@
   </section>
   {% endif %}
 
+  {% if grouped_listings %}
+  <section class="panel">
+    <h2>Compare <span class="muted">— tick 2 to 4 stars</span></h2>
+    <form method="get" action="/compare" id="cmp-form">
+      <input type="hidden" name="ids" id="cmp-ids">
+      {% for source_name, items in grouped_listings %}{% for l in items %}
+        <label style="display:block;padding:6px 0"><input type="checkbox" class="cmp-box" value="{{ l.global_id }}"> {{ l.title[:60] }}{% if l.price %} <span class="muted">— {{ l.price }}</span>{% endif %}</label>
+      {% endfor %}{% endfor %}
+      <button type="submit" class="btn" id="cmp-go" disabled>Compare</button>
+    </form>
+    <script>
+    (function(){var f=document.getElementById('cmp-form'),b=document.getElementById('cmp-go');
+    function s(){var c=[].slice.call(f.querySelectorAll('.cmp-box')),k=c.filter(function(x){return x.checked});
+    c.forEach(function(x){x.disabled=!x.checked&&k.length>=4});b.disabled=k.length<2;
+    document.getElementById('cmp-ids').value=k.map(function(x){return x.value}).join(',')}
+    f.addEventListener('change',s);s()})();
+    </script>
+  </section>
+  {% endif %}
+
   {% include "_distance_filter.html" %}
 
   {% for source_name, items in grouped_listings %}

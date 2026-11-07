@@ -4162,6 +4162,62 @@ def favorites():
     )
 
 
+def _compare_rows(ids: list) -> list:
+    """Saved data only: one dict per ticked starred ad (up to 4) with price,
+    used value, per-channel price, seller tag, ship status and age."""
+    from scrapers import market_value as _mv
+    from scrapers.enrich import parse_price
+    from scrapers.ship_tag import ship_status
+    by_id = {l.get("global_id"): l for l in favorite_listings(limit=300)}
+    rows = []
+    for gid in ids:
+        l = by_id.get(gid)
+        if not l:
+            continue
+        price = l.get("price")
+        try:
+            price = parse_price(price) if isinstance(price, str) else (float(price) if price else None)
+        except (TypeError, ValueError):
+            price = None
+        used = None
+        try:
+            used = _mv.value(l.get("title"), l.get("description"))[0]
+        except Exception:
+            app.logger.exception("compare used value")
+        age = _age_days(l)
+        ship = ship_status(l.get("title"), l.get("description"), l.get("source_name"))
+        rows.append({
+            "listing": l, "title": l.get("title") or "", "url": l.get("url"),
+            "price": price or None, "used": used,
+            "pct": round((1 - price / used) * 100) if price and used else None,
+            "per_channel": _per_channel(l),
+            "source": _source_tag_filter(l.get("source_name"))[0],
+            "seller": l.get("seller") or "",
+            "ship": {"ships": "Ships", "pickup": "Pickup only"}.get(ship, "Not stated"),
+            "age": (("today" if age < 1 else f"{int(age)} days") if age is not None else "unknown"),
+        })
+    return rows
+
+
+def _best_buy_line(rows: list) -> str:
+    rated = [r for r in rows if r["pct"] is not None]
+    if len(rated) < 2:
+        return "Not enough used-value data to name a best buy yet — compare price and age yourself."
+    best = max(rated, key=lambda r: r["pct"])
+    name = best["title"][:60]
+    if best["pct"] >= 0:
+        return f"Best buy: {name} at ${best['price']:,.0f}, about {best['pct']}% under its used value of ${best['used']:,.0f}."
+    return f"Nothing here is under used value. Closest: {name} at ${best['price']:,.0f} ({-best['pct']}% over ${best['used']:,.0f})."
+
+
+@app.route("/compare")
+def compare():
+    raw = [x.strip() for x in (request.args.get("ids") or "").split(",") if x.strip()]
+    ids = list(dict.fromkeys(raw))[:4]
+    rows = _compare_rows(ids) if ids else []
+    return render_template("compare.html", rows=rows, best_line=_best_buy_line(rows) if rows else "")
+
+
 @app.route("/listing/favorite", methods=["POST"])
 def listing_favorite():
     global_id = request.form.get("global_id", "")

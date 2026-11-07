@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Gear Scout — Compare{% endblock %}
+{% block content %}
+  <section class="panel">
+    <h2>Compare your stars</h2>
+    {% if not rows %}
+      <p class="muted">Pick 2 to 4 starred ads on the <a href="/favorites">Favorites page</a> and tap Compare.</p>
+    {% else %}
+      <p><strong>{{ best_line }}</strong></p>
+      <div style="overflow-x:auto">
+      <table style="border-collapse:collapse;width:100%;min-width:{{ 110 + rows|length * 150 }}px">
+        <tr><th></th>{% for r in rows %}<th style="text-align:left;padding:6px;vertical-align:top"><a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title[:70] }}</a></th>{% endfor %}</tr>
+        <tr><td class="muted" style="padding:6px">Price</td>{% for r in rows %}<td style="padding:6px">{% if r.price %}${{ '{:,.0f}'.format(r.price) }}{% else %}?{% endif %}</td>{% endfor %}</tr>
+        <tr><td class="muted" style="padding:6px">Used value</td>{% for r in rows %}<td style="padding:6px">{% if r.used %}${{ '{:,.0f}'.format(r.used) }}{% if r.pct is not none %} <span class="muted">({{ r.pct }}% {{ 'under' if r.pct >= 0 else 'over' }})</span>{% endif %}{% else %}not enough data{% endif %}</td>{% endfor %}</tr>
+        {% if rows|selectattr('per_channel')|list %}
+        <tr><td class="muted" style="padding:6px">Per channel</td>{% for r in rows %}<td style="padding:6px">{{ r.per_channel.text if r.per_channel else '—' }}</td>{% endfor %}</tr>
+        {% endif %}
+        <tr><td class="muted" style="padding:6px">Seller</td>{% for r in rows %}<td style="padding:6px">{{ r.source }}{% if r.seller %} · {{ r.seller }}{% endif %}</td>{% endfor %}</tr>
+        <tr><td class="muted" style="padding:6px">Shipping</td>{% for r in rows %}<td style="padding:6px">{{ r.ship }}</td>{% endfor %}</tr>
+        <tr><td class="muted" style="padding:6px">Posted</td>{% for r in rows %}<td style="padding:6px">{{ r.age }}</td>{% endfor %}</tr>
+      </table>
+      </div>
+      <p class="muted">Used value is a rough guide from similar ads. Nothing is sent or saved from this page.</p>
+    {% endif %}
+  </section>
+{% endblock %}

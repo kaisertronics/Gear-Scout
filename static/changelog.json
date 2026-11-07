@@ -27,6 +27,7 @@
     "date": "2026-11-07",
     "title": "Hourly improvements",
     "items": [
+      "New Compare page: on Favorites, tick 2 to 4 starred ads and tap Compare to see them side by side (price, used value, per-channel price, seller, shipping, how old) with a plain \"Best buy\" line. It only reads saved data and sends nothing.",
       "Store-style \"brand new\" ads (like shop listings of sE Electronics mics) no longer fill Home's New list or the Local strip, unless they're 25% or more under used value. Private sellers' \"new in box\" ads and \"like new\" used gear still show.",
       "On Home, the same ad no longer shows up several times (for example one dealer listing the same preamp on eBay, Reverb and their own shop, or an ad in both New and Clone makers). You get one card, tagged with how many times it was listed.",
       "Patch cables, XLR cables and other small accessories no longer show up in Home's \"New since you last looked\" or the Local strip, unless a cable is on your Telex List. They're still on the Shopping page.",
