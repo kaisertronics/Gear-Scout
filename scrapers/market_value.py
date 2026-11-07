@@ -215,6 +215,26 @@ def _overall(k, v, n):
     return (v if n >= MIN_N else None), n
 
 
+THIN_COMPS = 4   # fewer comparable asking ads than this, with no sold price, = a rough value
+
+
+def support_for_key(k: Optional[str]) -> dict:
+    """{'n': asking ads behind the value, 'sold_n': confirmed sold prices,
+    'thin': True when the value rests on few ads and no sold price}.
+    thin is False when the model isn't in the index at all (n == 0): that
+    means the value came from somewhere else, not from a few comps."""
+    if not k:
+        return {"n": 0, "sold_n": 0, "thin": False}
+    n = index().get(k, (None, 0))[1]
+    sn = (_cache.get("sold") or {}).get(k, (None, 0))[1]
+    return {"n": n, "sold_n": sn, "thin": 0 < n < THIN_COMPS and sn < 1}
+
+
+def value_support(title: str) -> dict:
+    """support_for_key for the model named in a listing title."""
+    return support_for_key(_key(title or ""))
+
+
 def basis(title: str) -> str:
     k = _key(title or "")
     sn = (_cache.get("sold") or {}).get(k, (None, 0))[1] if k else 0
@@ -229,7 +249,8 @@ def judge(title: str, unit: float, desc: Optional[str] = None) -> dict:
         return {"used": None, "n": n, "pct": None, "kind": "no_value", "basis": ""}
     pct = round((1 - unit / used) * 100)
     kind = "too_good" if pct > TOO_GOOD_PCT else ("deal" if pct >= DEAL_PCT else None)
-    return {"used": used, "n": n, "pct": pct, "kind": kind, "basis": basis(title), "tier": _tier(title, desc)}
+    return {"used": used, "n": n, "pct": pct, "kind": kind, "basis": basis(title), "tier": _tier(title, desc),
+            "thin": value_support(title)["thin"]}
 
 
 def landing_deals(cfg: dict) -> list[dict]:

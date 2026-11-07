@@ -1036,6 +1036,21 @@ def _rare_find(l):
     return rare_finds.rare_find(l.get("title"), l.get("brand")) if hasattr(l, "get") else None
 
 
+def _thin_value(l) -> bool:
+    """True when a card's "Used market" value rests on only a few asking ads
+    and no sold price (market_value.value_support) — a rough value."""
+    try:
+        if not hasattr(l, "get") or (l.get("comp") or {}).get("label") != "Used market":
+            return False
+        from scrapers import market_value
+        return bool(market_value.value_support(l.get("title"))["thin"])
+    except Exception:
+        return False
+
+
+app.add_template_filter(_thin_value, "thin_value")
+
+
 @app.template_filter("fair_range")
 def _fair_range(l):
     """('$X–$Y', comps) fair-price range for a listing's model, or None (see market_value.fair_range)."""
@@ -3071,7 +3086,7 @@ def _mics_ctx() -> dict:
         l["comp"] = {"pct": d["pct"], "ref": f"${d['used']:,}", "est": False,
                      "label": "Sold" if "sales" in (d.get("basis") or "") else "Used market"}
     deals_warn = [l for l in deals if l.get("warn")]
-    deals = [l for l in deals if not l.get("warn")]
+    deals = [l for l in deals if not l.get("warn") and not _thin_value(l)]  # rough values stay out of Best deals
     since = _visit_marker()
     new = []
     if since:
@@ -3227,7 +3242,7 @@ def _home_page():
     for l in collapse_reposts(sorted(ctx["deals"] + ctx["hits"], key=lambda l: -(l.get("score") or 0))):
         if l.get("url") not in seen_urls:
             seen_urls.add(l.get("url"))
-            if (parse_price(l.get("price")) or HOT_MIN_PRICE) >= HOT_MIN_PRICE:
+            if (parse_price(l.get("price")) or HOT_MIN_PRICE) >= HOT_MIN_PRICE and not _thin_value(l):
                 hot.append(l)
     # Outboard targets (the Distressor; others can be added to mic_focus.TARGETS with outboard=True).
     outboard = []

@@ -104,7 +104,7 @@
         <div class="listing-typical" title="{{ l.price_ctx.label_title }}">{{ l.price_ctx.label }}{% if l.price_ctx.qty > 1 %} each{% endif %}</div>
       {% endif %}
       {% if l.comp %}
-        <div class="listing-typical" title="{{ 'An estimate from similar past listings' if l.comp.est else 'Comp used for the Telex List' }}">{{ l.comp.label }} ~{{ l.comp.ref }}{% if l.comp.est %} (est.){% endif %} · <strong>{{ l.comp.pct }}% under</strong></div>
+        <div class="listing-typical" title="{{ 'An estimate from similar past listings' if l.comp.est else 'Comp used for the Telex List' }}">{{ l.comp.label }} ~{{ l.comp.ref }}{% if l.comp.est %} (est.){% endif %} · <strong>{{ l.comp.pct }}% under</strong>{% if l|thin_value %} <span class="flag flag-stale" title="Only a few comparable ads and no confirmed sold price back this value, so it may run high">rough value</span>{% endif %}</div>
       {% endif %}
       {% set fr = l|fair_range %}{% if fr %}<div class="muted" style="font-size:.8em" title="Middle half of recent sold / asking prices for this model">Fair price {{ fr[0] }} ({{ fr[1] }} comps)</div>{% endif %}
       {% set sc = l|scarcity %}{% if sc %}<div class="muted" style="font-size:.8em" title="How many distinct ads of this exact model Gear Scout has ever seen">{{ sc.label }}</div>{% endif %}
