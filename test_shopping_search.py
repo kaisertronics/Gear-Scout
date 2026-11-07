@@ -34,12 +34,13 @@ def test_shopping_matches_title_or_description(tmp_path, monkeypatch):
     db = tmp_path / "s.db"
     c = sqlite3.connect(db)
     c.execute("""CREATE TABLE seen (title, price, url, source_name, location, shipping, last_seen,
-                 sold, pending, hidden, duplicate, description, country)""")
+                 sold, pending, hidden, duplicate, description, country, seller)""")
     now = datetime.now(timezone.utc).isoformat()
     rows = [(STX, "$29.99", "u1", "eBay", "LA", 12, now, 0, 0, 0, 0, "Used", "US"),
             ("Hosa 8 channel snake", "$40", "u2", "eBay", "NY", 0, now, 0, 0, 0, 0, "Used · Hosa DTP-802 DB25 to TRS", "US"),
             ("Hosa DTP-805 DB25 snake", "$40", "u3", "eBay", "NY", 0, now, 0, 0, 0, 0, "Hosa DTP-802 mention", "US")]
-    c.executemany("INSERT INTO seen VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
+    c.executemany("INSERT INTO seen (title, price, url, source_name, location, shipping, last_seen, sold, pending, "
+                  "hidden, duplicate, description, country) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
     c.commit()
     monkeypatch.setattr(shopping_list, "DB", str(db))
     monkeypatch.setattr(shopping_list, "STATE_PATH", str(tmp_path / "st.json"))
@@ -57,11 +58,12 @@ def test_cheap_listing_not_hidden_by_median_floor(tmp_path, monkeypatch):
     db = tmp_path / "s.db"
     c = sqlite3.connect(db)
     c.execute("""CREATE TABLE seen (title, price, url, source_name, location, shipping, last_seen,
-                 sold, pending, hidden, duplicate, description, country)""")
+                 sold, pending, hidden, duplicate, description, country, seller)""")
     now = datetime.now(timezone.utc).isoformat()
     rows = [(f"Mogami Gold DB25 TRS snake {i}", "$240", f"m{i}", "eBay", "NY", 0, now, 0, 0, 0, 0, "", "US") for i in range(5)]
     rows.append((DTP, "$45.00", "cheap", "eBay", "NY", 0, now, 0, 0, 0, 0, "", "US"))  # 2 cables: $22.50 each
-    c.executemany("INSERT INTO seen VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
+    c.executemany("INSERT INTO seen (title, price, url, source_name, location, shipping, last_seen, sold, pending, "
+                  "hidden, duplicate, description, country) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
     c.commit()
     monkeypatch.setattr(shopping_list, "DB", str(db))
     shopping_list._cache.update(at=0.0, data=None)
