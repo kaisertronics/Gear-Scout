@@ -76,6 +76,7 @@ def _generate(key: str, prompt: str, json_mode: bool = False, images: Optional[l
     models = _pick_models(key)[:6]
     ready = [m for m in models if _busy.get(m, 0) < now] or models
     r = None
+    limited = False
     for model in ready[:5]:
         gemini_pause.count(asked_by)
         try:
@@ -90,10 +91,12 @@ def _generate(key: str, prompt: str, json_mode: bool = False, images: Optional[l
         logger.info("Gemini %s busy (%s), trying another model", model, r.status_code)
         # Free limits differ by model, so a 429 on one doesn't mean the rest are out.
         _busy[model] = time.time() + (3600 if r.status_code == 429 else 600)
-    if r is None or r.status_code in (404, 500, 502, 503, 504):
+        limited = limited or r.status_code == 429
+    if r is None or r.status_code in (404, 429, 500, 502, 503, 504):
+        gemini_pause.note_failure(limited)
+        if limited:  # even if the last model tried gave a different error
+            raise RuntimeError("Gemini's free-tier limit was reached for now — try again in a minute.")
         raise RuntimeError("Gemini is overloaded right now — try again in a minute.")
-    if r.status_code == 429:
-        raise RuntimeError("Gemini's free-tier limit was reached for now — try again in a minute.")
     if r.status_code in (400, 401, 403) and "API key" in r.text:
         raise PermissionError("Google rejected the Gemini API key — check it in Settings → AI.")
     if not r.ok:

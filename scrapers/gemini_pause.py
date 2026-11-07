@@ -1,13 +1,15 @@
-"""One shared pause for the background photo jobs on the free Gemini key (the
-Serial plate reader and Gear Flip's picture analysis). When Gemini says it's
-busy, both stop for a while, leaving the quota to the features you use directly."""
+"""One shared pause for the background jobs on the free Gemini key (Serial plate
+reader, Gear Flip's picture analysis, the mislabeled check). The free tier allows
+about 20 requests a day per model, reset at midnight Pacific. Out of quota: they
+stop until then. Only overloaded: they stop for a short while. Either way the
+features you use directly keep what's left."""
 import fcntl
 import json
 import re
 from datetime import datetime, timedelta, timezone
 
 PAUSE_FILE = "/data/gemini_pause"
-PAUSE_HOURS = 3
+OVERLOAD_MINUTES = 15
 CALLS_FILE = "/data/gemini_calls.json"
 FEATURES = {"scrapers.serial_plate": "Serial plate reader", "gearflip.source": "Gear Flip photos",
             "scrapers.deal_checks": "Deal checks"}
@@ -25,10 +27,26 @@ def paused() -> bool:
         return False
 
 
+_failure = {"quota": False}
+
+
+def note_failure(quota: bool) -> None:
+    """The last failed call: out of daily quota (True) or only overloaded (False)."""
+    _failure["quota"] = quota
+
+
+def _pause_until(now: datetime) -> datetime:
+    if not _failure["quota"]:
+        return now + timedelta(minutes=OVERLOAD_MINUTES)
+    from zoneinfo import ZoneInfo
+    pacific = now.astimezone(ZoneInfo("America/Los_Angeles"))
+    return (pacific + timedelta(days=1)).replace(hour=0, minute=5, second=0, microsecond=0)
+
+
 def pause() -> None:
     try:
         with open(PAUSE_FILE, "w") as f:
-            f.write((datetime.now(timezone.utc) + timedelta(hours=PAUSE_HOURS)).isoformat())
+            f.write(_pause_until(datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat())
     except OSError:
         pass
 

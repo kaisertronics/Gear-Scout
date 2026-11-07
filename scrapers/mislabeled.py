@@ -66,6 +66,9 @@ def run(cfg: dict, limit: int = PER_RUN) -> int:
     key = ((cfg.get("ai") or {}).get("gemini_api_key") or "").strip()
     if not key:
         return 0
+    from scrapers import gemini_pause
+    if gemini_pause.paused():
+        return 0
     from scrapers.assistant import _generate, _photo
     from scrapers.store import _conn
     rows = _candidates()
@@ -86,6 +89,8 @@ def run(cfg: dict, limit: int = PER_RUN) -> int:
             conf = float(out.get("confidence") or 0)
         except Exception as e:
             logger.info("Mislabeled check failed for %s: %s", r["url"], e)
+            if gemini_pause.busy(e):
+                gemini_pause.pause()
             break  # rate limit or outage: try the rest next time
         with _conn() as conn:
             _ensure(conn)
