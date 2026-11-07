@@ -3365,6 +3365,13 @@ def _home_page():
                        if (l.get("age_days") if l.get("age_days") is not None else 999) <= FEED_RECENT_DAYS][:_PL.LIMIT]
     except Exception:
         logging.exception("Home: preamp lane failed")
+    reverb_ladder = []
+    try:  # Reverb ads up 30+ days, in budget, at or under used value (cached 30 min)
+        from scrapers import reverb_ladder as _RL
+        from scrapers import mic_focus as _MF
+        reverb_ladder = _MF.still_showing(_cached_find("reverb_ladder", lambda _c: _RL.ladder(), cfg, ttl=1800))
+    except Exception:
+        logging.exception("Home: Reverb ladder failed")
     parts_radar = []
     try:  # transformers / T4B cells / NOS tubes well under their usual price
         from scrapers import parts_radar as _PR
@@ -3379,7 +3386,7 @@ def _home_page():
         logging.exception("Home: price windows failed")
     ctx.update(new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
                quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
-               mods=mods, preamp_lane=preamp_lane, parts_radar=parts_radar, windows=windows)
+               mods=mods, preamp_lane=preamp_lane, reverb_ladder=reverb_ladder, parts_radar=parts_radar, windows=windows)
     return render_template("home.html", **ctx)
 
 

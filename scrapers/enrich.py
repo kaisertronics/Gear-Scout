@@ -396,6 +396,8 @@ _OFF_TOPIC = re.compile(
     r"carburetors?|turbochargers?|"
     # race scanners and test gear sharing a model number ("Racing Electronics
     # RE1000 Scanner NASCAR", "Voltech PM1000 AC Power Analyzer")
+    # network panel connectors ("Neutrik NE8FDP-8 Ethercon", "D-NE8FDP RJ45")
+    r"ethercon connectors?|rj-?45 connectors?|ne8fdp\S*|"
     r"nascar|racing electronics|race scanners?|scanners?|power analy[sz]ers?|voltech)\b", re.I)
 
 

@@ -4,7 +4,9 @@
     "title": "Hourly improvements",
     "items": [
       "Home has a new \"Preamps & consoles\" strip: up to 8 fresh preamp, interface, channel strip and console/mixer ads priced under their used value, best discount first. It stays hidden when nothing qualifies.",
-      "The Saved page has a new \"Are your saved ads still a good price?\" panel: each star is re-checked against today's used value and labeled a bargain, fair, or overpriced (with a hint to drop the star). Nothing is removed for you."
+      "The Saved page has a new \"Are your saved ads still a good price?\" panel: each star is re-checked against today's used value and labeled a bargain, fair, or overpriced (with a hint to drop the star). Nothing is removed for you.",
+      "Home has a new \"Reverb ads that have sat a while\" panel: Reverb gear in your $500–$2,000 range, listed 30+ days and priced at or under its used value, with a suggested lower offer to copy. Nothing is sent.",
+      "Network panel connectors (Neutrik Ethercon and RJ45 jacks) no longer show up as deals."
     ]
   },
   {

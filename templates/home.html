@@ -122,6 +122,21 @@
   </section>
   {% endif %}
 
+  {% if reverb_ladder %}
+  <section class="panel" id="reverb-ladder">
+    <h2>⏳ Reverb ads that have sat a while <span class="muted">— {{ reverb_ladder|length }} ad{{ '' if reverb_ladder|length == 1 else 's' }} up 30+ days, priced at or under their used value · longest wait first</span></h2>
+    <ul class="muted" style="list-style:none;padding:0;margin:0">
+      {% for l in reverb_ladder[:12] %}
+      <li style="padding:6px 0;border-top:1px solid rgba(128,128,128,.2)">
+        <a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.title[:90] }}</a>
+        — asking ${{ '{:,}'.format(l.price) }} · used value ~${{ '{:,}'.format(l.used) }} · try offering ${{ '{:,}'.format(l.offer) }}
+        <br><small>{{ l.note }}</small>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
   {% if parts_radar %}
   <section class="panel" id="parts-radar">
     <h2>🔧 Parts radar <span class="muted">— {{ parts_radar|length }} LA-2A / clone part{{ '' if parts_radar|length == 1 else 's' }} (UTC, Sowter and similar transformers, T4B cells, NOS tubes) 25%+ under that part's usual asking price · biggest saving first</span></h2>
