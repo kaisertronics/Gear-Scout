@@ -6,7 +6,7 @@ import json
 import logging
 import re
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 from urllib.parse import quote_plus
 
@@ -292,6 +292,62 @@ def _cl_image_map(soup) -> dict:
     return image_map
 
 
+def _cl_date_map(soup) -> dict:
+    """Map listing title -> posted datetime from the JSON-LD block, only when
+    an item actually carries datePosted/datePublished. Usually absent."""
+    script = soup.find("script", id="ld_searchpage_results")
+    if not script:
+        return {}
+    try:
+        data = json.loads(script.get_text())
+    except (ValueError, TypeError):
+        return {}
+    out = {}
+    for entry in data.get("itemListElement", []) or []:
+        item = (entry or {}).get("item", {}) or {}
+        title = item.get("name")
+        when = _cl_parse_dt(item.get("datePosted") or item.get("datePublished"))
+        if title and when:
+            out[title] = when
+    return out
+
+
+def _cl_parse_dt(value) -> Optional[datetime]:
+    """ISO text -> timezone-aware datetime, or None if missing/unreadable."""
+    if not value or not isinstance(value, str):
+        return None
+    try:
+        dt = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        return None  # no timezone: can't place it reliably, don't guess
+    return dt
+
+
+def _cl_row_posted_at(row, title: str, date_map: dict, now: Optional[datetime] = None) -> Optional[datetime]:
+    """Posted time for one search row, from data already on the page:
+    a <time datetime=...> in the row, else JSON-LD datePosted, else a
+    relative 'Xh ago' / 'Xm ago' text in the row's meta/posted element.
+    Returns None when nothing reliable is there."""
+    time_el = row.find("time")
+    if time_el is not None:
+        dt = _cl_parse_dt(time_el.get("datetime"))
+        if dt:
+            return dt
+    dt = date_map.get(title)
+    if dt:
+        return dt
+    el = row.select_one(".meta") or row.select_one(".posted") or row.select_one(".result-date")
+    if el is not None:
+        m = re.fullmatch(r"\s*(\d{1,2})\s*(m|min|h|hr|hrs)\s*ago\s*", el.get_text(" ", strip=True), re.I)
+        if m:
+            n = int(m.group(1))
+            delta = timedelta(minutes=n) if m.group(2).lower() in ("m", "min") else timedelta(hours=n)
+            return (now or datetime.now(timezone.utc)) - delta
+    return None
+
+
 def _scrape_craigslist_listings(
     name: str, url: str, keywords: list[str], use_row_location: bool = False
 ) -> tuple[Optional[list[Listing]], Optional[str], Optional[str]]:
@@ -401,6 +457,7 @@ def _scrape_craigslist_listings(
         return None, "Could not find listings on Craigslist page.", "layout"
 
     image_map = _cl_image_map(soup)
+    date_map = _cl_date_map(soup)
     listings = []
 
     for row in results:
@@ -451,6 +508,7 @@ def _scrape_craigslist_listings(
             image_url=(img_el.get("src") if img_el else None) or image_map.get(title),
             listing_id=listing_id,
             location=loc or None,
+            posted_at=_cl_row_posted_at(row, title, date_map),
         ))
 
     return listings, None, None
