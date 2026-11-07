@@ -386,6 +386,14 @@ _OFF_TOPIC = re.compile(
     # postcards, prints and flowers ("Flowerpower No.1 Tulips Art Unlimited
     # Amsterdam Holland Postcard P16" matched the "ART P16" term)
     r"post ?cards?|greeting cards?|art prints?|posters?|lithographs?|flowers?|floral|bouquets?|tulips?|"
+    # car / vehicle parts that eBay mixes in ("2006 Ford F150 Instrument
+    # Cluster Speedometer", "Chevy 350 Crate Engine"). Vehicle phrasing only,
+    # so "sound engine", "wireless transmission" and "Shure transmitter" pass.
+    r"instrument cluster|gauge cluster|speedometer(?: cluster)?|"
+    r"(?:automatic|manual) transmissions?|transmission (?:assembly|control)|"
+    r"engine (?:block|motor|assembly|control|harness)|crate engine|ecm|"
+    r"alternators?|catalytic converters?|radiators?|fuel pumps?|brake calipers?|axles?|"
+    r"carburetors?|turbochargers?|"
     # race scanners and test gear sharing a model number ("Racing Electronics
     # RE1000 Scanner NASCAR", "Voltech PM1000 AC Power Analyzer")
     r"nascar|racing electronics|race scanners?|scanners?|power analy[sz]ers?|voltech)\b", re.I)
