@@ -239,7 +239,7 @@ def _build():
     now = datetime.now(timezone.utc)
     live_cut = (now - timedelta(days=10)).isoformat()
     hist_cut = (now - timedelta(days=90)).isoformat()
-    conn = sqlite3.connect(DB)
+    conn = sqlite3.connect(DB, timeout=30)
     conn.row_factory = sqlite3.Row
     try:
         rows = conn.execute("""SELECT title, price, url, source_name, seller, location, shipping, last_seen,

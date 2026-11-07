@@ -275,6 +275,9 @@ def mark_seen(listing, live_only: bool = False) -> str:
 
     now = datetime.now(timezone.utc).isoformat()
     with _conn() as conn:
+        # Take the write lock up front: a read that later turns into a write can't wait
+        # for another writer (SQLite fails it at once with "database is locked"); this waits.
+        conn.execute("BEGIN IMMEDIATE")
         existing = conn.execute(
             "SELECT price FROM seen WHERE global_id = ?", (listing.global_id,)
         ).fetchone()
