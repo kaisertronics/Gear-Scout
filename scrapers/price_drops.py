@@ -17,6 +17,23 @@ MIN_PCT = 15
 BUDGET = (300, 2500)  # owner shops $500–$2,000; a little room either side
 
 
+def _dollars(s):
+    import re
+    m = re.search(r"\d[\d,]*(?:\.\d+)?", str(s or ""))
+    try:
+        return float(m.group(0).replace(",", "")) if m else None
+    except ValueError:
+        return None
+
+
+def drop_text(price, previous_price) -> str:
+    """'down $150 (12%)' when the price fell, else ''."""
+    new, old = _dollars(price), _dollars(previous_price)
+    if new is None or old is None or old <= 0 or new >= old:
+        return ""
+    return f"down ${round(old - new):,} ({round((old - new) / old * 100)}%)"
+
+
 def recent_drops(cfg: dict, hours: int = 24, min_pct: int = MIN_PCT) -> list[dict]:
     from scrapers.comps import evaluate, price_index, similar_index
     from scrapers.enrich import (exclude_match, is_accessory_only, is_not_audio, is_partial, item_form,
@@ -68,7 +85,8 @@ def alert(cfg: dict) -> int:
     email_cfg = cfg.get("email") or {}
     ship_txt = lambda r: ("" if not isinstance(r.get("shipping"), (int, float)) else
                           (" + free ship" if r["shipping"] == 0 else f" + ${r['shipping']:,.0f} ship"))
-    line = lambda r: (f"{r['title'][:60]} — now {r['price']}{ship_txt(r)} (was {r['previous_price']}), "
+    line = lambda r: (f"{r['title'][:60]} — now {r['price']}{ship_txt(r)} (was {r['previous_price']}"
+                      f"{', ' + drop_text(r['price'], r['previous_price']) if drop_text(r['price'], r['previous_price']) else ''}), "
                       f"{r['comp']['pct']}% under ~${r['comp']['ref']:,.0f}")
     title = f"Price drop{'s' if len(rows) > 1 else ''}: {len(rows)} now a deal"
     if push_enabled(cfg):
@@ -80,6 +98,7 @@ def alert(cfg: dict) -> int:
             f'style="color:#1e3a5f;font-weight:700;text-decoration:none;">{escape(r["title"])}</a><br>'
             f'<span style="color:#166534;font-weight:700;">{escape(r["price"])}</span> '
             f'<span style="color:#94a3b8;text-decoration:line-through;">{escape(r["previous_price"])}</span>'
+            f'<span style="color:#b45309;font-size:13px;"> {escape(drop_text(r["price"], r["previous_price"]))}</span>'
             f'<span style="color:#64748b;font-size:13px;"> · {r["comp"]["pct"]}% under {escape(r["comp"]["label"])} '
             f'~${r["comp"]["ref"]:,.0f} · {escape((r.get("source_name") or "").split(" — ")[0])}</span></div>' for r in rows)
         html = (f'<!DOCTYPE html><html><body style="margin:0;background:#f8fafc;font-family:-apple-system,sans-serif;">'
