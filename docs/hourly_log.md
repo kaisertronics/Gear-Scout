@@ -100,6 +100,7 @@
 - Hourly: Nov 7 (10am): no Tracebacks. Shipped build item 22 first slice: Ships / Pickup only tag on cards and a Ships-only link on Home Local (scrapers/ship_tag.py, test_ship_tag.py). Page check: / 200 0.02s, /mics 200 0.01s, /login 200. Deployed dashboard.
 - Hourly: Nov 7 (10:30am): built nothing. Queue fully shipped; only error was one 'database is locked' in the fast lane at 9:54 (self-recovered next tick, fast lane left to the control chat). Page check: / 200 2.0s, /mics 200 2.1s. No deploy.
 - Hourly: Nov 7 (11:30am): no Tracebacks. Shipped build item 23: Home New list shows $300-$950 mics and preamps first within each day (scrapers/sweet_spot.py, test_sweet_spot.py). Deployed dashboard.
+- Hourly: Nov 7 (7:28pm): built nothing. Accuracy check ~89% (62/70); worst: the same ad repeated 2–3 times in Home New. New items: 27 One card per identical ad in Home New, 28 Blank media stays out of lot and wanted strips.
 - Hourly: Nov 7 (12:30pm): built nothing. Accuracy check ~82% (33/40); worst: a WordPress hosting ad from the wanted-ad sniper on Home. New items: 25 Non-gear guard on the wanted-ad sniper, 26 Cables stay out of Home New.
 - Hourly: Nov 7 (6:01AM) runner note: the block run (exit 0) left no log line; 1 commit(s); runner deployed both.
 - Hourly: Nov 7 (3pm): no Tracebacks. Shipped build item 26: cables and small accessories stay out of Home New and Local unless a cable is on the Telex List (scrapers/home_new_filter.py, test_home_new_cables.py); marked item 25 done. Pages: / 200 0.02s, /mics 200 0.01s, /login 200. Deployed dashboard.
