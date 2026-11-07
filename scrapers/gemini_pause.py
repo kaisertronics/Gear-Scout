@@ -12,7 +12,13 @@ PAUSE_FILE = "/data/gemini_pause"
 OVERLOAD_MINUTES = 15
 CALLS_FILE = "/data/gemini_calls.json"
 FEATURES = {"scrapers.serial_plate": "Serial plate reader", "gearflip.source": "Gear Flip photos",
-            "scrapers.deal_checks": "Deal checks"}
+            "scrapers.deal_checks": "Deal checks", "scrapers.mislabeled": "Mislabeled check"}
+# The day's requests for background jobs. Gear Flip photos always get their reserve; the
+# other background jobs share the rest. What you ask for directly is never held back.
+DAILY_BUDGET = 60
+PHOTO_RESERVE = 15
+PHOTOS = "Gear Flip photos"
+SHARED = ("Serial plate reader", "Deal checks", "Mislabeled check")
 
 
 def busy(error: Exception) -> bool:
@@ -52,7 +58,38 @@ def pause() -> None:
 
 
 def _today() -> str:
-    return datetime.now(timezone.utc).date().isoformat()
+    """Google's free quota resets at midnight Pacific, so the counters do too."""
+    from zoneinfo import ZoneInfo
+    return datetime.now(ZoneInfo("America/Los_Angeles")).date().isoformat()
+
+
+def _read() -> dict:
+    try:
+        d = json.loads(open(CALLS_FILE).read())
+    except (OSError, ValueError):
+        return {}
+    return d if d.get("day") == _today() else {}
+
+
+def allowed(module: str) -> bool:
+    """False once a background feature has used its share of today's requests."""
+    name = FEATURES.get(module)
+    if name not in SHARED and name != PHOTOS:
+        return True
+    calls = _read().get("calls", {})
+    shared, photos = sum(calls.get(n, 0) for n in SHARED), calls.get(PHOTOS, 0)
+    if name == PHOTOS:
+        return photos < PHOTO_RESERVE or shared + photos < DAILY_BUDGET
+    return shared < DAILY_BUDGET - PHOTO_RESERVE and shared + photos < DAILY_BUDGET
+
+
+def model_out(model: str) -> None:
+    """This model is finished for today: out of quota, or no longer exists."""
+    _add("out", model)
+
+
+def models_out() -> set:
+    return set(_read().get("out", {}))
 
 
 def count(module: str) -> None:
@@ -86,12 +123,11 @@ def _add(group: str, name: str) -> None:
 
 
 def calls_today() -> dict:
-    """{"day", "total", "calls": [(feature, n)], "models": [(model, answers)]}, most used first. UTC day."""
-    try:
-        d = json.loads(open(CALLS_FILE).read())
-    except (OSError, ValueError):
-        d = {}
-    today = d.get("day") == _today()
-    calls, models = (d.get("calls", {}), d.get("models", {})) if today else ({}, {})
+    """{"day", "total", "calls": [(feature, n)], "models": [(model, answers)]}, most used first. Pacific day."""
+    d = _read()
+    calls, models = d.get("calls", {}), d.get("models", {})
     return {"day": _today(), "total": sum(calls.values()), "calls": sorted(calls.items(), key=lambda x: -x[1]),
-            "models": sorted(models.items(), key=lambda x: -x[1])}
+            "models": sorted(models.items(), key=lambda x: -x[1]),
+            "out": sorted(m.rsplit("/", 1)[-1] for m in d.get("out", {})),
+            "photos": calls.get(PHOTOS, 0), "photo_reserve": PHOTO_RESERVE,
+            "shared": sum(calls.get(n, 0) for n in SHARED), "shared_cap": DAILY_BUDGET - PHOTO_RESERVE}

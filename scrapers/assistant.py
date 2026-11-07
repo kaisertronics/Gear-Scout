@@ -62,6 +62,8 @@ def _generate(key: str, prompt: str, json_mode: bool = False, images: Optional[l
     import sys
     from scrapers import gemini_pause
     asked_by = sys._getframe(1).f_globals.get("__name__", "")
+    if not gemini_pause.allowed(asked_by):
+        raise RuntimeError("This feature has used its Gemini share for today.")
     parts = [{"text": prompt}]
     for mime, data in (images or [])[:3]:
         parts.append({"inline_data": {"mime_type": mime, "data": base64.b64encode(data).decode()}})
@@ -73,7 +75,11 @@ def _generate(key: str, prompt: str, json_mode: bool = False, images: Optional[l
     # the next-best model.
     # Busy models are skipped for 10 minutes.
     now = time.time()
-    models = _pick_models(key)[:6]
+    out = gemini_pause.models_out()
+    models = [m for m in _pick_models(key) if m not in out][:6]
+    if not models:  # every model is finished for today: don't spend a request finding out
+        gemini_pause.note_failure(True)
+        raise RuntimeError("Gemini's free-tier limit was reached for now — try again in a minute.")
     ready = [m for m in models if _busy.get(m, 0) < now] or models
     r = None
     limited = False
@@ -92,6 +98,8 @@ def _generate(key: str, prompt: str, json_mode: bool = False, images: Optional[l
         # Free limits differ by model, so a 429 on one doesn't mean the rest are out.
         _busy[model] = time.time() + (3600 if r.status_code == 429 else 600)
         limited = limited or r.status_code == 429
+        if r.status_code == 404 or (r.status_code == 429 and re.search(r"per ?day", r.text, re.I)):
+            gemini_pause.model_out(model)  # skipped until the daily reset, so it costs one request, not one per job
     if r is None or r.status_code in (404, 429, 500, 502, 503, 504):
         gemini_pause.note_failure(limited)
         if limited:  # even if the last model tried gave a different error

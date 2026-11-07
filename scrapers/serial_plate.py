@@ -87,7 +87,7 @@ def run(cfg: dict, limit: int = MAX_PER_HOUR) -> int:
     try:
         key = ((cfg.get("ai") or {}).get("gemini_api_key") or "").strip()
         from scrapers import gemini_pause
-        if not key or gemini_pause.paused():
+        if not key or gemini_pause.paused() or not gemini_pause.allowed(__name__):
             return 0
         from scrapers.assistant import _generate, _photo
         from scrapers.store import _conn, favorite_listings
@@ -99,7 +99,7 @@ def run(cfg: dict, limit: int = MAX_PER_HOUR) -> int:
         budget = min(limit, MAX_PER_HOUR - recent)
         n = 0
         for r in favorite_listings(limit=300):
-            if n >= budget:
+            if n >= budget or not gemini_pause.allowed(__name__):
                 break
             if r["url"] in done or not eligible(r):
                 continue

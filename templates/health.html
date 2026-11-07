@@ -23,6 +23,7 @@
     <h2>Gemini calls today <span class="muted">— {{ gemini.total }}{% if gemini_paused %}, background photo jobs paused while Gemini is busy{% endif %}</span></h2>
     {% if gemini.calls %}<ul>{% for name, n in gemini.calls %}<li>{{ name }}: {{ n }}</li>{% endfor %}</ul>
     {% else %}<p class="muted">None yet today.</p>{% endif %}
+    <p class="muted">Shares today: Gear Flip photos {{ gemini.photos }} of {{ gemini.photo_reserve }} reserved · other background checks {{ gemini.shared }} of {{ gemini.shared_cap }}{% if gemini.out %} · finished for today: {{ gemini.out|join(', ') }}{% endif %}</p>
     {% if gemini.models %}<p class="muted">Answered by: {% for name, n in gemini.models %}{{ name }} ({{ n }}){{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
   </section>
 

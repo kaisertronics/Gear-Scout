@@ -7,10 +7,10 @@ from scrapers import assistant as A, gemini_pause as G
 
 class R:
     ok = False
-    text = ""
 
     def __init__(self, code):
         self.status_code = code
+        self.text = "requests per day limit exceeded" if code == 429 else ""
 
 
 def run(codes, monkeypatch, tmp_path):
@@ -40,3 +40,25 @@ def test_pause_lengths():
     assert (G._pause_until(now) - now).total_seconds() == 900
     G.note_failure(True)
     assert G._pause_until(now).astimezone(timezone.utc).hour == 8  # 12:05am Pacific
+
+
+def test_a_model_out_for_the_day_costs_one_request(monkeypatch, tmp_path):
+    run([429, 404], monkeypatch, tmp_path)
+    assert G.models_out() == {"models/m0", "models/m1"}
+    monkeypatch.setattr(A.requests, "post", lambda *a, **k: pytest.fail("no request should be made"))
+    with pytest.raises(RuntimeError, match="free-tier limit"):
+        A._generate("k", "p")
+
+
+def test_shares(monkeypatch, tmp_path):
+    monkeypatch.setattr(G, "CALLS_FILE", str(tmp_path / "calls.json"))
+    for _ in range(G.DAILY_BUDGET - G.PHOTO_RESERVE):
+        assert G.allowed("scrapers.mislabeled")
+        G.count("scrapers.mislabeled")
+    assert not G.allowed("scrapers.mislabeled") and not G.allowed("scrapers.deal_checks")
+    assert G.allowed("gearflip.source") and G.allowed("scrapers.assistant")
+    for _ in range(G.PHOTO_RESERVE):
+        G.count("gearflip.source")
+    assert not G.allowed("gearflip.source") and G.allowed("scrapers.assistant")
+    t = G.calls_today()
+    assert (t["photos"], t["shared"]) == (15, 45)
