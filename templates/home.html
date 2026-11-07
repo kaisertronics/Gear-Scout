@@ -115,6 +115,13 @@
   </section>
   {% endif %}
 
+  {% if preamp_lane %}
+  <section class="panel" id="preamp-lane">
+    <h2>🎚️ Preamps &amp; consoles <span class="muted">— {{ preamp_lane|length }} fresh preamp / interface / channel strip / console ad{{ '' if preamp_lane|length == 1 else 's' }} priced under their used value · best discount first</span></h2>
+    <div class="listing-grid">{% for l in preamp_lane[:8] %}{{ listing_card(l) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+
   {% if parts_radar %}
   <section class="panel" id="parts-radar">
     <h2>🔧 Parts radar <span class="muted">— {{ parts_radar|length }} LA-2A / clone part{{ '' if parts_radar|length == 1 else 's' }} (UTC, Sowter and similar transformers, T4B cells, NOS tubes) 25%+ under that part's usual asking price · biggest saving first</span></h2>

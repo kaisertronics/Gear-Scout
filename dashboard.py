@@ -3358,6 +3358,13 @@ def _home_page():
         mods = _finder_cards("mods", mod_finder.find, cfg)
     except Exception:
         logging.exception("Home: mod finder failed")
+    preamp_lane = []
+    try:  # fresh preamps / interfaces / strips / consoles priced under their used value
+        from scrapers import preamp_lane as _PL
+        preamp_lane = [l for l in _finder_cards("preamp_lane", _PL.find, cfg)
+                       if (l.get("age_days") if l.get("age_days") is not None else 999) <= FEED_RECENT_DAYS][:_PL.LIMIT]
+    except Exception:
+        logging.exception("Home: preamp lane failed")
     parts_radar = []
     try:  # transformers / T4B cells / NOS tubes well under their usual price
         from scrapers import parts_radar as _PR
@@ -3372,7 +3379,7 @@ def _home_page():
         logging.exception("Home: price windows failed")
     ctx.update(new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
                quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
-               mods=mods, parts_radar=parts_radar, windows=windows)
+               mods=mods, preamp_lane=preamp_lane, parts_radar=parts_radar, windows=windows)
     return render_template("home.html", **ctx)
 
 
