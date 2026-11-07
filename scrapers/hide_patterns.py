@@ -1,0 +1,87 @@
+"""Hide-pattern learner, slice 1: words and sellers that show up in many ads
+you hid but almost never in ads you starred. Suggestions only; read-only.
+Nothing is hidden, no settings are written."""
+from __future__ import annotations
+
+import logging
+import re
+import threading
+import time
+
+MIN_HIDDEN = 5      # must appear in at least this many hidden ads
+MAX_STARRED = 1     # and in at most this many starred ads
+MAX_SHOWN = 12
+_CACHE_SECS = 3600
+_STOP = frozenset("""a an and the for with of in on at to from by or new used mint
+excellent great good condition like very free shipping ship shipped obo offer offers
+only w w/ no not is it as this that you your pair set lot one two item sale sold
+pro audio studio gear black white silver red blue rack inch free local pickup
+works working tested original box case power cable cables used. brand vintage
+rare nice clean great shape stock open look looks excellent. just""".split())
+
+_lock = threading.Lock()
+_cache: dict = {"at": 0.0, "data": {"words": [], "sellers": []}}
+
+
+def _words(title: str) -> set:
+    out = set()
+    for w in re.findall(r"[a-z0-9][a-z0-9'+-]*", (title or "").lower()):
+        w = w.strip("'-+")
+        if len(w) < 4 or w in _STOP or w.isdigit():
+            continue
+        out.add(w)
+    return out
+
+
+def _compute() -> dict:
+    from scrapers.store import _conn
+    hw: dict = {}
+    sw: dict = {}
+    hs: dict = {}
+    ss: dict = {}
+    c = _conn()
+    try:
+        rows = c.execute(
+            "SELECT title, seller, source_name, hidden, favorite FROM seen "
+            "WHERE hidden = 1 OR favorite = 1").fetchall()
+    finally:
+        c.close()
+    for title, seller, src, hidden, fav in rows:
+        words = _words(title)
+        key = (str(src or ""), str(seller or "").strip())
+        if hidden:
+            for w in words:
+                hw[w] = hw.get(w, 0) + 1
+            if key[1]:
+                hs[key] = hs.get(key, 0) + 1
+        if fav:
+            for w in words:
+                sw[w] = sw.get(w, 0) + 1
+            if key[1]:
+                ss[key] = ss.get(key, 0) + 1
+    words = sorted(((w, n, sw.get(w, 0)) for w, n in hw.items()
+                    if n >= MIN_HIDDEN and sw.get(w, 0) <= MAX_STARRED),
+                   key=lambda x: (-x[1], x[0]))[:MAX_SHOWN]
+    sellers = sorted(((k, n, ss.get(k, 0)) for k, n in hs.items()
+                      if n >= MIN_HIDDEN and ss.get(k, 0) <= MAX_STARRED),
+                     key=lambda x: (-x[1], x[0]))[:MAX_SHOWN]
+    return {
+        "words": [{"word": w, "hidden": n, "starred": s} for w, n, s in words],
+        "sellers": [{"source": k[0], "seller": k[1], "hidden": n, "starred": s}
+                    for k, n, s in sellers],
+    }
+
+
+def suggestions() -> dict:
+    """{'words': [...], 'sellers': [...]}, cached an hour; empty on any error."""
+    with _lock:
+        if time.time() - _cache["at"] < _CACHE_SECS:
+            return _cache["data"]
+    try:
+        data = _compute()
+    except Exception:
+        logging.exception("Couldn't learn hide patterns")
+        data = {"words": [], "sellers": []}
+    with _lock:
+        _cache.update(at=time.time(), data=data)
+    return data

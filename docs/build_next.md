@@ -19,6 +19,6 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 15. ✓ (Nov 7, value_support in market_value.py, test_thin_comps.py; 8 AM email may still hold a thin deal until rebuild) **Thin comps on vintage dynamics**: docs/quality_log.md flags Shure 570, EV 674 and Astatic 30 as running high. Mark values with few comparable ads as rough on cards, and keep them out of Hot deals unless a sold price backs them up.
 16. ✓ (starred-ad source only; search history not used) **Sharper Telex suggestions**: on Health, list brand-only terms (stam, ssl, drawmer, daking, maag, phoenix audio, link audio) with the specific models you've starred or searched as suggestions. It only suggests; the list stays as you set it.
 
-17. **Hide-pattern learner, slice 1** (98dfb437, BIG): from the hidden ads, list words and sellers that show up in many hidden ads and almost never in starred ones, on Health, as suggestions only. Nothing is hidden automatically.
+17. ✓ **Hide-pattern learner, slice 1** (98dfb437, BIG): from the hidden ads, list words and sellers that show up in many hidden ads and almost never in starred ones, on Health, as suggestions only. Nothing is hidden automatically.
 18. **Reverb-first morning digest** (e7818be7): put fresh Reverb drops and price cuts on your makers at the top of the 8 AM email.
 19. **Preamp and console lane** (27459565): a fresh-ads strip on Home for preamps, interfaces and consoles with used values, reusing the Mic Focus pattern.

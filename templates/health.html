@@ -12,6 +12,12 @@
       <li><strong>Still for sale?</strong> {{ checks.fresh }} of the top {{ checks.total }} Feed listings re-checked in the last 6 hours.</li>
       {% if silent %}<li><strong>⚠️ Gone quiet:</strong> {{ silent[:5]|join(', ') }}{% if silent|length > 5 %} and {{ silent|length - 5 }} more{% endif %} used to find ads but found none in the last 6 searches, so the search may be broken.</li>{% endif %}
       {% if sharper_brands %}<li><strong>Sharper Telex ideas:</strong> {% for s in sharper_brands %}<span title="from your starred ad: {{ s.title }}">{{ s.broad }} &rarr; {{ s.term }}</span>{% if not loop.last %}; {% endif %}{% endfor %}. These Telex words are just a maker name, so they catch every ad from that maker; a specific model from your starred ads would be sharper. Just a suggestion; your list was not changed.</li>{% endif %}
+      <li><strong>Words and sellers you keep hiding:</strong>
+        {% if hide_sugg.words or hide_sugg.sellers %}
+          {% if hide_sugg.words %}Words: {% for w in hide_sugg.words %}<span title="in {{ w.hidden }} hidden ads, {{ w.starred }} starred">{{ w.word }} ({{ w.hidden }})</span>{% if not loop.last %}, {% endif %}{% endfor %}.{% endif %}
+          {% if hide_sugg.sellers %}Sellers: {% for s in hide_sugg.sellers %}<span title="{{ s.hidden }} hidden ads, {{ s.starred }} starred">{{ s.seller }} on {{ s.source }} ({{ s.hidden }})</span>{% if not loop.last %}, {% endif %}{% endfor %}.{% endif %}
+          These show up in at least 5 ads you hid and almost never in ads you starred. Just a suggestion; nothing was hidden or changed.
+        {% else %}nothing stands out yet.{% endif %}</li>
       {% if noisy %}<li><strong>Noisy terms:</strong> {{ noisy[:5]|join(', ') }}{% if noisy|length > 5 %} and {{ noisy|length - 5 }} more{% endif %} matched plenty of ads in the last 30 days but almost none were starred or alerted (starred or alerted of matched). Just a report; nothing was changed.</li>{% endif %}
       {% if email %}<li><strong>Emails</strong> (digest, alerts):
         {% if email.failing_ago %}⚠️ not going out — failing since {{ email.failing_ago }} ({{ email.why }}){% if email.ok_ago %}; last one sent {{ email.ok_ago }}{% endif %}. Phone alerts still work.
