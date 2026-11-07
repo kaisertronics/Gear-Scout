@@ -99,3 +99,4 @@
 - Hourly: Nov 7 (morning): no Tracebacks. Shipped build item 19: Home 'Preamps & consoles' strip (scrapers/preamp_lane.py, test_preamp_lane.py). Page check: / 200 0.12s, /mics 200 0.01s, /login 200 (first tries hit startup). Deployed dashboard.
 - Hourly: Nov 7 (10am): no Tracebacks. Shipped build item 22 first slice: Ships / Pickup only tag on cards and a Ships-only link on Home Local (scrapers/ship_tag.py, test_ship_tag.py). Page check: / 200 0.02s, /mics 200 0.01s, /login 200. Deployed dashboard.
 - Hourly: Nov 7 (10:30am): built nothing. Queue fully shipped; only error was one 'database is locked' in the fast lane at 9:54 (self-recovered next tick, fast lane left to the control chat). Page check: / 200 2.0s, /mics 200 2.1s. No deploy.
+- Hourly: Nov 7 (11:30am): no Tracebacks. Shipped build item 23: Home New list shows $300-$950 mics and preamps first within each day (scrapers/sweet_spot.py, test_sweet_spot.py). Deployed dashboard.

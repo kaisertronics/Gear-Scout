@@ -3276,6 +3276,11 @@ def _home_page():
                     new.append(l)
         new.sort(key=listed, reverse=True)
         new = collapse_reposts(new)
+        try:
+            from scrapers.sweet_spot import sweet_first
+            new = sweet_first(new, listed)
+        except Exception:
+            logging.exception("Home: sweet-spot ordering failed")
     # Vague-title ads the AI named from the photo and that are 50%+ under used.
     mislabeled = []
     try:
