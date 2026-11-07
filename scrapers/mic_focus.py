@@ -615,10 +615,62 @@ def daily_email(cfg: dict) -> bool:
             for r in still_showing(data.get("deals") or []) if not r.get("warn")][:10]
     mics = [r for r in still_showing(data.get("rows") or []) if r["mic"]["hit"] and not r.get("warn")]
     mics.sort(key=lambda r: -(r.get("score") or r["mic"].get("pct") or 0))
+    try:
+        first = reverb_first(cfg, {r["url"] for r in best + mics})
+    except Exception:
+        logger.exception("Reverb-first section failed")
+        first = []
     rows = best + mics[:15]
+    if first:  # fresh Reverb finds on your makers go on top, labeled on each card
+        top = {r["url"] for r in first}
+        rows = first + [r for r in rows if r["url"] not in top]
     if not rows:
         return False
-    return _email_hits(cfg, f"Gear Scout: today's {len(rows)} best deal{'s' if len(rows) != 1 else ''}", rows)
+    pre = f"{len(first)} fresh on Reverb + " if first else ""
+    n = len(rows) - len(first)
+    return _email_hits(cfg, f"Gear Scout: {pre}today's {n} best deal{'s' if n != 1 else ''}", rows)
+
+
+def reverb_first(cfg: dict, skip_urls=(), hours: int = 36, cap: int = 8) -> list[dict]:
+    """Reverb listings on your Telex List makers that are new in the last
+    ~36 hours, or had a price cut in that time: still for sale, no warning
+    signs, newest first. Rows come back shaped for the deal email."""
+    import sqlite3
+    terms = [str(t).strip() for t in (cfg.get("telex_list") or []) if str(t).strip()]
+    if not terms:
+        return []
+    from scrapers.store import _conn
+    from scrapers.base import fix_brand_spelling
+    from scrapers.enrich import parse_price
+    from scrapers.telex import term_matcher
+    from scrapers import deal_checks as D
+    cutoff = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
+    with _conn() as conn:
+        conn.row_factory = sqlite3.Row
+        found = [dict(r) for r in conn.execute(
+            """SELECT * FROM seen WHERE source_name LIKE '%Reverb%' AND url IS NOT NULL AND url != ''
+               AND hidden = 0 AND duplicate = 0 AND COALESCE(sold, 0) = 0 AND COALESCE(pending, 0) = 0
+               AND (first_seen >= ? OR (previous_price IS NOT NULL AND price_dropped_at >= ?))
+               ORDER BY COALESCE(price_dropped_at, first_seen) DESC LIMIT 400""", (cutoff, cutoff))]
+    matchers = [term_matcher(t) for t in terms]
+    skip, out = set(skip_urls), []
+    for r in found:
+        if r["url"] in skip:
+            continue
+        text = fix_brand_spelling((r.get("title") or "").lower())
+        value = parse_price(r.get("price"))
+        if not value or value < 5 or not any(m(text) for m in matchers):
+            continue
+        if D.scam_flags(r, None, value):
+            continue
+        was = parse_price(r.get("previous_price")) if r.get("previous_price") else None
+        cut = bool(was and was > value and (r.get("price_dropped_at") or "") >= cutoff)
+        label = f"Reverb price cut (was ${was:,.0f})" if cut else "New on Reverb"
+        pct = round((1 - value / was) * 100) if cut else None
+        r["mic"] = {"name": label, "pct": pct, "ref_kind": "its old price", "delivered": value, "qty": 1}
+        out.append(r)
+    out = still_showing(out)
+    return out[:cap]
 
 
 def _check_deals(cfg: dict, deals: list, rows: list) -> tuple[list, list]:
