@@ -32,6 +32,12 @@ _NOT_GEAR = re.compile(
     r"\ba\s+month\b|\bsubscriptions?\b|\bmarketing\b|\bcleaning\s+services?\b|\bservices?\s+(?:available|offered)\b|"
     r"\bvps\b|\bapps?\s+development\b|\bcrypto\b|\bloans?\b", re.I)
 
+# Blank/sealed media (tapes, discs, records) is not gear unless a machine is also named.
+_BLANK_MEDIA = re.compile(
+    r"\b(?:reel(?:\s*to\s*|\s*-\s*to\s*-?\s*)reel\s+(?:audio\s+)?tapes?|audio\s+tapes?|blank\s+tapes?|"
+    r"cassettes?|cds?|vinyl|records?|dvds?)\b", re.I)
+_MEDIA_MACHINE = re.compile(r"\b(?:recorders?|decks?|machines?|players?)\b", re.I)
+
 
 def is_gear_title(title: Optional[str]) -> bool:
     """True when the title has an audio word or a known brand and isn't a service/job ad."""
@@ -39,6 +45,8 @@ def is_gear_title(title: Optional[str]) -> bool:
     from scrapers.enrich import canonical_brand
     t = title or ""
     if not t.strip() or _NOT_GEAR.search(t):
+        return False
+    if _BLANK_MEDIA.search(t) and not _MEDIA_MACHINE.search(t):
         return False
     return bool(_GEAR_WORD.search(t) or canonical_brand(t))
 
