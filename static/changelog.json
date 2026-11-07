@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-07",
+    "title": "Price-cut alerts show the amount",
+    "items": [
+      "Phone and email alerts for price cuts now say how much the price fell, like \"down $150 (12%)\", the same way the card tag does."
+    ]
+  },
+  {
+    "date": "2026-11-07",
     "title": "Hourly improvements",
     "items": [
       "On Home, \"New since you last looked\" now shows mics and preamps priced $300–$950 first within each day (newest first), since that's where most of your stars land. Other ads keep their usual order.",

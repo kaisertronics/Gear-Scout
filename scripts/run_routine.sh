@@ -24,6 +24,52 @@ list_has_work() {
   grep -qE '^[0-9]+\. \*\*' "$PROJECT/docs/build_next.md" 2>/dev/null
 }
 
+# After a run: deploy what it changed if the live containers don't have it yet
+# (scrapers/ and gearflip/ -> both, main.py -> scout, dashboard.py/templates/static -> dashboard),
+# and make sure the run left a docs/hourly_log.md line.
+post_run() {
+  r="$1"; before="$2"; code="$3"
+  cd "$PROJECT" || return 0
+  after=$(git rev-parse HEAD)
+  files=""
+  [ "$after" != "$before" ] && files=$(git diff --name-only "$before" "$after")
+  scout=0; dash=0
+  for f in $files; do
+    [ -f "$f" ] || continue
+    case "$f" in
+      scrapers/*|gearflip/*) svc="gear-scout gear-scout-dashboard" ;;
+      main.py) svc="gear-scout" ;;
+      dashboard.py|templates/*|static/*) svc="gear-scout-dashboard" ;;
+      *) continue ;;
+    esac
+    here=$(shasum "$f" | cut -c1-40)
+    for c in $svc; do
+      live=$(docker exec "$c" sha1sum "/app/$f" 2>/dev/null | cut -c1-40)
+      if [ "$live" != "$here" ]; then
+        [ "$c" = gear-scout ] && scout=1
+        [ "$c" = gear-scout-dashboard ] && dash=1
+      fi
+    done
+  done
+  target=""
+  [ "$scout" = 1 ] && target=scout
+  [ "$dash" = 1 ] && target=dashboard
+  [ "$scout" = 1 ] && [ "$dash" = 1 ] && target=both
+  deployed="nothing to deploy"
+  if [ -n "$target" ]; then
+    if "$DIR/safe_deploy.sh" "$target" >> "$LOGDIR/runner_deploys.log" 2>&1; then deployed="runner deployed $target"
+    else deployed="runner deploy of $target refused (see runner_deploys.log), next run retries"; fi
+  fi
+  if ! git diff --name-only "$before" "$after" | grep -qx 'docs/hourly_log.md'; then
+    n=$(git rev-list --count "$before..$after")
+    echo "- Hourly: $(date '+%b %-d (%-I:%M%p)') runner note: the $r run (exit $code) left no log line; $n commit(s); $deployed." >> docs/hourly_log.md
+    git add docs/hourly_log.md && git commit -q -m "Hourly ($(date '+%b %-d %-I:%M%p')): runner log" -- docs/hourly_log.md
+  elif [ -n "$target" ]; then
+    echo "$(date '+%Y-%m-%d %H:%M:%S') $r: $deployed" >> "$LOGDIR/runner_deploys.log"
+  fi
+  return 0
+}
+
 run_main() {
   r="$1"
   case "$r" in hourly) tmo=75;; block) tmo=150;; nightly|code-review) tmo=120;; *) echo "usage: $0 hourly|nightly|code-review|block" >&2; exit 2;; esac
@@ -39,7 +85,9 @@ run_main() {
     build_prompt "$skill" > "$pf"
   fi
   if [ -n "$DRY_RUN" ]; then echo "would run $r with $pf: $(sed -n 3p "$pf" | cut -c1-90)"; exit 0; fi
+  before=$(git -C "$PROJECT" rev-parse HEAD)
   "$DIR/claude_job.sh" "$r" "$tmo" "$pf" >/dev/null; code=$?
+  case "$r" in hourly|block) [ "$code" -ne 75 ] && post_run "$r" "$before" "$code" ;; esac
   [ "$code" -eq 0 ] && [ "$r" != hourly ] && touch "$LOGDIR/plan2_heartbeat_$r"
   exit "$code"
 }
