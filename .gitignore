@@ -14,3 +14,6 @@ __pycache__/
 
 # Moving-to-a-new-computer bundle data (contains your database)
 migration/
+
+# Studio wiring drawings: kept on this Mac, not in the public repo
+docs/studio-wiring/
