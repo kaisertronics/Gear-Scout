@@ -1,15 +1,16 @@
-"""Daily stale count for the accuracy step: of the ads the pages last showed (the
-/data/shown_*.txt lists), how many now fail the shared freshness rule, and why.
+"""Daily stale count for the accuracy step: of the ads Home last showed
+(/data/shown_home.txt, written after the freshness filter), how many now fail the
+shared freshness rule, and why. Other shown_* lists (the Telex List page, the old
+Feed) list every match on purpose, so they aren't counted.
   docker exec gear-scout-dashboard python -m scrapers.freshness_check"""
 import collections
-import glob
 
 from scrapers import freshness
 
 
 def main() -> None:
     urls = []
-    for path in sorted(glob.glob("/data/shown_*.txt")):
+    for path in ("/data/shown_home.txt", "/data/shown_local.txt"):
         try:
             urls += [u for u in open(path).read().split("\n") if u.startswith("http")]
         except OSError:
@@ -17,7 +18,7 @@ def main() -> None:
     urls = list(dict.fromkeys(urls))
     bad = freshness.stale_urls(urls)
     why = collections.Counter(bad.values())
-    print(f"Stale ads shown: {len(bad)} of {len(urls)}" + (f" ({', '.join(f'{n} {w}' for w, n in why.most_common())})" if bad else ""))
+    print(f"Stale ads on Home: {len(bad)} of {len(urls)}" + (f" ({', '.join(f'{n} {w}' for w, n in why.most_common())})" if bad else ""))
 
 
 if __name__ == "__main__":
