@@ -23,6 +23,7 @@
       {% if l.other_links %}<div class="also-on" style="font-size:.8em;opacity:.8">Also on {% for o in l.other_links %}<a href="{{ o.url }}" target="_blank" rel="noopener">{{ o.site|capitalize if o.site != 'ebay' else 'eBay' }}{% if o.price %} {{ o.price }}{% endif %}</a>{% if not loop.last %} · {% endif %}{% endfor %}</div>{% endif %}
       {% set rare = l|rare_find %}
       {% if rare %}<div class="listing-each rare-find" title="A rare / vintage model that almost never shows up: {{ rare }}">💎 Rare find · {{ rare }}</div>{% endif %}
+      {% if l|brand_fit %}<span class="age-tag" title="You star this brand more than you hide it">Good fit</span>{% endif %}
       {% set unm = l|unnamed_mic %}
       {% if unm %}<div class="listing-each muted" title="Unnamed mic; a guess from clues in the ad ({{ unm.reason }})">🔎 Might be: {{ unm.guesses|join(' · ') }}</div>{% endif %}
       {% set rlc = l|relisted_cheaper %}

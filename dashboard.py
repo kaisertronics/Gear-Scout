@@ -1044,6 +1044,13 @@ def _per_channel(l):
     return price_per_channel.per_channel(l.get("price"), l.get("title")) if hasattr(l, "get") else None
 
 
+@app.template_filter("brand_fit")
+def _brand_fit(l):
+    """'Good fit' for brands you star more than you hide, or None (see scrapers/brand_fit.py)."""
+    from scrapers import brand_fit
+    return brand_fit.fit_label(l) if hasattr(l, "get") else None
+
+
 @app.template_filter("rare_find")
 def _rare_find(l):
     """'Rare find' label for rare/vintage models, or None (see scrapers/rare_finds.py)."""
@@ -3409,6 +3416,11 @@ def _home_page():
             new = sweet_first(new, listed)
         except Exception:
             logging.exception("Home: sweet-spot ordering failed")
+        try:
+            from scrapers.brand_fit import best_fit_first
+            new = best_fit_first(new)  # stable: brands you star more than you hide go first
+        except Exception:
+            logging.exception("Home: brand-fit ordering failed")
     # Vague-title ads the AI named from the photo and that are 50%+ under used.
     mislabeled = []
     try:
