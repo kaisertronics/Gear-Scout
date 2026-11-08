@@ -1,6 +1,18 @@
 # Owner Behavior Patterns
 
-Updated: November 7, 2026 (live analysis)
+Updated: November 8, 2026 (live analysis)
+
+## 2026-11-08
+
+Universal Audio interfaces, AudioScape compressors/EQ, Advanced Audio tube mics, and high-end monitors (Neumann, ATC) dominate the 45 starred items; median ask is $300–$1,300 for complete studio tools spanning mixing, preamp, and interface needs.
+
+Brands like Lauten, Warm Audio, and AKG dominate the 1,207 hidden items—these are education/rental-focused lines the owner passes on; even expensive Neumann and SSL pieces are mostly skipped unless they're specific sought models, showing strong curation by brand.
+
+Starred deals span $75–$2,300 but cluster around $200–$1,000, mirroring local-sale pricing; hidden listings fall in the same price band, so the filter is brand/category interest, not cost sensitivity.
+
+FB Marketplace leads with 15 starred finds (especially Southwest and Mid-Atlantic regions), Reverb close behind with 14, Craigslist with 11, and eBay with 5 out of 17,479 viewed (0.03% star rate); strong preference for person-to-person sales over retail.
+
+Owner dismisses 99% of eBay and Reverb stock despite daily browsing; passes on mass-market education microphones and focuses on boutique tube/ribbon/condenser gear from independent makers for original-music recording.
 
 ## 2026-11-07
 
