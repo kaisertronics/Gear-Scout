@@ -37,6 +37,8 @@ def build_email_html(
     market_index: Optional[dict] = None,
     price_drops: Optional[list[dict]] = None,
     no_comp_count: int = 0,
+    failing_since: Optional[dict] = None,
+    earlier_errors: Optional[list] = None,
 ) -> str:
     """
     Build a full HTML email.
@@ -264,7 +266,9 @@ def build_email_html(
     # --- Failed sources alert block ---
     failed_alert = ""
     if failed_sources:
-        names = ", ".join(r.source_name for r in failed_sources)
+        since = failing_since or {}
+        names = ", ".join(r.source_name + (f" (failing since {since[r.source_name]})" if since.get(r.source_name) else "")
+                          for r in failed_sources)
         failed_alert = f"""
         <div style="margin-bottom:24px;padding:14px 18px;background:#fef2f2;
             border:1px solid #fecaca;border-radius:8px;color:#991b1b;">
@@ -314,6 +318,8 @@ def build_email_html(
       {failed_alert}
 
       {_price_drops_html(price_drops)}
+      {('<p style="margin:0 0 18px;font-size:12px;color:#64748b;">Since the last email, these sources failed once and '
+        'then worked again: ' + ", ".join(earlier_errors) + '.</p>') if earlier_errors else ""}
 
       <!-- New listings -->
       <div style="margin-bottom:32px;">

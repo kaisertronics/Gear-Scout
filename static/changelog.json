@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-07",
+    "title": "Fewer empty digests",
+    "items": [
+      "A digest with no new listings is no longer sent just because one source hiccuped once. A source has to fail 3 scheduled runs in a row for that, and the email says since when. One-off errors are mentioned in a small note in the next real digest."
+    ]
+  },
+  {
+    "date": "2026-11-07",
     "title": "Older ads moved off Home",
     "items": [
       "The \"Reverb ads that sat a while\" list (ads up 30+ days, priced to take an offer) moved from Home to the Offers page as \"Older ads\", with a link on Home, so Home only shows fresh ads.",

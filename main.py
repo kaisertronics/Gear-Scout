@@ -70,6 +70,56 @@ def _last_digest_time() -> datetime:
         return datetime.now(timezone.utc)
 
 
+FAIL_STREAK_EMAIL = 3
+_STREAK_FILE = "/data/source_fail_streaks.json"
+_PENDING_FILE = "/data/digest_pending_errors.json"
+
+
+def _source_failure_streaks(results) -> tuple:
+    """Counts each source's failed scheduled runs in a row (blocked sources don't count).
+    Returns ({name: {"count", "since", "since_label"}}, one-off errors noted since the last email)."""
+    try:
+        streaks = json.loads(Path(_STREAK_FILE).read_text())
+    except (OSError, ValueError):
+        streaks = {}
+    now = datetime.now(timezone.utc)
+    from scrapers.timefmt import local_time
+    label = local_time(now)
+    for r in results:
+        if getattr(r, "blocked", False):
+            continue
+        if r.success:
+            streaks.pop(r.source_name, None)
+        else:
+            s = streaks.get(r.source_name) or {"count": 0, "since": now.isoformat(), "since_label": label}
+            s["count"] += 1
+            streaks[r.source_name] = s
+    try:
+        Path(_STREAK_FILE).write_text(json.dumps(streaks))
+    except OSError:
+        pass
+    try:
+        earlier = json.loads(Path(_PENDING_FILE).read_text())
+    except (OSError, ValueError):
+        earlier = []
+    return streaks, earlier
+
+
+def _note_pending_errors(names) -> None:
+    """Adds one-off source errors for the next digest's footnote; None clears them once sent."""
+    try:
+        if names is None:
+            Path(_PENDING_FILE).unlink(missing_ok=True)
+            return
+        try:
+            have = json.loads(Path(_PENDING_FILE).read_text())
+        except (OSError, ValueError):
+            have = []
+        Path(_PENDING_FILE).write_text(json.dumps(list(dict.fromkeys(have + list(names)))))
+    except OSError:
+        pass
+
+
 def _found_since_last_digest(exclude: set[str]) -> list:
     """Listings the hourly background refreshes found since the last digest
     email, so the scheduled email still reports them."""
@@ -388,6 +438,17 @@ def _run_scrape_cycle():
     #   (a) there are new listings, OR
     #   (b) one or more sources failed (so you're always notified of problems), OR
     #   (c) a favorite dropped in price
+    # A source that fails once is usually a blip, so an email with nothing new isn't sent for it:
+    # it's noted in the next real digest. One that has failed 3 runs in a row still gets an email.
+    streaks, earlier = _source_failure_streaks(results)
+    persistent = [r for r in failed_sources if streaks.get(r.source_name, {}).get("count", 0) >= FAIL_STREAK_EMAIL]
+    one_off = [r.source_name for r in failed_sources if r not in persistent]
+    if has_failures and not persistent and not has_new and not price_drops:
+        _note_pending_errors(one_off)
+        from scrapers.emailer import record_skipped
+        record_skipped("Daily Digest", f"no new listings; {len(one_off)} one-off source error"
+                       f"{'s' if len(one_off) != 1 else ''} ({', '.join(one_off)}) saved for the next digest")
+        has_failures = None  # skipped on purpose (already logged above)
     if has_new or has_failures or price_drops:
         html = build_email_html(
             new_listings=new_listings,
@@ -401,6 +462,8 @@ def _run_scrape_cycle():
             market_index=load_market(),
             price_drops=price_drops,
             no_comp_count=no_comp_count,
+            failing_since={n: v["since_label"] for n, v in streaks.items() if v.get("count", 0) >= FAIL_STREAK_EMAIL},
+            earlier_errors=earlier,
         )
         success = send_email(
             html=html,
@@ -411,10 +474,11 @@ def _run_scrape_cycle():
         )
         if success:
             logger.info("Email sent successfully.")
+            _note_pending_errors(None)  # the noted one-off errors were in this email
             LAST_DIGEST_PATH.write_text(json.dumps({"sent": datetime.now(timezone.utc).isoformat()}))
         else:
             logger.error("Email failed to send. Check SMTP credentials in config.yaml.")
-    else:
+    elif has_failures is not None:  # (None: skipped for a one-off source error, logged above)
         logger.info("No new listings and no failures — skipping email this run.")
         from scrapers.emailer import record_skipped
         record_skipped("Daily Digest", "no new listings")
