@@ -100,6 +100,8 @@ def daily_briefing(cfg: dict) -> bool:
     cands = [r for _, r in sorted(cands, key=lambda x: -x[0])[:30]]
     if not cands:
         logger.info("Daily briefing: nothing qualifying in the last 24 hours")
+        from scrapers.emailer import record_skipped
+        record_skipped("AI daily briefing", "nothing qualified in the last 24 hours")
         return False
     lines = [f"#{i} | {r['title']} | {r['price']} | comp {r['comp']['label']} ~${r['comp']['ref']:,.0f} "
              f"({r['comp']['pct']}% under) | {(r['source_name'] or '').split(' — ')[0]} | "

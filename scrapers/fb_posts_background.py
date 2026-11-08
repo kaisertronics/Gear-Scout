@@ -405,6 +405,8 @@ def send_roundup(cfg: dict) -> bool:
             rows.append(r)
     if not rows:
         logger.info("FB posts roundup: %d posts, none 10%%+ under a comp — no email.", len(all_rows))
+        from scrapers.emailer import record_skipped
+        record_skipped("Facebook posts roundup", f"{len(all_rows)} posts, none 10%+ under a comp")
         return False
     email_cfg = cfg["email"]
     html = build_roundup_html(rows, email_cfg.get("dashboard_url", "http://localhost:8420"), no_comp)

@@ -5266,6 +5266,8 @@ _singleflight_builders()
 
 
 if __name__ == "__main__":
+    from scrapers import logfile as _logfile
+    _logfile.setup("dashboard")
     threading.Thread(target=_keep_caches_warm, name="cache-warm", daemon=True).start()
     # A live search's progress lives only in this process's background
     # thread — if the container restarts mid-search (a rebuild, a crash),

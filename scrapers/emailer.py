@@ -449,6 +449,20 @@ def send_html_email(html: str, subject_line: str, cfg: dict) -> bool:
 EMAIL_STATUS = "/data/email_status.json"
 
 
+def record_skipped(name: str, why: str) -> None:
+    """A scheduled email that decided not to send (nothing qualified), for the Health page and the log."""
+    import json
+    from pathlib import Path
+    logger.info("Email skipped: %s (%s)", name, why)
+    try:
+        p = Path(EMAIL_STATUS)
+        st = json.loads(p.read_text()) if p.exists() else {}
+        st.update(last_skip=datetime.now(timezone.utc).isoformat(), last_skip_subject=name, last_skip_why=why)
+        p.write_text(json.dumps(st))
+    except Exception:
+        logger.debug("Couldn't record a skipped email", exc_info=True)
+
+
 def _record_status(ok: bool, subject: str, why: str = "") -> None:
     """Last sent / last failed email, for the Health page."""
     import json

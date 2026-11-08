@@ -45,6 +45,8 @@ logging.basicConfig(
     datefmt="%Y-%m-%d %H:%M:%S",
 )
 logger = logging.getLogger("gear_scout")
+from scrapers import logfile as _logfile  # noqa: E402
+_logfile.setup("scout")
 
 CONFIG_PATH = Path("/config/config.yaml")
 
@@ -414,6 +416,8 @@ def _run_scrape_cycle():
             logger.error("Email failed to send. Check SMTP credentials in config.yaml.")
     else:
         logger.info("No new listings and no failures — skipping email this run.")
+        from scrapers.emailer import record_skipped
+        record_skipped("Daily Digest", "no new listings")
 
     if price_drops:
         mark_price_drops_notified([d["global_id"] for d in pending_favorite_price_drops()])

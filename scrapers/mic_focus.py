@@ -641,6 +641,8 @@ def daily_email(cfg: dict) -> bool:
     shown = {r["url"] for r in rows}
     older = [r for r in older if r["url"] not in shown]
     if not rows and not older:
+        from scrapers.emailer import record_skipped
+        record_skipped("8 AM best deals", "no fresh deals qualified")
         return False
     pre = f"{len(first)} fresh on Reverb + " if first else ""
     n = len(rows) - len(first)
