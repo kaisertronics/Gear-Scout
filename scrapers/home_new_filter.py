@@ -26,3 +26,50 @@ def drop_accessories(items, is_accessory, cable_wanted, enabled=True):
         if l.get("mic") or cable_wanted(l) or not is_accessory(l.get("title")):
             out.append(l)
     return out
+
+
+# Every Home strip (the lists on the front page) and the junk filters it gets. "accessories"
+# False means that strip is about parts / add-ons on purpose, so cables and parts stay.
+HOME_STRIPS = {
+    "new": {"accessories": True}, "hot": {"accessories": True}, "outboard": {"accessories": True},
+    "mislabeled": {"accessories": True}, "quiet": {"accessories": True}, "motivated": {"accessories": True},
+    "clones": {"accessories": True}, "maker_auctions": {"accessories": True}, "local": {"accessories": True},
+    "lots": {"accessories": True}, "wanted_ads": {"accessories": True}, "fixers": {"accessories": True},
+    "mods": {"accessories": False}, "preamp_lane": {"accessories": True},
+    "parts_radar": {"accessories": False}, "windows": {"accessories": True},
+}
+
+
+def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names=None, hide_accessories=True):
+    """THE shared show-time junk filter every Home strip calls (nothing is deleted, ads just
+    don't show there). Chains: off-topic / non-gear, accessory-only ads (not for strips that
+    are about parts, nor when a cable is on the Telex List), brand-new store ads (unless well
+    under used value), and synth / modular / CV-only boxes (unless a Telex term names them).
+    Starred and mic-focus ads are kept by each step. Never raises; a failing step is skipped."""
+    import logging
+    if strip not in HOME_STRIPS:
+        raise KeyError("unknown Home strip: " + str(strip))
+    items = list(items or [])
+    try:
+        from scrapers.enrich import is_not_audio
+        items = [l for l in items if l.get("mic") or l.get("favorite") or not is_not_audio(l.get("title"))]
+    except Exception:
+        logging.exception("Home strip %s: off-topic filter failed", strip)
+    try:
+        if HOME_STRIPS[strip]["accessories"]:
+            if is_accessory is None:
+                from scrapers.enrich import is_accessory_only as is_accessory
+            items = drop_accessories(items, is_accessory, cable_wanted or (lambda l: False), hide_accessories)
+    except Exception:
+        logging.exception("Home strip %s: accessory filter failed", strip)
+    try:
+        from scrapers.retail_new import drop_retail_new
+        items = drop_retail_new(items)
+    except Exception:
+        logging.exception("Home strip %s: retail-new filter failed", strip)
+    try:
+        from scrapers.odd_gear import drop_odd_gear
+        items = drop_odd_gear(items, telex_names)
+    except Exception:
+        logging.exception("Home strip %s: odd-gear filter failed", strip)
+    return items

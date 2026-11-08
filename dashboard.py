@@ -3305,6 +3305,13 @@ def _fresh_lists(ctx: dict) -> dict:
     return out
 
 
+def _sf(items, strip):
+    """Shared show-time junk filter for one Home strip (scrapers/home_new_filter.strip_filter)."""
+    from scrapers.home_new_filter import strip_filter
+    return strip_filter(items, strip, cable_wanted=_cable_wanted, telex_names=_telex_names,
+                        hide_accessories=load_config_raw().get("hide_accessories", True))
+
+
 def _home_page():
     """Home: new results, smokin' hot deals, outboard (Distressor), a compact
     Mics section, what's coming next, and the "Check these" list last."""
@@ -3353,22 +3360,7 @@ def _home_page():
                 if (l.get("first_seen") or "") > since and l.get("url") not in have:
                     have.add(l.get("url"))
                     new.append(l)
-        try:  # cables and other accessory-only ads stay on Shopping, not Home
-            from scrapers.enrich import is_accessory_only as _is_acc
-            from scrapers.home_new_filter import drop_accessories
-            new = drop_accessories(new, _is_acc, _cable_wanted, cfg.get("hide_accessories", True))
-        except Exception:
-            logging.exception("Home: accessory filter failed")
-        try:  # brand-new retail ads stay on Shopping unless well under used value
-            from scrapers.retail_new import drop_retail_new
-            new = drop_retail_new(new)
-        except Exception:
-            logging.exception("Home: retail-new filter failed")
-        try:  # synth / modular / CV-only boxes aren't studio gear unless a Telex term names them
-            from scrapers.odd_gear import drop_odd_gear
-            new = drop_odd_gear(new, _telex_names)
-        except Exception:
-            logging.exception("Home: odd-gear filter failed")
+        new = _sf(new, "new")  # shared junk filter: cables, store-new, synth/CV boxes, off-topic
         new.sort(key=listed, reverse=True)
         new = collapse_reposts(new)
         try:
@@ -3411,12 +3403,7 @@ def _home_page():
     try:  # the clone makers' newest ads, every source (cached + pre-warmed like the other finders)
         from scrapers import clone_makers, mic_focus, posting_times
         clones = _decorate(mic_focus.still_showing(_cached_find("clones", clone_makers.find, cfg)))
-        try:  # same show-time filters as Home New: no store-new retail, no synth/CV boxes
-            from scrapers.retail_new import drop_retail_new as _drop_retail_c
-            from scrapers.odd_gear import drop_odd_gear as _drop_odd_c
-            clones = _drop_odd_c(_drop_retail_c(clones), _telex_names)
-        except Exception:
-            logging.exception("Home: clone strip retail/odd-gear filter failed")
+        clones = _sf(clones, "clones")
         posting = posting_times.summary()  # reads one small saved file
     except Exception:
         logging.exception("Home: clone-maker feed failed")
@@ -3437,17 +3424,7 @@ def _home_page():
     try:  # fresh, in-budget ads close to home, newest post first
         from scrapers import local_deals
         local_area = local_deals.area(cfg)
-        from scrapers.enrich import is_accessory_only as _is_acc2
-        from scrapers.home_new_filter import drop_accessories as _drop_acc
-        local = collapse_reposts(_drop_acc([l for l in _finder_cards("local", local_deals.find, cfg) if local_deals.confirmed(l)],
-                                           _is_acc2, _cable_wanted, cfg.get("hide_accessories", True)))
-        from scrapers.retail_new import drop_retail_new as _drop_retail
-        local = _drop_retail(local)
-        try:
-            from scrapers.odd_gear import drop_odd_gear as _drop_odd
-            local = _drop_odd(local, _telex_names)
-        except Exception:
-            logging.exception("Home: odd-gear filter (local) failed")
+        local = collapse_reposts(_sf([l for l in _finder_cards("local", local_deals.find, cfg) if local_deals.confirmed(l)], "local"))
         from scrapers.ship_tag import ship_status
         local = [dict(l, ship_status=ship_status(l.get("title"), l.get("description"), l.get("source_name"))) for l in local]
         if request.args.get("ships") == "1":  # applied after the cached list is built
@@ -3497,6 +3474,23 @@ def _home_page():
         windows = _finder_cards("windows", _PW.find, cfg, ttl=1800)
     except Exception:
         logging.exception("Home: price windows failed")
+    try:  # the same shared junk filter on every other strip (see scrapers/home_new_filter.HOME_STRIPS)
+        hot = _sf(hot, "hot")
+        for o in outboard:
+            o["rows"] = _sf(o["rows"], "outboard")
+        mislabeled = _sf(mislabeled, "mislabeled")
+        quiet = _sf(quiet, "quiet")
+        motivated = _sf(motivated, "motivated")
+        maker_auctions = _sf(maker_auctions, "maker_auctions")
+        lots = _sf(lots, "lots")
+        wanted_ads = _sf(wanted_ads, "wanted_ads")
+        fixers = _sf(fixers, "fixers")
+        mods = _sf(mods, "mods")
+        preamp_lane = _sf(preamp_lane, "preamp_lane")
+        parts_radar = _sf(parts_radar, "parts_radar")
+        windows = _sf(windows, "windows")
+    except Exception:
+        logging.exception("Home: shared strip filter failed")
     try:  # one card per ad: New first, then strips skip ads already shown above them
         from scrapers.reposts import one_card_per_ad
         from scrapers.enrich import dup_key
