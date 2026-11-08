@@ -11,7 +11,8 @@ BEFORE, AFTER = timedelta(minutes=5), timedelta(minutes=10)
 
 def send_times(cfg: dict, day: datetime) -> list:
     """Today's scheduled sends (main.py): 8:00 best deals + AI briefing, the Facebook
-    roundup hour, and on Sundays the 8:30 weekly report and 9:00 AI weekly notes."""
+    roundup hour, the scheduled scrapes behind the digests, and on Sundays the 8:30
+    weekly report and 9:00 AI weekly notes."""
     at = lambda h, m=0: day.replace(hour=h, minute=m, second=0, microsecond=0)
     try:
         from scrapers.fb_posts_background import settings
@@ -19,6 +20,13 @@ def send_times(cfg: dict, day: datetime) -> list:
     except Exception:
         hour = 15
     times = [at(8), at(hour)]
+    # The scheduled scrapes that end in the digest email (schedule.cron, e.g. "0 7,12,17,21 * * *"):
+    # the in-progress check in safe_deploy can miss one in its first seconds.
+    try:
+        minute, hours = str((cfg.get("schedule") or {}).get("cron") or "0 7,12,17,21 * * *").split()[:2]
+        times += [at(int(h), int(minute)) for h in hours.split(",") if h.isdigit()]
+    except ValueError:
+        pass
     if day.weekday() == 6:
         times += [at(8, 30), at(9)]
     return times
