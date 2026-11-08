@@ -29,6 +29,11 @@ MONITOR_BRANDS = re.compile(r"\batc\b|\bneumann\b|\bgenelec\b", re.I)
 GEAR_PATTERNS = {"compressors-and-limiters": GEAR_TARGETS, "preamps": GEAR_TARGETS,
                  "audio-interfaces": INTERFACE_BRANDS, "studio-monitors": MONITOR_BRANDS}
 GEAR_CATEGORIES = tuple(GEAR_PATTERNS)
+# Interfaces and monitors move slower than the mic and outboard targets: checked every
+# 10 minutes, not every 2, to go easy on Reverb. Any 429 or 5xx rests them for 30 minutes.
+SLOW_CATEGORIES = {"audio-interfaces": 600, "studio-monitors": 600}
+SLOW_BACKOFF = 1800
+_slow_next: dict = {}
 
 
 def _fetch_reverb(cfg: dict) -> list:
@@ -51,11 +56,17 @@ def _fetch_reverb_gear(cfg: dict) -> tuple:
     from scrapers.store import is_overseas
     out, urls, n = [], set(), 0
     for category in GEAR_CATEGORIES:
+        if category in SLOW_CATEGORIES:
+            if time.time() < _slow_next.get(category, 0):
+                continue
+            _slow_next[category] = time.time() + SLOW_CATEGORIES[category]
         try:
             n += 1
             resp = reverb_get(API_URL, params={"product_type": "pro-audio", "category": category, "condition": "used",
                                                "sort": "published_at|desc", "per_page": REVERB_NEWEST},
                               headers=HEADERS, timeout=15)
+            if category in SLOW_CATEGORIES and (resp.status_code == 429 or resp.status_code >= 500):
+                _slow_next[category] = time.time() + SLOW_BACKOFF
             resp.raise_for_status()
             for i in resp.json().get("listings") or []:
                 l = _to_listing(i, "Reverb — All Used")
