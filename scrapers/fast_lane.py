@@ -21,8 +21,14 @@ logger = logging.getLogger(__name__)
 
 REVERB_NEWEST = 50
 EBAY_NEWEST = 100
-GEAR_CATEGORIES = ("compressors-and-limiters", "preamps")  # Reverb pro-audio category slugs
 GEAR_TARGETS = re.compile(r"\bdistressor\b|\bel8\b|\bla-?2a\b|\b1176|\bfairchild\b|\bcapi\b|\bapi\b", re.I)
+# Interfaces and studio monitors (Nov 8, item 45): same check, owner's brands only.
+INTERFACE_BRANDS = re.compile(r"\buniversal audio\b|\bua\s+apollo\b|\bapollo\b|\bapogee\b|\brme\b", re.I)
+MONITOR_BRANDS = re.compile(r"\batc\b|\bneumann\b|\bgenelec\b", re.I)
+# Reverb pro-audio category slug -> title pattern a listing must match
+GEAR_PATTERNS = {"compressors-and-limiters": GEAR_TARGETS, "preamps": GEAR_TARGETS,
+                 "audio-interfaces": INTERFACE_BRANDS, "studio-monitors": MONITOR_BRANDS}
+GEAR_CATEGORIES = tuple(GEAR_PATTERNS)
 
 
 def _fetch_reverb(cfg: dict) -> list:
@@ -38,8 +44,9 @@ def _fetch_reverb(cfg: dict) -> list:
 
 
 def _fetch_reverb_gear(cfg: dict) -> tuple:
-    """(listings, requests): the newest used compressors and preamps on Reverb
-    (1 request each) that name one of the owner's targets."""
+    """(listings, requests): the newest used compressors, preamps, audio
+    interfaces and studio monitors on Reverb (1 request each) that name one of
+    the owner's targets or brands."""
     from scrapers.reverb_api import API_URL, HEADERS, _to_listing, country_of, reverb_get
     from scrapers.store import is_overseas
     out, urls, n = [], set(), 0
@@ -53,7 +60,7 @@ def _fetch_reverb_gear(cfg: dict) -> tuple:
             for i in resp.json().get("listings") or []:
                 l = _to_listing(i, "Reverb — All Used")
                 if ((i.get("state") or {}).get("slug", "live") == "live" and i.get("title") and not is_overseas(country_of(i))
-                        and GEAR_TARGETS.search(l.title) and l.url not in urls):
+                        and GEAR_PATTERNS[category].search(l.title) and l.url not in urls):
                     urls.add(l.url)
                     out.append(l)
         except Exception as e:
