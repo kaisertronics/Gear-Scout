@@ -3411,6 +3411,12 @@ def _home_page():
     try:  # the clone makers' newest ads, every source (cached + pre-warmed like the other finders)
         from scrapers import clone_makers, mic_focus, posting_times
         clones = _decorate(mic_focus.still_showing(_cached_find("clones", clone_makers.find, cfg)))
+        try:  # same show-time filters as Home New: no store-new retail, no synth/CV boxes
+            from scrapers.retail_new import drop_retail_new as _drop_retail_c
+            from scrapers.odd_gear import drop_odd_gear as _drop_odd_c
+            clones = _drop_odd_c(_drop_retail_c(clones), _telex_names)
+        except Exception:
+            logging.exception("Home: clone strip retail/odd-gear filter failed")
         posting = posting_times.summary()  # reads one small saved file
     except Exception:
         logging.exception("Home: clone-maker feed failed")
