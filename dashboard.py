@@ -3364,6 +3364,11 @@ def _home_page():
         new.sort(key=listed, reverse=True)
         new = collapse_reposts(new)
         try:
+            from scrapers.reposts import collapse_cross_site
+            new = collapse_cross_site(new)
+        except Exception:
+            pass
+        try:
             from scrapers.sweet_spot import sweet_first
             new = sweet_first(new, listed)
         except Exception:

@@ -97,6 +97,72 @@ def one_card_per_ad(listings, seen=None):
         return listings
 
 
+def _xs_info(l):
+    """(family, title tokens, price) or None when not usable for cross-site matching."""
+    from scrapers.enrich import normalize_title, parse_price, source_family
+    if not isinstance(l, dict) or not l.get("url"):
+        return None
+    norm = normalize_title(l.get("title"))
+    price = parse_price(l.get("price"))
+    toks = set(norm.split())
+    if not price or price <= 0 or len(norm) < 12 or len(toks) < 3:
+        return None
+    return source_family(l.get("url")), toks, float(price)
+
+
+def _xs_same(a, b):
+    """Same model: identical words, or very close with identical model numbers."""
+    if a == b:
+        return True
+    if len(a & b) / float(len(a | b)) < 0.75:
+        return False
+    return {t for t in a if any(c.isdigit() for c in t)} == {t for t in b if any(c.isdigit() for c in t)}
+
+
+def collapse_cross_site(listings):
+    """Same model at a similar price (within 10%) on DIFFERENT sites folds into
+    one card: the cheapest copy, with other_links = [{site, url, price}, ...]
+    for the other sites. Placed where the group first appeared. Show-time only;
+    any error returns the input list unchanged."""
+    try:
+        infos = [_xs_info(l) for l in listings]
+        groups = []  # each: {"idx": [..], "fams": set}
+        gof = {}
+        for i, inf in enumerate(infos):
+            if inf is None:
+                continue
+            fam, toks, price = inf
+            for g in groups:
+                if fam in g["fams"]:
+                    continue
+                if all(_xs_same(toks, infos[j][1]) and
+                       abs(price - infos[j][2]) <= 0.10 * max(price, infos[j][2]) for j in g["idx"]):
+                    g["idx"].append(i)
+                    g["fams"].add(fam)
+                    gof[i] = g
+                    break
+            else:
+                g = {"idx": [i], "fams": {fam}}
+                groups.append(g)
+                gof[i] = g
+        out = []
+        for i, l in enumerate(listings):
+            g = gof.get(i)
+            if g is None or len(g["idx"]) < 2:
+                out.append(l)
+                continue
+            if g["idx"][0] != i:
+                continue
+            best = min(g["idx"], key=lambda j: infos[j][2])
+            others = [{"site": infos[j][0], "url": listings[j].get("url"), "price": listings[j].get("price")}
+                      for j in sorted(g["idx"], key=lambda j: infos[j][2]) if j != best]
+            out.append(dict(listings[best], other_links=others))
+        return out
+    except Exception:
+        logging.exception("cross-site grouping failed; showing ungrouped list")
+        return listings
+
+
 class _neg(str):
     """Sorts strings in reverse so min() prefers the newest timestamp."""
     def __lt__(self, other):
