@@ -93,6 +93,12 @@ def run_sources(
         other_idx.sort(key=lambda i: -secs.get(sources[i]["name"], 30))
     except Exception:
         logger.exception("Couldn't order sources by past run time")
+    # Regions where the owner stars more ads get searched first.
+    try:
+        from scrapers.region_order import region_star_counts, reorder_regions
+        fb_idx = reorder_regions(fb_idx, sources, region_star_counts())
+    except Exception:
+        logger.exception("Couldn't order Facebook regions by stars")
 
     fb_queue: "queue.Queue[int]" = queue.Queue()
     for i in fb_idx:
