@@ -8,6 +8,8 @@ _ODD_TERMS = (
     r"mutable instruments", r"make noise", r"intellijel", r"4ms", r"eurorack module",
     # DJ gear
     r"serato", r"rane sl\s?\d?", r"scratch live", r"turntables?", r"dj controllers?", r"dj\s*(?:&|and)\s*pa",
+    # DAW controllers / control surfaces
+    r"control surfaces?", r"daw controllers?", r"uf\s?[18]", r"uc\s?1", r"faderport", r"mackie control",
 )
 _ODD = re.compile(r"(?<![a-z0-9])(?:" + "|".join(_ODD_TERMS) + r")(?![a-z0-9])", re.I)
 
