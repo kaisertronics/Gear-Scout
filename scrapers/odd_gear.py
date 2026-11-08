@@ -70,6 +70,69 @@ def _wanted_names_control(l):
     return any(_CONTROL.search(str(t or "")) for t in l.get("wanted") or [])
 
 
+# Full-size mixing consoles (16+ channels): Mackie / Soundcraft / Allen & Heath / Midas desks.
+# They are real gear but not what Home's New / Local strips are for, so at show time they move
+# to the "Preamps & consoles" strip (unless a Telex term names them). 500-series / lunchbox
+# modules and small mixers (under 16 channels) are NOT big consoles.
+_BIG_BRAND = re.compile(r"(?<![a-z0-9])(?:mackie|soundcraft|allen\s*(?:&|and|\+)?\s*heath|a\s?&\s?h|midas)(?![a-z0-9])", re.I)
+_BIG_MODEL = re.compile(
+    r"(?<![0-9$.,])(?:16|24|32|40|56)\s?[.\-x:\u2022]\s?[248](?![0-9])"  # Mackie 32.4, 24.4, 40.8
+    r"|(?<![a-z0-9])(?:1604|1642|2404|3204|3208|4088|8\s?bus)(?![0-9])"  # Mackie 1604 VLZ, 24.8 ...
+    r"|(?<![a-z0-9])(?:series\s?(?:5|five)|vi\s?\d|si\s?(?:expression|performer|impact)|ghost|venice|verona"
+    r"|siena|legend|heritage|xl\s?[34]|gl\s?\d{4}|ml\s?\d{4}|zed\s?-?\d{3}|sq\s?-?\d|m\s?32)(?![a-z0-9])"
+    r"|(?<![a-z0-9])onyx\s?(?:16|24|32|40)\d{2}[a-z]?(?![a-z0-9])"
+    r"|(?<![a-z0-9])(?:ui|dl)\s?(?:16|24|32)(?![0-9])", re.I)
+_BIG_NUM = re.compile(
+    r"(?<![a-z0-9$.,#])(?:(?:fx|ui|tt|sr|zed|qu|dl|gb|onyx|signature|series|vi|si|ghost|venice|verona|siena|expression)\s?-?\s?)?"
+    r"(\d{2,3})(?![0-9])(?!\s*(?:bit|khz|hz|gb|mb|k\b|v\b|w\b|watts?|\"|in\b|inch|yrs?|years?|mm|cm|lbs?|\u00b0|%))", re.I)
+_BIG_CH = re.compile(r"(?<![0-9])(\d{2,3})\s?-?\s?(?:ch\b|channels?\b)", re.I)
+_BIG_GENERIC = re.compile(r"mixing\s+(?:console|desk|board)|mixer|analog\s+(?:desk|console)|recording\s+(?:console|desk)", re.I)
+_BIG_NOT = re.compile(
+    r"(?<![a-z0-9])(?:cases?|covers?|manuals?|knobs?|faders?|power\s+supply|psu|stands?|bags?|replacement|cables?"
+    r"|snakes?|stage\s?box|stagebox|meter\s?bridge|dust\s?cover|parts?|modules?|for\s+parts)(?![a-z0-9])", re.I)
+_BIG_STAGEBOX = re.compile(r"(?<![a-z0-9])dl\s?(?:16|32|251|151|155)(?![0-9])", re.I)
+
+
+def is_big_console(l):
+    """True for full-size (16+ channel) mixing consoles. Pure title check; never raises."""
+    try:
+        t = l.get("title") or ""
+        if not t or _LUNCHBOX.search(t) or _BIG_NOT.search(t):
+            return False
+        brand = _BIG_BRAND.search(t)
+        if brand:
+            if _BIG_STAGEBOX.search(t) and not re.search(r"mackie", t, re.I):
+                return False
+            if _BIG_MODEL.search(t):
+                return True
+            for rx in (_BIG_NUM, _BIG_CH):
+                for m in rx.finditer(t):
+                    if 16 <= int(m.group(1)) <= 64:
+                        return True
+            return False
+        if _BIG_GENERIC.search(t):
+            return any(16 <= int(m.group(1)) <= 64 for m in _BIG_CH.finditer(t))
+        return False
+    except Exception:
+        return False
+
+
+def split_big_consoles(items, wanted=None):
+    """Returns (kept, moved): big consoles go to `moved` unless starred, a mic-focus hit
+    (a "mic" key), or named by a Telex term. Nothing is deleted; same order."""
+    kept, moved = [], []
+    for l in items:
+        try:
+            if is_big_console(l) and not l.get("favorite") and not l.get("mic") \
+                    and not wanted_by_main_gear(l) and not (wanted and wanted(l)):
+                moved.append(l)
+                continue
+        except Exception:
+            pass
+        kept.append(l)
+    return kept, moved
+
+
 def drop_odd_gear(items, wanted=None, console_modules=False):
     """Returns items without synth/modular/CV-only boxes (and, when `console_modules`, console
     module / parts ads). Kept: starred, mic-focus hits (a "mic" key), and anything `wanted(item)`

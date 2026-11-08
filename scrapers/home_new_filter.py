@@ -72,4 +72,10 @@ def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names
         items = drop_odd_gear(items, telex_names, console_modules=HOME_STRIPS[strip]["accessories"])
     except Exception:
         logging.exception("Home strip %s: odd-gear filter failed", strip)
+    if strip in ("new", "local"):
+        try:  # full-size consoles live in the "Preamps & consoles" strip (Home routes them there)
+            from scrapers.odd_gear import split_big_consoles
+            items = split_big_consoles(items, telex_names)[0]
+        except Exception:
+            logging.exception("Home strip %s: big-console filter failed", strip)
     return items

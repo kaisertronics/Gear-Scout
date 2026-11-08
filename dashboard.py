@@ -3387,6 +3387,7 @@ def _home_page():
     mic_count = sum(len(by.get(k) or []) for k in mic_keys)
     # New since you last looked: all gear (Telex List and mics, outboard too).
     new = list(ctx["new"])
+    big_moved = []  # full-size consoles pulled out of New / Local, shown in the preamp strip instead
     if since:
         have = {l.get("url") for l in new}
         try:
@@ -3403,6 +3404,12 @@ def _home_page():
                 if (l.get("first_seen") or "") > since and l.get("url") not in have:
                     have.add(l.get("url"))
                     new.append(l)
+        try:  # full-size consoles move to the "Preamps & consoles" strip (show-time only)
+            from scrapers.odd_gear import split_big_consoles
+            new, _moved = split_big_consoles(new, _telex_names)
+            big_moved += _moved
+        except Exception:
+            logging.exception("Home: big-console split (new) failed")
         new = _sf(new, "new")  # shared junk filter: cables, store-new, synth/CV boxes, off-topic
         new.sort(key=listed, reverse=True)
         new = collapse_reposts(new)
@@ -3477,7 +3484,14 @@ def _home_page():
     try:  # fresh, in-budget ads close to home, newest post first
         from scrapers import local_deals
         local_area = local_deals.area(cfg)
-        local = collapse_reposts(_sf([l for l in _finder_cards("local", local_deals.find, cfg) if local_deals.confirmed(l)], "local"))
+        local = [l for l in _finder_cards("local", local_deals.find, cfg) if local_deals.confirmed(l)]
+        try:
+            from scrapers.odd_gear import split_big_consoles
+            local, _moved = split_big_consoles(local, _telex_names)
+            big_moved += _moved
+        except Exception:
+            logging.exception("Home: big-console split (local) failed")
+        local = collapse_reposts(_sf(local, "local"))
         from scrapers.ship_tag import ship_status
         local = [dict(l, ship_status=ship_status(l.get("title"), l.get("description"), l.get("source_name"))) for l in local]
         if request.args.get("ships") == "1":  # applied after the cached list is built
@@ -3515,6 +3529,15 @@ def _home_page():
                        if (l.get("age_days") if l.get("age_days") is not None else 999) <= FEED_RECENT_DAYS][:_PL.LIMIT]
     except Exception:
         logging.exception("Home: preamp lane failed")
+    try:  # big consoles pulled out of New / Local: only fresh ones, and only if not already there
+        have_pl = {l.get("url") for l in preamp_lane}
+        for l in big_moved:
+            age_d = l.get("age_days") if l.get("age_days") is not None else 999
+            if age_d <= FEED_RECENT_DAYS and l.get("url") not in have_pl and not l.get("sold") and not l.get("hidden"):
+                have_pl.add(l.get("url"))
+                preamp_lane.append(l)
+    except Exception:
+        logging.exception("Home: routing big consoles to the preamp lane failed")
     parts_radar = []
     try:  # transformers / T4B cells / NOS tubes well under their usual price
         from scrapers import parts_radar as _PR
