@@ -11,6 +11,7 @@
     "date": "2026-11-07",
     "title": "Hourly improvements",
     "items": [
+      "DJ gear whose title only mentions \"SSL Drivers\" (like a Serato/Rane bundle) no longer sneaks into Home because of your \"ssl\" term.",
       "Bundles (like an SSL UF1 + UF8 + UC1 set) no longer show a made-up \"544% over used value\" on Saved; they say \"Bundle: check parts\" instead.",
       "DJ gear (Serato, Rane SL, turntables, DJ controllers, \"DJ & PA\" lots) no longer shows in Home's New, Local and Hot strips.",
       "Ads that say the seller would take a trade now show an \"Open to trades\" tag, and the Funding page lists fresh ones under \"Sellers open to trades\".",

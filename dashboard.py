@@ -575,7 +575,16 @@ def _cable_wanted(l: dict) -> bool:
 
 def _telex_names(l: dict) -> bool:
     """True when any Telex List term matched this ad, so it is what the owner asked for."""
-    return bool(l.get("wanted"))
+    if not l.get("wanted"):
+        return False
+    try:
+        from scrapers.odd_gear import wanted_by_main_gear
+        title = (l.get("title") or "").lower()
+        literal = any(str(t).strip().lower() in title for t in l.get("wanted") or [] if str(t).strip())
+        # A literal match that sits only inside a side phrase ("SSL Drivers") doesn't count.
+        return wanted_by_main_gear(l) if literal else True
+    except Exception:
+        return True
 
 
 def _decorate(listings: list[dict]) -> list[dict]:
