@@ -1133,6 +1133,16 @@ def _relisted_cheaper(l):
     return relisted_cheaper.chip(l.get("url")) if hasattr(l, "get") else None
 
 
+@app.template_filter("open_to_trades")
+def _open_to_trades(l):
+    """True when the ad text says the seller would consider a trade (computed on the fly)."""
+    try:
+        from scrapers.trade_friendly import is_trade_friendly
+        return bool(hasattr(l, "get") and is_trade_friendly(l.get("title"), l.get("description")))
+    except Exception:
+        return False
+
+
 @app.template_filter("seller_reply")
 def _seller_reply(l):
     """How often this seller answered your offers, or None (see scrapers/seller_reply.py)."""
@@ -2705,7 +2715,18 @@ def funding_page():
             plans = funding.starred_plans(favorite_listings(limit=100), data)
     except Exception:
         app.logger.exception("funding starred plans")
-    return render_template("funding.html", data=data, plans=plans)
+    trade_sellers = []
+    try:
+        from scrapers import freshness
+        from scrapers.store import recent_listings
+        from scrapers.trade_friendly import is_trade_friendly
+        tagged = [r for r in recent_listings(limit=2000)
+                  if is_trade_friendly(r.get("title"), r.get("description"))]
+        trade_sellers = freshness.keep(tagged)[:15]
+    except Exception:
+        app.logger.exception("funding trade sellers")
+        trade_sellers = []
+    return render_template("funding.html", data=data, plans=plans, trade_sellers=trade_sellers)
 
 
 @app.route("/overseas")

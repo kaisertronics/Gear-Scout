@@ -33,6 +33,18 @@
   {% endfor %}
 </section>
 {% endif %}
+{% if trade_sellers %}
+<section class="panel">
+  <h3>Sellers open to trades</h3>
+  <p class="muted">Fresh ads where the seller says they'd consider a trade, so a piece of your own gear could help pay. Nothing is sent.</p>
+  {% for t in trade_sellers %}
+  <div class="gf-row">
+    <div class="gf-name"><a href="{{ t.url }}" target="_blank" rel="noopener">{{ t.title }}</a></div>
+    <div class="gf-nums">{% if t.price %}<strong>{{ t.price if '$' in (t.price|string) else '$' ~ t.price }}</strong>{% else %}<span class="muted">no price</span>{% endif %}</div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
 {% for g in data.groups %}
 <section class="panel">
   <h3>{{ g.title }}</h3>

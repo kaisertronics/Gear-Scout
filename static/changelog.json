@@ -11,6 +11,7 @@
     "date": "2026-11-07",
     "title": "Hourly improvements",
     "items": [
+      "Ads that say the seller would take a trade now show an \"Open to trades\" tag, and the Funding page lists fresh ones under \"Sellers open to trades\".",
       "Same ad on two sites now shows as one card with links to the other copies.",
       "Home's \"Clone makers, newest\" list no longer shows store-style brand-new sE listings or synth CV boxes; it now follows the same rules as the New list.",
       "Synth and modular-only boxes (like CV output boxes and Eurorack modules) no longer show up in Home's New and Local lists unless you put them on your Telex List.",
