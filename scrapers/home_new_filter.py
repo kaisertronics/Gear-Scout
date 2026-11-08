@@ -69,7 +69,7 @@ def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names
         logging.exception("Home strip %s: retail-new filter failed", strip)
     try:
         from scrapers.odd_gear import drop_odd_gear
-        items = drop_odd_gear(items, telex_names)
+        items = drop_odd_gear(items, telex_names, console_modules=HOME_STRIPS[strip]["accessories"])
     except Exception:
         logging.exception("Home strip %s: odd-gear filter failed", strip)
     return items

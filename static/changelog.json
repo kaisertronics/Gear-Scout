@@ -18,6 +18,7 @@
     "date": "2026-11-07",
     "title": "Hourly improvements",
     "items": [
+      "Console modules (like a pair of Yamaha PM 1000 modules) no longer show in Home's regular lists as if they were a whole console; they still appear in the parts lists. 500-series modules are unaffected.",
       "DJ gear whose title only mentions \"SSL Drivers\" (like a Serato/Rane bundle) no longer sneaks into Home because of your \"ssl\" term.",
       "Bundles (like an SSL UF1 + UF8 + UC1 set) no longer show a made-up \"544% over used value\" on Saved; they say \"Bundle: check parts\" instead.",
       "DJ gear (Serato, Rane SL, turntables, DJ controllers, \"DJ & PA\" lots) no longer shows in Home's New, Local and Hot strips.",

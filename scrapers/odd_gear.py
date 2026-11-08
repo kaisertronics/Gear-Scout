@@ -39,13 +39,29 @@ def wanted_by_main_gear(l):
     return False
 
 
-def drop_odd_gear(items, wanted=None):
-    """Returns items without synth/modular/CV-only boxes. Kept: starred, mic-focus hits (a "mic"
-    key), and anything `wanted(item)` says a Telex term names. Never raises; on error the item is kept."""
+# Console parts: "Pair of Yamaha PM 1000 Modules" is a piece of a desk, not a whole console.
+_PARTS_WORDS = re.compile(r"(?<![a-z0-9])(?:modules?|channel\s+strips?\s+only|console\s+parts?)(?![a-z0-9])", re.I)
+_CONSOLE_GEAR = re.compile(
+    r"(?<![a-z0-9])(?:yamaha\s+pm\s?-?\d+\w*|neve\s+console|ssl\s+console|ssl\s+sl\s?-?\d{4}|sl\s?-?4000"
+    r"|api\s+console|trident|soundcraft|mackie|midas|allen\s*(?:&|and)\s*heath|harrison|amek)(?![a-z0-9])", re.I)
+# 500-series / lunchbox modules are real studio gear, so they are never treated as console parts.
+_LUNCHBOX = re.compile(r"500\s?-?\s?series|(?<![a-z0-9])500(?![a-z0-9])|lunch\s?box|(?<![a-z0-9])api\s?5\d\d\w?(?![a-z0-9])", re.I)
+
+
+def is_console_module(l):
+    t = l.get("title") or ""
+    return bool(_PARTS_WORDS.search(t) and _CONSOLE_GEAR.search(t) and not _LUNCHBOX.search(t))
+
+
+def drop_odd_gear(items, wanted=None, console_modules=False):
+    """Returns items without synth/modular/CV-only boxes (and, when `console_modules`, console
+    module / parts ads). Kept: starred, mic-focus hits (a "mic" key), and anything `wanted(item)`
+    says a Telex term names. Never raises; on error the item is kept."""
     out = []
     for l in items:
         try:
-            if l.get("favorite") or l.get("mic") or not is_odd_gear(l) or (wanted and wanted(l)):
+            odd = is_odd_gear(l) or (console_modules and is_console_module(l))
+            if l.get("favorite") or l.get("mic") or not odd or (wanted and wanted(l)):
                 out.append(l)
         except Exception:
             out.append(l)
