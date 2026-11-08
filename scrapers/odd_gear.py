@@ -55,6 +55,21 @@ def is_console_module(l):
     return bool(_PARTS_WORDS.search(t) and _CONSOLE_GEAR.search(t) and not _LUNCHBOX.search(t))
 
 
+# DAW controllers / control surfaces: a Telex term that only names the brand ("ssl") must not
+# rescue these; only a term that itself names a controller (e.g. "UF8", "control surface") does.
+_CONTROL = re.compile(
+    r"(?<![a-z0-9])(?:control\s+surfaces?|daw\s+controllers?|midi\s+controllers?|uf\s?-?[18]|uc\s?-?1"
+    r"|faderport|mackie\s+control|nucleus\s?2?|avid\s+s[1-6])(?![a-z0-9])", re.I)
+
+
+def is_control_surface(l):
+    return bool(_CONTROL.search(l.get("title") or ""))
+
+
+def _wanted_names_control(l):
+    return any(_CONTROL.search(str(t or "")) for t in l.get("wanted") or [])
+
+
 def drop_odd_gear(items, wanted=None, console_modules=False):
     """Returns items without synth/modular/CV-only boxes (and, when `console_modules`, console
     module / parts ads). Kept: starred, mic-focus hits (a "mic" key), and anything `wanted(item)`
@@ -62,6 +77,9 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
     out = []
     for l in items:
         try:
+            if is_control_surface(l) and not l.get("favorite") and not l.get("mic") \
+                    and not _wanted_names_control(l):
+                continue
             odd = is_odd_gear(l) or (console_modules and is_console_module(l))
             if l.get("favorite") or l.get("mic") or not odd or (wanted and wanted(l)):
                 out.append(l)
