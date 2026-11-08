@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-11-08",
+    "title": "Nightly check",
+    "items": [
+      "Checked everything overnight: all three parts of Gear Scout are running and there were no errors in the last 24 hours.",
+      "New ads are reaching you quickly: about half within 40 minutes of being posted, and 187 of your top 200 ads were re-checked for 'sold' in the last 6 hours.",
+      "Two Facebook search words (beesneez, peluso) have not been searched there for about 16 days, because Facebook is searched slowly to protect your account. Worth a look if you want them checked more often.",
+      "New idea on the Home page: a mic-kit completeness check (flags ads missing a power supply or other key part). Tap Skip if you don't want it."
+    ]
+  },
+  {
+    "date": "2026-11-08",
     "title": "Hourly improvements",
     "items": [
       "Full-size mixing desks (Mackie TT-24, Mackie 32.4 and similar 16+ channel consoles) no longer sit among the mics in Home's New list; fresh ones now show in the \"Preamps & consoles\" strip instead.",
