@@ -716,7 +716,8 @@ def _decorate(listings: list[dict]) -> list[dict]:
                 _sp, _ss = parse_price(l.get("price")), l.get("shipping")
                 if _sp and isinstance(_ss, (int, float)) and _ss > 0:
                     from scrapers import market_value as _mv
-                    _uv = _mv.value(l.get("title"), l.get("description"))[0]
+                    from scrapers.enrich import is_bundle as _is_bundle
+                    _uv = None if _is_bundle(l.get("title")) else _mv.value(l.get("title"), l.get("description"))[0]
                     l["ship_warn"] = ship_label(ship_check(_sp, _ss, _uv))
         except Exception:
             l["ship_warn"] = None

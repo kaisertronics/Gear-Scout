@@ -1,6 +1,6 @@
 """Are the owner's starred ads still a good price? Read-only, no network."""
 from scrapers import market_value
-from scrapers.enrich import parse_price
+from scrapers.enrich import parse_price, is_bundle
 
 
 def drift(listings) -> list:
@@ -16,6 +16,10 @@ def drift(listings) -> list:
             if not price or price <= 0:
                 continue
             if market_value.skip_listing(title):
+                continue
+            if is_bundle(title):
+                rows.append({"title": title or "Untitled ad", "url": l.get("url"), "price": l.get("price"),
+                             "used": None, "pct": None, "label": "Bundle: check parts", "drop": False})
                 continue
             used = market_value.value(title, l.get("description"))[0]
             if not used:
@@ -33,5 +37,9 @@ def drift(listings) -> list:
                          "used": int(round(used)), "pct": pct, "label": label, "drop": pct < -10})
         except Exception:
             continue
-    rows.sort(key=lambda r: (0 if r["pct"] >= 50 else (2 if r["drop"] else 1), -r["pct"] if not r["drop"] else r["pct"]))
+    def _key(r):
+        if r["pct"] is None:
+            return (2, 0)  # bundles: after Fair, before Overpriced
+        return (0 if r["pct"] >= 50 else (3 if r["drop"] else 1), -r["pct"] if not r["drop"] else r["pct"])
+    rows.sort(key=_key)
     return rows
