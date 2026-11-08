@@ -1634,6 +1634,11 @@ def deals():
     _verify_top_listings()
     kept = _fresh_lists({"trusted": trusted, "rough": rough})
     trusted, rough = kept["trusted"], kept["rough"]
+    try:  # same ad listed twice with different titles: one card (show-time only)
+        from scrapers.reposts import collapse_cross_site
+        trusted, rough = collapse_cross_site(trusted), collapse_cross_site(rough)
+    except Exception:
+        logging.exception("Deals: duplicate-card folding failed")
     return render_template("deals.html", trusted=trusted, rough=rough, age=age, sort=sort, ages=DEAL_AGES,
                            price=price, prices=DEAL_PRICES, counts=counts, rebuilding=_deals_state["running"])
 

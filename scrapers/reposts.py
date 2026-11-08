@@ -119,10 +119,39 @@ def _xs_same(a, b):
     return {t for t in a if any(c.isdigit() for c in t)} == {t for t in b if any(c.isdigit() for c in t)}
 
 
+def _seller(l):
+    return str(l.get("seller") or l.get("seller_name") or "").strip().lower()
+
+
+def _same_site_same(a, b):
+    """Same model worded differently by one seller ('Golden Age Project R1 Active
+    MkII Ribbon Microphone' vs 'Golden Age R1 Ribbon Mic'): identical model
+    numbers and most of the shorter title's words appear in the longer one."""
+    if a == b:
+        return True
+    nums = lambda s: {t for t in s if any(c.isdigit() for c in t)}
+    if not nums(a) or nums(a) != nums(b):
+        return False
+    return len(a & b) / float(min(len(a), len(b))) >= 0.6
+
+
+def _pair_ok(la, ia, lb, ib):
+    """May these two ads share one card? Different sites: same model within 10%.
+    Same site: also the same named seller, a price within 3% and a different link."""
+    if ia[0] != ib[0]:
+        return _xs_same(ia[1], ib[1]) and abs(ia[2] - ib[2]) <= 0.10 * max(ia[2], ib[2])
+    sa = _seller(la)
+    if not sa or sa != _seller(lb) or la.get("url") == lb.get("url"):
+        return False
+    return _same_site_same(ia[1], ib[1]) and abs(ia[2] - ib[2]) <= 0.03 * max(ia[2], ib[2])
+
+
 def collapse_cross_site(listings):
     """Same model at a similar price (within 10%) on DIFFERENT sites folds into
-    one card: the cheapest copy, with other_links = [{site, url, price}, ...]
-    for the other sites. Placed where the group first appeared. Show-time only;
+    one card, and so does the same model on ONE site from the same seller within
+    3% (one ad listed twice with different titles): the cheapest copy, with
+    other_links = [{site, url, price}, ...] for the others.
+    Placed where the group first appeared. Show-time only;
     any error returns the input list unchanged."""
     try:
         infos = [_xs_info(l) for l in listings]
@@ -133,10 +162,7 @@ def collapse_cross_site(listings):
                 continue
             fam, toks, price = inf
             for g in groups:
-                if fam in g["fams"]:
-                    continue
-                if all(_xs_same(toks, infos[j][1]) and
-                       abs(price - infos[j][2]) <= 0.10 * max(price, infos[j][2]) for j in g["idx"]):
+                if all(_pair_ok(listings[i], infos[i], listings[j], infos[j]) for j in g["idx"]):
                     g["idx"].append(i)
                     g["fams"].add(fam)
                     gof[i] = g
