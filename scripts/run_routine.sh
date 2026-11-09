@@ -74,11 +74,23 @@ run_main() {
   r="$1"
   case "$r" in hourly) tmo=75;; block) tmo=150;; nightly|code-review) tmo=120;; *) echo "usage: $0 hourly|nightly|code-review|block" >&2; exit 2;; esac
   mkdir -p "$LOGDIR"; cd "$PROJECT" || exit 2
+  # Someone else's unfinished edits in the tree: the run would only skip, so don't spend an AI run on it.
+  if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+    echo "$(date '+%Y-%m-%d %H:%M:%S') $r skipped: uncommitted changes in the tree (no AI used): $(git status --porcelain --untracked-files=no | awk '{print $2}' | tr '\n' ' ')" >> "$LOGDIR/accounts_runs.log"
+    exit 0
+  fi
   pf="$LOGDIR/prompt-$r.txt"
   if [ "$r" = block ]; then
     { echo "$NOTE"; echo; cat "$DIR/block_prompt.txt"; } > "$pf"
   elif [ "$r" = hourly ] && ! list_has_work; then
     # Nothing left to build: check accuracy and refill the list instead, so the next run has work.
+    # A refill at most every 3 hours: in between there's nothing to build, so no AI run at all.
+    last=$(stat -f %m "$LOGDIR/last_refill" 2>/dev/null || echo 0)
+    if [ $(( $(date +%s) - last )) -lt 10800 ]; then
+      echo "$(date '+%Y-%m-%d %H:%M:%S') hourly skipped: build list empty, refilled under 3 hours ago (no AI used)" >> "$LOGDIR/accounts_runs.log"
+      exit 0
+    fi
+    touch "$LOGDIR/last_refill"
     { echo "$NOTE"; echo; cat "$DIR/refill_prompt.txt"; } > "$pf"
   else
     skill="$SKILLS/gear-scout-$r/SKILL.md"; [ -f "$skill" ] || { echo "missing $skill" >&2; exit 2; }
