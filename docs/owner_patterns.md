@@ -4,11 +4,15 @@ Updated: November 8, 2026 (live analysis)
 
 ## 2026-11-09
 
-- 45 starred (2 in the last 7 days) vs 1,213 hidden; stars average about $450 and 26 of 45 are under $500, while nothing over $2,000 is starred (20 hidden).
-- Mics are the clear focus (21 stars), then preamps and interfaces (11); only 1 console and 1 monitor starred.
-- 30 of 45 stars were made within 24 hours of the ad being posted, so freshness drives action.
-- Reverb gives the most stars (14), then eBay (5), then Facebook regions (Southwest 4, Mid-Atlantic 3); hidden volume is Reverb 453, eBay 197, Facebook 72.
-- Hidden ads span the same price band as stars, so the filter is gear type and brand fit, not cost.
+Stars professional tube/condenser microphones and audio interfaces in the $49–$13,000 range (median $750), with Reverb supplying 31% of the 45 starred items, followed by Facebook Marketplace regions and eBay Pro Audio; the owner curates heavily by brand (Advanced Audio, Peluso, sE Electronics, Vanguard) rather than price.
+
+Hides 1,214 ads aggressively—mostly budget microphones (Warm Audio, Shure SM58) and retail inventory—filtered primarily from Reverb (453), eBay Pro Audio (197), and Facebook Marketplace, showing the same sources as starred items get used but with strict curation to exclude mass-market gear.
+
+Reverb dominates both discovery and filtering, accounting for 31% of stars and 37% of hides, indicating it's the main browsing destination but requires heavy manual filtering to skip education-focused and consumer brands.
+
+Posting time shows no strong concentration by day or hour; activity spreads evenly across the week with a slight evening preference (6–10 PM, accounting for 15 of 45 stars), suggesting the owner browses whenever new ads drop rather than at fixed intervals.
+
+Facebook Marketplace stars cluster in Southwest and Mid-Atlantic regions, while Craigslist hits are scattered (mcallen, Chicago, San Francisco, Dallas), reflecting a preference for local person-to-person sales but no strong geographic focus beyond browsing breadth.
 
 ## 2026-11-08
 

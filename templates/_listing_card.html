@@ -180,6 +180,11 @@
     <button type="submit" class="hide-btn" title="Hide this listing" aria-label="Hide this listing">✕</button>
   </form>
 
+  {% set pcl = l|pickup_checks %}
+  {% if pcl %}<details class="listing-each pickup-checks" style="font-size:.85em;margin:4px 8px"><summary>🔍 Test in person</summary>
+    <ul style="margin:4px 0 4px 18px;padding:0">{% for it in pcl['items'] %}<li>{{ it }}</li>{% endfor %}</ul>
+    <div class="muted">{{ pcl['public'] }}</div></details>{% endif %}
+
   <div class="listing-tags">
     {% for t in (l.tags or '').split(',') if t.strip() %}
       <span class="tag-chip">{{ t.strip() }}</span>

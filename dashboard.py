@@ -1167,6 +1167,20 @@ def _seller_reply(l):
     return seller_reply.reply_chip(l.get("source_name"), l.get("seller")) if hasattr(l, "get") else None
 
 
+@app.template_filter("pickup_checks")
+def _pickup_checks(l):
+    """'Test in person' checklist for local-pickup or starred gear ads, or None (see scrapers/pickup_checks.py)."""
+    try:
+        if not hasattr(l, "get"):
+            return None
+        if not (l.get("favorite") or _is_local_pickup(l.get("source_name") or "")):
+            return None
+        from scrapers import pickup_checks
+        return pickup_checks.checklist_for(l.get("title"))
+    except Exception:
+        return None
+
+
 @app.template_test("local_pickup")
 def _is_local_pickup(source_name: str) -> bool:
     """Sites where you pick the item up yourself (no shipping)."""
