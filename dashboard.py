@@ -1651,9 +1651,19 @@ def deals():
         from scrapers.enrich import is_accessory_only as _is_acc_d
         from scrapers.wanted import is_cable_term as _is_cable_term_d
         from scrapers.home_new_filter import cap_cables
-        trusted, trusted_cables = cap_cables(
-            trusted, lambda l: (not l.get("mic")) and (not _cable_wanted(l))
-            and _is_acc_d(l.get("title")) and _is_cable_term_d(l.get("title") or ""), cap=2)
+        def _cheap_acc(l):  # used value under $150 and not asked for on the Telex List
+            if l.get("wanted"):
+                return False
+            try:
+                ref = float(str((l.get("comp") or {}).get("ref") or "").replace("$", "").replace(",", ""))
+            except ValueError:
+                return False
+            return ref < 150
+        _is_cab = lambda l: ((not l.get("mic")) and (not _cable_wanted(l))
+                             and _is_acc_d(l.get("title")) and _is_cable_term_d(l.get("title") or ""))
+        trusted, cheap_cables = cap_cables(trusted, lambda l: _is_cab(l) and _cheap_acc(l), cap=0)
+        trusted, trusted_cables = cap_cables(trusted, _is_cab, cap=2)
+        trusted_cables = sorted(cheap_cables + trusted_cables, key=order.get(sort, order["new"]))
     except Exception:
         logging.exception("Deals: cable folding failed")
         trusted_cables = []
