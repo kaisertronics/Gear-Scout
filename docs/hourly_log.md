@@ -155,3 +155,4 @@
 - Hourly: Nov 8 (11PM) item 54 checked: the two Golden Age R1 ads are different listings (Reverb $139 vs Facebook $160, 13% apart), so Deals is right to show both; no code change, not deployed. No Tracebacks. Stale ads on Home: 0 of 100. Pages: / 200 2.0s, /mics 200 1.9s. Item 55 is next.
 - Hourly: Nov 9 (12:33AM) runner note: the hourly run (exit 0) left no log line; 1 commit(s); nothing to deploy.
 - Hourly: Nov 9 (~8:30AM) item 55 (Dachman DA-67 twice on Home) checked: Home now renders one card since commit 97b99c7, marked done; no code change, not deployed. No Tracebacks. Stale ads on Home: 0 of 100. Pages: / 200 2.1s, /mics 200 2.0s.
+- Hourly: Nov 9 (2:28AM) accuracy check ~88% (46/52), stale 0 of 112. New items 56 (Gefell comp sanity check) and 57 (headphone amps and single monitors leave Home New). No code changed, nothing deployed.
