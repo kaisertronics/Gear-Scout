@@ -3587,6 +3587,8 @@ def _home_page():
         preamp_lane = one_card_per_ad(preamp_lane, shown_ads)
         windows = one_card_per_ad(windows, shown_ads)
         motivated = one_card_per_ad(motivated, shown_ads)
+        shown_ads |= {dup_key(l.get("title"), l.get("price")) or "u|" + str(l.get("url")) for l in local[:12]}
+        hot = one_card_per_ad(hot, shown_ads)
     except Exception:
         logging.exception("Home: one-card-per-ad failed")
     new_cables = []
