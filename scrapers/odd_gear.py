@@ -90,14 +90,19 @@ _BIG_GENERIC = re.compile(r"mixing\s+(?:console|desk|board)|mixer|analog\s+(?:de
 _BIG_NOT = re.compile(
     r"(?<![a-z0-9])(?:cases?|covers?|manuals?|knobs?|faders?|power\s+supply|psu|stands?|bags?|replacement|cables?"
     r"|snakes?|stage\s?box|stagebox|meter\s?bridge|dust\s?cover|parts?|modules?|for\s+parts)(?![a-z0-9])", re.I)
-_BIG_STAGEBOX = re.compile(r"(?<![a-z0-9])dl\s?(?:16|32|251|151|155)(?![0-9])", re.I)
+_BIG_WITH = re.compile(
+    r"(?<![a-z0-9])(?:with|w/|w|incl(?:uding|udes?)?|plus|and)\s+(?:an?\s+|the\s+|original\s+|road\s+|flight\s+|hard\s+|dust\s+|soft\s+)*"
+    r"(?:cases?|covers?|manuals?|stands?|bags?|cables?|knobs?|power\s+supply|psu)(?![a-z0-9])", re.I)
+_BIG_STAGEBOX =re.compile(r"(?<![a-z0-9])dl\s?(?:16|32|251|151|155)(?![0-9])", re.I)
 
 
 def is_big_console(l):
     """True for full-size (16+ channel) mixing consoles. Pure title check; never raises."""
     try:
         t = l.get("title") or ""
-        if not t or _LUNCHBOX.search(t) or _BIG_NOT.search(t):
+        if not t or _LUNCHBOX.search(t):
+            return False
+        if _BIG_NOT.search(_BIG_WITH.sub(" ", t)):  # "Mixing Console with Case" is still the desk
             return False
         brand = _BIG_BRAND.search(t)
         if brand:
