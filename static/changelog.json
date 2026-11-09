@@ -3,6 +3,7 @@
     "date": "2026-11-09",
     "title": "Hourly improvements",
     "items": [
+      "Conference-room microphones (like Shure ceiling array mics) no longer show among the studio mics on Home.",
       "Cheap cables and snakes (worth under $150 used, like a Hosa snake) no longer sit in the Deals list beside big gear; they fold into the \"+N more cables and connectors\" card.",
       "An ad no longer shows twice on Home (once in New and again in Clone makers), and the same mic pair listed on eBay and Reverb by one seller is now one card."
     ]

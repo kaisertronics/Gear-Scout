@@ -2,6 +2,14 @@
 
 Updated: November 8, 2026 (live analysis)
 
+## 2026-11-09
+
+- 45 starred (2 in the last 7 days) vs 1,213 hidden; stars average about $450 and 26 of 45 are under $500, while nothing over $2,000 is starred (20 hidden).
+- Mics are the clear focus (21 stars), then preamps and interfaces (11); only 1 console and 1 monitor starred.
+- 30 of 45 stars were made within 24 hours of the ad being posted, so freshness drives action.
+- Reverb gives the most stars (14), then eBay (5), then Facebook regions (Southwest 4, Mid-Atlantic 3); hidden volume is Reverb 453, eBay 197, Facebook 72.
+- Hidden ads span the same price band as stars, so the filter is gear type and brand fit, not cost.
+
 ## 2026-11-08
 
 Universal Audio interfaces, AudioScape compressors/EQ, Advanced Audio tube mics, and high-end monitors (Neumann, ATC) dominate the 45 starred items; median ask is $300–$1,300 for complete studio tools spanning mixing, preamp, and interface needs.

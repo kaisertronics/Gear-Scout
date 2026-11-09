@@ -51,6 +51,17 @@ def is_field_recorder(l):
     return "zoom" in low and bool(_FIELD_ZOOM.search(t))
 
 
+# Conference / installed-sound mics (ceiling arrays, Shure MXA / Microflex, Sennheiser TeamConnect,
+# boundary and gooseneck conference mics): not studio gear.
+_CONFERENCE = re.compile(
+    r"(?<![a-z0-9])(?:mxa\s?-?\d{3}\w*|microflex|teamconnect|ceiling\s+(?:array|mic\w*)|array\s+mic\w*"
+    r"|conferenc\w*|(?:biamp|crestron)\s+(?:\w+\s+)?(?:mic\w*|conferenc\w*))(?![a-z0-9])", re.I)
+
+
+def is_conference_mic(l):
+    return bool(_CONFERENCE.search(l.get("title") or ""))
+
+
 # Side phrases: a Telex term that only appears inside one of these is not the main gear
 # ("Legacy SSL Drivers", "works with SSL", "for SSL consoles"), so it doesn't count as wanted.
 _SIDE = re.compile(
@@ -182,7 +193,7 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
                     and not _wanted_names_control(l):
                 continue
             odd = is_odd_gear(l) or is_field_recorder(l) or is_headphone_or_single_speaker(l) \
-                or (console_modules and is_console_module(l))
+                or is_conference_mic(l) or (console_modules and is_console_module(l))
             if l.get("favorite") or l.get("mic") or not odd or (wanted and wanted(l)):
                 out.append(l)
         except Exception:
