@@ -531,6 +531,13 @@ def _refresh_due() -> bool:
 
 
 def run_watch_cycle():
+    try:
+        from scrapers.peak_hours import should_run_tick
+        if not should_run_tick():
+            logger.info("Saved searches skipped this tick - quiet hour, running every other tick.")
+            return
+    except Exception:
+        pass
     if _dashboard_job_running():
         logger.info("Hourly refresh skipped — a search from the dashboard is running.")
         return

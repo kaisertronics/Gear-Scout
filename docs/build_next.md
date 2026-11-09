@@ -75,5 +75,5 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 
 60. ✓ (Nov 9, odd_gear.is_conference_mic, test_conference_mics.py) **Conference mics leave Home**: a lot of 4 Shure MXA910W ceiling array mics sat in Home New.
 61. ✓ (Nov 9, scrapers/gem_lane.py, test_gem_lane.py; strip empty on real data so far) **Under-$500 gem lane** (6fa995d8): Home strip of fresh mics and preamps under $500 and 30%+ under used value (23 of 45 stars are under $500), reusing the Mic Focus / preamp_lane pattern and strip_filter. Show-time only.
-62. **Mercari source, slice 1** (e226ff33, BIG): one Mercari search page for the owner's makers, read gently like the other html scrapers, results through the normal freshness and junk filters. Check robots/bot walls first; if blocked, stop and note it.
+62. SKIPPED (Nov 9: Mercari search pages answer 403 to a plain browser-style request, i.e. a bot wall; we never bypass those). **Mercari source, slice 1** (e226ff33, BIG): one Mercari search page for the owner's makers, read gently like the other html scrapers, results through the normal freshness and junk filters. Check robots/bot walls first; if blocked, stop and note it.
 63. **Peak-hour sweeps** (9baddd36): from first-seen hours of stars, weight the 15-minute sweep toward peak hours with the same or lower total load. Facebook untouched.
