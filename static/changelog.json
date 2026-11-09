@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-11-09",
+    "title": "Nightly check",
+    "items": [
+      "Checked the whole system: everything is being searched on schedule, no errors in the last 24 hours, and new ads reach you about 40 minutes after being posted (half of them sooner).",
+      "DJ software bundles (like Serato Scratch Live with \"Legacy SSL Drivers\") no longer show up as if they were SSL studio gear.",
+      "Still true: the Facebook searches for peluso/beesneez spellings are covered by the maker searches, so they show as old on Health but are not being missed."
+    ]
+  },
+  {
+    "date": "2026-11-09",
     "title": "Hourly improvements",
     "items": [
       "New Home strip, \"Under-$500 gems\": fresh microphones and preamps asking under $500 and at least 30% below their usual used price, best deal first. It stays hidden when nothing qualifies.",

@@ -51,3 +51,4 @@ the comparison price (comp) right, and is it still for sale?
 Next to watch: whether Reverb ads keep getting through (log shows "Mic deep read failed" if not); Feed sample not done Oct 31.
 
 Older note: vintage dynamic mics with thin Reverb data (Shure 570, EV 674, Astatic 30) — comps may run high.
+| 2026-11-09 Feed (nightly) | top 45 of the Feed | ~98% (44/45; Serato Scratch Live DJ bundle matched "ssl") | — | not opened tonight (Health: 195 of top 200 re-checked in 6 h; no errors in 24 h logs) · new ads: half within 0.7 h, 17/27 within 1 h, 26 within 6 h | Wanted terms searched 8-48 min ago on fast sites, eBay 2 h. enrich.py: Serato / Scratch Live off-topic (after: filtered). Many cables remain in the Feed by design (owner Telex terms). |
