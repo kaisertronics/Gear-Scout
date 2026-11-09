@@ -22,6 +22,22 @@ def is_odd_gear(l):
 # and Zoom H / F recorders (only when "zoom" is in the title, so a bare "H6" or "F8" doesn't match).
 _FIELD_DR = re.compile(r"(?<![a-z0-9])dr[\s-]?\d{1,3}[a-z]{0,2}(?![a-z0-9])", re.I)
 _FIELD_MIXPRE = re.compile(r"(?<![a-z0-9])mix[\s-]?pre(?![a-z])", re.I)
+_HP_AMP = re.compile(
+    r"(?<![a-z0-9])(?:headphone\s+amp(?:lifier)?s?|head\s?amps?|bottlehead\s+crack|single\s+speaker)(?![a-z0-9])", re.I)
+_MIXCUBE = re.compile(r"(?<![a-z0-9])mix\s?cubes?(?![a-z0-9])", re.I)
+_PAIR_WORDS = re.compile(
+    r"(?<![a-z0-9])(?:pairs?|pr|two|set\s+of|\(2\)|2\s?x|x\s?2|matched)(?![a-z0-9])|\b2\s?x\b", re.I)
+
+
+def is_headphone_or_single_speaker(l):
+    """Headphone amps and a single (not paired) Avantone MixCube-type speaker. Studio preamps
+    and monitor pairs do not match."""
+    t = l.get("title") or ""
+    if _HP_AMP.search(t):
+        return True
+    return bool(_MIXCUBE.search(t) and not _PAIR_WORDS.search(t))
+
+
 _FIELD_ZOOM = re.compile(r"(?<![a-z0-9])(?:h\d{1,2}(?:[nx]|\s?essential)?|f\d{1,2}(?:n|\s?pro)?)(?![a-z0-9])", re.I)
 
 
@@ -165,7 +181,8 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
             if is_control_surface(l) and not l.get("favorite") and not l.get("mic") \
                     and not _wanted_names_control(l):
                 continue
-            odd = is_odd_gear(l) or is_field_recorder(l) or (console_modules and is_console_module(l))
+            odd = is_odd_gear(l) or is_field_recorder(l) or is_headphone_or_single_speaker(l) \
+                or (console_modules and is_console_module(l))
             if l.get("favorite") or l.get("mic") or not odd or (wanted and wanted(l)):
                 out.append(l)
         except Exception:
