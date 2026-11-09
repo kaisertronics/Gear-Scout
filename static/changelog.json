@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-09",
+    "title": "Fake $1 prices on Home",
+    "items": [
+      "An ad priced $1 to $5 on gear that normally sells for $200 or more (like a Neumann TLM 103 at \"$1\") now says \"price not listed, ask\" on Home instead of the fake price, and it no longer counts as a big discount or appears in Smokin' hot deals."
+    ]
+  },
+  {
+    "date": "2026-11-09",
     "title": "Nightly check",
     "items": [
       "Checked the whole system: everything is being searched on schedule, no errors in the last 24 hours, and new ads reach you about 40 minutes after being posted (half of them sooner).",

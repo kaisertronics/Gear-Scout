@@ -36,6 +36,7 @@
       <div class="listing-title">{{ l.title }}</div>
       {% if l.finder_note %}<div class="listing-each" title="Found by a Home finder (lot hunter, wanted-ad sniper or fixer-upper)">{{ l.finder_note }}</div>{% endif %}
       {% if l.finder_msg %}<div class="listing-each"><button type="button" class="btn btn-sm" onclick="event.preventDefault(); event.stopPropagation(); navigator.clipboard && navigator.clipboard.writeText(this.dataset.msg); this.textContent='Copied'" data-msg="{{ l.finder_msg }}">Copy message to seller</button></div>{% endif %}
+      {% if l.price_ask %}<div class="listing-price-row"><span class="listing-price" title="The listed price looks like a placeholder, so ask the seller">{{ l.price_ask }}</span></div>{% endif %}
       {% if l.price %}
         <div class="listing-price-row">
           {% set dl = l|delivered %}

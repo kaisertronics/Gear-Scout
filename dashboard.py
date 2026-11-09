@@ -3388,11 +3388,13 @@ def _home_page():
     from scrapers.reposts import collapse_reposts
     # Cheap Telex List parts (connectors, cables) stay on the Telex List and Shopping list, not here.
     from scrapers.enrich import parse_price
+    from scrapers import placeholder_price as _placeholder_price
     hot, seen_urls = [], set()
     for l in collapse_reposts(sorted(ctx["deals"] + ctx["hits"], key=lambda l: -(l.get("score") or 0))):
         if l.get("url") not in seen_urls:
             seen_urls.add(l.get("url"))
-            if (parse_price(l.get("price")) or HOT_MIN_PRICE) >= HOT_MIN_PRICE and not _thin_value(l):
+            if (parse_price(l.get("price")) or HOT_MIN_PRICE) >= HOT_MIN_PRICE and not _thin_value(l) \
+                    and not _placeholder_price.is_placeholder(l.get("title"), l.get("price")):
                 hot.append(l)
     # Outboard targets (the Distressor; others can be added to mic_focus.TARGETS with outboard=True).
     outboard = []
@@ -3632,6 +3634,14 @@ def _home_page():
         ctx["clones"] = collapse_cross_site(ctx["clones"])  # same mic on eBay + Reverb = one card
     except Exception:
         logging.exception("Home: final strip dedupe failed")
+    try:  # $1-$5 stand-in prices on $200+ models show "price not listed, ask" (scrapers/placeholder_price.py)
+        for k, v in list(ctx.items()):
+            if isinstance(v, list):
+                ctx[k] = [_placeholder_price.mask(x) if isinstance(x, dict) and "rows" not in x else
+                          ({**x, "rows": [_placeholder_price.mask(y) for y in x["rows"]]}
+                           if isinstance(x, dict) and isinstance(x.get("rows"), list) else x) for x in v]
+    except Exception:
+        logging.exception("Home: placeholder price mask failed")
     try:  # what Home shows gets its sold check first (scrapers/sold_check.SHOWN_FILES)
         shown = [x["url"] for v in ctx.values() if isinstance(v, list) for x in v
                  if isinstance(x, dict) and x.get("url") and x.get("title")]
