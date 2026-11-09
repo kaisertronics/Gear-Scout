@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-09",
+    "title": "Hourly improvements",
+    "items": [
+      "Deals: a cheap item (used value under $150) that's there only because it matches your Telex List now carries an \"On your Telex List\" tag, so it's clear why it sits beside pro gear."
+    ]
+  },
+  {
+    "date": "2026-11-09",
     "title": "Code review",
     "items": [
       "The \"Under-$500 gems\" strip on Home no longer shows look-alike mics (like the \"Silver TLM103 Neumann ... Matte US STOCK\" listings), and Home's special strips (gems, preamps, lots, fixer-uppers) no longer include ads that only Gear Flip's own searches found. They now follow the same rule as the main Feed.",

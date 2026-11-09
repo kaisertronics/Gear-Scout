@@ -1667,6 +1667,12 @@ def deals():
     except Exception:
         logging.exception("Deals: cable folding failed")
         trusted_cables = []
+    try:  # cheap items on the Telex List: say why they sit beside pro gear (copies, show-time only)
+        from scrapers.telex_tag import needs_tag
+        tag = lambda ls: [{**l, "telex_why": True} if needs_tag(l) else l for l in ls]
+        trusted, trusted_cables, rough = tag(trusted), tag(trusted_cables), tag(rough)
+    except Exception:
+        logging.exception("Deals: Telex List tag failed")
     return render_template("deals.html", trusted=trusted, trusted_cables=trusted_cables, rough=rough, age=age, sort=sort, ages=DEAL_AGES,
                            price=price, prices=DEAL_PRICES, counts=counts, rebuilding=_deals_state["running"])
 
