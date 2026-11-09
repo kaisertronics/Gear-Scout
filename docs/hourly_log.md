@@ -147,3 +147,4 @@
 - Hourly: Nov 8 (5:27PM) runner note: the hourly run (exit 0) left no log line; 0 commit(s); nothing to deploy.
 - Hourly: Nov 8 (5:50pm, control): the 8:27am run left item 50 uncommitted (scrapers/odd_gear.py, home_new_filter.py), so every hourly and block run since skipped the dirty tree. Tested (test_big_consoles, test_home_strip_filters OK; Mackie 32.4 only in Preamps & consoles), committed.
 - Hourly: Nov 8 (6:29PM) runner note: the hourly run (exit 0) left no log line; 1 commit(s); runner deployed both.
+- Hourly: Nov 8 (7:28PM) accuracy check ~89% (41/46), stale 0 of 96. Added items 52 (Golden Age R1 / R1 MKII same-ad collapse) and 53 (cap cables on Deals).
