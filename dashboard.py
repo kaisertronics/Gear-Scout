@@ -1181,6 +1181,23 @@ def _pickup_checks(l):
         return None
 
 
+@app.template_filter("dealer_ask")
+def _dealer_ask(l):
+    """'Dealers ask ~$X' when 2+ shop ads of the same model exist, or None (see scrapers/dealer_ceiling.py)."""
+    try:
+        from flask import g
+        if not hasattr(g, "_shop_names"):
+            try:
+                from scrapers import restock_watch
+                g._shop_names = restock_watch.shop_names(load_config_raw())
+            except Exception:
+                g._shop_names = set()
+        from scrapers import dealer_ceiling
+        return dealer_ceiling.dealer_ask(l, g._shop_names)
+    except Exception:
+        return None
+
+
 @app.template_test("local_pickup")
 def _is_local_pickup(source_name: str) -> bool:
     """Sites where you pick the item up yourself (no shipping)."""

@@ -180,6 +180,9 @@
     <button type="submit" class="hide-btn" title="Hide this listing" aria-label="Hide this listing">✕</button>
   </form>
 
+  {% set dka = l|dealer_ask %}
+  {% if dka %}<div class="muted dealer-ask" style="font-size:.85em;margin:4px 8px" title="{{ dka['n'] }} shop ads of this model, ${{ '%.0f'|format(dka['low']) }} to ${{ '%.0f'|format(dka['high']) }}">🏪 {{ dka['text'] }} ({{ dka['n'] }} shop ads)</div>{% endif %}
+
   {% set pcl = l|pickup_checks %}
   {% if pcl %}<details class="listing-each pickup-checks" style="font-size:.85em;margin:4px 8px"><summary>🔍 Test in person</summary>
     <ul style="margin:4px 0 4px 18px;padding:0">{% for it in pcl['items'] %}<li>{{ it }}</li>{% endfor %}</ul>
