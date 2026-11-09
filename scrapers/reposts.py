@@ -97,6 +97,22 @@ def one_card_per_ad(listings, seen=None):
         return listings
 
 
+def drop_already_shown(strip, new_cards):
+    """Final show-time check for Home strips: drop any ad whose link or
+    title + price is already a card in New (New itself is never touched).
+    Any error returns the strip unchanged."""
+    try:
+        from scrapers.enrich import dup_key
+        key = lambda l: dup_key(l.get("title"), l.get("price")) or "u|" + str(l.get("url"))
+        shown = {key(l) for l in new_cards if isinstance(l, dict)}
+        shown_urls = {l.get("url") for l in new_cards if isinstance(l, dict) and l.get("url")}
+        return [l for l in strip
+                if not isinstance(l, dict) or (key(l) not in shown and l.get("url") not in shown_urls)]
+    except Exception:
+        logging.exception("drop-already-shown failed; showing strip as is")
+        return strip
+
+
 def _xs_info(l):
     """(family, title tokens, price) or None when not usable for cross-site matching."""
     from scrapers.enrich import normalize_title, parse_price, source_family

@@ -3604,6 +3604,14 @@ def _home_page():
                quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
                mods=mods, preamp_lane=preamp_lane, parts_radar=parts_radar, windows=windows)
     ctx = _fresh_lists(ctx)
+    try:  # last look: cable cap + freshness shift ads into New's first 24, so strips must skip those too
+        from scrapers.reposts import drop_already_shown, collapse_cross_site
+        top_new = (ctx.get("new") or [])[:24]
+        for name in ("clones", "preamp_lane", "windows", "motivated", "hot"):
+            ctx[name] = drop_already_shown(ctx.get(name) or [], top_new)
+        ctx["clones"] = collapse_cross_site(ctx["clones"])  # same mic on eBay + Reverb = one card
+    except Exception:
+        logging.exception("Home: final strip dedupe failed")
     try:  # what Home shows gets its sold check first (scrapers/sold_check.SHOWN_FILES)
         shown = [x["url"] for v in ctx.values() if isinstance(v, list) for x in v
                  if isinstance(x, dict) and x.get("url") and x.get("title")]
