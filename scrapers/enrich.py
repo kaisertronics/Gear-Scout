@@ -398,7 +398,11 @@ _OFF_TOPIC = re.compile(
     # RE1000 Scanner NASCAR", "Voltech PM1000 AC Power Analyzer")
     # network panel connectors ("Neutrik NE8FDP-8 Ethercon", "D-NE8FDP RJ45")
     r"ethercon connectors?|rj-?45 connectors?|ne8fdp\S*|"
-    r"nascar|racing electronics|race scanners?|scanners?|power analy[sz]ers?|voltech)\b", re.I)
+    r"nascar|racing electronics|race scanners?|scanners?|power analy[sz]ers?|voltech|"
+    # non-audio consumer goods ("Revo HUDDIE RE 1000 02 Polarized Sunglasses"
+    # matched the "RE 1000" mic term). Earbuds/earphones/headphones are NOT here.
+    r"sunglasses|eyewear|eye ?glasses|polari[sz]ed|wrist ?watch(?:es)?|hand ?bags?|"
+    r"perfumes?|colognes?|jewel(?:l)?ery|necklaces?|bracelets?|earrings?)\b", re.I)
 
 
 @functools.lru_cache(maxsize=100_000)
