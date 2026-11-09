@@ -150,3 +150,4 @@
 - Hourly: Nov 8 (7:28PM) accuracy check ~89% (41/46), stale 0 of 96. Added items 52 (Golden Age R1 / R1 MKII same-ad collapse) and 53 (cap cables on Deals).
 - Hourly: Nov 8 (8:29PM) runner note: the hourly run (exit 0) left no log line; 1 commit(s); runner deployed both.
 - Hourly: Nov 8 (9:30PM) shipped item 53: Deals folds cables beyond 2 into one card; deployed dashboard. No Tracebacks. Stale: Stale ads on Home: 0 of 98. Pages: / 200 0.02s, /mics 200 0.00s, /deals 200 1.4s (first hit after restart timed out at 20s while the cache rebuilt; retry fine). Did not do the full card self-audit or add a new proposal this run.
+- Hourly: Nov 8 (10:02PM) runner note: the block run (exit 0) left no log line; 1 commit(s); runner deployed both.
