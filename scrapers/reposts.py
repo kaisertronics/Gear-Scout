@@ -123,12 +123,26 @@ def _seller(l):
     return str(l.get("seller") or l.get("seller_name") or "").strip().lower()
 
 
+_MK_TOKENS = {"mkii", "mk2", "mk", "ii", "mkiii", "mk3"}
+
+
+def _drop_mk(toks):
+    """Title words without MKII-style suffixes and year words (1998, 2010s)."""
+    import re
+    return {t for t in toks if t not in _MK_TOKENS and not re.fullmatch(r"(?:19|20)\d\d s?|(?:19|20)\d\ds?", t)}
+
+
 def _same_site_same(a, b):
     """Same model worded differently by one seller ('Golden Age Project R1 Active
     MkII Ribbon Microphone' vs 'Golden Age R1 Ribbon Mic'): identical model
     numbers and most of the shorter title's words appear in the longer one."""
     if a == b:
         return True
+    if _MK_TOKENS & (a | b):
+        # One ad says "R1 MKII", the other just "R1": same seller + same price
+        # (the caller checks) means the same mic, so ignore the MKII suffix and
+        # year words like "2010s" when comparing.
+        a, b = _drop_mk(a), _drop_mk(b)
     nums = lambda s: {t for t in s if any(c.isdigit() for c in t)}
     if not nums(a) or nums(a) != nums(b):
         return False
