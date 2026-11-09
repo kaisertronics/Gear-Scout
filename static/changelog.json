@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-08",
+    "title": "Gear Flip: fake-risk warning",
+    "items": [
+      "Gear Flip now flags working gear worth $400 or more that's asking under 65% of its value with no confirming photo. The card and the phone alert say it could be fake or misdescribed, and its confidence drops."
+    ]
+  },
+  {
+    "date": "2026-11-08",
     "title": "Nightly check",
     "items": [
       "Checked everything overnight: all three parts of Gear Scout are running and there were no errors in the last 24 hours.",
