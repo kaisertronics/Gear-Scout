@@ -5,7 +5,7 @@
 {% block content %}
 
   <section class="panel">
-    <h2>💸 Deals <span class="muted">— {{ trusted|length }} listing{{ '' if trusted|length == 1 else 's' }} 10%+ under used prices</span></h2>
+    <h2>💸 Deals <span class="muted">— {% set n_all = trusted|length + (trusted_cables|length if trusted_cables else 0) %}{{ n_all }} listing{{ '' if n_all == 1 else 's' }} 10%+ under used prices</span></h2>
     <p class="muted">
       Every listing Gear Scout has collected for your Wanted list (Telex List) that's still for sale and at least
       10% under what the gear goes for used. The price is checked against its comp <strong>and</strong> against what
@@ -42,10 +42,15 @@
   </section>
 
   <section class="panel">
-    {% if trusted %}
+    {% if trusted or trusted_cables %}
       <div class="listing-grid">
         {% for l in trusted[:48] %}{{ listing_card(l) }}{% endfor %}
       </div>
+      {% if trusted_cables %}
+        <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(trusted_cables)) }}">
+          <summary>+{{ trusted_cables|length }} more cable{{ '' if trusted_cables|length == 1 else 's' }} and connector{{ '' if trusted_cables|length == 1 else 's' }}</summary><div class="listing-grid"></div>
+        </details>
+      {% endif %}
       {% if trusted|length > 48 %}
         <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(trusted[48:400])) }}">
           <summary>Show {{ [trusted|length, 400]|min - 48 }} more</summary>

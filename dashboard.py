@@ -1646,7 +1646,18 @@ def deals():
         trusted, rough = collapse_cross_site(trusted), collapse_cross_site(rough)
     except Exception:
         logging.exception("Deals: duplicate-card folding failed")
-    return render_template("deals.html", trusted=trusted, rough=rough, age=age, sort=sort, ages=DEAL_AGES,
+    trusted_cables = []
+    try:  # cables/connectors: 2 cards in the main list, the rest fold into one card (show-time only)
+        from scrapers.enrich import is_accessory_only as _is_acc_d
+        from scrapers.wanted import is_cable_term as _is_cable_term_d
+        from scrapers.home_new_filter import cap_cables
+        trusted, trusted_cables = cap_cables(
+            trusted, lambda l: (not l.get("mic")) and (not _cable_wanted(l))
+            and _is_acc_d(l.get("title")) and _is_cable_term_d(l.get("title") or ""), cap=2)
+    except Exception:
+        logging.exception("Deals: cable folding failed")
+        trusted_cables = []
+    return render_template("deals.html", trusted=trusted, trusted_cables=trusted_cables, rough=rough, age=age, sort=sort, ages=DEAL_AGES,
                            price=price, prices=DEAL_PRICES, counts=counts, rebuilding=_deals_state["running"])
 
 
