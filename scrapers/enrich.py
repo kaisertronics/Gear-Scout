@@ -760,6 +760,9 @@ def model_key(title: Optional[str]) -> Optional[str]:
         return None
     brand, _, model = found[0].rpartition(":")
     known = canonical_brand(title)
+    if known == "neumann" and re.search(r"\bgefell\b", title or "", re.I):
+        # "Neumann Gefell UM57" is a Gefell, not a Neumann: don't use Neumann comps
+        known = "gefell"
     if known:
         # "Sennheiser 421" came back as brand "sennheiser" + model "421";
         # a known brand as the "model's letters" means the same thing.
