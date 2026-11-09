@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-08",
+    "title": "Hourly improvements",
+    "items": [
+      "Handheld field recorders (Tascam DR, Zoom H and F series, Sound Devices MixPre) no longer clutter Home's New list unless you've starred one or named it on your Telex List."
+    ]
+  },
+  {
+    "date": "2026-11-08",
     "title": "Gear Flip: fake-risk warning",
     "items": [
       "Gear Flip now flags working gear worth $400 or more that's asking under 65% of its value with no confirming photo. The card and the phone alert say it could be fake or misdescribed, and its confidence drops."

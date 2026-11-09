@@ -18,6 +18,23 @@ def is_odd_gear(l):
     return bool(_ODD.search(l.get("title") or ""))
 
 
+# Handheld / portable field recorders: Tascam DR-series ("DR600", "DR-40X"), Sound Devices MixPre,
+# and Zoom H / F recorders (only when "zoom" is in the title, so a bare "H6" or "F8" doesn't match).
+_FIELD_DR = re.compile(r"(?<![a-z0-9])dr[\s-]?\d{1,3}[a-z]{0,2}(?![a-z0-9])", re.I)
+_FIELD_MIXPRE = re.compile(r"(?<![a-z0-9])mix[\s-]?pre(?![a-z])", re.I)
+_FIELD_ZOOM = re.compile(r"(?<![a-z0-9])(?:h\d{1,2}(?:[nx]|\s?essential)?|f\d{1,2}(?:n|\s?pro)?)(?![a-z0-9])", re.I)
+
+
+def is_field_recorder(l):
+    t = l.get("title") or ""
+    if _FIELD_MIXPRE.search(t):
+        return True
+    low = t.lower()
+    if "tascam" in low and _FIELD_DR.search(t):
+        return True
+    return "zoom" in low and bool(_FIELD_ZOOM.search(t))
+
+
 # Side phrases: a Telex term that only appears inside one of these is not the main gear
 # ("Legacy SSL Drivers", "works with SSL", "for SSL consoles"), so it doesn't count as wanted.
 _SIDE = re.compile(
@@ -148,7 +165,7 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
             if is_control_surface(l) and not l.get("favorite") and not l.get("mic") \
                     and not _wanted_names_control(l):
                 continue
-            odd = is_odd_gear(l) or (console_modules and is_console_module(l))
+            odd = is_odd_gear(l) or is_field_recorder(l) or (console_modules and is_console_module(l))
             if l.get("favorite") or l.get("mic") or not odd or (wanted and wanted(l)):
                 out.append(l)
         except Exception:
