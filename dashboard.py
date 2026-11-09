@@ -3559,6 +3559,13 @@ def _home_page():
                 preamp_lane.append(l)
     except Exception:
         logging.exception("Home: routing big consoles to the preamp lane failed")
+    gem_lane = []
+    try:  # fresh mics / preamps under $500 and 30%+ under their used value
+        from scrapers import gem_lane as _GL
+        gem_lane = [l for l in _finder_cards("gem_lane", _GL.find, cfg)
+                    if (l.get("age_days") if l.get("age_days") is not None else 999) <= FEED_RECENT_DAYS][:_GL.LIMIT]
+    except Exception:
+        logging.exception("Home: gem lane failed")
     parts_radar = []
     try:  # transformers / T4B cells / NOS tubes well under their usual price
         from scrapers import parts_radar as _PR
@@ -3584,6 +3591,7 @@ def _home_page():
         fixers = _sf(fixers, "fixers")
         mods = _sf(mods, "mods")
         preamp_lane = _sf(preamp_lane, "preamp_lane")
+        gem_lane = _sf(gem_lane, "gem_lane")
         parts_radar = _sf(parts_radar, "parts_radar")
         windows = _sf(windows, "windows")
     except Exception:
@@ -3595,6 +3603,7 @@ def _home_page():
         shown_ads = {dup_key(l.get("title"), l.get("price")) or "u|" + str(l.get("url")) for l in new[:24]}
         clones = one_card_per_ad(clones, shown_ads)
         preamp_lane = one_card_per_ad(preamp_lane, shown_ads)
+        gem_lane = one_card_per_ad(gem_lane, shown_ads | {dup_key(l.get("title"), l.get("price")) or "u|" + str(l.get("url")) for l in preamp_lane})
         windows = one_card_per_ad(windows, shown_ads)
         motivated = one_card_per_ad(motivated, shown_ads)
         shown_ads |= {dup_key(l.get("title"), l.get("price")) or "u|" + str(l.get("url")) for l in local[:12]}
@@ -3612,13 +3621,14 @@ def _home_page():
         logging.exception("Home: cable cap failed")
     ctx.update(new_cables=new_cables, new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
                quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
-               mods=mods, preamp_lane=preamp_lane, parts_radar=parts_radar, windows=windows)
+               mods=mods, preamp_lane=preamp_lane, gem_lane=gem_lane, parts_radar=parts_radar, windows=windows)
     ctx = _fresh_lists(ctx)
     try:  # last look: cable cap + freshness shift ads into New's first 24, so strips must skip those too
         from scrapers.reposts import drop_already_shown, collapse_cross_site
         top_new = (ctx.get("new") or [])[:24]
-        for name in ("clones", "preamp_lane", "windows", "motivated", "hot"):
+        for name in ("clones", "preamp_lane", "gem_lane", "windows", "motivated", "hot"):
             ctx[name] = drop_already_shown(ctx.get(name) or [], top_new)
+        ctx["gem_lane"] = drop_already_shown(ctx.get("gem_lane") or [], ctx.get("preamp_lane") or [])
         ctx["clones"] = collapse_cross_site(ctx["clones"])  # same mic on eBay + Reverb = one card
     except Exception:
         logging.exception("Home: final strip dedupe failed")

@@ -131,6 +131,13 @@
   </section>
   {% endif %}
 
+  {% if gem_lane %}
+  <section class="panel" id="gem-lane">
+    <h2>💎 Under-$500 gems <span class="muted">— {{ gem_lane|length }} fresh mic / preamp ad{{ '' if gem_lane|length == 1 else 's' }} under $500 and 30%+ under their used value · best discount first</span></h2>
+    <div class="listing-grid">{% for l in gem_lane[:8] %}{{ listing_card(l) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+
   <p class="muted" id="older-ads-link"><a href="{{ url_for('offers_page') }}#older">Older ads — up 30+ days, make an offer &rarr;</a></p>
 
   {% if parts_radar %}
