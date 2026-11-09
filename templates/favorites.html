@@ -63,10 +63,37 @@
     <h2>{{ source_name }} <span class="muted">— {{ items|length }}</span></h2>
     <div class="listing-grid">
       {% for l in items %}
+        <div class="fav-wrap">
         {{ listing_card(l) }}
+        {% if l.url %}
+          {% set b = bought_map.get(l.url) %}
+          {% if b %}
+            <div class="listing-each" style="margin-top:.3em">Bought ✓ ${{ '{:,.0f}'.format(b.paid) }}</div>
+          {% else %}
+            <form method="post" action="/flips/bought" class="listing-each" style="margin-top:.3em;display:flex;gap:.4em;align-items:center;flex-wrap:wrap">
+              <input type="hidden" name="url" value="{{ l.url }}"><input type="hidden" name="title" value="{{ l.title }}">
+              <input type="hidden" name="source" value="{{ l.source_name }}"><input type="hidden" name="next" value="favorites">
+              <input type="number" name="paid" min="1" step="any" placeholder="Price paid $" required style="width:8em">
+              <button type="submit" class="btn btn-sm">I bought this</button>
+            </form>
+          {% endif %}
+        {% endif %}
+        </div>
       {% endfor %}
     </div>
   </section>
   {% endfor %}
+
+  {% if bought_items %}
+  <section class="panel">
+    <h2>Your purchases <span class="muted">— {{ bought_items|length }}</span></h2>
+    <ul>
+      {% for b in bought_items[-5:]|reverse %}
+      <li>{{ b.title or 'Item' }} — ${{ '{:,.0f}'.format(b.paid) }}{% if b.status == 'sold' %} (sold){% endif %}</li>
+      {% endfor %}
+    </ul>
+    <a href="/flips#tracker">See all purchases</a>
+  </section>
+  {% endif %}
 
 {% endblock %}

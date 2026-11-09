@@ -3023,6 +3023,8 @@ def flips_bought():
     from scrapers import flips
     f = request.form
     flips.bought(f.get("url"), f.get("title"), f.get("source"), f.get("paid"), f.get("expected"))
+    if f.get("next") == "favorites":  # fixed word only, never a free-form address
+        return redirect(url_for("favorites"))
     return redirect(url_for("flips_page") + "#tracker")
 
 
@@ -4349,8 +4351,17 @@ def favorites():
     except Exception:
         app.logger.exception("wishlist drift")
         wishlist_drift = []
+    try:
+        from scrapers import flips as _FL
+        bought_items = _FL.load()
+        bought_map = {b["url"]: b for b in bought_items if b.get("url")}
+    except Exception:
+        app.logger.exception("favorites purchases")
+        bought_items, bought_map = [], {}
     return render_template(
         "favorites.html",
+        bought_items=bought_items,
+        bought_map=bought_map,
         saved_changes=saved_changes,
         wishlist_drift=wishlist_drift,
         star_offers=star_offers,
