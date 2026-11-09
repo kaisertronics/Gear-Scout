@@ -18,12 +18,13 @@ def recent_rows(days: int, like_terms: list, now: Optional[datetime] = None, lim
                 priced: Optional[bool] = None, local_only: bool = False, no_real_price: bool = False) -> list:
     """Live (not hidden / duplicate / sold / pending) US+Canada ads first seen in
     the last `days` days whose title contains any of `like_terms` (lower-case
-    LIKE patterns). One range read on first_seen; newest first."""
+    LIKE patterns). One range read on first_seen; newest first. Search-only finds
+    (live_only: Gear Flip's own searches, live searches) stay out, as in the Feed."""
     from scrapers.store import _conn
     now = now or datetime.now(timezone.utc)
     since = (now - timedelta(days=days)).isoformat()
     sql = ("SELECT * FROM seen WHERE first_seen >= ? AND hidden = 0 AND duplicate = 0 AND COALESCE(sold, 0) = 0"
-           " AND COALESCE(pending, 0) = 0 AND (country IS NULL OR country IN ('US', 'CA'))")
+           " AND COALESCE(pending, 0) = 0 AND COALESCE(live_only, 0) = 0 AND (country IS NULL OR country IN ('US', 'CA'))")
     args = [since]
     if priced is True:
         sql += " AND price IS NOT NULL AND price != ''"

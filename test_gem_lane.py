@@ -9,6 +9,7 @@ assert not is_gem_title("Neve 1073 preamp for parts")
 assert not is_gem_title("WTB: mic preamp")
 assert not is_gem_title("Fender Stratocaster guitar")
 assert not is_gem_title(None)
+assert not is_gem_title("Silver TLM103 Neumann Wired Condenser Microphone Matte US STOCK")  # generic knockoff
 
 VAL = {"Gem": 800, "Over": 1200, "Meh": 600, "Old": 800}
 

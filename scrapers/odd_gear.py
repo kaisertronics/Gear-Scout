@@ -137,7 +137,7 @@ _BIG_NOT = re.compile(
 _BIG_WITH = re.compile(
     r"(?<![a-z0-9])(?:with|w/|w|incl(?:uding|udes?)?|plus|and)\s+(?:an?\s+|the\s+|original\s+|road\s+|flight\s+|hard\s+|dust\s+|soft\s+)*"
     r"(?:cases?|covers?|manuals?|stands?|bags?|cables?|knobs?|power\s+supply|psu)(?![a-z0-9])", re.I)
-_BIG_STAGEBOX =re.compile(r"(?<![a-z0-9])dl\s?(?:16|32|251|151|155)(?![0-9])", re.I)
+_BIG_STAGEBOX = re.compile(r"(?<![a-z0-9])dl\s?(?:16|32|251|151|155)(?![0-9])", re.I)
 
 
 def is_big_console(l):

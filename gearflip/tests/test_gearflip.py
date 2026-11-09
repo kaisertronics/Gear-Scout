@@ -154,6 +154,20 @@ def test_alerts_only_fresh_affordable_once(gf_dir, monkeypatch):
     assert alerts.send({}, res, plan, st)["pushed"] == 0
 
 
+def test_failed_push_is_retried(gf_dir, monkeypatch):
+    from gearflip import alerts, source
+    ok = {"v": False}
+    monkeypatch.setattr(source, "push", lambda cfg, topic, title, msg, **kw: ok["v"])
+    st = {"alerts": True, "alert_min_profit": 100, "alert_min_score": 10, "max_pushes_per_scan": 3, "budget": 5000,
+          "ntfy_topic": "t"}
+    good = E.analyze(title="Neumann U87 Ai", ask=1400, value=2600, n=25, sold_basis=True, settings=ST)
+    res = {"opps": [{"url": "fresh", "title": "U87", "source": "FB", "age_days": 1, "m": good}]}
+    plan = {"cash": 5000, "items": [], "rank": {}}
+    assert alerts.send({}, res, plan, st)["pushed"] == 0  # phone push failed
+    ok["v"] = True
+    assert alerts.send({}, res, plan, st)["pushed"] == 1  # not marked as sent, so it goes out next time
+
+
 # ---------------------------------------------------------------- full scan
 @pytest.fixture
 def db(tmp_path, monkeypatch, gf_dir):

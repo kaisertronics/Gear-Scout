@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-11-09",
+    "title": "Code review",
+    "items": [
+      "The \"Under-$500 gems\" strip on Home no longer shows look-alike mics (like the \"Silver TLM103 Neumann ... Matte US STOCK\" listings), and Home's special strips (gems, preamps, lots, fixer-uppers) no longer include ads that only Gear Flip's own searches found. They now follow the same rule as the main Feed.",
+      "Gear Flip: if a phone alert fails to send, the ad is no longer marked as already alerted, so it is tried again on the next check."
+    ]
+  },
+  {
+    "date": "2026-11-09",
     "title": "Fake $1 prices on Home",
     "items": [
       "An ad priced $1 to $5 on gear that normally sells for $200 or more (like a Neumann TLM 103 at \"$1\") now says \"price not listed, ask\" on Home instead of the fake price, and it no longer counts as a big discount or appears in Smokin' hot deals."

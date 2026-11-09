@@ -93,12 +93,14 @@ def send(cfg: dict, res: dict, plan: dict, st: dict, now: Optional[datetime] = N
     page = source.dashboard_url(cfg) + "/gearflip"
     n_plan = len(plan.get("items") or [])
     limit = int(st.get("max_pushes_per_scan", 3))
+    delivered = []  # only ads whose push went out count as sent; a failed push is retried next scan
     for o in due[:limit]:
         title, msg = push_text(o, (plan.get("rank") or {}).get(o["url"]), n_plan, plan.get("cash"))
         ok = source.push(cfg, st.get("ntfy_topic", ""), title, msg, url=o["url"], image=o.get("image"),
                          actions=[{"action": "view", "label": "Gear Flip", "url": page}])
         if ok:
             out["pushed"] += 1
+            delivered.append(o)
     rest = due[limit:]
     if rest:
         best = rest[0]["m"]
@@ -107,7 +109,8 @@ def send(cfg: dict, res: dict, plan: dict, st: dict, now: Optional[datetime] = N
         if source.push(cfg, st.get("ntfy_topic", ""), f"💰 {len(rest)} more flips (best +${best['expected']:,})", msg,
                        url=page):
             out["pushed"] += 1
-    for o in due:
+            delivered += rest
+    for o in delivered:
         sent[o["url"]] = {"at": now.isoformat(), "ask": o["m"]["ask"]}
     S.write_json(_path(), sent)
     return out

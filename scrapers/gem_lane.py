@@ -23,12 +23,15 @@ _JUNK = re.compile(r"\b(?:cables?|cases?|bags?|stands?|mounts?|brackets?|covers?
                    r"for\s+parts|not\s+working|broken|repair|as[\s-]is|wanted|wtb|looking\s+for|iso|trade\s+only|"
                    r"guitar|bass|amp(?:lifier)?\s+head|dj|karaoke|pa\s+system|headset|lavalier?|lav|wireless|"
                    r"plugin|software|vst|pedal|capsule\s+only|grille\s+only|body\s+only)\b", re.I)
+# Generic marketplace knockoffs ("Silver TLM103 Neumann Wired Condenser Microphone Matte US STOCK"):
+# a 55% "discount" on a fake is not a gem.
+_KNOCKOFF = re.compile(r"\b(?:matte|us\s+stock|fast\s+shipping|wired\s+(?:condenser\s+|studio\s+)?microphone|usb\s+condenser|metal\s+shell)\b", re.I)
 
 
 def is_gem_title(title: Optional[str]) -> bool:
-    """A mic or preamp ad, not an accessory, a part or a wanted ad."""
+    """A mic or preamp ad, not an accessory, a part, a knockoff or a wanted ad."""
     t = title or ""
-    return bool(_MIC.search(t) or _PRE.search(t)) and not _JUNK.search(t)
+    return bool(_MIC.search(t) or _PRE.search(t)) and not _JUNK.search(t) and not _KNOCKOFF.search(t)
 
 
 def pick(rows: list, value_of: Callable, supported: Callable) -> list:
