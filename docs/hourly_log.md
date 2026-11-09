@@ -160,3 +160,4 @@
 - Hourly: Nov 9 (3:31AM) runner note: the hourly run (exit 0) left no log line; 1 commit(s); runner deployed both.
 - Hourly: Nov 9 (4:00AM) accuracy check ~89% (41/46), stale 0 of 109. New items 58 (duplicate check for Audioscape D Comp and CM12se pairs) and 59 (cheap accessories off Deals). No code changed, nothing deployed.
 - Hourly: Nov 9 (5:00AM) shipped build item 58: Home no longer repeats an ad across New/Clone makers etc., and the same mic pair on eBay+Reverb is one card (scrapers/reposts.drop_already_shown). Deployed dashboard yes. Stale 0 of 106. Pages: / 200 0.03s, /mics 200 0.006s.
+- Hourly: Nov 9 (6:00AM) shipped build item 59: cheap cables/snakes (used value under $150) fold off Deals into the 'more cables' card (dashboard.py deals(), test_deals_cheap_acc.py). Deployed dashboard yes. Stale 0 of 107. Pages: / 200 0.02s, /mics 200 0.008s, /deals 200 0.8s (first hit after restart timed out at 20s while cache rebuilt).
