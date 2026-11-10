@@ -156,6 +156,33 @@ def load() -> list[dict]:
     return [f for f in items if isinstance(f, dict) and f.get("id")] if isinstance(items, list) else []
 
 
+def spend_totals(items, now=None) -> dict:
+    """What was paid on 'I bought this' entries this calendar month and year (UTC)."""
+    now = now or datetime.now(timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    now = now.astimezone(timezone.utc)
+    out = {"month": 0.0, "year": 0.0, "month_n": 0, "year_n": 0,
+           "month_name": now.strftime("%B")}
+    for f in items or []:
+        try:
+            at = datetime.fromisoformat(str(f.get("at")).replace("Z", "+00:00"))
+            if at.tzinfo is None:
+                at = at.replace(tzinfo=timezone.utc)
+            at = at.astimezone(timezone.utc)
+        except (ValueError, TypeError, AttributeError):
+            continue
+        paid = _num(f.get("paid"))
+        if not paid or at.year != now.year:
+            continue
+        out["year"] += paid
+        out["year_n"] += 1
+        if at.month == now.month:
+            out["month"] += paid
+            out["month_n"] += 1
+    return out
+
+
 def _save(items: list[dict]) -> None:
     PATH.parent.mkdir(parents=True, exist_ok=True)
     tmp = Path(str(PATH) + ".tmp")

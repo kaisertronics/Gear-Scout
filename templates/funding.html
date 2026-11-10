@@ -12,6 +12,14 @@
   <p class="muted">Everything on your studio buy list, with what it usually costs used right now. Read-only: nothing here is saved or changed.</p>
 </section>
 
+{% if spend and spend.year_n %}
+<section class="panel">
+  <h2>🧾 What you've spent</h2>
+  <p>${{ '{:,.0f}'.format(spend.month) }} this month ({{ spend.month_n }} buy{{ '' if spend.month_n == 1 else 's' }}) · ${{ '{:,.0f}'.format(spend.year) }} this year ({{ spend.year_n }} buy{{ '' if spend.year_n == 1 else 's' }})</p>
+  <p class="muted">From your 'I bought this' taps. Read-only.</p>
+</section>
+{% endif %}
+
 {% if not data.found %}
 <section class="panel">
   <p>No buy list found. Once your gear list is added, it will show up here with current used prices.</p>

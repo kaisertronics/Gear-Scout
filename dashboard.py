@@ -2838,7 +2838,14 @@ def funding_page():
     except Exception:
         app.logger.exception("funding trade sellers")
         trade_sellers = []
-    return render_template("funding.html", data=data, plans=plans, trade_sellers=trade_sellers)
+    spend = {"month": 0, "year": 0, "month_n": 0, "year_n": 0, "month_name": ""}
+    try:
+        from scrapers import flips
+        spend = flips.spend_totals(flips.load())
+    except Exception:
+        app.logger.exception("funding spend totals")
+    return render_template("funding.html", data=data, plans=plans, trade_sellers=trade_sellers,
+                           spend=spend)
 
 
 @app.route("/overseas")
