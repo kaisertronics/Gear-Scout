@@ -20,6 +20,23 @@
 </section>
 {% endif %}
 
+<section class="panel">
+  <h2>🎯 What you really pay</h2>
+  {% if real_price and real_price.n_comp %}
+  <p>On average you pay <strong>{{ real_price.avg_pct|abs }}% {{ 'under' if real_price.avg_pct >= 0 else 'over' }}</strong> the usual used price ({{ real_price.n_comp }} of {{ real_price.n }} buy{{ '' if real_price.n == 1 else 's' }} could be compared).</p>
+  {% for b in real_price.bands %}
+  <div class="gf-row"><div class="gf-name">{{ b.band }}</div><div class="gf-nums">{{ b.n }} buy{{ '' if b.n == 1 else 's' }}{% if b.avg_pct is not none %} · {{ b.avg_pct|abs }}% {{ 'under' if b.avg_pct >= 0 else 'over' }}{% endif %}</div></div>
+  {% endfor %}
+  {% for r in real_price.rows %}
+  <div class="gf-row"><div class="gf-name">{% if r.url %}<a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a>{% else %}{{ r.title }}{% endif %}<div class="muted">{{ r.source }} · {{ r.band }}</div></div>
+    <div class="gf-nums">${{ '{:,}'.format(r.paid) }}{% if r.pct is not none %}<div class="muted">used ~${{ '{:,}'.format(r.used) }} ({{ r.pct|abs }}% {{ 'under' if r.pct >= 0 else 'over' }})</div>{% endif %}</div></div>
+  {% endfor %}
+  <p class="muted">From your 'I bought this' taps and saved used values. Read-only.</p>
+  {% else %}
+  <p class="muted">Tap 'I bought this' on an ad and this will show how far under the usual used price you pay.</p>
+  {% endif %}
+</section>
+
 {% if not data.found %}
 <section class="panel">
   <p>No buy list found. Once your gear list is added, it will show up here with current used prices.</p>

@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-11-10",
+    "title": "Hourly improvements",
+    "items": [
+      "The Funding page has a new \"What you really pay\" panel: from your 'I bought this' taps it shows how far under the usual used price you pay on average, plus each buy's site and price band ($0-500, $500-1,000, $1,000-2,000, $2,000+). It's only a report; nothing is changed."
+    ]
+  },
+  {
     "date": "2026-11-09",
     "title": "Hourly improvements",
     "items": [
