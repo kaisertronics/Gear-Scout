@@ -213,6 +213,58 @@ def _pair_ok(la, ia, lb, ib):
     return _same_site_same(ia[1], ib[1]) and abs(ia[2] - ib[2]) <= 0.03 * max(ia[2], ib[2])
 
 
+def _near_title(a, b):
+    """Same short title, or one is the other plus 1-2 short plain trailing words
+    ('ssl big six' vs 'ssl big six a'). Model markers (II, MK2) and numbers never
+    count as filler, so 'R1' and 'R1 MKII' stay apart."""
+    if len(a) > len(b):
+        a, b = b, a
+    if len(a) < 2 or b[:len(a)] != a or len(b) - len(a) > 2:
+        return False
+    return all(len(t) <= 2 and t.isalpha() and t not in _MK_TOKENS for t in b[len(a):])
+
+
+def _collapse_local_near_dupes(listings):
+    """Facebook / Craigslist: same place text, exactly the same price and nearly the
+    same title (a seller reposting with a tweaked title and no seller name) fold into
+    one card (the earliest-seen copy) with other_links. Show-time only."""
+    try:
+        from scrapers.enrich import normalize_title, parse_price, source_family
+        keys = []
+        for l in listings:
+            k = None
+            if isinstance(l, dict) and l.get("url"):
+                fam, loc = source_family(l.get("url")), str(l.get("location") or "").strip().lower()
+                price = parse_price(l.get("price"))
+                if fam in ("facebook", "craigslist") and loc and price and price > 0:
+                    k = (fam, loc, float(price), normalize_title(l.get("title")).split())
+            keys.append(k)
+        groups = []
+        for i, k in enumerate(keys):
+            if k is None:
+                continue
+            for g in groups:
+                if all(keys[j][:3] == k[:3] and _near_title(keys[j][3], k[3])
+                       and listings[j].get("url") != listings[i].get("url") for j in g):
+                    g.append(i)
+                    break
+            else:
+                groups.append([i])
+        merged, drop = {}, set()
+        for g in groups:
+            if len(g) < 2:
+                continue
+            best = min(g, key=lambda j: str(listings[j].get("first_seen") or "~"))
+            others = [{"site": keys[j][0], "url": listings[j].get("url"), "price": listings[j].get("price")}
+                      for j in g if j != best]
+            merged[g[0]] = dict(listings[best], other_links=(listings[best].get("other_links") or []) + others)
+            drop.update(g[1:])
+        return [merged.get(i, l) for i, l in enumerate(listings) if i not in drop]
+    except Exception:
+        logging.exception("local near-duplicate grouping failed; showing list as is")
+        return listings
+
+
 def collapse_cross_site(listings):
     """Same model at a similar price (within 10%) on DIFFERENT sites folds into
     one card, and so does the same model on ONE site from the same seller within
@@ -250,7 +302,7 @@ def collapse_cross_site(listings):
             others = [{"site": infos[j][0], "url": listings[j].get("url"), "price": listings[j].get("price")}
                       for j in sorted(g["idx"], key=lambda j: infos[j][2]) if j != best]
             out.append(dict(listings[best], other_links=others))
-        return out
+        return _collapse_local_near_dupes(out)
     except Exception:
         logging.exception("cross-site grouping failed; showing ungrouped list")
         return listings

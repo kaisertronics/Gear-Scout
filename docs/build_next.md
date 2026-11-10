@@ -101,3 +101,9 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 
 83. ✓ (Nov 10) **Broad-term matches sink in Home New** (found Nov 10: generic eBay hits like "sony microphone", "audioscape" and loose "ssl" matches sit beside real studio gear): inside each day, sort ads whose only match is a brand-only Telex term (see scrapers/telex_suggest.py) below ads matching a specific model. Never hides anything; show-time only; add a test.
 84. ✓ (done Nov 10: grey "matched: term" chip on Home New cards, from the ad's stored Telex match; test_matched_chip.py) **"Matched your term" chip on Home cards**: small grey chip showing which Telex term pulled an eBay ad in (the stored search term, e.g. "ssl"), so odd matches are easy to understand and the owner can see which terms to sharpen. Show-time only; add a test.
+
+85. ✓ (Nov 10, odd_gear hobby check, test_train_junk.py) **Model-train kits out of Home** (found on Home Nov 10: "SSL&S B&O 2-8-2 Partial Kit").
+86. ✓ (Nov 10, reposts.collapse_cross_site FB/CL same town+price, test_fb_near_dupe.py) **Near-identical Facebook ads, one card** ("SSL Big Six" and "SSL Big Six, A").
+87. **Buy-sheet matcher, slice 1** (47f051f0, BIG): Home strip with one line per remaining item on docs/owner_purchases.md (U87, Distressor, LA-2A, Fairchild-style, EQP-1A): the cheapest fresh in-budget ad and % under used value, through strip_filter. Show-time only.
+88. **Looks-like-your-stars badge** (2454403d, the push part stays out): scrapers/taste_score.py 80+ shows a small "looks like your stars" badge on Home cards. Show-time only, sends nothing.
+89. **Hide-rule dry run** (077581e8): when /listing/hide_options or hide_word is previewed, show how many of the last 30 days' Home ads the rule would have hidden and how many were starred. Preview only; saves nothing.

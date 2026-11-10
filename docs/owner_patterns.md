@@ -2,6 +2,14 @@
 
 Updated: November 8, 2026 (live analysis)
 
+## 2026-11-10 (block 2, DB read-only)
+
+- Only 1 new star in the last 7 days (ATC SCM25A speakers at $6,000), while 45 total span $50–$13K; the watchlist is mature and selective, not an active shopping run.
+- Reverb accounts for 14 of 45 starred items (31%) but 96 of 200 recent hidden (48%), showing the owner uses it as the primary discovery feed but hides nearly 4 in 5 Reverb items—mostly large-diaphragm condensers (Lauten 23×, Warm Audio 21×) and "educational" brands.
+- $500–$1,000 range holds 16 of 45 stars (36%), the comfortable middle; prices above $2K (10 items) are rare but include boutique studio routing (Cranborne 500R8, SSL AWS 948 console), hinting at broader mixing/preamp interest beyond just mics.
+- Hidden items are dominated by large-diaphragm condenser duplicates and budget/retail-focused brands (Lauten, Warm Audio, Peluso in pairs/stereo bulk), while stars cluster around boutique ribbon, tube, and vintage compressor/preamp makers (Universal Audio, Apollo, AudioScape, Advanced Audio, Voodoo)—curation by maker reputation trumps price.
+- Facebook Marketplace regionals (14 combined stars across Southwest, Mid-Atlantic, Texas, etc.) plus Craigslist regional hits (7) match Reverb's 14 stars, splitting discovery 50/50 between Reverb and local; the owner values person-to-person sales for test-before-ship and local pricing, not just platform brand.
+
 ## 2026-11-10 (block mining, DB read-only)
 
 - 45 stars, 2,271 hidden keys; stars by month: Sep 26, Oct 16, Nov 3, so new stars are slowing and the owner is selective.
