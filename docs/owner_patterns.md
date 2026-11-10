@@ -48,4 +48,10 @@ Owner dismisses 99% of eBay and Reverb stock despite daily browsing; passes on m
 
 - **Aggressive duplicate and brand filtering**: 2,229 items hidden versus 20 starred; recent hidden list shows multiple duplicate entries and consumer-grade items (Peavey Black Widow speakers, Focusrite Scarlet, SAE power amps), indicating automated filtering for dupes and threshold-based hidden brand rules.
 
+- Nov 9 block mining (DB read-only): 45 stars out of 93,486 ads, $50-$10,500, median about $600; mostly ribbon mics, tube compressors and preamps.
+- Nov 9: Stars come from Reverb (14), Facebook regions (11), eBay Pro Audio (5); Guitar Center and Sweetwater never starred.
+- Nov 9: 1,216 hidden ads, most from Reverb (453) and eBay Pro Audio (197): the owner prunes mostly where the volume is.
+- Nov 9: Sweet spot is $300-$1,000, untested vintage or boutique pieces; speakers, drums and DJ gear are ignored.
+- Nov 9: Guitar and non-studio items matching a brand word (e.g. an Ibanez "PS60-SSL" Iceman) still reach Home.
+
 - **Studio routing and consoles gap**: Starred items include rare finds (Cranborne 500R8 interface $1,100, SSL AWS 948 console $10,500, Daking Mic Pre 4T $2,300) suggesting interest in patching systems and mixing hardware beyond microphones, yet most hidden are commodity brands rather than routing gear.

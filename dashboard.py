@@ -1641,6 +1641,13 @@ def _steals(min_pct: int, background: bool = False) -> dict:
     return {name: [l for l in d[name] if l["comp"]["pct"] >= min_pct] for name in ("trusted", "rough")}
 
 
+def _only_ships(listings):
+    """Show-time only: keep ads that say the seller ships (scrapers/ship_tag.py)."""
+    from scrapers.ship_tag import ship_status
+    return [l for l in listings
+            if ship_status(l.get("title"), l.get("description"), l.get("source_name")) == "ships"]
+
+
 @app.route("/deals")
 def deals():
     # Opens on every deal, newest post first (the filters narrow it down).
@@ -1714,8 +1721,16 @@ def deals():
         trusted, trusted_cables, rough = tag(trusted), tag(trusted_cables), tag(rough)
     except Exception:
         logging.exception("Deals: Telex List tag failed")
+    ships = request.args.get("ships") == "1"
+    ships_total = len(trusted) + len(trusted_cables) + len(rough)
+    if ships:
+        try:
+            trusted, trusted_cables, rough = _only_ships(trusted), _only_ships(trusted_cables), _only_ships(rough)
+        except Exception:
+            logging.exception("Deals: ships-only filter failed")
     return render_template("deals.html", trusted=trusted, trusted_cables=trusted_cables, rough=rough, age=age, sort=sort, ages=DEAL_AGES,
-                           price=price, prices=DEAL_PRICES, counts=counts, rebuilding=_deals_state["running"])
+                           price=price, prices=DEAL_PRICES, counts=counts, rebuilding=_deals_state["running"],
+                           ships=ships, ships_total=ships_total)
 
 
 @app.route("/steals/status")
@@ -1746,8 +1761,15 @@ def steals():
     rough = sorted(data["rough"], key=age)
     kept = _fresh_lists({"fresh": fresh, "old": old, "rough": rough})
     fresh, old, rough = kept["fresh"], kept["old"], kept["rough"]
+    ships = request.args.get("ships") == "1"
+    ships_total = len(fresh) + len(old) + len(rough)
+    if ships:
+        try:
+            fresh, old, rough = _only_ships(fresh), _only_ships(old), _only_ships(rough)
+        except Exception:
+            logging.exception("Steals: ships-only filter failed")
     return render_template("steals.html", trusted=fresh, old=old, rough=rough,
-                           min_pct=min_pct, levels=STEAL_LEVELS)
+                           min_pct=min_pct, levels=STEAL_LEVELS, ships=ships, ships_total=ships_total)
 
 
 @app.route("/outboard")

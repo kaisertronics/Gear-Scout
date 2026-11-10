@@ -29,9 +29,13 @@
     <div id="scrape-status-banner" class="live-status-banner" style="display:none;"></div>
     <div class="steal-levels">
       {% for p in levels %}
-        <a href="{{ url_for('steals', pct=p) }}" class="btn btn-sm{{ ' btn-primary' if p == min_pct else '' }}">{{ p }}%+ off</a>
+        <a href="{{ url_for('steals', pct=p, ships=1 if ships else None) }}" class="btn btn-sm{{ ' btn-primary' if p == min_pct else '' }}">{{ p }}%+ off</a>
       {% endfor %}
     </div>
+    <p class="muted">
+      {% if ships %}Showing only ads that say the seller will ship ({{ n_all }} of {{ ships_total }}) · <a href="{{ url_for('steals', pct=min_pct) }}">Show all steals</a>
+      {% else %}<a href="{{ url_for('steals', pct=min_pct, ships=1) }}">Ships-only</a> (hide ads that don't say they'll ship){% endif %}
+    </p>
   </section>
 
   <section class="panel">
