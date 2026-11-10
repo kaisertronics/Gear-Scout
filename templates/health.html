@@ -26,6 +26,14 @@
   </section>
 
   <section class="panel">
+    <h2>📉 Falling-market watch</h2>
+    {% if falling %}
+    <ul>{% for f in falling %}<li><strong>{{ f.model }}</strong>: typical asking price went from ${{ '{:,}'.format(f.old) }} to ${{ '{:,}'.format(f.new) }} (down {{ f.drop_pct }}%) — based on {{ f.old_n }} older and {{ f.new_n }} recent ads.</li>{% endfor %}</ul>
+    <p class="muted">Starred models whose asking prices fell 15% or more in the last 30 days — a good time to wait or haggle. Just a report; nothing was changed or sent.</p>
+    {% else %}<p class="muted">Nothing falling: none of your starred models have dropped 15% or more in the last 30 days.</p>{% endif %}
+  </section>
+
+  <section class="panel">
     <h2>Gemini calls today <span class="muted">— {{ gemini.total }}{% if gemini_paused %}, background photo jobs paused while Gemini is busy{% endif %}</span></h2>
     {% if gemini.calls %}<ul>{% for name, n in gemini.calls %}<li>{{ name }}: {{ n }}</li>{% endfor %}</ul>
     {% else %}<p class="muted">None yet today.</p>{% endif %}
