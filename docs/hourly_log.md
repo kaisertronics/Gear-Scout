@@ -172,3 +172,4 @@ Hourly: accuracy check ~88% (23/26 cards), stale 0 of 111. Worst: Neumann TLM 10
 - Hourly: Nov 9 (2:30PM) runner note: the hourly run (exit 0) left no log line; 1 commit(s); runner deployed dashboard.
 - Hourly: Nov 9 (3:30PM) no code shipped. Item 69 (push Star/Hide buttons) skipped with reason (no login-free safe link exists). Queue now empty, so added items 70-71. No Tracebacks in either container. Did not run the 20-card accuracy sample this run. Stale 0 of 116. Pages: / 200 2.0s, /mics 200 2.0s. Deployed no (nothing to deploy).
 - Hourly: Nov 9 (4:30PM) shipped item 70 'Same seller, N ads of this model' tag (scrapers/repeat_lister.py, test_repeat_lister.py). Deployed dashboard yes, no Tracebacks. Stale 0 of 118. Pages: / 200 0.02s, /mics 200 0.005s.
+- Hourly: Nov 9 (5:30PM) no code shipped. Item 71 was already built (item 22 ship tag), marked done; added items 72-73. No Tracebacks. Stale 0 of 120. Pages: / 200 2.0s, /mics 200 2.0s. Deployed no.
