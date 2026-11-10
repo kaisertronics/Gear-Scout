@@ -3,6 +3,7 @@
     "date": "2026-11-09",
     "title": "Hourly improvements",
     "items": [
+      "Home's \"New since you last looked\" now puts ads that look like the gear you've starred (same makers and key words) first within each day. It only changes the order; nothing is hidden or added.",
       "Handheld stage microphones (like the sE V3 and V8 and Shure SM58) no longer fill Home's New, Local and Hot strips. Studio dynamics such as the SM7B and RE20 stay.",
       "Health has a new \"Ads you hid that got cheaper\" panel: it lists ads you hid in the last 30 days that have since dropped 30% or more, so you can see whether your hiding is too strict. It's only a report; nothing is unhidden.",
       "Home now shows each ad only once: if the same listing qualifies for two strips, it appears in the first one only.",

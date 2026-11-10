@@ -3520,6 +3520,11 @@ def _home_page():
         except Exception:
             pass
         try:
+            from scrapers.taste_score import taste_first
+            new = taste_first(new, listed)  # stable: lookalikes of your stars first inside each day
+        except Exception:
+            logging.exception("Home: taste ordering failed")
+        try:
             from scrapers.sweet_spot import sweet_first
             new = sweet_first(new, listed)
         except Exception:
