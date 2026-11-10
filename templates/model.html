@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ label or 'Model' }} · Gear Scout{% endblock %}
+{% block content %}
+<style>
+  .md-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+  .md-big { font-size:1.6em; font-weight:700; }
+  .md-ad { display:flex; gap:10px; align-items:center; padding:8px 0; border-top:1px solid rgba(128,128,128,.25); }
+  .md-ad:first-child { border-top:0; }
+  .md-ad img { width:56px; height:56px; object-fit:cover; border-radius:6px; flex:none; }
+  .md-ad .md-t { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .md-ad .md-p { font-weight:700; white-space:nowrap; }
+</style>
+
+<section class="panel">
+  <h2>📖 {{ label or 'Model page' }}</h2>
+  {% if not base %}
+    <p class="muted">Pick a model from a card (the "Model page" link) to see everything Gear Scout knows about it. Nothing to show yet.</p>
+  {% else %}
+    <p class="muted">Everything Gear Scout has already collected about this model. Nothing here triggers a new search.</p>
+  {% endif %}
+</section>
+
+{% if base %}
+<div class="md-grid">
+  <section class="panel">
+    <h3>Used value</h3>
+    {% if value %}
+      <div class="md-big">${{ '{:,}'.format(value.value|int) }}</div>
+      <p class="muted">The middle of {{ value.n }} used US ads over the last year{% if support and support.thin %} (rough: few ads behind it){% endif %}.</p>
+      {% if range %}<p>Typical range: ${{ '{:,}'.format(range.lo) }} to ${{ '{:,}'.format(range.hi) }} <span class="muted">({{ range.n }} {{ range.src }})</span></p>{% endif %}
+    {% else %}
+      <p class="muted">Not enough data yet. Gear Scout needs a few used ads of this model before it will name a value.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h3>Sold prices</h3>
+    {% if sold %}
+      <div class="md-big">${{ '{:,}'.format(sold.median|int) }}</div>
+      <p class="muted">The middle of {{ sold.n }} confirmed Reverb sale{{ '' if sold.n == 1 else 's' }}.</p>
+    {% else %}
+      <p class="muted">Not enough data yet. No confirmed sales of this model have been recorded.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h3>Dealer ceiling</h3>
+    {% if dealer %}
+      <div class="md-big">~${{ '{:,.0f}'.format(dealer.mid) }}</div>
+      <p class="muted">{{ dealer.n }} shop ads, ${{ '{:,.0f}'.format(dealer.low) }} to ${{ '{:,.0f}'.format(dealer.high) }}. Shops can include new-in-box prices, so treat it as a rough ceiling.</p>
+    {% else %}
+      <p class="muted">Not enough data yet. Fewer than two shops are selling this model right now.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="panel">
+  <h3>Asking-price history</h3>
+  {% if history and history.points %}
+    <p>{% if history.verdict %}{{ history.verdict }} · {% endif %}Medians ranged from ${{ '{:,}'.format(history.lo|int) }} to ${{ '{:,}'.format(history.hi|int) }}.</p>
+    <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse">
+      <tr><th align="left">{{ 'Week of' if history.weekly else 'Month' }}</th><th align="right">Median ask</th><th align="right">Ads</th></tr>
+      {% for p in history.points[-12:] %}
+      <tr><td>{{ p.label }}</td><td align="right">${{ '{:,}'.format(p.median|int) }}</td><td align="right">{{ p.n }}</td></tr>
+      {% endfor %}
+    </table></div>
+  {% else %}
+    <p class="muted">Not enough data yet. A price trend appears once this model has been seen over several weeks.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h3>For sale now <span class="muted">(fresh ads only{% if ads_total %}, {{ ads_total }} found{% endif %})</span></h3>
+  {% if ads %}
+    {% for a in ads %}
+    <div class="md-ad">
+      {% if a.image_url %}<img src="{{ a.image_url|img }}" alt="" loading="lazy" onerror="this.style.display='none'">{% endif %}
+      <div class="md-t"><a href="{{ a.url }}" target="_blank" rel="noopener">{{ a.title }}</a>
+        <div class="muted" style="font-size:.85em">{{ a.source_name }}{% if a.location %} · {{ a.location }}{% endif %}</div></div>
+      <div class="md-p">{{ a.price|usd if a.price else 'ask' }}</div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">Not enough data yet. No fresh ads of this model right now. Gear Scout will list them here when one appears.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h3>🔍 Test in person</h3>
+  {% if checks %}
+    <p class="muted">A few quick things to check on a {{ checks.kind }} before you hand over cash.</p>
+    <ul style="margin:4px 0 4px 18px;padding:0">{% for it in checks['items'] %}<li>{{ it }}</li>{% endfor %}</ul>
+    <p class="muted">{{ checks['public'] }}</p>
+  {% else %}
+    <p class="muted">Not enough data yet. There is no checklist for this kind of gear.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -3774,6 +3774,114 @@ def mics_built():
     return {"built": mic_focus.load().get("built")}
 
 
+@app.template_filter("model_link")
+def _model_link(l):
+    """Link to the Model page for a card's model, or '' (show-time only, never raises)."""
+    try:
+        from urllib.parse import quote
+        from scrapers.enrich import model_key
+        k = (model_key(l.get("title")) or "").split("|")[0] if hasattr(l, "get") else ""
+        return "/model?key=" + quote(k, safe=":") if k else ""
+    except Exception:
+        return ""
+
+
+def _model_dossier_ctx(key: str) -> dict:
+    """Everything already stored about one model, for /model. Read-only; every
+    section is independent so one failure only empties that section."""
+    from scrapers.enrich import model_key, parse_price
+    base = (key or "").split("|")[0].strip()
+    ctx = {"key": key, "base": base, "label": "", "value": None, "support": None, "sold": None, "range": None,
+           "history": None, "dealer": None, "checks": None, "ads": [], "ads_total": 0}
+    if not base:
+        return ctx
+    ctx["label"] = base.split(":")[-1].upper()
+    brand = base.split(":")[0] if ":" in base else ""
+    if brand:
+        ctx["label"] = (brand.title() + " " + ctx["label"]).strip()
+    # Current ads (same freshness rule as the other pages)
+    try:
+        from scrapers import freshness
+        from scrapers.store import _conn
+        cut = (datetime.now(timezone.utc) - timedelta(days=14)).isoformat()
+        with _conn() as conn:
+            conn.row_factory = __import__("sqlite3").Row
+            rows = conn.execute(
+                "SELECT title, price, url, source_name, first_seen, posted_at, location, image_url FROM seen"
+                " WHERE COALESCE(hidden,0)=0 AND COALESCE(duplicate,0)=0 AND COALESCE(sold,0)=0 AND url IS NOT NULL"
+                " AND COALESCE(NULLIF(posted_at,''), first_seen) >= ?", (cut,)).fetchall()
+        ads = []
+        for r in rows:
+            r = dict(r)
+            if ((model_key(r["title"]) or "").split("|")[0]) == base:
+                v = parse_price(r.get("price"))
+                r["amount"] = v
+                ads.append(r)
+        ads = freshness.keep(ads)
+        ads.sort(key=lambda a: (a["amount"] is None, a["amount"] or 0))
+        ctx["ads_total"] = len(ads)
+        ctx["ads"] = ads[:12]
+    except Exception:
+        app.logger.exception("model dossier ads")
+    try:
+        from scrapers import market_value as mv
+        idx = mv.index()
+        v, n = idx.get(base, (None, 0))
+        ctx["value"] = {"value": v, "n": n} if v and n >= mv.MIN_N else None
+        ctx["support"] = mv.support_for_key(base)
+        sv = (mv._cache.get("sold") or {}).get(base)
+        ctx["sold"] = {"median": sv[0], "n": sv[1]} if sv else None
+        samples = (mv._cache.get("samples") or {})
+        for src in ("sold", "asks"):
+            vs = (samples.get(src) or {}).get(base) or []
+            if len(vs) >= 3:
+                import statistics
+                q = statistics.quantiles(vs, n=4, method="inclusive")
+                ctx["range"] = {"lo": round(q[0]), "hi": round(q[2]), "n": len(vs), "src": "confirmed sales" if src == "sold" else "asking prices"}
+                break
+    except Exception:
+        app.logger.exception("model dossier value")
+    try:
+        from scrapers import price_history
+        hist = price_history.history(load_config_raw()) or {}
+        h = hist.get(key) or next((x for k2, x in hist.items() if k2.split("|")[0] == base), None)
+        ctx["history"] = h
+    except Exception:
+        app.logger.exception("model dossier history")
+    try:
+        from scrapers import dealer_ceiling, restock_watch
+        names = restock_watch.shop_names(load_config_raw())
+        if names:
+            dl = dealer_ceiling._build(sorted(names))
+            ctx["dealer"] = dl.get(key) or dl.get(base)
+    except Exception:
+        app.logger.exception("model dossier dealers")
+    try:
+        from scrapers import pickup_checks
+        for t in [a["title"] for a in ctx["ads"][:3]] + [ctx["label"]]:
+            c = pickup_checks.checklist_for(t)
+            if c:
+                ctx["checks"] = c
+                break
+    except Exception:
+        app.logger.exception("model dossier checks")
+    return ctx
+
+
+@app.route("/model")
+def model_dossier():
+    """One page per model: used value, price history, sold prices, dealer ceiling,
+    test-in-person list and the fresh ads for sale now. Reads stored data only."""
+    key = (request.args.get("key") or "").strip()[:80]
+    try:
+        ctx = _model_dossier_ctx(key)
+    except Exception:
+        app.logger.exception("model dossier")
+        ctx = {"key": key, "base": "", "label": "", "value": None, "support": None, "sold": None, "range": None,
+               "history": None, "dealer": None, "checks": None, "ads": [], "ads_total": 0}
+    return render_template("model.html", **ctx)
+
+
 @app.route("/shopping")
 def shopping():
     """Studio shopping list: cheapest live listings per item, running total."""

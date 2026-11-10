@@ -88,6 +88,6 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 72. ✓ (Nov 9, _only_ships in dashboard.py, test_ships_only_deals.py) **Ships-only toggle on Deals and Steals**: Home Local has a Ships-only link (scrapers/ship_tag.py); add the same link to Deals and Steals so a far-away deal can be found. Show-time only; add a test.
 73. ✓ (Nov 9, scrapers/star_drop.py, test_star_drop_line.py; measured from first-seen price because star date isn't stored) **"Price dropped since you starred it" line on Favorites cards**: from stored price history, show the drop since the star date. Show-time only; add a test.
 
-74. **Model dossier page, slice 1** (7fc98c1b, BIG): a /model page for one model key showing used value, price history, dealer ceiling, current ads and the test-in-person list from data already stored; link it from card model names. Show-time only.
+74. ✓ (Nov 9: slice 1 shipped, /model page; fuller chart still to do) **Model dossier page, slice 1** (7fc98c1b, BIG): a /model page for one model key showing used value, price history, dealer ceiling, current ads and the test-in-person list from data already stored; link it from card model names. Show-time only.
 75. **Falling-market watch** (44f111ac): on Health, list models you have starred whose used value fell 150ver 30 days (market_value history). Show-time only, no pushes.
 76. **Spend tracker** (42461c4d): on /funding, total of the "I bought this" entries this month and year. Show-time only.
