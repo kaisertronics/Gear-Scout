@@ -3,6 +3,7 @@
     "date": "2026-11-10",
     "title": "Hourly improvements",
     "items": [
+      "Home's \"New since you last looked\" cards now show a small grey \"matched: ssl\" chip with the Telex List term that pulled the ad in, so odd matches make sense. Nothing is hidden or reordered.",
       "Home's \"New since you last looked\" now puts loose brand-only matches (like a plain \"ssl\" hit) below ads that match a specific model you're after, within each day. Nothing is hidden.",
       "The Funding page has a new \"What you really pay\" panel: from your 'I bought this' taps it shows how far under the usual used price you pay on average, plus each buy's site and price band ($0-500, $500-1,000, $1,000-2,000, $2,000+). It's only a report; nothing is changed."
     ]

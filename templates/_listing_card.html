@@ -1,4 +1,4 @@
-{% macro listing_card(l) %}
+{% macro listing_card(l, show_term=False) %}
 <div{% if l.price_dim %} title="Dimmed: outside your usual price range"{% endif %} class="listing-card{{ ' price-dim' if l.price_dim else '' }}{{ ' is-deal' if l.is_deal else '' }}{{ ' is-lowest' if l.lowest_for else (' is-model-lowest' if l.model_lowest else '') }}">
   {% set card_body %}
     {% if l.image_url %}
@@ -192,6 +192,7 @@
     <ul style="margin:4px 0 4px 18px;padding:0">{% for it in pcl['items'] %}<li>{{ it }}</li>{% endfor %}</ul>
     <div class="muted">{{ pcl['public'] }}</div></details>{% endif %}
 
+  {% if show_term %}{% set mterm = ((l.wanted or [])|first if (l.wanted and l.wanted is not string) else (l.wanted or l.matched_term or '')) %}{% if mterm and mterm|string|trim %}<div class="listing-tags"><span class="tag-chip matched-chip" title="The search term that pulled this ad in">matched: {{ mterm|string|trim }}</span></div>{% endif %}{% endif %}
   <div class="listing-tags">
     {% for t in (l.tags or '').split(',') if t.strip() %}
       <span class="tag-chip">{{ t.strip() }}</span>

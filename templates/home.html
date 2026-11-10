@@ -7,7 +7,7 @@
     <h2>🆕 New since you last looked <span class="muted">— {{ new|length }}{% if since %} since {{ since }}{% endif %}, newest first · Telex List and mics</span></h2>
     <p class="muted">Last sweep {{ sweep.ago if sweep else 'not yet' }}{% if sweep %} ({{ sweep.new }} new){% endif %} · mic list updated {{ built or 'not yet' }}</p>
     {% if new or new_cables %}
-      <div class="listing-grid">{% for l in new[:24] %}{{ listing_card(l) }}{% endfor %}</div>
+      <div class="listing-grid">{% for l in new[:24] %}{{ listing_card(l, true) }}{% endfor %}</div>
       {% if new_cables %}
         <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(new_cables)) }}">
           <summary>+{{ new_cables|length }} more cable{{ '' if new_cables|length == 1 else 's' }} and connector{{ '' if new_cables|length == 1 else 's' }}</summary><div class="listing-grid"></div>
