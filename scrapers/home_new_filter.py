@@ -80,3 +80,28 @@ def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names
         except Exception:
             logging.exception("Home strip %s: big-console filter failed", strip)
     return items
+
+
+def sink_broad_matches(items, broad_terms, day_of=None):
+    """Show-time only. Within each day (first_seen date) ads whose only Telex matches are
+    brand-only terms (e.g. just "ssl") go after ads matching a specific model term. Stable;
+    never drops or adds anything; ads with no Telex match info keep their place."""
+    broad = {str(t).strip().lower() for t in (broad_terms or []) if str(t).strip()}
+    items = list(items)
+    if not broad:
+        return items
+    day_of = day_of or (lambda l: (l.get("first_seen") or "")[:10])
+
+    def only_broad(l):
+        w = [str(t).strip().lower() for t in (l.get("wanted") or []) if str(t).strip()]
+        return bool(w) and all(t in broad for t in w)
+
+    out, i = [], 0
+    while i < len(items):
+        j, d = i, day_of(items[i])
+        while j < len(items) and day_of(items[j]) == d:
+            j += 1
+        run = items[i:j]
+        out += [l for l in run if not only_broad(l)] + [l for l in run if only_broad(l)]
+        i = j
+    return out

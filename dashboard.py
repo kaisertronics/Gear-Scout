@@ -3540,6 +3540,12 @@ def _home_page():
             new = best_fit_first(new)  # stable: brands you star more than you hide go first
         except Exception:
             logging.exception("Home: brand-fit ordering failed")
+        try:  # stable: ads matching only a brand-only Telex term (e.g. "ssl") sink below model matches, same day
+            from scrapers.home_new_filter import sink_broad_matches
+            from scrapers.telex_suggest import brand_only_terms
+            new = sink_broad_matches(new, brand_only_terms(_telex_terms(cfg)))
+        except Exception:
+            logging.exception("Home: broad-term sink failed")
     # Vague-title ads the AI named from the photo and that are 50%+ under used.
     mislabeled = []
     try:
