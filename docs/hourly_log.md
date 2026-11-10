@@ -188,4 +188,5 @@ Hourly: Nov 9 9:28PM accuracy check ~89% (24/27), stale 1 of 127. New items 77 (
 - Hourly: Nov 10 (4:06AM) runner note: the block run (exit 0) left no log line; 2 commit(s); runner deployed both.
 - Hourly: Nov 10 (4:37AM) runner note: the hourly run (exit 0) left no log line; 1 commit(s); runner deployed both.
 - Hourly: Nov 10 5:27 — checked only: no Tracebacks in either container, build_next has no open items; built nothing, deployed no. Stale ads on Home: 0 of 120. Pages: / 200 2.0s, /mics 200 2.0s.
+- Hourly: Nov 10 7:00 — shipped build_next #89: hide-more buttons show 30-day would-hide and starred counts; deployed dashboard yes. No Tracebacks. Stale ads on Home: 0 of 121. Pages: / 200 0.02s, /mics 200 0.01s.
 - Hourly: Nov 10 6:00 — shipped build_next #88: "looks like your stars" badge on Home New cards (taste 80+), show-time only; deployed dashboard yes. No Tracebacks. Stale ads on Home: 0 of 119. Pages: / 200 0.02s, /mics 200 0.01s.
