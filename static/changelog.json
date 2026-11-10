@@ -3,6 +3,7 @@
     "date": "2026-11-10",
     "title": "Hourly improvements",
     "items": [
+      "Home's \"New since you last looked\" cards now show a small \"looks like your stars\" chip when the ad closely resembles gear you've starred. Nothing is hidden or reordered by it.",
       "New \"Your buy list\" strip on Home: one line each for the U87, Distressor, LA-2A, Fairchild-style and Pultec-style gear you're hunting, showing the cheapest fresh in-budget ad and how far under used value it is (or \"none fresh right now\").",
       "Model-railroad kits, diecast and RC cars no longer slip into Home when a Telex term like \"ssl\" matches their title.",
       "Home now shows one card when a Facebook seller posts the same gear twice with a slightly different title (like \"SSL Big Six\" and \"SSL Big Six, A\") at the same price and town. Nothing is deleted.",

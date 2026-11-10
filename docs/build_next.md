@@ -105,5 +105,5 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 85. ✓ (Nov 10, odd_gear hobby check, test_train_junk.py) **Model-train kits out of Home** (found on Home Nov 10: "SSL&S B&O 2-8-2 Partial Kit").
 86. ✓ (Nov 10, reposts.collapse_cross_site FB/CL same town+price, test_fb_near_dupe.py) **Near-identical Facebook ads, one card** ("SSL Big Six" and "SSL Big Six, A").
 87. ✓ (Nov 10, scrapers/buy_sheet.py, test_buy_sheet.py) **Buy-sheet matcher, slice 1** (47f051f0, BIG): Home strip with one line per remaining item on docs/owner_purchases.md (U87, Distressor, LA-2A, Fairchild-style, EQP-1A): the cheapest fresh in-budget ad and % under used value, through strip_filter. Show-time only.
-88. **Looks-like-your-stars badge** (2454403d, the push part stays out): scrapers/taste_score.py 80+ shows a small "looks like your stars" badge on Home cards. Show-time only, sends nothing.
+88. ✓ (Nov 10, taste_badge, test_taste_badge.py) **Looks-like-your-stars badge** (2454403d, the push part stays out): scrapers/taste_score.py 80+ shows a small "looks like your stars" badge on Home cards. Show-time only, sends nothing.
 89. **Hide-rule dry run** (077581e8): when /listing/hide_options or hide_word is previewed, show how many of the last 30 days' Home ads the rule would have hidden and how many were starred. Preview only; saves nothing.

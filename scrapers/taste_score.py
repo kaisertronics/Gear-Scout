@@ -83,6 +83,24 @@ def star_titles() -> list:
     return titles
 
 
+def tag_taste_badges(items: list, titles: Optional[list] = None, threshold: int = 80) -> list:
+    """Return copies of items; those scoring >= threshold get taste_badge=True.
+    Show-time only: nothing is hidden or reordered."""
+    stars = star_titles() if titles is None else titles
+    if not stars:
+        return items
+    out = []
+    for x in items:
+        try:
+            if score(x.get("title"), stars) >= threshold:
+                x = dict(x)
+                x["taste_badge"] = True
+        except Exception:
+            logging.exception("taste badge score failed")
+        out.append(x)
+    return out
+
+
 def taste_first(items: list, listed_fn: Callable, titles: Optional[list] = None,
                 brand_of: Optional[Callable] = None) -> list:
     """Items arrive newest first. Days keep their order; inside each day the best lookalikes go
