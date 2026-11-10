@@ -115,9 +115,18 @@ _CONSOLE_GEAR = re.compile(
 _LUNCHBOX = re.compile(r"500\s?-?\s?series|(?<![a-z0-9])500(?![a-z0-9])|lunch\s?box|(?<![a-z0-9])api\s?5\d\d\w?(?![a-z0-9])", re.I)
 
 
+# "Yamaha PM 1000 Preamps & EQ's" (no "console" word) is the desk's guts being sold off.
+_PARTS_PREAMP_EQ = re.compile(r"(?<![a-z0-9])(?:preamps|eq'?s|channel\s+strips)(?![a-z0-9])", re.I)
+_WHOLE_DESK = re.compile(r"(?<![a-z0-9])(?:consoles?|mixers?|mixing)(?![a-z0-9])", re.I)
+
+
 def is_console_module(l):
     t = l.get("title") or ""
-    return bool(_PARTS_WORDS.search(t) and _CONSOLE_GEAR.search(t) and not _LUNCHBOX.search(t))
+    if _LUNCHBOX.search(t) or not _CONSOLE_GEAR.search(t):
+        return False
+    if _PARTS_WORDS.search(t):
+        return True
+    return bool(_PARTS_PREAMP_EQ.search(t) and not _WHOLE_DESK.search(t))
 
 
 # DAW controllers / control surfaces: a Telex term that only names the brand ("ssl") must not
