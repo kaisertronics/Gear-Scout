@@ -3712,6 +3712,11 @@ def _home_page():
         ctx["clones"] = collapse_cross_site(ctx["clones"])  # same mic on eBay + Reverb = one card
     except Exception:
         logging.exception("Home: final strip dedupe failed")
+    try:  # one ad = one card on Home: keep it in the first strip it qualifies for (show-time only)
+        from scrapers.reposts import drop_across_strips
+        ctx.update(drop_across_strips(ctx))
+    except Exception:
+        logging.exception("Home: across-strips dedupe failed")
     try:  # $1-$5 stand-in prices on $200+ models show "price not listed, ask" (scrapers/placeholder_price.py)
         for k, v in list(ctx.items()):
             if isinstance(v, list):

@@ -3,6 +3,7 @@
     "date": "2026-11-09",
     "title": "Hourly improvements",
     "items": [
+      "Home now shows each ad only once: if the same listing qualifies for two strips, it appears in the first one only.",
       "Funding page now totals what you've spent this month and this year, from your \"I bought this\" taps (read-only).",
       "Health page has a new \"Falling-market watch\": it lists models you've starred whose typical asking price fell 15% or more over the last 30 days (a good time to wait or haggle), or says nothing is falling. It's only a report, so nothing is sent or changed.",
       "New Model page (/model): for one model it shows the used value, sold prices, what dealers ask, the asking-price history, the fresh ads for sale now and the test-in-person list, each with a friendly note when there isn't enough data yet. Cards now have a small \"Model page\" link to it.",

@@ -113,6 +113,43 @@ def drop_already_shown(strip, new_cards):
         return strip
 
 
+HOME_STRIP_ORDER = ["new", "hot", "motivated", "clones", "preamp_lane", "gem_lane", "windows",
+                    "local", "lots", "wanted_ads", "maker_auctions", "quiet_makers", "posting"]
+
+
+def drop_across_strips(ctx, order=HOME_STRIP_ORDER):
+    """Show-time only: an ad (same link, or same title + price) appears once on Home,
+    in the first strip of `order` that has it. The first strip is never touched.
+    Entries that are not plain listing dicts (e.g. with "rows") are kept as is.
+    Returns a new dict of the cleaned strips; any error returns ctx unchanged."""
+    try:
+        from scrapers.enrich import dup_key
+        key = lambda l: dup_key(l.get("title"), l.get("price")) or "u|" + str(l.get("url"))
+        plain = lambda l: isinstance(l, dict) and "rows" not in l and (l.get("url") or l.get("title"))
+        seen, seen_urls, out = set(), set(), {}
+        for i, name in enumerate(order):
+            strip = ctx.get(name)
+            if not isinstance(strip, list):
+                continue
+            kept = []
+            for l in strip:
+                if not plain(l):
+                    kept.append(l)
+                    continue
+                k, u = key(l), l.get("url")
+                if i > 0 and (k in seen or (u and u in seen_urls)):
+                    continue
+                kept.append(l)
+                seen.add(k)
+                if u:
+                    seen_urls.add(u)
+            out[name] = kept
+        return {**ctx, **out}
+    except Exception:
+        logging.exception("drop-across-strips failed; showing strips as is")
+        return ctx
+
+
 def _xs_info(l):
     """(family, title tokens, price) or None when not usable for cross-site matching."""
     from scrapers.enrich import normalize_title, parse_price, source_family
