@@ -225,9 +225,11 @@
     try {
       const o = await (await fetch('/listing/hide_options?global_id=' + encodeURIComponent(gid))).json();
       const opts = [];
-      if (o.seller && o.source) opts.push({ label: 'Hide this seller', url: '/sellers/hide',
+      const cnt = (c) => (c && c.total > 0)
+        ? ' (' + c.total + ' in 30 days' + (c.starred > 0 ? ', ' + c.starred + ' starred' : '') + ')' : '';
+      if (o.seller && o.source) opts.push({ label: 'Hide this seller' + cnt(o.seller_count), url: '/sellers/hide',
         data: { source: o.source, seller: o.seller }, done: 'Seller hidden' });
-      (o.words || []).slice(0, 2).forEach((w) => opts.push({ label: 'Hide ads with ‘' + w + '’',
+      (o.words || []).slice(0, 2).forEach((w) => opts.push({ label: 'Hide ads with ‘' + w + '’' + cnt((o.word_counts || {})[w]),
         url: '/listing/hide_word', data: { word: w }, done: 'Will hide ads with ‘' + w + '’' }));
       if (!opts.length) return;
       let box = document.getElementById('gs-hidemore');

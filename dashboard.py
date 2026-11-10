@@ -5076,7 +5076,8 @@ def listing_hide_options():
     """For the 'Hide more like this?' prompt after the owner hides one ad.
     Read-only: {seller, source, words:[...]}."""
     gid = request.args.get("global_id", "")
-    out = {"seller": "", "source": "", "words": []}
+    out = {"seller": "", "source": "", "words": [],
+           "word_counts": {}, "seller_count": {"total": 0, "starred": 0}}
     try:
         from scrapers.store import _conn
         with _conn() as conn:
@@ -5088,6 +5089,8 @@ def listing_hide_options():
                 out["seller"], out["source"] = seller, source
             from scrapers.hide_patterns import candidate_words
             out["words"] = candidate_words(row[0], 2)
+            from scrapers.hide_patterns import preview_counts
+            out.update(preview_counts(conn, out["words"], out["source"], out["seller"]))
     except Exception:
         logging.exception("Couldn't build hide options")
     return jsonify(out)

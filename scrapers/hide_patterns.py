@@ -116,3 +116,40 @@ def suggestions() -> dict:
     with _lock:
         _cache.update(at=time.time(), data=data)
     return data
+
+
+def preview_counts(conn, words, source: str = "", seller: str = "", days: int = 30) -> dict:
+    """Read-only dry run for the 'Hide more like this?' buttons: how many ads
+    seen in the last `days` days each word (or the seller) would have hidden,
+    and how many of those are starred. Never raises; failures give zeros.
+    Words are matched with the same rule the real hide list uses."""
+    words = [str(w) for w in (words or []) if str(w).strip()]
+    out = {"word_counts": {w: {"total": 0, "starred": 0} for w in words},
+           "seller_count": {"total": 0, "starred": 0}}
+    try:
+        from datetime import datetime, timedelta, timezone
+        from scrapers.enrich import exclude_match
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+        if words:
+            rows = conn.execute(
+                "SELECT title, favorite FROM seen WHERE first_seen >= ?", (cutoff,)).fetchall()
+            for title, fav in rows:
+                for w in words:
+                    try:
+                        hit = exclude_match(title, [w])
+                    except Exception:
+                        hit = False
+                    if hit:
+                        c = out["word_counts"][w]
+                        c["total"] += 1
+                        if fav:
+                            c["starred"] += 1
+        if seller and source:
+            r = conn.execute(
+                "SELECT COUNT(*), COALESCE(SUM(CASE WHEN favorite = 1 THEN 1 ELSE 0 END), 0) "
+                "FROM seen WHERE first_seen >= ? AND source_name = ? AND seller = ?",
+                (cutoff, source, seller)).fetchone()
+            out["seller_count"] = {"total": int(r[0] or 0), "starred": int(r[1] or 0)}
+    except Exception:
+        logging.exception("Couldn't build hide dry run")
+    return out
