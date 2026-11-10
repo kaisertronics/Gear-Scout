@@ -3693,6 +3693,20 @@ def _home_page():
         windows = _sf(windows, "windows")
     except Exception:
         logging.exception("Home: shared strip filter failed")
+    buy_sheet = []
+    try:  # buy-sheet matcher: cheapest fresh in-budget ad per remaining item (saved data only, cached)
+        from scrapers import buy_sheet as _BS, mic_focus
+        for row in _cached_find("buy_sheet", _BS.find, cfg, ttl=600):
+            pick_one = None
+            for cand in [row["listing"]] + list(row.get("alts") or []) if row.get("listing") else []:
+                ok = _sf(_decorate(mic_focus.still_showing([cand])), "buy_sheet")
+                if ok:
+                    pick_one = ok[0]
+                    break
+            buy_sheet.append({"item": row["item"], "listing": pick_one,
+                              "pct": (pick_one or {}).get("buy_sheet", {}).get("pct")})
+    except Exception:
+        logging.exception("Home: buy sheet failed")
     try:  # one card per ad: New first, then strips skip ads already shown above them
         from scrapers.reposts import one_card_per_ad
         from scrapers.enrich import dup_key
@@ -3718,7 +3732,7 @@ def _home_page():
         logging.exception("Home: cable cap failed")
     ctx.update(new_cables=new_cables, new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
                quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
-               mods=mods, preamp_lane=preamp_lane, gem_lane=gem_lane, parts_radar=parts_radar, windows=windows)
+               mods=mods, preamp_lane=preamp_lane, gem_lane=gem_lane, parts_radar=parts_radar, windows=windows, buy_sheet=buy_sheet)
     ctx = _fresh_lists(ctx)
     try:  # last look: cable cap + freshness shift ads into New's first 24, so strips must skip those too
         from scrapers.reposts import drop_already_shown, collapse_cross_site

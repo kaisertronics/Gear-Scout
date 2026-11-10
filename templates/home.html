@@ -154,6 +154,27 @@
   </section>
   {% endif %}
 
+  {% if buy_sheet %}
+  <section class="panel" id="buy-sheet">
+    <h2>🧾 Your buy sheet <span class="muted">— the cheapest fresh, in-budget ad for each piece you still need</span></h2>
+    <ul style="list-style:none;margin:0;padding:0">
+      {% for b in buy_sheet %}
+      <li style="padding:.45em 0;border-top:1px solid rgba(128,128,128,.25);display:flex;flex-wrap:wrap;gap:.2em .8em;align-items:baseline">
+        <strong style="flex:0 0 100%">{{ b.item }}</strong>
+        {% if b.listing %}
+          {% set l = b.listing %}
+          <a href="{{ l.url }}" target="_blank" rel="noopener" style="flex:1 1 14em;min-width:0;overflow-wrap:anywhere">{{ l.title[:80] }}</a>
+          <span><strong>${{ '{:,}'.format(l.buy_sheet.cost) }}</strong>{% if b.pct is not none and b.pct > 0 %} · <span class="muted">{{ b.pct }}% under used value (~${{ '{:,}'.format(l.buy_sheet.value) }})</span>{% endif %}
+            · <span class="muted">{{ l.source_name }}{% if l.age_days is not none %} · {{ 'today' if l.age_days < 1 else ((l.age_days|int) ~ ' d ago') }}{% endif %}</span></span>
+        {% else %}
+          <span class="muted">none fresh right now</span>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
   {% if motivated %}
   <section class="panel" id="motivated-sellers">
     <h2>🤝 Motivated sellers <span class="muted">— {{ motivated|length }} live ad{{ '' if motivated|length == 1 else 's' }} saying moving, estate, divorce, studio closing, must sell or similar, 10%+ under used value · best discount first</span></h2>
