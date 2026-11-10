@@ -62,6 +62,27 @@ def is_conference_mic(l):
     return bool(_CONFERENCE.search(l.get("title") or ""))
 
 
+# Handheld stage / vocal dynamic mics (SM58, Beta 58, SM57, e835/e935, sE V3/V7/V8, "handheld
+# dynamic"): not the boutique tube / ribbon / condenser studio gear Home is for. Studio dynamics
+# (SM7B, RE20, MD421, PR40) and anything ribbon / condenser / tube never match.
+_HANDHELD_MODEL = re.compile(
+    r"(?<![a-z0-9])(?:sm\s?-?(?:58|57)\w{0,2}|beta\s?-?(?:57|58)\w?|e\s?-?(?:835|935|945|845|838)\w{0,2})(?![a-z0-9])", re.I)
+_HANDHELD_SE = re.compile(r"(?<![a-z0-9])se\s+electronics?\b.*?(?<![a-z0-9])v\s?-?(?:3|5|7|8)(?![a-z0-9])", re.I)
+_HANDHELD_WORDS = re.compile(
+    r"handheld[^,;|]*dynamic|dynamic[^,;|]*handheld|dynamic\s+vocal|vocal\s+dynamic|handheld\s+vocal"
+    r"|hand[\s-]held\s+(?:dynamic|vocal)", re.I)
+_HANDHELD_NOT = re.compile(
+    r"(?<![a-z0-9])(?:ribbons?|condensers?|tube|tubes|valve|large[\s-]diaphragm|sm\s?-?7\s?b?|re\s?-?20|re\s?-?27"
+    r"|md\s?-?4[0-9]{2}\w?|pr\s?-?40|pr\s?-?30|m\s?-?160\w*|m\s?-?500\w*|r\s?-?121|r\s?-?88)(?![a-z0-9])", re.I)
+
+
+def is_handheld_vocal_mic(l):
+    t = l.get("title") or ""
+    if not t or _HANDHELD_NOT.search(t):
+        return False
+    return bool(_HANDHELD_MODEL.search(t) or _HANDHELD_SE.search(t) or _HANDHELD_WORDS.search(t))
+
+
 # Side phrases: a Telex term that only appears inside one of these is not the main gear
 # ("Legacy SSL Drivers", "works with SSL", "for SSL consoles"), so it doesn't count as wanted.
 _SIDE = re.compile(
@@ -215,7 +236,7 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
                     and not _wanted_names_guitar(l):
                 continue
             odd = is_odd_gear(l) or is_field_recorder(l) or is_headphone_or_single_speaker(l) \
-                or is_conference_mic(l) or (console_modules and is_console_module(l))
+                or is_conference_mic(l) or is_handheld_vocal_mic(l) or (console_modules and is_console_module(l))
             if l.get("favorite") or l.get("mic") or not odd or (wanted and wanted(l)):
                 out.append(l)
         except Exception:

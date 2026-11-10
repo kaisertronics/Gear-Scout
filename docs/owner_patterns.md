@@ -2,6 +2,14 @@
 
 Updated: November 8, 2026 (live analysis)
 
+## 2026-11-10 (block mining, DB read-only)
+
+- 45 stars, 2,271 hidden keys; stars by month: Sep 26, Oct 16, Nov 3, so new stars are slowing and the owner is selective.
+- Sources of stars: Reverb 14, eBay Pro Audio 5, Facebook regions 11 together; Guitar Center and Sweetwater none.
+- Words common in starred titles: microphone, tube, condenser, Audioscape, Apollo/Universal Audio, ribbon, transformer, vintage, Vanguard, Voodoo, Advanced Audio.
+- Handheld stage dynamics (sE V3/V8) and Warm Audio still reach Home New though the owner hides this kind.
+- Takeaway: rank by "looks like my stars" (words and makers), not just price.
+
 ## 2026-11-09
 
 Stars professional tube/condenser microphones and audio interfaces in the $49–$13,000 range (median $750), with Reverb supplying 31% of the 45 starred items, followed by Facebook Marketplace regions and eBay Pro Audio; the owner curates heavily by brand (Advanced Audio, Peluso, sE Electronics, Vanguard) rather than price.

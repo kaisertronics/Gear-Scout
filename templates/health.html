@@ -34,6 +34,14 @@
   </section>
 
   <section class="panel">
+    <h2>↩️ Ads you hid that got cheaper</h2>
+    {% if regret %}
+    <ul>{% for r in regret %}<li><a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a>: ${{ '{:,}'.format(r.old) }} &rarr; ${{ '{:,}'.format(r.new) }} (down {{ r.drop_pct }}%)</li>{% endfor %}</ul>
+    <p class="muted">Ads you hid in the last 30 days whose price has since dropped 30% or more. Just a report; nothing was unhidden or changed.</p>
+    {% else %}<p class="muted">Nothing you hid has dropped 30% or more lately. (This is only a report; nothing is ever unhidden for you.)</p>{% endif %}
+  </section>
+
+  <section class="panel">
     <h2>Gemini calls today <span class="muted">— {{ gemini.total }}{% if gemini_paused %}, background photo jobs paused while Gemini is busy{% endif %}</span></h2>
     {% if gemini.calls %}<ul>{% for name, n in gemini.calls %}<li>{{ name }}: {{ n }}</li>{% endfor %}</ul>
     {% else %}<p class="muted">None yet today.</p>{% endif %}

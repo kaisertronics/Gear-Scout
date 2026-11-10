@@ -3,6 +3,8 @@
     "date": "2026-11-09",
     "title": "Hourly improvements",
     "items": [
+      "Handheld stage microphones (like the sE V3 and V8 and Shure SM58) no longer fill Home's New, Local and Hot strips. Studio dynamics such as the SM7B and RE20 stay.",
+      "Health has a new \"Ads you hid that got cheaper\" panel: it lists ads you hid in the last 30 days that have since dropped 30% or more, so you can see whether your hiding is too strict. It's only a report; nothing is unhidden.",
       "Home now shows each ad only once: if the same listing qualifies for two strips, it appears in the first one only.",
       "Funding page now totals what you've spent this month and this year, from your \"I bought this\" taps (read-only).",
       "Health page has a new \"Falling-market watch\": it lists models you've starred whose typical asking price fell 15% or more over the last 30 days (a good time to wait or haggle), or says nothing is falling. It's only a report, so nothing is sent or changed.",
