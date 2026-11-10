@@ -19,6 +19,31 @@ RECENT_DAYS = 30
 OLD_DAYS = 120
 
 
+_cache = {"at": 0.0, "rows": [], "busy": False}
+CACHE_SECS = 6 * 3600
+
+
+def cached_falling(db_path):
+    """Page-safe version: returns the last result at once and refreshes it in a
+    background thread (the full scan takes several seconds)."""
+    import threading
+    import time
+
+    def work():
+        try:
+            _cache["rows"] = falling_models(db_path)
+            _cache["at"] = time.time()
+        except Exception:
+            _cache["at"] = time.time()
+        finally:
+            _cache["busy"] = False
+
+    if not _cache["busy"] and time.time() - _cache["at"] > CACHE_SECS:
+        _cache["busy"] = True
+        threading.Thread(target=work, daemon=True).start()
+    return _cache["rows"]
+
+
 def falling_models(db, now=None, min_drop=DROP_PCT):
     """db: a sqlite3 connection or a path. Returns a list of dicts
     {model, old, new, drop_pct, old_n, new_n}, biggest drop first."""

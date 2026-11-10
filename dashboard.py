@@ -4189,8 +4189,7 @@ def health():
         hide_sugg = {"words": [], "sellers": []}
     try:
         from scrapers import falling_market
-        with _conn() as fconn:
-            falling = falling_market.falling_models(fconn)
+        falling = falling_market.cached_falling("/data/seen_listings.db")
     except Exception:
         falling = []
     from scrapers import gemini_pause
