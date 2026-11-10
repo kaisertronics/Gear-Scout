@@ -222,6 +222,18 @@ def _wanted_names_guitar(l):
                for t in l.get("wanted") or [])
 
 
+# Non-audio hobby items (model trains, diecast, RC cars): a brand-only Telex term like "ssl" in
+# "SSL&S B&O 2-8-2 Partial Kit" must not let them in. Only a star or a mic-focus hit keeps them.
+_HOBBY = re.compile(
+    r"(?<![a-z0-9])(?:locomotives?|rolling\s+stock|model\s+(?:train|railroad|rail\s?road)s?|railroads?|caboose"
+    r"|(?:ho|n|o|z|s)[\s-]scale|diecast|die[\s-]cast|rc\s+(?:car|truck|crawler)s?"
+    r"|b\s?&\s?o\s+(?:railroad|\d-\d+-\d)|(?<![\d/-])[024]-(?:4|6|8|10)-[0246](?![\d/-]))(?![a-z0-9])", re.I)
+
+
+def is_hobby_junk(l):
+    return bool(_HOBBY.search(l.get("title") or ""))
+
+
 def drop_odd_gear(items, wanted=None, console_modules=False):
     """Returns items without synth/modular/CV-only boxes (and, when `console_modules`, console
     module / parts ads). Kept: starred, mic-focus hits (a "mic" key), and anything `wanted(item)`
@@ -231,6 +243,8 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
         try:
             if is_control_surface(l) and not l.get("favorite") and not l.get("mic") \
                     and not _wanted_names_control(l):
+                continue
+            if is_hobby_junk(l) and not l.get("favorite") and not l.get("mic"):
                 continue
             if is_guitar_body(l) and not l.get("favorite") and not l.get("mic") \
                     and not _wanted_names_guitar(l):
