@@ -1198,6 +1198,16 @@ def _dealer_ask(l):
         return None
 
 
+@app.template_filter("repeat_lister")
+def _repeat_lister(l):
+    """'Same seller, N ads of this model' when one seller has 3+ of them, or None (see scrapers/repeat_lister.py)."""
+    try:
+        from scrapers import repeat_lister
+        return repeat_lister.repeat_note(l)
+    except Exception:
+        return None
+
+
 @app.template_test("local_pickup")
 def _is_local_pickup(source_name: str) -> bool:
     """Sites where you pick the item up yourself (no shipping)."""

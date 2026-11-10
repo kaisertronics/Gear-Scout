@@ -182,6 +182,8 @@
 
   {% set dka = l|dealer_ask %}
   {% if dka %}<div class="muted dealer-ask" style="font-size:.85em;margin:4px 8px" title="{{ dka['n'] }} shop ads of this model, ${{ '%.0f'|format(dka['low']) }} to ${{ '%.0f'|format(dka['high']) }}">🏪 {{ dka['text'] }} ({{ dka['n'] }} shop ads)</div>{% endif %}
+  {% set rpt = l|repeat_lister %}
+  {% if rpt %}<div class="muted repeat-lister" style="font-size:.85em;margin:4px 8px">{{ rpt['text'] }}</div>{% endif %}
 
   {% set pcl = l|pickup_checks %}
   {% if pcl %}<details class="listing-each pickup-checks" style="font-size:.85em;margin:4px 8px"><summary>🔍 Test in person</summary>

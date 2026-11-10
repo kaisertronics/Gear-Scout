@@ -3,6 +3,7 @@
     "date": "2026-11-09",
     "title": "Hourly improvements",
     "items": [
+      "Cards now show \"Same seller, N ads of this model\" when one seller has 3 or more ads of the same model, a hint that it may be a dealer posing as a private seller.",
       "Favorites: each starred ad now has a small \"I bought this\" box where you type the price you paid. It keeps you on Favorites, shows \"Bought ✓\" afterward, and lists your purchases at the bottom.",
       "Private-seller cards now show a rough \"Dealers ask ~$X\" line when two or more shops are selling the same model, so you can see the ceiling. It's a rough guide: shops can include new-in-box prices.",
       "New \"🔍 Test in person\" list on cards for local-pickup and starred mics, preamps, compressors, EQs and interfaces: a few quick things to check before you hand over cash.",
