@@ -4390,8 +4390,16 @@ def favorites():
     except Exception:
         app.logger.exception("favorites purchases")
         bought_items, bought_map = [], {}
+    try:
+        from scrapers import star_drop as _SD
+        from scrapers.store import price_history_for as _phf
+        star_drops = _SD.lines_for(listings, _phf([l.get("global_id") for l in listings]))
+    except Exception:
+        app.logger.exception("star drop lines")
+        star_drops = {}
     return render_template(
         "favorites.html",
+        star_drops=star_drops,
         bought_items=bought_items,
         bought_map=bought_map,
         saved_changes=saved_changes,

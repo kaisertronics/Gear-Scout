@@ -182,6 +182,25 @@ def split_big_consoles(items, wanted=None):
     return kept, moved
 
 
+# Guitars / basses (the instrument itself): a Telex term that only matches a brand or a letter
+# group inside the title ("SSL" in "Iceman ... PS60-SSL") must not rescue these; only a term that
+# itself names an instrument ("iceman", "telecaster") does. Pedals, mics, preamps, Rhodes do not match.
+_GUITAR = re.compile(
+    r"(?<![a-z0-9])(?:iceman|stratocaster|telecaster|les\s+paul|fretboard|humbuckers?"
+    r"|(?:electric|acoustic|bass|signature|semi[\s-]?hollow)\s+guitars?"
+    r"|(?:ibanez|fender|gibson|epiphone|squier|esp|prs|jackson|gretsch)\s+(?:\S+\s+){0,3}?(?:guitars?|bass))"
+    r"(?![a-z0-9])", re.I)
+
+
+def is_guitar_body(l):
+    return bool(_GUITAR.search(l.get("title") or ""))
+
+
+def _wanted_names_guitar(l):
+    return any(_GUITAR.search(str(t or "")) or re.search(r"(?i)\bguitar\b", str(t or ""))
+               for t in l.get("wanted") or [])
+
+
 def drop_odd_gear(items, wanted=None, console_modules=False):
     """Returns items without synth/modular/CV-only boxes (and, when `console_modules`, console
     module / parts ads). Kept: starred, mic-focus hits (a "mic" key), and anything `wanted(item)`
@@ -191,6 +210,9 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
         try:
             if is_control_surface(l) and not l.get("favorite") and not l.get("mic") \
                     and not _wanted_names_control(l):
+                continue
+            if is_guitar_body(l) and not l.get("favorite") and not l.get("mic") \
+                    and not _wanted_names_guitar(l):
                 continue
             odd = is_odd_gear(l) or is_field_recorder(l) or is_headphone_or_single_speaker(l) \
                 or is_conference_mic(l) or (console_modules and is_console_module(l))
