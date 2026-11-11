@@ -30,6 +30,16 @@ list_has_work() {
 post_run() {
   r="$1"; before="$2"; code="$3"
   cd "$PROJECT" || return 0
+  # A run that left only notes in docs/ uncommitted would block every later run (Nov 8, Nov 10):
+  # commit those notes. Code left uncommitted is never touched here; it's logged instead.
+  left=$(git status --porcelain --untracked-files=no | awk '{print $2}')
+  if [ -n "$left" ]; then
+    if ! echo "$left" | grep -qv '^docs/'; then
+      git add $left && git commit -q -m "Hourly ($(date '+%b %-d %-I:%M%p')): notes left uncommitted by the $r run" -- $left
+    else
+      echo "$(date '+%Y-%m-%d %H:%M:%S') $r left uncommitted code: $(echo $left)" >> "$LOGDIR/runner_deploys.log"
+    fi
+  fi
   after=$(git rev-parse HEAD)
   files=""
   [ "$after" != "$before" ] && files=$(git diff --name-only "$before" "$after")
