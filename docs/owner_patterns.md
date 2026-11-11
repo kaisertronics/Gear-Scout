@@ -71,3 +71,11 @@ Owner dismisses 99% of eBay and Reverb stock despite daily browsing; passes on m
 - Nov 9: Guitar and non-studio items matching a brand word (e.g. an Ibanez "PS60-SSL" Iceman) still reach Home.
 
 - **Studio routing and consoles gap**: Starred items include rare finds (Cranborne 500R8 interface $1,100, SSL AWS 948 console $10,500, Daking Mic Pre 4T $2,300) suggesting interest in patching systems and mixing hardware beyond microphones, yet most hidden are commodity brands rather than routing gear.
+
+## Nov 10 block update
+
+- 45 stars vs 1,217 hidden (27:1 ratio) with only 1 new star in 7 days—watchlist is mature and extremely selective, not an active shopping run; owner browses constantly (72 hides/week) but buys rarely.
+- Reverb supplies 31% of stars (14 of 45) but 37% of hides (453 of 1,217), showing heavy curation of the same source; Craigslist and Facebook regions combine ~35% of stars, reflecting balanced local/platform discovery.
+- Star prices cluster at $50–$10,500 with majority in $300–$1,000 range (median ~$600); top words are audioscape, apollo/universal audio, tube, condenser, transformer, ribbon—all boutique studio-recording brands, never budget educational lines.
+- Hidden sellers are bulk retailers (GearNuts 27 hides, Front End Audio 22, ZenPro Audio 13, Vintage King 9)—owner aggressively filters retail inventory, not just brand dupes, leaving person-to-person and small boutique dealers for starred items.
+- Most recent stars posted 4–12 days ago; watchlist spans back 38 days with top-of-feed preference, suggesting owner browses daily for fresh postings but uses hides to fine-tune discovery toward boutique makers and away from education/bulk sellers.
