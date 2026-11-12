@@ -14,8 +14,8 @@
         </details>
       {% endif %}
       {% for s in new_stacks or [] %}
-        <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(s['items'])) }}">
-          <summary>+{{ s['items']|length }} more {{ s['label'] }}</summary><div class="listing-grid"></div>
+        <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(s['rows'])) }}">
+          <summary>+{{ s['rows']|length }} more {{ s['label'] }}</summary><div class="listing-grid"></div>
         </details>
       {% endfor %}
       {% if new|length > 24 %}
