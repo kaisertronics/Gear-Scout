@@ -1,5 +1,16 @@
 [
   {
+    "date": "2026-11-12",
+    "title": "Nightly check",
+    "items": [
+      "Checked that everything is being searched: Reverb, Craigslist and the quick sites were searched within the last 2 hours, and eBay within 3.",
+      "New ads are reaching you fast: about half within 45 minutes of being posted, and most within an hour.",
+      "190 of your top 200 Feed ads were re-checked for 'still for sale' in the last 6 hours.",
+      "One Facebook background search hit a browser hiccup overnight and skipped a batch; it retries on its own.",
+      "New idea waiting on Home: 'Mic serial-year price check'. Tap Skip if you don't want it."
+    ]
+  },
+  {
     "date": "2026-11-10",
     "title": "Hourly improvements",
     "items": [
