@@ -41,6 +41,26 @@ def is_headphone_or_single_speaker(l):
 _FIELD_ZOOM = re.compile(r"(?<![a-z0-9])(?:h\d{1,2}(?:[nx]|\s?essential)?|f\d{1,2}(?:n|\s?pro)?)(?![a-z0-9])", re.I)
 
 
+# Entry-level hobby recorders and small mixers (10 channels or fewer): Tascam Portastudio / DP-0x,
+# Yamaha MG06-MG12 (MG10XU, MG10XUF, MG12XU), Zoom R / L / LiveTrak multitrack recorders.
+# Mackie 1604, Neve / API / SSL desks and 16+ channel mixers never match.
+_SMALL_TASCAM = re.compile(r"(?<![a-z0-9])(?:portastudio|dp[\s-]?0\d{1,2}[a-z]{0,3})(?![a-z0-9])", re.I)
+_SMALL_YAMAHA_MG = re.compile(r"(?<![a-z0-9])mg[\s-]?(?:06|08|10|12)(?:x|xu|xuf|xu-?f)?(?![a-z0-9])", re.I)
+_SMALL_ZOOM = re.compile(r"(?<![a-z0-9])(?:r\d{1,2}(?:n|\s?pro)?|l[\s-]?\d{1,2}|livetrak)(?![a-z0-9])", re.I)
+
+
+def is_small_hobby_mixer(l):
+    t = l.get("title") or ""
+    low = t.lower()
+    if "tascam" in low or "portastudio" in low:
+        if _SMALL_TASCAM.search(t):
+            return True
+    if "yamaha" in low or re.search(r"(?<![a-z0-9])mg[\s-]?1[02]xu", low):
+        if _SMALL_YAMAHA_MG.search(t):
+            return True
+    return "zoom" in low and bool(_SMALL_ZOOM.search(t))
+
+
 def is_field_recorder(l):
     t = l.get("title") or ""
     if _FIELD_MIXPRE.search(t):
@@ -268,7 +288,7 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
             if is_guitar_body(l) and not l.get("favorite") and not l.get("mic") \
                     and not _wanted_names_guitar(l):
                 continue
-            odd = is_odd_gear(l) or is_field_recorder(l) or is_headphone_or_single_speaker(l) \
+            odd = is_odd_gear(l) or is_field_recorder(l) or is_small_hobby_mixer(l) or is_headphone_or_single_speaker(l) \
                 or is_conference_mic(l) or is_mic_shell(l) or is_handheld_vocal_mic(l) or (console_modules and is_console_module(l))
             if l.get("favorite") or l.get("mic") or not odd or (wanted and wanted(l)):
                 out.append(l)
