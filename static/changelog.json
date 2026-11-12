@@ -10,6 +10,7 @@
     "date": "2026-11-12",
     "title": "Hourly improvements",
     "items": [
+      "Cards now say 'wide price range, check comps' when a model's usual prices vary a lot (the high end is over 2.5x the low end), so you know the used value is less certain.",
       "Home 'New': when 3 or more ads for the same model were posted the same day, you now see the 2 cheapest and one '+N more' card for the rest, so one model no longer fills the strip.",
       "AKG C414 B-ULS, TL II and LTD now get their own used values instead of being blended with other C414s, so deals on them are judged against the right comparison.",
       "Used values ignore silly asking prices (3x the usual or more), so mics like the AKG C414 EB no longer show a fake '52% under' because a few sellers ask $9,000."

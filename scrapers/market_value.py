@@ -181,9 +181,8 @@ def _build_index() -> dict:
     return idx
 
 
-def fair_range(title: str) -> Optional[tuple[str, int]]:
-    """('$X–$Y', comps) = 25th–75th percentile of confirmed sales (else asking
-    prices) of this model; None with fewer than 3 samples. Display only."""
+def _fair_bounds(title: str) -> Optional[tuple[int, int, int]]:
+    """(lo, hi, n): 25th/75th percentile of sold (else asking) samples; None under 3."""
     k = _key(title or "")
     if not k:
         return None
@@ -193,9 +192,24 @@ def fair_range(title: str) -> Optional[tuple[str, int]]:
         vs = (s.get(src) or {}).get(k) or []
         if len(vs) >= 3:
             q = statistics.quantiles(vs, n=4, method="inclusive")
-            lo, hi = round(q[0]), round(q[2])
-            return (f"${lo:,}–${hi:,}" if hi > lo else f"about ${lo:,}"), len(vs)
+            return round(q[0]), round(q[2]), len(vs)
     return None
+
+
+def fair_range(title: str) -> Optional[tuple[str, int]]:
+    """('$X–$Y', comps) = 25th–75th percentile of confirmed sales (else asking
+    prices) of this model; None with fewer than 3 samples. Display only."""
+    b = _fair_bounds(title)
+    if not b:
+        return None
+    lo, hi, n = b
+    return (f"${lo:,}–${hi:,}" if hi > lo else f"about ${lo:,}"), n
+
+
+def fair_range_wide(title: str) -> bool:
+    """True when the fair range's top is over 2.5x its bottom. Display only."""
+    b = _fair_bounds(title)
+    return bool(b and b[0] > 0 and b[1] > 2.5 * b[0])
 
 
 def value(title: str, desc: Optional[str] = None) -> tuple[Optional[float], int]:

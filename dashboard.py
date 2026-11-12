@@ -1083,6 +1083,16 @@ def _fair_range(l):
         return None
 
 
+@app.template_filter("fair_range_wide")
+def _fair_range_wide(l):
+    """True when the model's fair range is very wide (top > 2.5x bottom); see market_value.fair_range_wide."""
+    try:
+        from scrapers import market_value
+        return market_value.fair_range_wide(l.get("title")) if hasattr(l, "get") else False
+    except Exception:
+        return False
+
+
 @app.template_filter("scarcity")
 def _scarcity(l):
     """Rare-model chip data or None (see scarcity.scarcity)."""
