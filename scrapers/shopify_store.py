@@ -7,8 +7,10 @@ Collections aren't sorted newest-first in that JSON, so every page is read
 (250 products per request, capped) and filtered by the keyword list; a live
 search filters the same data by its one term. Sold-out products are skipped.
 """
+import json
 import logging
 import re
+import threading
 import time
 from datetime import datetime
 from urllib.parse import urlparse
@@ -25,6 +27,51 @@ HEADERS = {
     "Accept": "application/json",
 }
 MAX_PAGES = 12
+# Several of the owner's shops sit on Shopify, which answers 429 when they're read close
+# together (Nov 12: four at once). So every Shopify request, whatever the store, goes one at a
+# time and at least GAP_SECONDS apart; a 429 rests that store BACKOFF_MIN+ minutes (or longer if
+# it says Retry-After). While resting, the source reports as rate-limited, not as an error, until
+# it has been rate-limited ERROR_AFTER runs in a row.
+GAP_SECONDS = 4
+BACKOFF_MIN = 30
+ERROR_AFTER = 4
+STATE_FILE = "/data/shopify_backoff.json"
+_lock = threading.Lock()
+_last = {"at": 0.0}
+
+
+def _state() -> dict:
+    try:
+        return json.loads(open(STATE_FILE).read())
+    except (OSError, ValueError):
+        return {}
+
+
+def _save(st: dict) -> None:
+    try:
+        with open(STATE_FILE, "w") as f:
+            f.write(json.dumps(st))
+    except OSError:
+        pass
+
+
+def _get(url: str, **kw):
+    """One Shopify request: never two at once, never closer than GAP_SECONDS."""
+    with _lock:
+        wait = GAP_SECONDS - (time.time() - _last["at"])
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            return requests.get(url, **kw)
+        finally:
+            _last["at"] = time.time()
+
+
+def _retry_after(resp) -> int:
+    try:
+        return int(float(resp.headers.get("Retry-After") or 0))
+    except (TypeError, ValueError):
+        return 0
 
 
 def _condition(product: dict) -> str:
@@ -41,18 +88,52 @@ def _condition(product: dict) -> str:
     return "Used / refurbished"
 
 
+def _rate_limited(name: str, url: str, rest: dict, start: float) -> ScrapeResult:
+    runs = int(rest.get("runs", 1))
+    try:
+        from zoneinfo import ZoneInfo
+        tz = ZoneInfo("America/Los_Angeles")
+    except Exception:
+        tz = None
+    until = datetime.fromtimestamp(rest.get("until", time.time()), tz).strftime("%-I:%M %p")
+    return ScrapeResult(
+        source_name=name, source_url=url, success=False,
+        blocked=runs < ERROR_AFTER,  # a short rest isn't an error in the digest
+        error=f"Rate-limited by the shop, retrying after {until}" + (f" ({runs} runs in a row)" if runs > 1 else ""),
+        fix_hint="The shop asked Gear Scout to slow down. It waits and tries again by itself.",
+        duration_seconds=time.time() - start,
+    )
+
+
 def scrape_shopify_collection(source: dict, keywords: list[str]) -> ScrapeResult:
     name = source["name"]
     start = time.time()
     url = source["url"].split("?")[0].rstrip("/")
     base = f"{urlparse(url).scheme}://{urlparse(url).netloc}"
 
+    host = urlparse(url).netloc
+    st = _state()
+    rest = st.get(host) or {}
+    if rest.get("until", 0) > time.time():
+        return _rate_limited(name, url, rest, start)
+
     products = []
     try:
         for page in range(1, int(source.get("max_pages") or MAX_PAGES) + 1):
-            resp = requests.get(f"{url}/products.json", params={"limit": 250, "page": page},
-                                headers=HEADERS, timeout=40)
+            resp = _get(f"{url}/products.json", params={"limit": 250, "page": page},
+                        headers=HEADERS, timeout=40)
+            if resp.status_code == 429:
+                rest = {"until": time.time() + max(BACKOFF_MIN * 60, _retry_after(resp)),
+                        "runs": int(rest.get("runs", 0)) + 1}
+                st[host] = rest
+                _save(st)
+                if not products:
+                    return _rate_limited(name, url, rest, start)
+                break
             resp.raise_for_status()
+            if host in st:  # answered normally: the rest is over
+                st.pop(host, None)
+                _save(st)
             batch = resp.json().get("products") or []
             products.extend(batch)
             if len(batch) < 250:

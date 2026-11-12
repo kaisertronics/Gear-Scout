@@ -88,4 +88,21 @@ if [ "$code" != 200 ]; then
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$DASH_URL" 2>/dev/null)
   [ "$code" != 200 ] && do_restart dashboard "dashboard returned $code twice"
 fi
+
+# 5. Routine stall (Nov 10-12 the routines stopped silently for 40 hours): every routine run,
+# even a skip, writes a line to accounts_runs.log. Nothing there for 3+ hours = stalled.
+# Logged, and one phone push at most every 6 hours (sent through Gear Scout's own ntfy settings).
+RUNS=$LOGDIR/accounts_runs.log
+if [ -f "$RUNS" ]; then
+  age=$(( $(now) - $(stat -f %m "$RUNS") ))
+  if [ "$age" -ge 10800 ] && stamp_ok "$LOGDIR/routine_stall.stamp" 21600; then
+    hrs=$(( age / 3600 ))
+    echo "$(date '+%F %T') watchdog: no routine has run for ${hrs} hours (last line in accounts_runs.log)" >> "$LOGDIR/routine_errors.log"
+    log "routines stalled ${hrs}h; sending a push"
+    if [ "$DRY" != 1 ]; then
+      now > "$LOGDIR/routine_stall.stamp"
+      "$DOCKER" exec gear-scout python -c "import yaml; from scrapers.notify import send_push; send_push(yaml.safe_load(open('/config/config.yaml')) or {}, 'Gear Scout routines stalled', 'No improvement run for ${hrs} hours. The background runner on the Mac may need a restart.', tags=['warning'])" >/dev/null 2>&1
+    fi
+  fi
+fi
 exit 0
