@@ -13,6 +13,11 @@
           <summary>+{{ new_cables|length }} more cable{{ '' if new_cables|length == 1 else 's' }} and connector{{ '' if new_cables|length == 1 else 's' }}</summary><div class="listing-grid"></div>
         </details>
       {% endif %}
+      {% for s in new_stacks or [] %}
+        <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(s['items'])) }}">
+          <summary>+{{ s['items']|length }} more {{ s['label'] }}</summary><div class="listing-grid"></div>
+        </details>
+      {% endfor %}
       {% if new|length > 24 %}
         <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(new[24:])) }}">
           <summary>Show all {{ new|length }}</summary><div class="listing-grid"></div>

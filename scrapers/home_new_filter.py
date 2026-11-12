@@ -16,6 +16,34 @@ def cap_cables(items, is_cable, cap=3):
     return kept, extra
 
 
+def fold_model_stacks(items, model_key, price_of, day_of=None, keep=2, min_group=3):
+    """Show-time only. When `min_group`+ different ads share one model on one day (first_seen
+    date), the `keep` cheapest stay in place and the rest fold into one group. Returns
+    (kept, stacks): stacks is a list of {"model": key, "items": [...]} in order of first
+    appearance. Nothing is deleted. Ads with an empty/unsure model key are never folded."""
+    items = list(items or [])
+    day_of = day_of or (lambda l: (l.get("first_seen") or "")[:10])
+    groups = {}
+    for idx, l in enumerate(items):
+        if l.get("mic") or l.get("favorite"):
+            continue
+        k, d = model_key(l.get("title")), day_of(l)
+        if k and d:
+            groups.setdefault((k, d), []).append(idx)
+    fold, stacks = set(), []
+    for (k, d), idxs in groups.items():
+        if len(idxs) < min_group:
+            continue
+        ranked = sorted(idxs, key=lambda i: (price_of(items[i]) is None, price_of(items[i]) or 0, i))
+        folded = sorted(ranked[keep:])
+        fold.update(folded)
+        stacks.append({"model": k, "items": [items[i] for i in folded], "first": folded[0]})
+    stacks.sort(key=lambda s: s["first"])
+    for s in stacks:
+        del s["first"]
+    return [l for i, l in enumerate(items) if i not in fold], stacks
+
+
 def drop_accessories(items, is_accessory, cable_wanted, enabled=True):
     """Returns items without accessory-only ads, unless a cable is on the Telex List
     (cable_wanted(item) true) or the item is a mic-focus / outboard hit (has a "mic" key)."""

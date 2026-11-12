@@ -3735,7 +3735,17 @@ def _home_page():
             new, lambda l: not l.get("mic") and (_cable_wanted(l) or (_is_acc3(l.get("title")) and _is_cable_term(l.get("title") or ""))))
     except Exception:
         logging.exception("Home: cable cap failed")
-    ctx.update(new_cables=new_cables, new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
+    new_stacks = []
+    try:  # 3+ ads of one model on one day: keep the 2 cheapest, fold the rest into "+N more <model>"
+        from scrapers.enrich import model_key as _mk91, parse_price as _pp91
+        from scrapers.home_new_filter import fold_model_stacks
+        new, new_stacks = fold_model_stacks(new, _mk91, lambda l: _pp91(l.get("price")))
+        for _s in new_stacks:
+            _s["label"] = _s["model"].split("|")[0].replace(":", " ")
+    except Exception:
+        logging.exception("Home: model stack fold failed")
+        new_stacks = []
+    ctx.update(new_stacks=new_stacks, new_cables=new_cables,new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
                quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
                mods=mods, preamp_lane=preamp_lane, gem_lane=gem_lane, parts_radar=parts_radar, windows=windows, buy_sheet=buy_sheet)
     ctx = _fresh_lists(ctx)
