@@ -62,6 +62,16 @@ def is_conference_mic(l):
     return bool(_CONFERENCE.search(l.get("title") or ""))
 
 
+# Empty mic bodies sold as parts ("TLM-103 microphone body shell", "housing only", "no capsule"):
+# not a working mic. "U87 with capsule" and a normal mic ad never match.
+_MIC_SHELL = re.compile(
+    r"(?<![a-z0-9])(?:body\s+shell|empty\s+shell|housing\s+only|no\s+capsule)(?![a-z0-9])", re.I)
+
+
+def is_mic_shell(l):
+    return bool(_MIC_SHELL.search(l.get("title") or ""))
+
+
 # Handheld stage / vocal dynamic mics (SM58, Beta 58, SM57, e835/e935, sE V3/V7/V8, "handheld
 # dynamic"): not the boutique tube / ribbon / condenser studio gear Home is for. Studio dynamics
 # (SM7B, RE20, MD421, PR40) and anything ribbon / condenser / tube never match.
@@ -259,7 +269,7 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
                     and not _wanted_names_guitar(l):
                 continue
             odd = is_odd_gear(l) or is_field_recorder(l) or is_headphone_or_single_speaker(l) \
-                or is_conference_mic(l) or is_handheld_vocal_mic(l) or (console_modules and is_console_module(l))
+                or is_conference_mic(l) or is_mic_shell(l) or is_handheld_vocal_mic(l) or (console_modules and is_console_module(l))
             if l.get("favorite") or l.get("mic") or not odd or (wanted and wanted(l)):
                 out.append(l)
         except Exception:
