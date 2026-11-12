@@ -153,6 +153,19 @@ def _build_index() -> dict:
             if k:
                 sold.setdefault(k, []).append(v)
     _cache["sold"] = {k: (round(statistics.median(vs)), len(vs)) for k, vs in sold.items()}
+    # Fantasy asks (> 3x the model's median) would inflate the value; drop them.
+    for k, vs in list(asks.items()):
+        if len(vs) < 5:
+            continue
+        lim = 3 * statistics.median(vs)
+        kept = [x for x in vs if x <= lim]
+        if len(kept) < 3 or len(kept) == len(vs):
+            continue
+        asks[k] = kept
+        for t, tv in tier_asks.get(k, {}).items():
+            tk = [x for x in tv if x <= lim]
+            if tk:
+                tier_asks[k][t] = tk
     idx = {}
     for k, vs in asks.items():
         vs.sort()
