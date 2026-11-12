@@ -780,11 +780,38 @@ def model_key(title: Optional[str]) -> Optional[str]:
     variant = _model_variant(title, found[1])
     if reissue and variant == "reissue":
         variant = None
+    if brand == "akg" and not variant:
+        gen = _c414_generation(title, model)
+        if gen:
+            model, variant = "c414", gen[0]
     if variant:
         model = f"{model}{variant}"
     key = f"{brand}:{model}" if brand else model
     form = item_form(title)
     return f"{key}|{form}" if form else key
+
+
+_C414_XL = re.compile(r"(?<![a-z])xl(?!r)", re.I)
+_C414_TLII = re.compile(r"(?<![a-z])tl[\s-]*(?:ii|2)(?![a-z0-9])", re.I)
+_C414_BULS = re.compile(r"(?<![a-z])(?:b[\s-]*)?uls(?![a-z])", re.I)
+_C414_LTD = re.compile(r"c[\s-]?414\s?-?\s?b?\s?ltd\b", re.I)
+
+
+def _c414_generation(title: Optional[str], model: str) -> Optional[tuple]:
+    """AKG C414 generations that sell for different money: ("buls", "B-ULS"),
+    ("tlii", "TL II"), ("ltd", "LTD"). Only for a C414 with no XLS / XLII
+    wording (those keep their own keys). Plain "C414" returns None."""
+    if not re.fullmatch(r"(?:akg)?c-?414b?", (model or "").replace(" ", ""), re.I) or not title:
+        return None
+    if _C414_XL.search(title):
+        return None
+    if _C414_TLII.search(title):
+        return ("tlii", "TL II")
+    if _C414_BULS.search(title):
+        return ("buls", "B-ULS")
+    if _C414_LTD.search(title):
+        return ("ltd", "LTD")
+    return None
 
 
 _VARIANT = re.compile(r"[\s-]+[\"“”']?(fet|vr|xls|xlii|xl|eb|ai|jr|junior|reissue|mk\s?(?:i{1,3}|[2-5])|mark\s?(?:i{1,3}|[2-5])|ii|iii)\b", re.I)
@@ -836,7 +863,11 @@ def model_query(title: Optional[str]) -> Optional[str]:
             words = display.split() + words
         query = " ".join(words)
     variant = _model_variant(title, found[1])
-    if variant:
+    gen = _c414_generation(title, found[1]) if (known or found[0].rpartition(":")[0]) == "akg" and not variant else None
+    if gen:
+        base = re.sub(r"(?i)c[\s-]?414\s?b?$", "C414", query)
+        query = f"{base} {gen[1]}"
+    elif variant:
         query = f"{query} {variant}"
     form = item_form(title)
     return f"{query} {'500 series' if form == '500' else form}" if form else query
