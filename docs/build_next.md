@@ -112,3 +112,7 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 92. ✓ (Nov 12, market_value._build_index drops asks over 3x the model median, test_comp_outliers.py) **Silly-ask outliers in used values** (found on /mics: AKG C414 EB comp ~$1,698 from $9,000 asks).
 93. ✓ (Nov 12) **Generation split for C414 key 'akg:c414'**: 126 ads mix B-ULS, TL-II, XL-II and LTD under one key; give B-ULS / TL-II their own keys in scrapers/enrich.model_key with tests, checking other keys don't change.
 94. ✓ (Nov 12, market_value.fair_range_wide, test_comp_spread.py) **Comp spread warning**: when a model's fair range top is over 2.5x its bottom, show "wide price range, check comps" on the card. Show-time only; add a test.
+
+95. **Empty mic shells and housings out of Home** (found Nov 12: "Neumann TLM-103 microphone body shell" shows like a working mic): in scrapers/odd_gear.py, a mic title with "body shell", "empty shell", "housing only" or "no capsule" goes to the parts strips unless a Telex term names it. Show-time only; add a test with that title and a normal TLM-103 that must stay.
+
+96. **Small hobby mixers out of Home New** (found Nov 12: Tascam DP-03 portable recorder and Yamaha MG10XUF in New): extend the odd_gear check so entry-level portable recorders and 10-channel-or-smaller mixers (DP-03, MG10, MG12, Zoom, Tascam Portastudio) go to the parts strips unless a Telex term names them. Show-time only; add a test with those titles and a Neve or API console that must stay.
