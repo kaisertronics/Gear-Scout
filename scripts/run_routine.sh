@@ -1,6 +1,9 @@
 #!/bin/bash
 # Run one Gear Scout routine (hourly|nightly|code-review) headlessly via claude_job.sh (plan 2 first, plan 1 as backup).
 # Usage: scripts/run_routine.sh <routine>      Exit 75 = both accounts out of usage (nothing ran).
+# Errors go to a log: the loop runs this with its output thrown away (Nov 12: runs stopped silently).
+exec 2>>"$HOME/Library/Logs/gear-scout/routine_errors.log"
+echo "$(date '+%F %T') run_routine $* (pid $$, cwd $(pwd))" >&2
 DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT="/Users/blakekaiser/Documents/gear-scout"
 SKILLS="$HOME/.claude/scheduled-tasks"
