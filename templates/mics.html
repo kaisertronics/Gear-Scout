@@ -117,6 +117,20 @@
   </section>
   {% endif %}
 
+  {% if ua_pulse %}
+  <section class="panel" id="ua-reverb-pulse">
+    <h2>🎛 Universal Audio on Reverb</h2>
+    <p class="muted">The cheapest fresh Universal Audio ads on Reverb right now, compared with what that model usually sells for used.</p>
+    <ul class="proposal-list">
+    {% for u in ua_pulse %}
+      <li style="overflow-wrap:anywhere"><a href="{{ u.url }}" target="_blank" rel="noopener">{{ u.title }}</a>
+        <strong>${{ '{:,.0f}'.format(u.price) }}</strong>
+        <span class="muted">{% if u.value %}· used ~${{ '{:,.0f}'.format(u.value) }} · {{ u.verdict }}{% else %}· no used value yet{% endif %}</span></li>
+    {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
   {% if hold_models %}
   <section class="panel" id="hold-value">
     <h2>📈 Hold-value gear</h2>

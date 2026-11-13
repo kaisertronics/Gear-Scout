@@ -2828,7 +2828,28 @@ def _mics_render():
     except Exception:
         app.logger.exception("hold-value panel")
         ctx["hold_models"] = None
+    try:
+        ctx["ua_pulse"] = _ua_reverb_pulse()
+    except Exception:
+        app.logger.exception("UA Reverb pulse panel")
+        ctx["ua_pulse"] = []
     return render_template("mics.html", **_fresh_lists(ctx))
+
+
+def _ua_reverb_pulse() -> list:
+    """Cheapest fresh Universal Audio ads from Reverb (stored data only, cached 10 min)."""
+    import time as _t
+    hit = _UA_PULSE_CACHE.get("v")
+    if hit and _t.time() - hit[0] < 600:
+        return hit[1]
+    from scrapers import freshness, market_value, ua_reverb_pulse
+    from scrapers.store import recent_listings
+    rows = ua_reverb_pulse.pulse(recent_listings(limit=4000), freshness.keep, market_value.value)
+    _UA_PULSE_CACHE["v"] = (_t.time(), rows)
+    return rows
+
+
+_UA_PULSE_CACHE: dict = {}
 
 
 def _older_ads() -> list:
