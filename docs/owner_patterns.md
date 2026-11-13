@@ -2,6 +2,14 @@
 
 Updated: November 8, 2026 (live analysis)
 
+## 2026-11-12 (block, DB read-only)
+
+- Still about 45 stars against 2,277 hidden keys across 99,559 stored ads: the owner hides roughly 50 ads for every one starred and stars rarely.
+- Stars stay in boutique tube/ribbon mics, outboard compressors/EQs and preamps from Audioscape, Advanced Audio, Vanguard, UA; hides stay Lauten, Warm Audio, retail dealers.
+- Sweet spot unchanged ($300-$1,000, median about $600); local (Facebook/Craigslist) and Reverb split stars roughly evenly.
+- Guitar-side and non-studio items (Ox Amp Top Box, e609 amp mics) still leaked to Home Local; now filtered.
+- Gap: no buyer-protection or total-cost (drive, service) view even though stars are untested vintage pieces held for weeks.
+
 ## 2026-11-10 (block 2, DB read-only)
 
 - Only 1 new star in the last 7 days (ATC SCM25A speakers at $6,000), while 45 total span $50–$13K; the watchlist is mature and selective, not an active shopping run.

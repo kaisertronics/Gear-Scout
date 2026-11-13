@@ -10,6 +10,7 @@
     "date": "2026-11-12",
     "title": "Hourly improvements",
     "items": [
+      "Guitar-amp gear (the UA Ox Amp Top Box, Sennheiser e609 amp mics) no longer shows on Home as if it were studio gear.",
       "Empty microphone bodies sold as parts (\"body shell\", \"housing only\", \"no capsule\") no longer show up on Home as if they were working mics.",
       "Cards now say 'wide price range, check comps' when a model's usual prices vary a lot (the high end is over 2.5x the low end), so you know the used value is less certain.",
       "Home 'New': when 3 or more ads for the same model were posted the same day, you now see the 2 cheapest and one '+N more' card for the rest, so one model no longer fills the strip.",
