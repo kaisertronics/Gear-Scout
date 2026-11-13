@@ -138,6 +138,20 @@ def is_guitar_amp_gear(l):
     return bool(_GUITAR_AMP_BOX.search(t) or _GUITAR_AMP_MIC.search(t))
 
 
+# Power tools (Bauer / Harbor Freight breaker hammers, demolition tools): not audio at all.
+# Matches tool phrases, or a bare "15 Amp ... lb" tool pattern. Real audio titles never match.
+_POWER_TOOL = re.compile(
+    r"(?<![a-z0-9])(?:breaker\s+hammers?|jack\s?hammers?|demolition(?:\s+hammers?)?|hex\s+lower[\s-]?wall"
+    r"|\d{1,2}(?:\.\d)?\s?-?\s?amps?\b[^,;|]{0,40}?\d+\s?-?\s?lbs?)(?![a-z0-9])", re.I)
+
+
+def is_power_tool(l):
+    t = l.get("title") or ""
+    if not t:
+        return False
+    return bool(_POWER_TOOL.search(t))
+
+
 # Side phrases: a Telex term that only appears inside one of these is not the main gear
 # ("Legacy SSL Drivers", "works with SSL", "for SSL consoles"), so it doesn't count as wanted.
 _SIDE = re.compile(
@@ -314,7 +328,7 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
                     and not _wanted_names_guitar(l):
                 continue
             odd = is_odd_gear(l) or is_field_recorder(l) or is_small_hobby_mixer(l) or is_headphone_or_single_speaker(l) \
-                or is_conference_mic(l) or is_mic_shell(l) or is_handheld_vocal_mic(l) or is_guitar_amp_gear(l) or is_mic_accessory(l) or (console_modules and is_console_module(l))
+                or is_conference_mic(l) or is_mic_shell(l) or is_handheld_vocal_mic(l) or is_guitar_amp_gear(l) or is_power_tool(l) or is_mic_accessory(l) or (console_modules and is_console_module(l))
             if l.get("favorite") or l.get("mic") or not odd or (wanted and wanted(l)):
                 out.append(l)
         except Exception:
