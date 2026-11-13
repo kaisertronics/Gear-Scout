@@ -1093,6 +1093,17 @@ def _buyer_protection(l):
         return ""
 
 
+@app.template_filter("service_hint")
+def _service_hint(l):
+    """Rough service-cost line for vintage/untested gear; see scrapers/service_cost.py."""
+    try:
+        from scrapers.service_cost import service_hint
+        g = l.get if hasattr(l, "get") else (lambda k, d=None: l[k])
+        return service_hint(g("title"), g("description") or "") or ""
+    except Exception:
+        return ""
+
+
 @app.template_filter("drive_or_ship")
 def _drive_or_ship(l):
     """'Drive ~$12 gas round trip · or shipped: $850 + $40 on Reverb'; see scrapers/drive_or_ship.py."""
