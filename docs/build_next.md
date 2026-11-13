@@ -126,6 +126,6 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 
 103. ✓ (Nov 12, scrapers/return_window.py, test_return_window.py) **Return-window clock** (f41e9bcd, BIG): when the owner marks something bought, show the seller's return window (Reverb/eBay rules by source) and a "test by" date on /spend. Show-time only; add a test.
 104. ✓ (Nov 12, scrapers/ua_reverb_pulse.py, test_ua_reverb_pulse.py) **Universal Audio Reverb pulse** (a0701806): a small panel on /mics or Home with the cheapest fresh UA Reverb ads vs used value, from stored data only.
-105. **Hidden-title word counter** (b5b2e667): on the hide-rule page, list the top title words in hidden ads. Read-only; add a test.
+105. ✓ (Nov 12, hide_patterns.top_hidden_words, test_hidden_title_words.py; shown on /health) **Hidden-title word counter** (b5b2e667): on the hide-rule page, list the top title words in hidden ads. Read-only; add a test.
 
 102. ✓ (Nov 12, scrapers/neighbour_compare.py, test_neighbour_compare.py) **Same-model neighbours get a compare line** (found Nov 12: two Warm Audio WA-251 cards from different sellers sit side by side): when two ads of one model appear in the same strip, show "1 other at $X" on the dearer card so the cheaper one is obvious. Show-time only; nothing hidden; add a test.

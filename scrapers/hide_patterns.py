@@ -118,6 +118,50 @@ def suggestions() -> dict:
     return data
 
 
+_top_lock = threading.Lock()
+_top_cache: dict = {"at": 0.0, "limit": None, "data": []}
+
+
+def _compute_top(limit: int) -> list:
+    from scrapers.store import _conn
+    hw: dict = {}
+    sw: dict = {}
+    c = _conn()
+    try:
+        rows = c.execute(
+            "SELECT title, hidden, favorite FROM seen "
+            "WHERE hidden = 1 OR favorite = 1").fetchall()
+    finally:
+        c.close()
+    for title, hidden, fav in rows:
+        words = _words(title)  # a set: each word counts once per ad
+        if hidden:
+            for w in words:
+                hw[w] = hw.get(w, 0) + 1
+        if fav:
+            for w in words:
+                sw[w] = sw.get(w, 0) + 1
+    ranked = sorted(((w, n) for w, n in hw.items() if n >= 3),
+                    key=lambda x: (-x[1], x[0]))[:limit]
+    return [{"word": w, "hidden": n, "starred": sw.get(w, 0)} for w, n in ranked]
+
+
+def top_hidden_words(limit: int = 15) -> list:
+    """Most common title words in ads you hid (in at least 3 of them), with how
+    many starred ads also have the word. Cached an hour; [] on any error."""
+    with _top_lock:
+        if _top_cache["limit"] == limit and time.time() - _top_cache["at"] < _CACHE_SECS:
+            return _top_cache["data"]
+    try:
+        data = _compute_top(limit)
+    except Exception:
+        logging.exception("Couldn't count hidden-ad words")
+        return []
+    with _top_lock:
+        _top_cache.update(at=time.time(), limit=limit, data=data)
+    return data
+
+
 def preview_counts(conn, words, source: str = "", seller: str = "", days: int = 30) -> dict:
     """Read-only dry run for the 'Hide more like this?' buttons: how many ads
     seen in the last `days` days each word (or the seller) would have hidden,

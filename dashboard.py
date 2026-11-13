@@ -4327,6 +4327,10 @@ def health():
     except Exception:
         hide_sugg = {"words": [], "sellers": []}
     try:
+        hidden_top = hide_patterns.top_hidden_words()
+    except Exception:
+        hidden_top = []
+    try:
         from scrapers import falling_market
         falling = falling_market.cached_falling("/data/seen_listings.db")
     except Exception:
@@ -4337,7 +4341,7 @@ def health():
     except Exception:
         regret = []
     from scrapers import gemini_pause
-    return render_template("health.html", regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, sites=sites, term_rows=term_rows, lag=lag, checks=checks,
+    return render_template("health.html", regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, lag=lag, checks=checks,
                            gemini=gemini_pause.calls_today(), gemini_paused=gemini_pause.paused(), sweep=sweep, refresh=refresh, email=email, silent=silent, noisy=noisy,
                            fast_every=FAST_EVERY_MIN, ebay_every=EBAY_EVERY_MIN)
 

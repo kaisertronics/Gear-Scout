@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-12",
+    "title": "Hourly improvements",
+    "items": [
+      "The Health page now lists the words that show up most in ads you've hidden, with how many of them you hid and starred, so you can spot what to filter out."
+    ]
+  },
+  {
+    "date": "2026-11-12",
     "title": "Drive or ship",
     "items": [
       "Local pickup cards now show a 'Drive ~$12 gas round trip' line, and when a same-model Reverb or eBay ad exists, 'or shipped: $850 + $40 on Reverb' next to it, so you can see whether driving is worth it."

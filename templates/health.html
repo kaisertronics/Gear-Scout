@@ -18,6 +18,9 @@
           {% if hide_sugg.sellers %}Sellers: {% for s in hide_sugg.sellers %}<span title="{{ s.hidden }} hidden ads, {{ s.starred }} starred">{{ s.seller }} on {{ s.source }} ({{ s.hidden }})</span>{% if not loop.last %}, {% endif %}{% endfor %}.{% endif %}
           These show up in at least 5 ads you hid and almost never in ads you starred. Just a suggestion; nothing was hidden or changed.
         {% else %}nothing stands out yet.{% endif %}</li>
+      {% if hidden_top %}<li><strong>Most common words in ads you hid:</strong>
+        {% for w in hidden_top %}<span title="in {{ w.hidden }} hidden ads, {{ w.starred }} starred">{{ w.word }} ({{ w.hidden }} hidden, {{ w.starred }} starred)</span>{% if not loop.last %}, {% endif %}{% endfor %}.
+        Counted once per ad, only words in at least 3 hidden ads. Just a report; nothing was hidden or changed.</li>{% endif %}
       {% if noisy %}<li><strong>Noisy terms:</strong> {{ noisy[:5]|join(', ') }}{% if noisy|length > 5 %} and {{ noisy|length - 5 }} more{% endif %} matched plenty of ads in the last 30 days but almost none were starred or alerted (starred or alerted of matched). Just a report; nothing was changed.</li>{% endif %}
       {% if email %}<li><strong>Emails</strong> (digest, alerts):
         {% if email.failing_ago %}⚠️ not going out — failing since {{ email.failing_ago }} ({{ email.why }}){% if email.ok_ago %}; last one sent {{ email.ok_ago }}{% endif %}. Phone alerts still work.
