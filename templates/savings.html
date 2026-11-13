@@ -32,6 +32,7 @@
 .sv-err{background:#fdecea;border-left:4px solid #b8322a;padding:8px 12px;border-radius:0 6px 6px 0}
 </style>
 <h1>💰 Saved</h1>
+{% if star_range %}<p class="sv-help">Your starred ads: ${{ '{:,.0f}'.format(star_range[0]) }}–${{ '{:,.0f}'.format(star_range[1]) }} ({{ star_range[2] }} with prices)</p>{% endif %}
 <p class="sv-help">What you saved on your gear vs. buying it new, how you did against the used market, and where you overpaid. Keep a Google Sheet with one row per item:
 <b>column A = the gear</b>, <b>column B = what you paid</b>. No headers needed. Put a new price in column C only if you want to override the lookup.
 Each piece gets today's new price (Reverb Brand New + eBay New) and its going used price (your Telex List prices, then listings Gear Scout has found, then Reverb). When no new price can be found (vintage gear, or gear sold only direct by its maker) it's compared to the used price. "x 2", "pair" or a plural name counts two; split a row with " / " to price two different things. A price in column C always wins. In Sheets choose <b>Share → Anyone with the link → Viewer</b>, then paste the link here.</p>

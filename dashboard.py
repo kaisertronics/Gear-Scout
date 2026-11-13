@@ -4893,7 +4893,16 @@ def savings_page():
         resale = resale_drafter.drafts(d.get("items") or []) if d else {}
     except Exception:
         resale = {}
+    try:
+        from scrapers.price_num import price_range
+        from scrapers.store import _conn
+        with _conn() as conn:
+            star_range = price_range([p for (p,) in conn.execute(
+                "SELECT price FROM seen WHERE favorite = 1")])
+    except Exception:
+        star_range = None
     return render_template("savings.html", sheet_url=url, d=d, slides=slides, calib=calib, resale=resale,
+                           star_range=star_range,
                            version=int(_savings_cache.get("at") or 0))
 
 
