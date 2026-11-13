@@ -113,6 +113,17 @@ def is_handheld_vocal_mic(l):
     return bool(_HANDHELD_MODEL.search(t) or _HANDHELD_SE.search(t) or _HANDHELD_WORDS.search(t))
 
 
+# Mic room-treatment accessories (SE Reflexion Filter, vocal booths, isolation / vocal shields):
+# not a microphone, so they leave the mic strips (Home New / Local) and stay on the parts /
+# accessory pages. A Telex term that names them still keeps them. Real mics never match.
+_MIC_ACCESSORY = re.compile(
+    r"(?<![a-z0-9])(?:reflexion\s+filters?|vocal\s+booths?|isolation\s+shields?|vocal\s+shields?)(?![a-z0-9])", re.I)
+
+
+def is_mic_accessory(l):
+    return bool(_MIC_ACCESSORY.search(l.get("title") or ""))
+
+
 # Guitar-amp-side gear: UA Ox Amp Top Box / Ox Box, and the classic guitar-cab mics
 # (Sennheiser e609 / e606 / e906, tolerating "Senheiser"). Studio mics never match.
 _GUITAR_AMP_BOX = re.compile(
@@ -303,7 +314,7 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
                     and not _wanted_names_guitar(l):
                 continue
             odd = is_odd_gear(l) or is_field_recorder(l) or is_small_hobby_mixer(l) or is_headphone_or_single_speaker(l) \
-                or is_conference_mic(l) or is_mic_shell(l) or is_handheld_vocal_mic(l) or is_guitar_amp_gear(l) or (console_modules and is_console_module(l))
+                or is_conference_mic(l) or is_mic_shell(l) or is_handheld_vocal_mic(l) or is_guitar_amp_gear(l) or is_mic_accessory(l) or (console_modules and is_console_module(l))
             if l.get("favorite") or l.get("mic") or not odd or (wanted and wanted(l)):
                 out.append(l)
         except Exception:
