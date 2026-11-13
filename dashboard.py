@@ -4748,6 +4748,20 @@ def compare():
     return render_template("compare.html", rows=rows, best_line=_best_buy_line(rows) if rows else "")
 
 
+@app.route("/packet")
+def packet():
+    gid = (request.args.get("id") or "").strip()
+    pk = None
+    try:
+        l = next((x for x in favorite_listings(limit=300) if gid and x.get("global_id") == gid), None)
+        if l:
+            from scrapers import buy_packet
+            pk = buy_packet.build(l)
+    except Exception:
+        app.logger.exception("buy-day packet")
+    return render_template("packet.html", pk=pk)
+
+
 @app.route("/listing/favorite", methods=["POST"])
 def listing_favorite():
     global_id = request.form.get("global_id", "")

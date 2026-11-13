@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Gear Scout — Buy-day packet{% endblock %}
+{% block content %}
+<style>
+  .pk{max-width:720px;margin:0 auto}
+  .pk h3{margin:1em 0 .3em}
+  .pk img{max-width:100%;max-height:260px;border-radius:6px}
+  .pk ul{padding-left:1.2em}
+  .pk li{margin:.25em 0}
+  .pk .box{display:inline-block;width:.9em;height:.9em;border:1px solid #555;margin-right:.4em;vertical-align:middle}
+  @media print{
+    nav,header,footer,.nav,.topnav,.no-print,#nav,.site-nav{display:none !important}
+    body{background:#fff !important;color:#000 !important}
+    .panel{box-shadow:none !important;border:none !important;background:#fff !important}
+    .pk a{color:#000;text-decoration:none}
+    .pk h3,.pk li{page-break-inside:avoid}
+  }
+</style>
+<section class="panel pk">
+  {% if not pk %}
+    <h2>Buy-day packet</h2>
+    <p>That ad isn't in your saved list.</p>
+    <p><a href="/favorites">Back to your saved ads</a></p>
+  {% else %}
+    <h2>{{ pk.title }}</h2>
+    {% if pk.image_url %}<p><img src="{{ pk.image_url|img }}" alt=""></p>{% endif %}
+    <p><strong>Asking price: {{ pk.price_text }}</strong>
+      {% if pk.source %}<span class="muted"> on {{ pk.source }}</span>{% endif %}
+      {% if pk.seller %}<span class="muted"> from {{ pk.seller }}</span>{% endif %}</p>
+    {% if pk.url %}<p>Ad link: <a href="{{ pk.url }}">{{ pk.url }}</a></p>{% endif %}
+
+    {% if pk.used_text %}
+      <h3>What it usually sells for used</h3>
+      <p>About {{ pk.used_text }}{% if pk.pct_text %} &mdash; this ad is {{ pk.pct_text }} that{% endif %}. <span class="muted">A rough guide from similar ads.</span></p>
+    {% endif %}
+
+    {% if pk.checklist %}
+      <h3>Test it in person</h3>
+      <ul style="list-style:none;padding-left:0">
+        {% for item in pk.checklist %}<li><span class="box"></span>{{ item }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+
+    {% if pk.return_note %}
+      <h3>Can you return it?</h3>
+      <p>{{ pk.return_note }}</p>
+    {% endif %}
+
+    {% if pk.service %}
+      <h3>Possible repair cost</h3>
+      <p>{{ pk.service }}</p>
+    {% endif %}
+
+    {% if pk.protection %}
+      <h3>If something goes wrong</h3>
+      <p>{{ pk.protection }}</p>
+    {% endif %}
+
+    {% if pk.drive_or_ship %}
+      <h3>Drive or ship?</h3>
+      <p>{{ pk.drive_or_ship }}</p>
+    {% endif %}
+
+    <p class="muted no-print"><a href="/favorites">Back to saved ads</a> &middot; <a href="#" onclick="window.print();return false">Print this page</a></p>
+    <p class="muted">Nothing is sent or saved from this page.</p>
+  {% endif %}
+</section>
+{% endblock %}
