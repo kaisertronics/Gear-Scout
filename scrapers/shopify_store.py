@@ -123,8 +123,11 @@ def scrape_shopify_collection(source: dict, keywords: list[str]) -> ScrapeResult
             resp = _get(f"{url}/products.json", params={"limit": 250, "page": page},
                         headers=HEADERS, timeout=40)
             if resp.status_code == 429:
-                rest = {"until": time.time() + max(BACKOFF_MIN * 60, _retry_after(resp)),
-                        "runs": int(rest.get("runs", 0)) + 1}
+                runs = int(rest.get("runs", 0)) + 1
+                # 30 min, then doubling each time it's still limited, up to 12 hours (Nov 13: these
+                # shops answered 429 every try for a day, so 30-minute retries just kept poking them).
+                wait = min(BACKOFF_MIN * 60 * 2 ** (runs - 1), 12 * 3600)
+                rest = {"until": time.time() + max(wait, _retry_after(resp)), "runs": runs}
                 st[host] = rest
                 _save(st)
                 if not products:
