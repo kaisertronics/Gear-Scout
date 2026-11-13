@@ -17,6 +17,7 @@
     "date": "2026-11-12",
     "title": "Hourly improvements",
     "items": [
+      "The Gear funding page now has a 'Test it by' list for things you marked bought: the seller's likely return window (Reverb about 14 days, eBay about 30, Facebook and Craigslist none) and a test-by date with a 2 day safety margin.",
       "When two ads for the same model sit in one row, the pricier card now says '1 other at $X' so the cheaper one is easy to spot.",
       "Acoustic reflection filters and vocal shields no longer show up as mics on Home.",
       "Vintage, untested or as-is tube, ribbon and outboard gear now shows a small grey 'May need ~$150-$300 of service' line, a rough guess from the ad wording.",

@@ -2901,8 +2901,14 @@ def funding_page():
         real_price = _rp.summary(flips.load())
     except Exception:
         app.logger.exception("funding real price")
+    return_clocks = []
+    try:
+        from scrapers import flips, return_window
+        return_clocks = return_window.open_clocks(flips.load())
+    except Exception:
+        app.logger.exception("funding return clocks")
     return render_template("funding.html", data=data, plans=plans, trade_sellers=trade_sellers,
-                           spend=spend, real_price=real_price)
+                           spend=spend, real_price=real_price, return_clocks=return_clocks)
 
 
 @app.route("/overseas")
