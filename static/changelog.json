@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-12",
+    "title": "Drive or ship",
+    "items": [
+      "Local pickup cards now show a 'Drive ~$12 gas round trip' line, and when a same-model Reverb or eBay ad exists, 'or shipped: $850 + $40 on Reverb' next to it, so you can see whether driving is worth it."
+    ]
+  },
+  {
+    "date": "2026-11-12",
     "title": "Code review",
     "items": [
       "Home 'New': the ads tucked behind a '+N more' card are now checked for freshness (old, sold or not-seen-lately ads are dropped) just like the cards above them, and they get their 'still for sale' check too."

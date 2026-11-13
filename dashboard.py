@@ -1093,6 +1093,16 @@ def _buyer_protection(l):
         return ""
 
 
+@app.template_filter("drive_or_ship")
+def _drive_or_ship(l):
+    """'Drive ~$12 gas round trip · or shipped: $850 + $40 on Reverb'; see scrapers/drive_or_ship.py."""
+    try:
+        from scrapers.drive_or_ship import drive_or_ship
+        return drive_or_ship(l)
+    except Exception:
+        return ""
+
+
 @app.template_filter("fair_range_wide")
 def _fair_range_wide(l):
     """True when the model's fair range is very wide (top > 2.5x bottom); see market_value.fair_range_wide."""

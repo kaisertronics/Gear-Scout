@@ -113,6 +113,7 @@
       {% endif %}
       {% set fr = l|fair_range %}{% if fr %}<div class="muted" style="font-size:.8em" title="Middle half of recent sold / asking prices for this model">Fair price {{ fr[0] }} ({{ fr[1] }} comps){% if l|fair_range_wide %}<span style="color:#b7791f"> · wide price range, check comps</span>{% endif %}</div>{% endif %}
       {% set bpl = l|buyer_protection %}{% if bpl %}<div class="muted" style="font-size:.75em" title="From where the ad is listed (not verified per ad)">{{ bpl }}</div>{% endif %}
+      {% if l.distance is not none and (l.source_name or '') is local_pickup %}{% set dos = l|drive_or_ship %}{% if dos %}<div class="muted" style="font-size:.75em" title="Gas estimate: round trip miles x $0.20 per mile. Shipped price is the cheapest same-model Reverb or eBay ad seen lately.">{{ dos }}</div>{% endif %}{% endif %}
       {% set sc = l|scarcity %}{% if sc %}<div class="muted" style="font-size:.8em" title="How many distinct ads of this exact model Gear Scout has ever seen">{{ sc.label }}</div>{% endif %}
       {% set bis = l|back_in_stock %}{% if bis %}<div class="muted" style="font-size:.8em" title="This shop listing was out of stock and came back in the last 48 hours">{{ bis.label }}</div>{% endif %}
       {% set rbn = l|ribbon_note %}{% if rbn %}<div class="muted" style="font-size:.8em" title="Ribbon mics are fragile; this is what the ad says about the ribbon">{{ rbn }}</div>{% endif %}
