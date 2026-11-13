@@ -152,6 +152,20 @@ def is_power_tool(l):
     return bool(_POWER_TOOL.search(t))
 
 
+# Camera / drone / aviation gear (hot-shoe mounts, rigs, gimbals, intercoms, aircraft headsets):
+# not studio audio. Real studio titles never match.
+_CAMERA_AVIATION = re.compile(
+    r"(?<![a-z0-9])(?:hot[\s-]?shoe|camera\s+rig|gimbal|drone|intercom|aviation"
+    r"|headset\s*\(aircraft\))(?![a-z0-9])", re.I)
+
+
+def is_camera_aviation_gear(l):
+    t = l.get("title") or ""
+    if not t:
+        return False
+    return bool(_CAMERA_AVIATION.search(t))
+
+
 # Side phrases: a Telex term that only appears inside one of these is not the main gear
 # ("Legacy SSL Drivers", "works with SSL", "for SSL consoles"), so it doesn't count as wanted.
 _SIDE = re.compile(
@@ -328,7 +342,7 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
                     and not _wanted_names_guitar(l):
                 continue
             odd = is_odd_gear(l) or is_field_recorder(l) or is_small_hobby_mixer(l) or is_headphone_or_single_speaker(l) \
-                or is_conference_mic(l) or is_mic_shell(l) or is_handheld_vocal_mic(l) or is_guitar_amp_gear(l) or is_power_tool(l) or is_mic_accessory(l) or (console_modules and is_console_module(l))
+                or is_conference_mic(l) or is_mic_shell(l) or is_handheld_vocal_mic(l) or is_guitar_amp_gear(l) or is_power_tool(l) or is_camera_aviation_gear(l) or is_mic_accessory(l) or (console_modules and is_console_module(l))
             if l.get("favorite") or l.get("mic") or not odd or (wanted and wanted(l)):
                 out.append(l)
         except Exception:
