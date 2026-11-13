@@ -1259,6 +1259,16 @@ def _repeat_lister(l):
         return None
 
 
+@app.template_filter("shop_ad")
+def _shop_ad(l):
+    """True when the title reads like a shop's sale ad (tag only, see scrapers/shop_ad_tag.py)."""
+    try:
+        from scrapers.shop_ad_tag import looks_like_shop_ad
+        return looks_like_shop_ad(l["title"])
+    except Exception:
+        return False
+
+
 @app.template_test("local_pickup")
 def _is_local_pickup(source_name: str) -> bool:
     """Sites where you pick the item up yourself (no shipping)."""
