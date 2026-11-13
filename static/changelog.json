@@ -3,6 +3,7 @@
     "date": "2026-11-13",
     "title": "Hourly improvements",
     "items": [
+      "The Health page has a new Search effort table: for each of your search words, how many ads it found, how many you starred and hid, with a flag on words that find lots but never get a star. It only suggests; nothing changes.",
       "The Saved page now shows the price range of your starred ads (lowest to highest, and how many have a price).",
       "The Health page now lists which of your search words pulled in non-audio ads (tools, hobby gear) in the last day, so you can see which words need tightening."
     ]

@@ -48,7 +48,25 @@
   </section>
 
   <section class="panel">
-    <h2>Gemini calls today <span class="muted">— {{ gemini.total }}{% if gemini_paused %}, background photo jobs paused while Gemini is busy{% endif %}</span></h2>
+    <h2>🎯 Search effort</h2>
+    {% if effort %}
+    <div class="table-scroll">
+    <table class="health-table">
+      <tr><th>Telex word</th><th>Ads found</th><th>Starred</th><th>Hidden</th><th></th></tr>
+      {% for e in effort %}
+      <tr>
+        <td>{{ e.term }}</td><td>{{ e.hits }}</td><td>{{ e.stars }}</td><td>{{ e.hides }}</td>
+        <td>{% if e.note %}<strong>{{ e.note }}</strong>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    </div>
+    <p class="muted">Ads each Telex word matched in the last 30 days, and how many of those you starred or hid. Words with 50 or more ads and no stars are listed first. Just a suggestion; no searches, settings or ads were changed.</p>
+    {% else %}<p class="muted">Not ready yet: this fills in a few minutes after the dashboard starts.</p>{% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Gemini calls today<span class="muted">— {{ gemini.total }}{% if gemini_paused %}, background photo jobs paused while Gemini is busy{% endif %}</span></h2>
     {% if gemini.calls %}<ul>{% for name, n in gemini.calls %}<li>{{ name }}: {{ n }}</li>{% endfor %}</ul>
     {% else %}<p class="muted">None yet today.</p>{% endif %}
     <p class="muted">Shares today: Gear Flip photos {{ gemini.photos }} of {{ gemini.photo_reserve }} reserved · other background checks {{ gemini.shared }} of {{ gemini.shared_cap }}{% if gemini.out %} · finished for today: {{ gemini.out|join(', ') }}{% endif %}</p>
