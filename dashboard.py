@@ -1083,6 +1083,16 @@ def _fair_range(l):
         return None
 
 
+@app.template_filter("buyer_protection")
+def _buyer_protection(l):
+    """One short buyer-protection line from the listing's source; see scrapers/buyer_protection.py."""
+    try:
+        from scrapers.buyer_protection import buyer_protection
+        return buyer_protection(l)
+    except Exception:
+        return ""
+
+
 @app.template_filter("fair_range_wide")
 def _fair_range_wide(l):
     """True when the model's fair range is very wide (top > 2.5x bottom); see market_value.fair_range_wide."""
