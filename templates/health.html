@@ -40,6 +40,14 @@
   </section>
 
   <section class="panel">
+    <h2>🏷️ Lowest price in a year</h2>
+    {% if lowest %}
+    <ul>{% for l in lowest %}<li><a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.title }}</a>{% if l.source %} ({{ l.source }}){% endif %}: ${{ '{:,}'.format(l.price) }}, {{ l.saving_pct }}% under the next-cheapest ${{ '{:,}'.format(l.prev_low) }} ({{ l.n_ads }} ads of this model stored)</li>{% endfor %}</ul>
+    <p class="muted">A current ad for one of your starred models that is cheaper than any other price stored for it in the last year. Just a report; nothing was changed or sent.</p>
+    {% else %}<p class="muted">No current ad for a starred model is at a year-low price right now.</p>{% endif %}
+  </section>
+
+  <section class="panel">
     <h2>↩️ Ads you hid that got cheaper</h2>
     {% if regret %}
     <ul>{% for r in regret %}<li><a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a>: ${{ '{:,}'.format(r.old) }} &rarr; ${{ '{:,}'.format(r.new) }} (down {{ r.drop_pct }}%)</li>{% endfor %}</ul>
