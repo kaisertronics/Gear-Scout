@@ -159,6 +159,14 @@
         <button type="submit" class="btn btn-primary">Save search terms</button>
       </form>
 
+      {% if shops_paused %}
+      <div class="settings-form" style="margin-top:28px;">
+        <h3>Paused shops</h3>
+        <p class="muted">These shops kept answering "too many requests", so Gear Scout stopped asking. Each is tried once a day and comes back by itself when it answers normally.</p>
+        <ul>{% for host, since, nxt in shops_paused %}<li>{{ host }}: paused (rate-limited) since {{ since }}, next check {{ nxt }}</li>{% endfor %}</ul>
+      </div>
+      {% endif %}
+
       <form method="post" action="{{ url_for('settings_location') }}" class="settings-form" style="margin-top:28px;">
         <h3>Your location</h3>
         <p class="muted">

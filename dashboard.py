@@ -5323,8 +5323,13 @@ def settings():
     email_cfg = cfg.get("email", {})
     schedule_cfg = cfg.get("schedule", {})
     keywords = cfg.get("keywords", []) or []
+    try:
+        from scrapers.shopify_store import paused_shops
+        shops_paused = paused_shops()
+    except Exception:
+        shops_paused = []
     return render_template(
-        "settings.html",
+        "settings.html", shops_paused=shops_paused,
         hide_accessories=load_config_raw().get("hide_accessories", True),
         ai_key_set=bool(((load_config_raw().get("ai") or {}).get("gemini_api_key") or "").strip()),
         email_cfg=email_cfg,

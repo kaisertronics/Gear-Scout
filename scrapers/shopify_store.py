@@ -34,7 +34,8 @@ MAX_PAGES = 12
 # it has been rate-limited ERROR_AFTER runs in a row.
 GAP_SECONDS = 4
 BACKOFF_MIN = 30
-ERROR_AFTER = 4
+ERROR_AFTER = 4          # 429s in a row before a shop counts as paused
+PROBE_EVERY = 24 * 3600  # a paused shop is tried once a day
 STATE_FILE = "/data/shopify_backoff.json"
 _lock = threading.Lock()
 _last = {"at": 0.0}
@@ -95,14 +96,36 @@ def _rate_limited(name: str, url: str, rest: dict, start: float) -> ScrapeResult
         tz = ZoneInfo("America/Los_Angeles")
     except Exception:
         tz = None
-    until = datetime.fromtimestamp(rest.get("until", time.time()), tz).strftime("%-I:%M %p")
+    until = datetime.fromtimestamp(rest.get("until", time.time()), tz)
+    if runs >= ERROR_AFTER:
+        since = datetime.fromtimestamp(rest.get("since") or time.time(), tz).strftime("%b %-d")
+        error = f"Paused (rate-limited) since {since}; checked once a day, next {until.strftime('%b %-d %-I:%M %p')}"
+    else:
+        error = f"Rate-limited by the shop, retrying after {until.strftime('%-I:%M %p')}" + (
+            f" ({runs} runs in a row)" if runs > 1 else "")
     return ScrapeResult(
         source_name=name, source_url=url, success=False,
-        blocked=runs < ERROR_AFTER,  # a short rest isn't an error in the digest
-        error=f"Rate-limited by the shop, retrying after {until}" + (f" ({runs} runs in a row)" if runs > 1 else ""),
-        fix_hint="The shop asked Gear Scout to slow down. It waits and tries again by itself.",
+        blocked=True,  # resting or paused, not broken: it doesn't count as a digest error
+        error=error,
+        fix_hint="The shop asked Gear Scout to slow down. It waits and tries again by itself, and comes back "
+                 "on its own once it answers normally.",
         duration_seconds=time.time() - start,
     )
+
+
+def paused_shops() -> list:
+    """[(host, since, next check)] for shops paused after repeated 429s (the Settings page lists them)."""
+    try:
+        from zoneinfo import ZoneInfo
+        tz = ZoneInfo("America/Los_Angeles")
+    except Exception:
+        tz = None
+    out = []
+    for host, rest in _state().items():
+        if int(rest.get("runs", 0)) >= ERROR_AFTER:
+            out.append((host, datetime.fromtimestamp(rest.get("since") or rest.get("until", 0), tz).strftime("%b %-d"),
+                        datetime.fromtimestamp(rest.get("until", 0), tz).strftime("%b %-d %-I:%M %p")))
+    return sorted(out)
 
 
 def scrape_shopify_collection(source: dict, keywords: list[str]) -> ScrapeResult:
@@ -124,10 +147,11 @@ def scrape_shopify_collection(source: dict, keywords: list[str]) -> ScrapeResult
                         headers=HEADERS, timeout=40)
             if resp.status_code == 429:
                 runs = int(rest.get("runs", 0)) + 1
-                # 30 min, then doubling each time it's still limited, up to 12 hours (Nov 13: these
-                # shops answered 429 every try for a day, so 30-minute retries just kept poking them).
-                wait = min(BACKOFF_MIN * 60 * 2 ** (runs - 1), 12 * 3600)
-                rest = {"until": time.time() + max(wait, _retry_after(resp)), "runs": runs}
+                # 30 min, doubling while it's still limited; after ERROR_AFTER runs in a row the shop
+                # is paused and checked once a day (one request, no retries) until it answers again.
+                wait = PROBE_EVERY if runs >= ERROR_AFTER else min(BACKOFF_MIN * 60 * 2 ** (runs - 1), 12 * 3600)
+                rest = {"until": time.time() + max(wait, _retry_after(resp)), "runs": runs,
+                        "since": rest.get("since") or time.time()}
                 st[host] = rest
                 _save(st)
                 if not products:
