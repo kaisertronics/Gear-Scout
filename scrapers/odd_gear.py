@@ -113,6 +113,20 @@ def is_handheld_vocal_mic(l):
     return bool(_HANDHELD_MODEL.search(t) or _HANDHELD_SE.search(t) or _HANDHELD_WORDS.search(t))
 
 
+# Guitar-amp-side gear: UA Ox Amp Top Box / Ox Box, and the classic guitar-cab mics
+# (Sennheiser e609 / e606 / e906, tolerating "Senheiser"). Studio mics never match.
+_GUITAR_AMP_BOX = re.compile(
+    r"(?<![a-z0-9])(?:ox\s+amp\s+top\s+box|ox\s+top\s+box|ox\s+box)(?![a-z0-9])", re.I)
+_GUITAR_AMP_MIC = re.compile(r"(?<![a-z0-9])e\s?-?(?:609|606|906)\w{0,2}(?![a-z0-9])", re.I)
+
+
+def is_guitar_amp_gear(l):
+    t = l.get("title") or ""
+    if not t:
+        return False
+    return bool(_GUITAR_AMP_BOX.search(t) or _GUITAR_AMP_MIC.search(t))
+
+
 # Side phrases: a Telex term that only appears inside one of these is not the main gear
 # ("Legacy SSL Drivers", "works with SSL", "for SSL consoles"), so it doesn't count as wanted.
 _SIDE = re.compile(
@@ -289,7 +303,7 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
                     and not _wanted_names_guitar(l):
                 continue
             odd = is_odd_gear(l) or is_field_recorder(l) or is_small_hobby_mixer(l) or is_headphone_or_single_speaker(l) \
-                or is_conference_mic(l) or is_mic_shell(l) or is_handheld_vocal_mic(l) or (console_modules and is_console_module(l))
+                or is_conference_mic(l) or is_mic_shell(l) or is_handheld_vocal_mic(l) or is_guitar_amp_gear(l) or (console_modules and is_console_module(l))
             if l.get("favorite") or l.get("mic") or not odd or (wanted and wanted(l)):
                 out.append(l)
         except Exception:
