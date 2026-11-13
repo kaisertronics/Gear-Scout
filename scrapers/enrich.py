@@ -1545,6 +1545,8 @@ def quantity(title: Optional[str], description: Optional[str] = None) -> int:
         # "SM57 x2", "KM184x2" — but not I/O counts like "2x2" / "16x16".
         r"\b[a-z0-9-]*[a-wyz][a-z0-9-]*\d\s?[x×]\s?([2-9]|1\d)\b(?!\s?\d)",
         r"\(\s*([2-9]|1\d)\s*\)",                              # "(2)"
+        r"\(\s*[x×]\s?([2-9]|1\d)\s*\)",                       # "(x2)" / "( x 2 )"
+        r"\(\s*([2-9]|1\d)\s?[x×]\s*\)",                       # "(2x)"
         r"\b(?:lot|set|bundle|group) of ([2-9]|1\d)\b",
         r"\bqty:?\s?([2-9]|1\d)\b",
         r"\bhave ([2-9]|1\d)\b",
