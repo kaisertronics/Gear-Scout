@@ -1093,6 +1093,16 @@ def _buyer_protection(l):
         return ""
 
 
+@app.template_filter("neighbour_compare")
+def _neighbour_compare(listings):
+    """Tags cards of one strip with '1 other at $X'; see scrapers/neighbour_compare.py."""
+    try:
+        from scrapers.neighbour_compare import annotate
+        return annotate(listings)
+    except Exception:
+        return listings
+
+
 @app.template_filter("service_hint")
 def _service_hint(l):
     """Rough service-cost line for vintage/untested gear; see scrapers/service_cost.py."""

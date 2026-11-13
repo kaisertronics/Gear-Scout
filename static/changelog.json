@@ -17,6 +17,7 @@
     "date": "2026-11-12",
     "title": "Hourly improvements",
     "items": [
+      "When two ads for the same model sit in one row, the pricier card now says '1 other at $X' so the cheaper one is easy to spot.",
       "Acoustic reflection filters and vocal shields no longer show up as mics on Home.",
       "Vintage, untested or as-is tube, ribbon and outboard gear now shows a small grey 'May need ~$150-$300 of service' line, a rough guess from the ad wording.",
       "Cards now show a small line about buyer protection: Reverb buyer protection, eBay money-back guarantee, Facebook checkout protection (shipped checkout only), or 'Cash local: no buyer protection' for local Facebook and Craigslist deals.",
