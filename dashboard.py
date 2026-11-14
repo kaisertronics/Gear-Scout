@@ -186,6 +186,23 @@ def _lazy_context():
 _last_use = {"at": 0.0}
 
 
+# How long Home and Mics took the last time they were opened (memory only, never saved).
+_render_times = {}
+
+
+@app.before_request
+def _start_render_timer():
+    request._gs_t0 = time.perf_counter()
+
+
+@app.after_request
+def _record_render_time(resp):
+    t0 = getattr(request, "_gs_t0", None)
+    if t0 is not None and resp.status_code == 200 and request.path in ("/", "/mics"):
+        _render_times[request.path] = (time.perf_counter() - t0, time.time())
+    return resp
+
+
 @app.after_request
 def _note_owner_activity(resp):
     """Remembers when you last opened a page (not background checks or
@@ -4242,6 +4259,15 @@ def _verify_feed(urls: list[str]):
     threading.Thread(target=run, name="verify-feed", daemon=True).start()
 
 
+def _page_speed_line():
+    home, mics = _render_times.get("/"), _render_times.get("/mics")
+    if not home and not mics:
+        return "not measured yet"
+    h = "Home took %.1f s" % home[0] if home else "Home not measured yet"
+    m = "Mics took %.1f s" % mics[0] if mics else "Mics not measured yet"
+    return "%s, %s (last time opened)" % (h, m)
+
+
 @app.route("/health")
 def health():
     """Is everything being searched? Per site: last search, how many it
@@ -4378,7 +4404,8 @@ def health():
     from scrapers import gemini_pause
     return render_template("health.html", lowest=lowest, effort=effort, non_audio=non_audio, regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, lag=lag, checks=checks,
                            gemini=gemini_pause.calls_today(), gemini_paused=gemini_pause.paused(), sweep=sweep, refresh=refresh, email=email, silent=silent, noisy=noisy,
-                           fast_every=FAST_EVERY_MIN, ebay_every=EBAY_EVERY_MIN)
+                           fast_every=FAST_EVERY_MIN, ebay_every=EBAY_EVERY_MIN,
+                           page_speed=_page_speed_line())
 
 
 @app.route("/dashboard")

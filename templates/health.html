@@ -3,6 +3,7 @@
 {% block content %}
   <section class="panel">
     <h2>🩺 Is everything being searched?</h2>
+    <p class="muted">Page speed: {{ page_speed }}</p>
     <ul class="health-summary">
       <li><strong>Every site's feed</strong> re-read: {{ refresh.ago if refresh else 'not yet' }}{% if refresh %} ({{ refresh.new }} new){% endif %} — hourly.</li>
       <li><strong>Your Wanted terms</strong> searched directly: {{ sweep.ago if sweep else 'not yet' }}{% if sweep %} ({{ sweep.new }} new){% endif %} —

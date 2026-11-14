@@ -4,3 +4,10 @@
 3. Hides are led by Reverb (453) and eBay (197), then Facebook regions; most-hidden title words are generic mic words ("microphone", "condenser", "tube", "large-diaphragm") plus Lauten, Warm, Peluso: brand-heavy mics that are too expensive or too common, not junk.
 4. Hidden items also include off-topic matches (camera rigs with "hot-shoe microphone", aviation intercoms, Yamaha PM1000 modules): brand-only Telex terms colliding with other hobbies.
 5. Telex terms that keep finding new ads are cheap dynamics (SM58, SM57, 565, D1000E) and patchbays, which the owner mostly doesn't buy: hit volume is not interest.
+
+## Nov 13 block refresh
+1. Stars (45 total): Tube mics $300–$850 (Peluso, Advanced Audio, Vanguard, sE VR2, Beyerdynamic), LA-2A clones/parts $400–$1,100 (AudioScape, Sowter transformers), interfaces $1,500–$2,300 (Universal Audio Apollo, Cranborne), one SSL AWS mixing console ($10.5k) and Studer 24-track ($13k). Reverb leads 31% of stars; FB/Craigslist regions hold 58% (cheapest deals).
+2. Hidden (1,241 total): Reverb dominates (462 = cables/accessories, under-$100 patchbay bits), then eBay budget contemporary ($599 Warm WA-8000), duplicate Serrano 87s (9x), out-of-budget boutique mics ($3–$13k). Geographic FB/eBay regional dupes are auto-filtered.
+3. Price bands: Stars average mid-$1,000s; hidden average skews cheap (<$100 cables) or boutique (>$3k). Budget brand lines (Warm budget, Rode, Lauten) are 2–3x as hidden as starred.
+4. Learned terms show hyper-focus on boutique brands only (audioscape, cranborne, avalon, advanced audio, vanguard, peluso, united ut87). Generic term searches (ribbon, preamp, compressor, microphone) are conspicuously absent.
+5. No active AI alert terms—all are ad-hoc telex or manual spot checking. Owner manually stars rare matches, then learns the model number (thus blocking generic results). Zero interest in price-drop alerts on existing listings.
