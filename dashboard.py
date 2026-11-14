@@ -756,6 +756,13 @@ def _decorate(listings: list[dict]) -> list[dict]:
             l["mic_case"] = None if l.get("sold") else mic_extras_check(l.get("title"), l.get("description"), l.get("category"))
         except Exception:
             l["mic_case"] = None
+        l["mic_alone"] = None
+        try:
+            if not (l.get("sold") or l.get("pending") or l["is_auction"]):
+                from scrapers.mic_kit_split import mic_alone as _mic_alone
+                l["mic_alone"] = _mic_alone(l.get("title"), l.get("description"), parse_price(l.get("price")), l.get("category"))
+        except Exception:
+            l["mic_alone"] = None
         l["serial_note"] = None
         try:
             if not l.get("sold"):
