@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-11-14",
+    "title": "Nightly check (quiet night)",
+    "items": [
+      "Checked everything overnight: no errors in either container, every site is being searched on schedule, and 188 of the top 200 Feed ads were re-checked as still for sale in the last 6 hours.",
+      "New ads reach you fast: half within 0.4 hours of being posted, 14 of 18 within an hour.",
+      "Two searches have gone quiet: Neutrik NE8FDP and \"vanguard microphone\" on Facebook. The Health page flags them; the Vanguard one may need a sharper wording.",
+      "New idea on Home for you to Skip or leave: Reverb sale-event watch."
+    ]
+  },
+  {
+    "date": "2026-11-14",
     "title": "Missing parts tag",
     "items": [
       "Big broadcast mixing desks (like an SSL C10HD or Calrec) no longer show up in New or Local; they sit in the consoles strip instead.",
