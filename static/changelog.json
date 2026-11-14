@@ -3,6 +3,7 @@
     "date": "2026-11-14",
     "title": "Missing parts tag",
     "items": [
+      "Big broadcast mixing desks (like an SSL C10HD or Calrec) no longer show up in New or Local; they sit in the consoles strip instead.",
       "Cards now show a small \"Missing a part?\" tag when the ad title says something is missing, sold as-is, or has no grille."
     ]
   },

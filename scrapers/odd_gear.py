@@ -253,6 +253,24 @@ _BIG_WITH = re.compile(
 _BIG_STAGEBOX = re.compile(r"(?<![a-z0-9])dl\s?(?:16|32|251|151|155)(?![0-9])", re.I)
 
 
+# Broadcast / large-format desks whose titles carry no channel count ("SSL C10HD Broadcast Console").
+_BCAST = re.compile(r"broadcast\s+(?:mixing|mixer|console)", re.I)
+_BCAST_BRAND = re.compile(
+    r"(?<![a-z0-9])(?:ssl|calrec|studer|lawo|euphonix|digico|harrison|amek|trident|neve|sony\s+oxf"
+    r"|avid\s*(?:s6|s3|icon))(?![a-z0-9])", re.I)
+_BCAST_WORD = re.compile(r"(?<![a-z0-9])(?:console|mixing\s+desk|audio\s+mixer)(?![a-z0-9])", re.I)
+_BCAST_NOT = re.compile(
+    r"(?<![a-z0-9])(?:channel\s+strip|fusion|six|nucleus|alpha|bus\s+compressor|compressor|preamp|eq|module)(?![a-z0-9])", re.I)
+
+
+def _is_broadcast_console(t):
+    if _BCAST_NOT.search(t):
+        return False
+    if _BCAST.search(t):
+        return True
+    return bool(_BCAST_BRAND.search(t) and _BCAST_WORD.search(t))
+
+
 def is_big_console(l):
     """True for full-size (16+ channel) mixing consoles. Pure title check; never raises."""
     try:
@@ -261,6 +279,8 @@ def is_big_console(l):
             return False
         if _BIG_NOT.search(_BIG_WITH.sub(" ", t)):  # "Mixing Console with Case" is still the desk
             return False
+        if _is_broadcast_console(t):
+            return True
         brand = _BIG_BRAND.search(t)
         if brand:
             if _BIG_STAGEBOX.search(t) and not re.search(r"mackie", t, re.I):
