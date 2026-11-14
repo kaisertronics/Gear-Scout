@@ -256,9 +256,9 @@ _BIG_STAGEBOX = re.compile(r"(?<![a-z0-9])dl\s?(?:16|32|251|151|155)(?![0-9])", 
 # Broadcast / large-format desks whose titles carry no channel count ("SSL C10HD Broadcast Console").
 _BCAST = re.compile(r"broadcast\s+(?:mixing|mixer|console)", re.I)
 _BCAST_BRAND = re.compile(
-    r"(?<![a-z0-9])(?:ssl|calrec|studer|lawo|euphonix|digico|harrison|amek|trident|neve|sony\s+oxf"
+    r"(?<![a-z0-9])(?:ssl|solid\s+state\s+logic|calrec|studer|lawo|euphonix|digico|harrison|amek|trident|neve|sony\s+oxf"
     r"|avid\s*(?:s6|s3|icon))(?![a-z0-9])", re.I)
-_BCAST_WORD = re.compile(r"(?<![a-z0-9])(?:console|mixing\s+desk|audio\s+mixer)(?![a-z0-9])", re.I)
+_BCAST_WORD = re.compile(r"(?<![a-z0-9])(?:console|(?:mixing\s+|recording\s+)?desk|audio\s+mixer)(?![a-z0-9])", re.I)
 _BCAST_NOT = re.compile(
     r"(?<![a-z0-9])(?:channel\s+strip|fusion|six|nucleus|alpha|bus\s+compressor|compressor|preamp|eq|module)(?![a-z0-9])", re.I)
 
@@ -299,14 +299,30 @@ def is_big_console(l):
         return False
 
 
+_BRAND_ONLY = re.compile(
+    r"(?:" + _BIG_BRAND.pattern + r"|" + _BCAST_BRAND.pattern + r")(?:\s+(?:" + _BIG_BRAND.pattern + r"|" + _BCAST_BRAND.pattern
+    + r"))*", re.I)
+
+
+def _wanted_names_console(l):
+    """A Telex term rescues a big console only when it names more than a bare brand: a term
+    like "SSL" matches every desk and every small SSL box, so it must not keep a console on New."""
+    for t in l.get("wanted") or []:
+        t = str(t or "").strip()
+        if t and not _BRAND_ONLY.fullmatch(t):
+            return True
+    return False
+
+
 def split_big_consoles(items, wanted=None):
     """Returns (kept, moved): big consoles go to `moved` unless starred, a mic-focus hit
-    (a "mic" key), or named by a Telex term. Nothing is deleted; same order."""
+    (a "mic" key), or named by a Telex term (a model or console name; a bare brand like "SSL"
+    does not count). Nothing is deleted; same order."""
     kept, moved = [], []
     for l in items:
         try:
-            if is_big_console(l) and not l.get("favorite") and not l.get("mic") \
-                    and not wanted_by_main_gear(l) and not (wanted and wanted(l)):
+            named = _wanted_names_console(l) and (wanted_by_main_gear(l) or bool(wanted and wanted(l)))
+            if is_big_console(l) and not l.get("favorite") and not l.get("mic") and not named:
                 moved.append(l)
                 continue
         except Exception:
