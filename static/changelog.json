@@ -3,6 +3,7 @@
     "date": "2026-11-13",
     "title": "Hourly improvements",
     "items": [
+      "Deals, Steals and the Feed now use the same junk filter as Home, so tools, panels, big consoles and store-new ads that are hidden on Home are hidden there too.",
       "The Health page has a new \"Lowest price in a year\" panel: it flags a current ad that is cheaper than anything stored before for a model you've starred.",
       "Saved ads now have a Buy-day packet: one printable page with used value, test-in-person checklist, return window, repair cost, buyer protection and drive-or-ship.",
       "Ads whose title reads like a shop sale (\"November Sale\", \"Black Friday\") now carry a small \"Looks like a shop ad\" note. Nothing is hidden.",

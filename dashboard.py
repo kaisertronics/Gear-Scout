@@ -1676,7 +1676,7 @@ def _all_deals(background: bool = False) -> dict:
     found = find(load_config_raw(), min_pct=10)
     data = {}
     for name in ("trusted", "rough"):
-        items = _decorate(found[name])  # display fields; drops your exclude words
+        items = _sf(_decorate(found[name]), "deals")  # display fields; drops your exclude words; same junk filter as Home
         for l in items:
             st = l["steal"]
             under_peers = st.get("peer") and st["peer"] < st["comp"]
@@ -2645,7 +2645,7 @@ def _build_feed(cfg, key) -> list[dict]:
     # Display fields and the shared junk filters, independent of this
     # request's own filters (those are applied afterwards).
     with app.test_request_context("/", headers={"X-Warm": "1"}):
-        items = _decorate(items)
+        items = _sf(_decorate(items), "feed")  # same shared junk filter as Home, Deals, Steals
     # Deals and steals: the same calculation the Deals and Steals pages, the
     # digest and the steal alerts use (scrapers/steals.py: 10%+ under the most
     # trustworthy comp, double-checked against other listings of the same
