@@ -40,7 +40,16 @@ post_run() {
     if ! echo "$left" | grep -qv '^docs/'; then
       git add $left && git commit -q -m "Hourly ($(date '+%b %-d %-I:%M%p')): notes left uncommitted by the $r run" -- $left
     else
-      echo "$(date '+%Y-%m-%d %H:%M:%S') $r left uncommitted code: $(echo $left)" >> "$LOGDIR/runner_deploys.log"
+      # Unfinished code would block every later run (Nov 13-14): set it aside in a named stash,
+      # kept for review, never deleted, and say so in the log and the run log.
+      msg="left by the $r run $(date '+%Y-%m-%d %H:%M')"
+      if git stash push -q -m "$msg" -- $left; then
+        echo "$(date '+%Y-%m-%d %H:%M:%S') $r left uncommitted code, set aside as stash \"$msg\": $(echo $left)" >> "$LOGDIR/runner_deploys.log"
+        echo "- Hourly: $(date '+%b %-d (%-I:%M%p)') runner note: the $r run left unfinished code ($(echo $left)); set aside as git stash \"$msg\" so later runs aren't blocked." >> docs/hourly_log.md
+        git add docs/hourly_log.md && git commit -q -m "Hourly ($(date '+%b %-d %-I:%M%p')): runner set aside unfinished code" -- docs/hourly_log.md
+      else
+        echo "$(date '+%Y-%m-%d %H:%M:%S') $r left uncommitted code (stash failed): $(echo $left)" >> "$LOGDIR/runner_deploys.log"
+      fi
     fi
   fi
   after=$(git rev-parse HEAD)
