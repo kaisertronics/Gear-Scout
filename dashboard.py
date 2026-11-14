@@ -2517,6 +2517,14 @@ def _mark_lowest(items: list[dict]) -> None:
     return None
 
 
+def _is_acc_lowest(title) -> bool:
+    try:
+        from scrapers.enrich import is_accessory_only
+        return bool(is_accessory_only(title))
+    except Exception:
+        return False
+
+
 def _mark_picks(items: list[dict], cfg) -> None:
     """For every term: the cheapest working one of each model among exactly
     these listings (scrapers/models.py) — the term's overall cheapest pulses
@@ -2540,12 +2548,14 @@ def _mark_picks(items: list[dict], cfg) -> None:
     exclude = cfg.get("exclude_words") or []
     for term in wanted.terms(cfg):
         ps = models.picks(term, by_term.get(term, []), exclude)
-        for i, p in enumerate(ps):
+        first = True
+        for p in ps:
             l = by_url.get(p["url"])
-            if not l:
-                continue
+            if not l or _is_acc_lowest(l.get("title")):
+                continue  # cables/accessories never get the Lowest badge
             marked.add(p["url"])
-            if i == 0:
+            if first:
+                first = False
                 l["lowest_for"] = (l["lowest_for"] or []) + [term]
             l["model_lowest"] = {**(l["model_lowest"] or {}), term: p["model"]}
     for l in items:
@@ -3306,7 +3316,7 @@ def _mics_ctx() -> dict:
             g["price"] = shown(g["best"])
             # Highlight the cheapest ad of each model on its card (the "💲 Lowest"
             # tag and border the Price Board uses) — here and in "In your price range".
-            if g["n"] > 1:
+            if g["n"] > 1 and not _is_acc_lowest(g["best"].get("title")):
                 g["best"]["model_lowest"] = True
                 g["best"]["model_lowest_label"] = g["label"]
     # In your price range, newest first (cheapest-first buried new ones
