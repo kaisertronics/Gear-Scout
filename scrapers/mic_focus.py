@@ -1054,9 +1054,13 @@ def deep_crawl(cfg: dict) -> int:
     from scrapers.reverb_api import API_URL, HEADERS, _to_listing, country_of, reverb_get
     from scrapers.store import _conn, is_overseas, mark_seen
     targets = [t for t in settings(cfg)["targets"] if t["on"]]
+    urls_by_id: dict = {}
     with _conn() as conn:
-        known = {m.group(1) for (u,) in conn.execute("SELECT url FROM seen WHERE url LIKE '%reverb.com/item/%'")
-                 for m in [re.search(r"/item/(\d+)", u or "")] if m}
+        for (u,) in conn.execute("SELECT url FROM seen WHERE url LIKE '%reverb.com/item/%'"):
+            m = re.search(r"/item/(\d+)", u or "")
+            if m:
+                urls_by_id.setdefault(m.group(1), []).append(u)
+    known = set(urls_by_id)
     now = datetime.now(timezone.utc)
     fresh_cut = now - timedelta(days=FRESH_DAYS)
     seen_ids, added, touched, quiet = set(), 0, [], []
@@ -1092,12 +1096,17 @@ def deep_crawl(cfg: dict) -> int:
     with _conn() as conn:
         _ensure(conn)
         conn.executemany("INSERT OR IGNORE INTO mic_alerted VALUES (?, ?, ?)", [(u, p, stamp) for u, p in quiet])
-        for i in range(0, len(touched), 400):  # ads still listed: keep them current
-            chunk = touched[i:i + 400]
-            # live on Reverb right now: also undoes a wrong "sold" mark, like mark_seen does
-            conn.executemany("UPDATE seen SET last_seen = ?, confirmed_live_at = ?, sold = 0, sold_at = NULL WHERE url LIKE ?",
-                             [(stamp, stamp, f"%reverb.com/item/{l}-%") for l in chunk])
         conn.commit()
+    # Ads still listed: keep them current (live on Reverb right now: this also undoes a wrong
+    # "sold" mark, like mark_seen does). By exact link (indexed) in small batches, each its own
+    # short write: one big LIKE-scan update held the database long enough to lock out the fast
+    # lane (Nov 11 and 14).
+    exact = [u for l in touched for u in urls_by_id.get(str(l), [])]
+    for i in range(0, len(exact), 200):
+        with _conn() as conn:
+            conn.executemany("UPDATE seen SET last_seen = ?, confirmed_live_at = ?, sold = 0, sold_at = NULL WHERE url = ?",
+                             [(stamp, stamp, u) for u in exact[i:i + 200]])
+            conn.commit()
     DEEP_MARK.write_text(stamp)
     logger.info("Mic deep read: %d Reverb mics seen, %d new to Gear Scout (%d older ads not pushed)", len(seen_ids), added, len(quiet))
     return added

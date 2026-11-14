@@ -27,6 +27,20 @@ list_has_work() {
   grep -qE '^[0-9]+\. \*\*' "$PROJECT/docs/build_next.md" 2>/dev/null
 }
 
+# Stall alarm: when the routines can't make progress (unfinished edits in the tree, or a run's
+# code had to be set aside) and nothing has been committed for 3+ hours, say so plainly in
+# routine_errors.log and send the owner one phone push a day (through Gear Scout's own ntfy).
+stall_alarm() {
+  why="$1"
+  last=$(git -C "$PROJECT" log -1 --format=%ct 2>/dev/null || echo 0)
+  [ $(( $(date +%s) - last )) -ge 10800 ] || return 0
+  echo "$(date '+%F %T') stall: no commit for $(( ($(date +%s) - last) / 3600 )) hours; $why" >&2
+  stamp="$LOGDIR/stall_push.day"
+  [ "$(cat "$stamp" 2>/dev/null)" = "$(date +%F)" ] && return 0
+  date +%F > "$stamp"
+  /Users/blakekaiser/.docker/bin/docker exec gear-scout python -c "import yaml; from scrapers.notify import send_push; send_push(yaml.safe_load(open('/config/config.yaml')) or {}, 'Gear Scout routines are stuck', 'Nothing committed for 3+ hours: $why. Details in routine_errors.log on the Mac.', tags=['warning'])" >/dev/null 2>&1
+}
+
 # After a run: deploy what it changed if the live containers don't have it yet
 # (scrapers/ and gearflip/ -> both, main.py -> scout, dashboard.py/templates/static -> dashboard),
 # and make sure the run left a docs/hourly_log.md line.
@@ -46,6 +60,7 @@ post_run() {
       if git stash push -q -m "$msg" -- $left; then
         echo "$(date '+%Y-%m-%d %H:%M:%S') $r left uncommitted code, set aside as stash \"$msg\": $(echo $left)" >> "$LOGDIR/runner_deploys.log"
         echo "- Hourly: $(date '+%b %-d (%-I:%M%p)') runner note: the $r run left unfinished code ($(echo $left)); set aside as git stash \"$msg\" so later runs aren't blocked." >> docs/hourly_log.md
+        stall_alarm "the $r run left unfinished code, set aside as git stash \"$msg\""
         git add docs/hourly_log.md && git commit -q -m "Hourly ($(date '+%b %-d %-I:%M%p')): runner set aside unfinished code" -- docs/hourly_log.md
       else
         echo "$(date '+%Y-%m-%d %H:%M:%S') $r left uncommitted code (stash failed): $(echo $left)" >> "$LOGDIR/runner_deploys.log"
@@ -99,6 +114,7 @@ run_main() {
   # Someone else's unfinished edits in the tree: the run would only skip, so don't spend an AI run on it.
   if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
     echo "$(date '+%Y-%m-%d %H:%M:%S') $r skipped: uncommitted changes in the tree (no AI used): $(git status --porcelain --untracked-files=no | awk '{print $2}' | tr '\n' ' ')" >> "$LOGDIR/accounts_runs.log"
+    stall_alarm "uncommitted changes block every run ($(git status --porcelain --untracked-files=no | awk '{print $2}' | tr '\n' ' '))"
     exit 0
   fi
   pf="$LOGDIR/prompt-$r.txt"
