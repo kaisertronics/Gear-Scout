@@ -49,6 +49,14 @@
   </section>
 
   <section class="panel">
+    <h2>🤫 Quiet boutique sellers</h2>
+    {% if quiet %}
+    <ul>{% for q in quiet %}<li><a href="{{ q.url }}" target="_blank" rel="noopener">{{ q.title }}</a>{% if q.source %} ({{ q.source }}){% endif %}: ${{ '{:,}'.format(q.price) }}, {{ q.saving_pct }}% under the used value ${{ '{:,}'.format(q.value) }} (seller {{ q.seller }} has only this one ad)</li>{% endfor %}</ul>
+    <p class="muted">Fresh ads from sellers who have only ever posted one ad on Peluso, Advanced Audio, Vanguard, United or Dachman, priced under used value. Just a report; nothing was changed or sent.</p>
+    {% else %}<p class="muted">No fresh one-ad boutique seller is priced under used value right now.</p>{% endif %}
+  </section>
+
+  <section class="panel">
     <h2>↩️ Ads you hid that got cheaper</h2>
     {% if regret %}
     <ul>{% for r in regret %}<li><a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a>: ${{ '{:,}'.format(r.old) }} &rarr; ${{ '{:,}'.format(r.new) }} (down {{ r.drop_pct }}%)</li>{% endfor %}</ul>
