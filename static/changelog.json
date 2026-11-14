@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-11-14",
+    "title": "Missing parts tag",
+    "items": [
+      "Cards now show a small \"Missing a part?\" tag when the ad title says something is missing, sold as-is, or has no grille."
+    ]
+  },
+  {
     "date": "2026-11-13",
     "title": "Hourly improvements",
     "items": [

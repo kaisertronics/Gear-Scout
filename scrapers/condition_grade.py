@@ -9,6 +9,18 @@ _GOOD = re.compile(r"\bgood condition\b|\bgreat condition\b|\bvery good\b|\bwork
                    r"\bfully (?:working|functional)\b|\bexcellent\b|\bwell[- ]kept\b|\bgently used\b", re.I)
 
 
+_MISSING = re.compile(r"\bmissing\b|\bno\s+(?:front\s+|rear\s+|back\s+)?grill?e?s?\b|\bfor\s+parts\b|\bas[- ]is\b", re.I)
+
+
+def missing_parts(title: Optional[str]) -> bool:
+    """True when the TITLE says something is missing / for parts / as is.
+    Tag only; never raises."""
+    try:
+        return bool(_MISSING.search(title or ""))
+    except Exception:
+        return False
+
+
 def grade(title: Optional[str], description: Optional[str]) -> Optional[str]:
     try:
         from scrapers.enrich import needs_repair
