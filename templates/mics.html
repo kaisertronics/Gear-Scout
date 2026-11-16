@@ -235,7 +235,8 @@
         </svg>
         <p class="muted">Per {{ 'week' if h.weekly else 'month' }}, {{ h.points[0].label }} to {{ h.points[-1].label }}: ${{ '{:,}'.format(h.lo) }} low, ${{ '{:,}'.format(h.hi) }} high.
           {% if h.sold %}Sold: ${{ '{:,}'.format(h.sold.median) }} middle price ({{ h.sold.n }} sales).{% endif %}
-          {% set bm = best_months.get(key) if best_months else None %}{% if bm %}<strong>{{ bm.line }}.</strong>{% endif %}</p>
+          {% set bm = best_months.get(key) if best_months else None %}{% if bm %}<strong>{{ bm.line }}.</strong>{% endif %}
+          {% set ct = cut_timing.get(key) if cut_timing else None %}{% if ct %}{{ ct }}{% endif %}</p>
       </details>
     {% endfor %}
   </section>

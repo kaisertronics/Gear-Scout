@@ -2865,6 +2865,8 @@ def _mics_render():
     ctx["history"] = price_history.history(load_config_raw())  # asking-price history per model (cached 30 min)
     from scrapers import wait_signal
     ctx["waits"] = wait_signal.signals(ctx["history"])  # buy-now / wait / steady badge per model, from that same history
+    from scrapers import price_cut_timing
+    ctx["cut_timing"] = {k: price_cut_timing.line(v) for k, v in price_cut_timing.timings().items()}  # "usually cut in ~N days", cached 1 h
     from scrapers import best_month
     ctx["best_months"] = best_month.best_months(load_config_raw())  # cheapest calendar month per model; empty until the data is thick enough
     try:

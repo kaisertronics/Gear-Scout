@@ -149,7 +149,7 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 
 124. ✓ (Nov 16, scrapers/lineage_ladder.py, test_lineage_ladder.py) **Mic-lineage price ladder** (ad1ff99a): on /model, for a clone-family model (U87, U47, C12, 251), list the original and its clones with used values side by side (scrapers/market_value.py) so a $450 UT87 is seen next to a Neumann. Show-time only; nothing sent; add a test.
 125. ✓ (Nov 16, scrapers/nickname_learner.py, test_nickname_learner.py) **Nickname learner** (03c4224a): from starred titles like "Advanced Audio CM12 (C12)", learn nickname-to-model pairs and list them on /health as Telex term suggestions. Suggests only; add a test.
-126. **Price-cut timing hint** (9a77c82c): from price_history, show "sellers of this model usually cut in ~N days" on cards with 5+ samples. Show-time only; add a test.
+126. ✓ (Nov 16, scrapers/price_cut_timing.py; line shown under each model's price history on /mics, cached 1 h, test_price_cut_timing.py) **Price-cut timing hint** (9a77c82c): from price_history, show "sellers of this model usually cut in ~N days" on cards with 5+ samples. Show-time only; add a test.
 127. **Cheap-accessory source filter** (9e0abb2c): list the Reverb search terms that bring in under-$100 cables and patchbay bits most (from hidden ads) on /health as suggestions. Suggests only.
 128. **Monthly buy plan, slice 1** (ae066d4c, BIG): on /funding, pick the cheapest fresh in-budget ad per buy-list item (scrapers/buy_sheet.py) and show the best mix that fits the cash entered. Show-time only; nothing sent.
 
