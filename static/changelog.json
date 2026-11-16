@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-11-16",
+    "title": "Hourly improvements",
+    "items": [
+      "Ads for DIY kits and \"style\" clones of famous gear (like a DIYRE \"SSL Bus Compressor\" style) now show a small \"Clone or kit, not the original\" tag and no longer get compared to the real thing's price."
+    ]
+  },
+  {
     "date": "2026-11-14",
     "title": "Code review",
     "items": [
