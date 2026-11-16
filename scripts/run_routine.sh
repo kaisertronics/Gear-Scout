@@ -137,7 +137,9 @@ run_main() {
   if [ -n "$DRY_RUN" ]; then echo "would run $r with $pf: $(sed -n 3p "$pf" | cut -c1-90)"; exit 0; fi
   before=$(git -C "$PROJECT" rev-parse HEAD)
   "$DIR/claude_job.sh" "$r" "$tmo" "$pf" >/dev/null; code=$?
-  case "$r" in hourly|block) [ "$code" -ne 75 ] && post_run "$r" "$before" "$code" ;; esac
+  # Every routine, not just hourly and block: the Nov 14 code review left its edits behind and
+  # blocked all runs for two days.
+  [ "$code" -ne 75 ] && post_run "$r" "$before" "$code"
   [ "$code" -eq 0 ] && [ "$r" != hourly ] && touch "$LOGDIR/plan2_heartbeat_$r"
   exit "$code"
 }
