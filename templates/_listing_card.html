@@ -193,6 +193,7 @@
   {% set rpt = l|repeat_lister %}
   {% if rpt %}<div class="muted repeat-lister" style="font-size:.85em;margin:4px 8px">{{ rpt['text'] }}</div>{% endif %}
   {% if l|shop_ad %}<div class="muted shop-ad-tag" style="font-size:.85em;margin:4px 8px">🏪 Looks like a shop ad</div>{% endif %}
+  {% if l|clone_kit %}<div class="muted clone-kit-tag" style="font-size:.85em;margin:4px 8px">🔧 Clone or kit, not the original</div>{% endif %}
 
   {% set pcl = l|pickup_checks %}
   {% if pcl %}<details class="listing-each pickup-checks" style="font-size:.85em;margin:4px 8px"><summary>🔍 Test in person</summary>

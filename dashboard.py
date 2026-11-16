@@ -708,6 +708,12 @@ def _decorate(listings: list[dict]) -> list[dict]:
         l["needs_repair"] = needs_repair(l.get("title"), l.get("description"))
         l["price_ctx"] = price_context(l.get("title"), l.get("price"), index, market,
                                        description=l.get("description"))
+        try:
+            from scrapers.clone_tag import looks_like_clone
+            if looks_like_clone(l.get("title")):
+                l["price_ctx"] = None  # a clone/kit isn't worth the real brand's used value
+        except Exception:
+            pass
         # A current auction bid isn't a sale price, so it's never a "deal".
         l["is_auction"] = (l.get("description") or "").startswith("Auction")
         l["auction_left"] = auction_countdown(l.get("description")) if l["is_auction"] else None
@@ -1291,6 +1297,16 @@ def _shop_ad(l):
     try:
         from scrapers.shop_ad_tag import looks_like_shop_ad
         return looks_like_shop_ad(l["title"])
+    except Exception:
+        return False
+
+
+@app.template_filter("clone_kit")
+def _clone_kit(l):
+    """True when the title is a clone or DIY kit of a famous brand (tag only, see scrapers/clone_tag.py)."""
+    try:
+        from scrapers.clone_tag import looks_like_clone
+        return looks_like_clone(l["title"])
     except Exception:
         return False
 

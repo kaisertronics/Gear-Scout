@@ -1,0 +1,15 @@
+from scrapers.clone_tag import looks_like_clone as f
+
+assert f('DIYRE G Bus VCA Compressor ("SSL Bus Compressor" style)')
+assert f("Neve 1073 clone")
+assert f("DIY Neve 1084 preamp build kit")
+assert f("1176 style compressor")
+assert not f("SSL Revival 4000")
+assert not f("Neumann U87")
+assert not f("Neumann U87 mic kit")
+assert not f("Studio kit with SM57 and stand")
+assert not f("Drum mic kit")
+assert not f("Neve 1073 DPD")
+assert not f("")
+assert not f(None)
+print("clone_tag OK")
