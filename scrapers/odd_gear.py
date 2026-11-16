@@ -357,6 +357,7 @@ def _wanted_names_guitar(l):
 _HOBBY = re.compile(
     r"(?<![a-z0-9])(?:locomotives?|rolling\s+stock|model\s+(?:train|railroad|rail\s?road)s?|railroads?|caboose"
     r"|(?:ho|n|o|z|s)[\s-]scale|diecast|die[\s-]cast|rc\s+(?:car|truck|crawler)s?"
+    r"|a/?v\s+receivers?|home\s+(?:theat(?:er|re)|cinema)|soundbars?|surround\s+sound\s+receivers?"
     r"|b\s?&\s?o\s+(?:railroad|\d-\d+-\d)|(?<![\d/-])[024]-(?:4|6|8|10)-[0246](?![\d/-]))(?![a-z0-9])", re.I)
 
 

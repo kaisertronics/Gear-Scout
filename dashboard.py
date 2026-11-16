@@ -4043,6 +4043,16 @@ def _model_dossier_ctx(key: str) -> dict:
     except Exception:
         app.logger.exception("model dossier value")
     try:
+        from scrapers import lineage_ladder, market_value as mv2
+        idx2 = mv2.index()
+
+        def _fam_val(k):
+            v, n = idx2.get(k, (None, 0))
+            return v if v and n >= mv2.MIN_N else None
+        ctx["ladder"] = lineage_ladder.ladder(base, _fam_val)
+    except Exception:
+        app.logger.exception("model dossier ladder")
+    try:
         from scrapers import price_history
         hist = price_history.history(load_config_raw()) or {}
         h = hist.get(key) or next((x for k2, x in hist.items() if k2.split("|")[0] == base), None)
