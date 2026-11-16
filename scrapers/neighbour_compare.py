@@ -49,9 +49,10 @@ def format_line(price, count=1) -> str:
 
 
 def annotate(listings):
-    """Set l['neighbour_line'] on each dict-like card (cleared when none); returns the same list."""
+    """Returns the cards with l['neighbour_line'] set (empty when none). Dicts are copied first:
+    Home and Mics pass cards from the shared Feed cache, and the line only holds for one strip."""
     try:
-        items = list(listings)
+        items = [dict(l) if isinstance(l, dict) else l for l in listings]
         for l, line in zip(items, compare_lines(items)):
             try:
                 l["neighbour_line"] = line

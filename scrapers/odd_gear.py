@@ -260,11 +260,13 @@ _BCAST_BRAND = re.compile(
     r"|avid\s*(?:s6|s3|icon))(?![a-z0-9])", re.I)
 _BCAST_WORD = re.compile(r"(?<![a-z0-9])(?:console|(?:mixing\s+|recording\s+)?desk|audio\s+mixer)(?![a-z0-9])", re.I)
 _BCAST_NOT = re.compile(
-    r"(?<![a-z0-9])(?:channel\s+strip|fusion|six|nucleus|alpha|bus\s+compressor|compressor|preamp|eq|module)(?![a-z0-9])", re.I)
+    r"(?<![a-z0-9])(?:channel\s+strip|fusion|six|nucleus|alpha|bus\s+compressor|compressor|preamp|eq|module"
+    r"|centerpiece|desktop)(?![a-z0-9])", re.I)
+_SMALL_CH = re.compile(r"(?<![0-9])(?:[1-9]|1[0-5])\s?-?\s?(?:ch\b|channels?\b)", re.I)
 
 
 def _is_broadcast_console(t):
-    if _BCAST_NOT.search(t):
+    if _BCAST_NOT.search(t) or _SMALL_CH.search(t):  # a stated channel count under 16 is not a big desk
         return False
     if _BCAST.search(t):
         return True

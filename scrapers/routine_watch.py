@@ -1,6 +1,6 @@
 """
-Watchdog for the two Claude routines that maintain Gear Scout (the 10:10 AM
-nightly update and the 11:40 AM code review).
+Watchdog for the two Claude routines that maintain Gear Scout (the ~1:45 AM
+nightly update and the 4 AM code review).
 
 A routine that asks for a permission nobody answers freezes silently — and a
 frozen run blocks the next day's. That cost 23 hours on Oct 28 and 4 days in

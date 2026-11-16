@@ -4397,7 +4397,7 @@ def health():
         effort = []
     try:
         from scrapers import falling_market
-        falling =falling_market.cached_falling("/data/seen_listings.db")
+        falling = falling_market.cached_falling("/data/seen_listings.db")
     except Exception:
         falling = []
     try:

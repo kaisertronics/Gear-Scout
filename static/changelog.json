@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-11-14",
+    "title": "Code review",
+    "items": [
+      "Small desktop and 8-channel mixers (like the Neve 5060 Centerpiece) are no longer mistaken for big broadcast desks, so they can show on Home again.",
+      "The \"1 other at $X\" line on a card now only shows in the row it was worked out for, not on other pages."
+    ]
+  },
+  {
+    "date": "2026-11-14",
     "title": "Nightly check (quiet night)",
     "items": [
       "Checked everything overnight: no errors in either container, every site is being searched on schedule, and 188 of the top 200 Feed ads were re-checked as still for sale in the last 6 hours.",
