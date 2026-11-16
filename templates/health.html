@@ -64,6 +64,14 @@
     {% else %}<p class="muted">Nothing you hid has dropped 30% or more lately. (This is only a report; nothing is ever unhidden for you.)</p>{% endif %}
   </section>
 
+  {% if nicknames %}
+  <section class="panel">
+    <h2>🏷️ Nicknames in your stars</h2>
+    <ul>{% for n in nicknames %}<li>{{ n.model }} is also called <b>{{ n.nickname }}</b>{% if n.count > 1 %} ({{ n.count }} ads){% endif %}. Suggested Telex term: <b>{{ n.suggestion }}</b></li>{% endfor %}</ul>
+    <p class="muted">Nicknames spotted in the titles of ads you starred. Just suggestions; nothing was added to your Telex List.</p>
+  </section>
+  {% endif %}
+
   <section class="panel">
     <h2>🎯 Search effort</h2>
     {% if effort %}
