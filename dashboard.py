@@ -1301,6 +1301,16 @@ def _mixed_lot(l):
         return False
 
 
+@app.template_filter("apollo_generation")
+def _apollo_generation(l):
+    """Generation label for a UA interface title (tag only, see scrapers/apollo_generation.py)."""
+    try:
+        from scrapers.apollo_generation import apollo_generation
+        return apollo_generation(l["title"])
+    except Exception:
+        return None
+
+
 @app.template_filter("shop_ad")
 def _shop_ad(l):
     """True when the title reads like a shop's sale ad (tag only, see scrapers/shop_ad_tag.py)."""
