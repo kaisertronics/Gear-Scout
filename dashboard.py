@@ -4432,18 +4432,22 @@ def health():
                                               term_for=_telex_term_for)
     except Exception:
         sharper_brands = []
+    # These three read thousands of stored ads (1-2 s each): shown from a background cache,
+    # refreshed off the page (first ever load shows them empty, the next one has them).
+    from scrapers import bg_cache
     try:
         from scrapers import hide_patterns
-        hide_sugg = hide_patterns.suggestions()
+        hide_sugg = bg_cache.get("health-hide-sugg", hide_patterns._compute, 1800,
+                                 {"words": [], "sellers": []})
     except Exception:
         hide_sugg = {"words": [], "sellers": []}
     try:
-        hidden_top = hide_patterns.top_hidden_words()
+        hidden_top = bg_cache.get("health-hidden-top", lambda: hide_patterns._compute_top(15), 1800, [])
     except Exception:
         hidden_top = []
     try:
         from scrapers import non_audio_report
-        non_audio = non_audio_report.report(cfg)
+        non_audio = bg_cache.get("health-non-audio", lambda: non_audio_report.report(cfg), 900, [])
     except Exception:
         non_audio = []
     try:

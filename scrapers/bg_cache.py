@@ -1,0 +1,47 @@
+"""Page-safe background cache (same idea as nickname_learner.cached_report).
+
+get(key, compute, secs, default) returns the last result at once and, when it is older than
+`secs`, refreshes it in a daemon thread. The very first call (nothing computed yet) returns
+`default`; the next page view has the real answer. Used by /health so slow, read-only reports
+never make the page wait."""
+import logging
+import threading
+import time
+
+_lock = threading.Lock()
+_state: dict = {}
+
+
+def get(key, compute, secs, default=None):
+    with _lock:
+        st = _state.setdefault(key, {"at": 0.0, "busy": False, "data": default})
+        due = (not st["busy"]) and (time.time() - st["at"] > secs)
+        if due:
+            st["busy"] = True
+        data = st["data"]
+
+    if due:
+        def work():
+            try:
+                result = compute()
+                with _lock:
+                    st["data"] = result
+            except Exception:
+                logging.getLogger(__name__).debug("bg_cache %s failed", key, exc_info=True)
+            finally:
+                with _lock:
+                    st["at"] = time.time()
+                    st["busy"] = False
+        threading.Thread(target=work, daemon=True, name="bg-" + str(key)).start()
+    return data
+
+
+def wait_idle(timeout=60.0):
+    """For tests and timing scripts: wait until no refresh is running."""
+    end = time.time() + timeout
+    while time.time() < end:
+        with _lock:
+            if not any(s["busy"] for s in _state.values()):
+                return True
+        time.sleep(0.2)
+    return False
