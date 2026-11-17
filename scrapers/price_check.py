@@ -55,7 +55,41 @@ def _craigslist_price(url: str) -> Optional[str]:
     return el.get_text(strip=True) if el else None
 
 
+def _reverb_api_price(url: str) -> Optional[str]:
+    """The listing's real asking price from Reverb's API. The page's price tag
+    can show a different figure (confirmed live: page said $660 / $1,425 while
+    the API and the ad said $875 / $1,450), which sent false price-drop emails."""
+    m = re.search(r"/item/(\d+)", url)
+    if not m:
+        return None
+    import requests
+    r = requests.get(f"https://api.reverb.com/api/listings/{m.group(1)}", timeout=20,
+                     headers={"Accept": "application/hal+json", "Accept-Version": "3.0"})
+    if r.status_code == 404:
+        return "GONE"
+    if r.status_code != 200:
+        return None
+    d = r.json()
+    state = ((d.get("state") or {}).get("description") or "").lower()
+    if state and state != "live":
+        return "GONE"
+    p = d.get("price") or {}
+    if p.get("currency") != "USD" or not p.get("amount"):
+        return None
+    return f"${float(p['amount']):,.0f}"
+
+
 def _reverb_price(url: str) -> Optional[str]:
+    try:
+        price = _reverb_api_price(url)
+        if price:
+            return price
+    except Exception as e:
+        logger.warning("Reverb API price check failed for %s: %s", url, e)
+    return None  # never fall back to the page: its price tag can be wrong
+
+
+def _reverb_page_price_unused(url: str) -> Optional[str]:
     from scrapers.html_scraper import _get_html
     html, _ = _get_html(url, use_playwright=True)
     soup = BeautifulSoup(html or "", "html.parser")
