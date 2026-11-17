@@ -4876,6 +4876,24 @@ def jobs_active():
     return jsonify(jobs=out)
 
 
+@app.route("/starred-new")
+def starred_new():
+    """Ads first seen in the last 24 hours from the makers you star most (saved data only)."""
+    from scrapers import starred_arrivals as _SA
+    try:
+        res = _SA.arrivals(lambda items: _sf(items, "feed"))
+    except Exception:
+        app.logger.exception("starred arrivals")
+        res = {"brands": [], "items": [], "stars": 0}
+    try:
+        listings = _group_by_source([dict(x) for x in res["items"]])
+    except Exception:
+        app.logger.exception("starred arrivals decorate")
+        listings = []
+    return render_template("starred_new.html", brands=res["brands"], stars=res["stars"],
+                           grouped_listings=listings, result_count=sum(len(i) for _, i in listings))
+
+
 @app.route("/favorites")
 def favorites():
     listings = favorite_listings(limit=300)

@@ -47,6 +47,7 @@
         <a href="{{ url_for('offers_page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('offers') else '' }}">Offers</a>
         <a href="{{ url_for('overseas_page') }}" class="{{ 'active' if request.endpoint == 'overseas_page' else '' }}">🌍 Overseas</a>
         <a href="{{ url_for('sellers_page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('sellers') else '' }}">Sellers</a>
+        <a href="{{ url_for('starred_new') }}" class="{{ 'active' if request.endpoint == 'starred_new' else '' }}" title="Brand-new ads from the makers you star most">★ Starred new</a>
         <a href="{{ url_for('flips_page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('flips') else '' }}">Flips</a>
         <a href="{{ url_for('favorites') }}" class="nav-favorites {{ 'active' if request.endpoint == 'favorites' else '' }}">★ Favorites</a>
         <a href="{{ url_for('savings_page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('savings') else '' }}">💰 Saved</a>

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_listing_card.html" import listing_card %}
+{% block title %}Gear Scout — New from your starred brands{% endblock %}
+{% block content %}
+
+  <section class="panel">
+    <h2>New from your starred brands <span class="muted">— last 24 hours{% if result_count %}, {{ result_count }} ad{{ '' if result_count == 1 else 's' }}{% endif %}</span></h2>
+    {% if brands %}
+      <p class="muted">Ads Gear Scout first found in the last day from the makers you star most:
+        {% for b, n in brands %}<strong>{{ b|replace('-', ' ')|title }}</strong> ({{ n }}){% if not loop.last %}, {% endif %}{% endfor %}.
+        Only fresh, real studio gear is shown.</p>
+    {% endif %}
+    {% if not stars %}
+      <p class="muted">You haven't starred anything yet. Tap the star on a few ads you like and this page will start showing brand-new ads from those makers.</p>
+    {% elif not brands %}
+      <p class="muted">Your starred ads don't point to a clear maker yet. Star a few more and this page will fill in.</p>
+    {% elif not grouped_listings %}
+      <p class="muted">Nothing new from your starred makers in the last 24 hours. Check back later; this page updates as new ads come in.</p>
+    {% endif %}
+  </section>
+
+  {% for source_name, items in grouped_listings %}
+  <section class="panel">
+    <h2>{{ source_name }} <span class="muted">— {{ items|length }}</span></h2>
+    <div class="listing-grid">
+      {% for l in items %}{{ listing_card(l) }}{% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+{% endblock %}
