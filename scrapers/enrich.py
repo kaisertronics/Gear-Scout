@@ -1544,6 +1544,7 @@ def quantity(title: Optional[str], description: Optional[str] = None) -> int:
         r"(?:^\W*|\()([2-9]|1\d)\s?[x×]\s+[a-z]",               # "2x SM57" (not "Lindell 17X")
         # "SM57 x2", "KM184x2" — but not I/O counts like "2x2" / "16x16".
         r"\b[a-z0-9-]*[a-wyz][a-z0-9-]*\d\s?[x×]\s?([2-9]|1\d)\b(?!\s?\d)",
+        r"\s[a-z]+\s[x×]\s?([2-9]|1\d)\s*$",                    # "... microphone ×4" at the very end
         r"\(\s*([2-9]|1\d)\s*\)",                              # "(2)"
         r"\(\s*[x×]\s?([2-9]|1\d)\s*\)",                       # "(x2)" / "( x 2 )"
         r"\(\s*([2-9]|1\d)\s?[x×]\s*\)",                       # "(2x)"
