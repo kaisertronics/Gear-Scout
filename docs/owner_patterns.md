@@ -1,3 +1,14 @@
+# Owner patterns (Nov 16 evening mining from /data/seen_listings.db, read-only)
+
+## Nov 16 evening patterns (107,222 total ads scanned)
+1. Starred ads (49 total) cluster around pro-audio interfaces and boutique mics: Universal Audio (6 items, Apollo/interfaces $1.5K–$2.3K), AudioScape preamplifiers (4, $1K–$2K), Vanguard/Advanced Audio tube condensers (3 each, $350–$850), and ribbon mics (sE VR2, United UT87, $350–$500). Price range spans $50–$13K, averaging $1,474.
+2. Reverb supplies 17 of 49 stars (35%), eBay 6 (12%), and regional Facebook Marketplace plus Craigslist split the remaining 26 stars (Southwest, Mid-Atlantic, Texas, Midwest, Southeast each 2–4 items). This shows equal monitoring across all three but Reverb's deeper inventory wins more listings.
+3. Hidden ads (1,257 total) are led by Reverb (234), eBay (71), regional Facebook, with title words "microphone" (291), "condenser" (176), "audio" (165), "tube" (109)—generic search drift. Hidden brand leaders are Warm Audio (59), AKG (48), Lauten (38): budget or ubiquitous brands outside the owner's preference zone.
+4. All 29 learned search terms are exact model names (Advanced CM12, United UT87, sE VR2, Warm WA412, Avalon VT-737sp, Cranborne 500R8, ATC SCM25A, Sebatron VMP-4000E)—not product categories—showing deliberate training to suppress generic results and surface only the owner's specific interests.
+5. Recent learned terms added since Nov 1 (UT87, sE VR2, Turner Model 87, Sebatron VMP-4000E, ATC SCM25A) indicate a November pivot toward dynamic ribbon mics under $1K and high-end studio monitors/preamps; no AI alerts are active, implying manual browsing by learned-term vigilance rather than automated notifications.
+
+---
+
 # Owner patterns (mined Nov 13 from /data/seen_listings.db, read-only)
 1. Stars (45 saved ads) are almost all mics and outboard: Vanguard, Peluso, Advanced Audio, sE VR2 ribbons, United/Serrano U87 clones, Warm WA412, LA-2A parts, SSL bits. Price on stars is mostly stored as text, so price bands can't be read from the star flag alone.
 2. Stars come from Reverb (14), eBay (5), then Facebook regions and Craigslist spread thin: Reverb and eBay are where the owner finds things, Facebook/Craigslist are where the cheapest ones live.

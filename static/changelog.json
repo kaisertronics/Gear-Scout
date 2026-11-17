@@ -3,6 +3,8 @@
     "date": "2026-11-16",
     "title": "Hourly improvements",
     "items": [
+      "On Home, repeats of the same model now fold into one \"+N more\" card even when their titles start with \"Just listed,\" or say \"Active\" or \"Pair\".",
+      "Ads that are a mixed lot of several brands, or a generic item with no model named (like \"12 Channel Mixing Board\"), get a small \"Mixed lot or no model named\" tag and no made-up price comparison.",
       "The Health page now opens fast: its three slowest reports are prepared in the background, so the page no longer waits on them (they may show empty for one view right after a restart).",
       "The Funding page has a new \"This month's buy plan\": it takes the cheapest fresh ad for each item on your buy list and shows the best mix that fits your cash (type an amount in the box; it starts at $2,000). It only suggests; nothing is bought or sent.",
       "The Health page has a new \"Searches that bring in cheap cables and parts\" panel: it shows which of your search words keep finding small Reverb accessories under $100 that you then hid, so you can make those searches more specific. It only suggests; nothing changes.",

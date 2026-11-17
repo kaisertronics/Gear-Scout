@@ -105,14 +105,16 @@
       {% if l.location %}
         <div class="listing-location">📍 {{ l.location.split(' @')[0] }}{% if l.distance is not none %} · {{ '{:,}'.format(l.distance) }} mi{% endif %}</div>
       {% endif %}
-      {% if l.price_ctx and l.price_ctx.typical and not l.comp %}
+      {% set mxl = l|mixed_lot %}
+      {% if mxl %}<div class="muted mixed-lot-tag" style="font-size:.8em" title="The title does not name one model, so there is no used value to compare it with">🧩 Mixed lot or no model named</div>{% endif %}
+      {% if not mxl and l.price_ctx and l.price_ctx.typical and not l.comp %}
         <div class="listing-typical" title="{{ l.price_ctx.label_title }}">{{ l.price_ctx.label }}{% if l.price_ctx.qty > 1 %} each{% endif %}</div>
       {% endif %}
-      {% if l.comp %}
+      {% if l.comp and not mxl %}
         <div class="listing-typical" title="{{ 'An estimate from similar past listings' if l.comp.est else 'Comp used for the Telex List' }}">{{ l.comp.label }} ~{{ l.comp.ref }}{% if l.comp.est %} (est.){% endif %} · <strong>{{ l.comp.pct }}% under</strong>{% if l|thin_value %} <span class="flag flag-stale" title="Only a few comparable ads and no confirmed sold price back this value, so it may run high">rough value</span>{% endif %}</div>
       {% endif %}
       {% if l.mic_alone %}<div class="muted" style="font-size:.8em" title="Estimate: the ask minus typical used values of the extras ({{ l.mic_alone.parts|join(', ') }} about ${{ l.mic_alone.deduct }}). Compare this to the used value.">{{ l.mic_alone.label }}</div>{% endif %}
-      {% set fr = l|fair_range %}{% if fr %}<div class="muted" style="font-size:.8em" title="Middle half of recent sold / asking prices for this model">Fair price {{ fr[0] }} ({{ fr[1] }} comps){% if l|fair_range_wide %}<span style="color:#b7791f"> · wide price range, check comps</span>{% endif %}</div>{% endif %}
+      {% set fr = none if mxl else l|fair_range %}{% if fr %}<div class="muted" style="font-size:.8em" title="Middle half of recent sold / asking prices for this model">Fair price {{ fr[0] }} ({{ fr[1] }} comps){% if l|fair_range_wide %}<span style="color:#b7791f"> · wide price range, check comps</span>{% endif %}</div>{% endif %}
       {% if l.neighbour_line %}<div class="muted" style="font-size:.75em" title="Another ad of the same model in this row is cheaper">{{ l.neighbour_line }}</div>{% endif %}
       {% set bpl = l|buyer_protection %}{% if bpl %}<div class="muted" style="font-size:.75em" title="From where the ad is listed (not verified per ad)">{{ bpl }}</div>{% endif %}
       {% set svh = l|service_hint %}{% if svh %}<div class="muted" style="font-size:.75em" title="Rough guess from the ad wording, not an inspection">{{ svh }}</div>{% endif %}

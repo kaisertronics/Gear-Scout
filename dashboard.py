@@ -1291,6 +1291,16 @@ def _repeat_lister(l):
         return None
 
 
+@app.template_filter("mixed_lot")
+def _mixed_lot(l):
+    """True for a mixed lot or a title with no model named (tag only, see scrapers/mixed_lot.py)."""
+    try:
+        from scrapers.mixed_lot import mixed_lot
+        return mixed_lot(l["title"])
+    except Exception:
+        return False
+
+
 @app.template_filter("shop_ad")
 def _shop_ad(l):
     """True when the title reads like a shop's sale ad (tag only, see scrapers/shop_ad_tag.py)."""
