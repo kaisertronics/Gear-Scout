@@ -2992,8 +2992,36 @@ def funding_page():
         return_clocks = return_window.open_clocks(flips.load())
     except Exception:
         app.logger.exception("funding return clocks")
+    buy_plan = None
+    try:  # this month's best mix of the cheapest fresh ad per buy-list item (saved data only, cached)
+        from scrapers import buy_sheet as _BS, buy_plan as _BP, mic_focus
+        from scrapers.finder_rows import total_cost
+        try:
+            cash = float(request.args.get("cash", ""))
+            if not 0 < cash < 1000000:
+                raise ValueError
+        except ValueError:
+            cash = 2000.0
+        cfg = load_config_raw()
+        cands = []
+        for row in _cached_find("buy_sheet", _BS.find, cfg, ttl=600):
+            pick_one = None
+            for cand in [row["listing"]] + list(row.get("alts") or []) if row.get("listing") else []:
+                ok = _sf(_decorate(mic_focus.still_showing([cand])), "buy_sheet")
+                if ok:
+                    pick_one = ok[0]
+                    break
+            if pick_one and total_cost(pick_one):
+                cands.append({"item": row["item"], "price": total_cost(pick_one),
+                              "title": pick_one.get("title"), "url": pick_one.get("url")})
+        buy_plan = _BP.best_mix(cands, cash)
+        buy_plan["cash"] = cash
+    except Exception:
+        app.logger.exception("funding buy plan")
+        buy_plan = None
     return render_template("funding.html", data=data, plans=plans, trade_sellers=trade_sellers,
-                           spend=spend, real_price=real_price, return_clocks=return_clocks)
+                           spend=spend, real_price=real_price, return_clocks=return_clocks,
+                           buy_plan=buy_plan)
 
 
 @app.route("/overseas")

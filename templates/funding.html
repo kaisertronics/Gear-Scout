@@ -12,6 +12,38 @@
   <p class="muted">Everything on your studio buy list, with what it usually costs used right now. Read-only: nothing here is saved or changed.</p>
 </section>
 
+{% if buy_plan %}
+<section class="panel">
+  <h2>🗓️ This month's buy plan</h2>
+  <p class="muted">The cheapest fresh ad for each buy-list item, mixed so you get as many as possible for ${{ '%.0f'|format(buy_plan.cash) }}. Prices include listed shipping. Nothing is bought or saved.</p>
+  <form method="get" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0;">
+    <label for="bp-cash">Cash this month: $</label>
+    <input id="bp-cash" type="number" name="cash" min="1" step="50" value="{{ '%.0f'|format(buy_plan.cash) }}" style="width:110px; max-width:100%;">
+    <button type="submit">Update</button>
+  </form>
+  {% if buy_plan.picked %}
+    {% for p in buy_plan.picked %}
+    <div class="gf-row">
+      <div class="gf-name"><strong>{{ p.item }}</strong><br>{% if p.url %}<a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}</div>
+      <div class="gf-nums">${{ '{:,.0f}'.format(p.price) }}</div>
+    </div>
+    {% endfor %}
+    <p><strong>Total ${{ '{:,.0f}'.format(buy_plan.total) }}</strong> &middot; left over ${{ '{:,.0f}'.format(buy_plan.left_over) }}</p>
+  {% else %}
+    <p>Nothing fresh fits ${{ '%.0f'|format(buy_plan.cash) }} right now.</p>
+  {% endif %}
+  {% if buy_plan.skipped %}
+  <h3>Not this month</h3>
+  {% for s in buy_plan.skipped %}
+    <div class="gf-row">
+      <div class="gf-name">{{ s.item }}{% if s.title %}<br><span class="muted">{{ s.title }}</span>{% endif %}</div>
+      <div class="gf-nums">${{ '{:,.0f}'.format(s.price) }}</div>
+    </div>
+  {% endfor %}
+  {% endif %}
+</section>
+{% endif %}
+
 {% if spend and spend.year_n %}
 <section class="panel">
   <h2>🧾 What you've spent</h2>
