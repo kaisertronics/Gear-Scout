@@ -37,7 +37,9 @@ _SKIP = re.compile(
     r"\bbrand new\b|\bnew in box\b|\bnib\b|\[new\]|\bsealed\b|\bunopened\b|\bmatched\b|\bquad\b|\btrio\b|"
     r"&|\bwith .*\band\b", re.I)
 
-_cache: dict = {"at": 0.0, "idx": None, "sold": None, "tiers": None}
+_PAIR = re.compile(r"\b(?:matched )?pairs?\b|\bstereo pair\b", re.I)
+
+_cache: dict = {"at": 0.0, "idx": None, "sold": None, "tiers": None, "pairs": None}
 _build_lock = threading.Lock()
 
 _MINT = re.compile(r"\bmint\b|\blike[- ]new\b|\bexcellent condition\b|\bpristine\b|\bbarely used\b|\bopen[- ]box\b", re.I)
@@ -128,7 +130,18 @@ def _build_index() -> dict:
             "SELECT title, price, description FROM seen WHERE first_seen >= ? AND price IS NOT NULL"
             " AND duplicate = 0 AND price NOT LIKE 'C$%' AND (country IS NULL OR country = 'US')"
             " AND COALESCE(description, '') NOT LIKE 'Auction%'", (cut,)).fetchall()
+    pair_asks: dict = {}
+    seen_pairs = set()
     for title, price, desc in rows:
+        if title and _PAIR.search(title) and not _SEVERAL.search(title) and not _SKIP.search(_PAIR.sub(" ", title)) \
+                and not _PART_WORDS.search(title) and not is_partial(title) and not is_accessory_only(title) \
+                and not needs_repair(title, desc):
+            pv = parse_price(price)
+            pk = _key(title) if pv and pv >= 50 else None
+            pad = (re.sub(r"\s+", " ", title.lower()).strip(), round(pv)) if pk else None
+            if pk and pad not in seen_pairs:
+                seen_pairs.add(pad)
+                pair_asks.setdefault(pk, []).append(pv)
         if not title or _SKIP.search(title) or _PART_WORDS.search(title) or is_partial(title) or is_accessory_only(title) \
                 or needs_repair(title, desc):
             continue
@@ -175,10 +188,31 @@ def _build_index() -> dict:
     tiers = {}
     for k, by in tier_asks.items():
         tiers[k] = {t: (round(statistics.median(vs)), len(vs)) for t, vs in by.items()}
-    _cache.update(at=time.time(), idx=idx, tiers=tiers,
+    pairs = {}
+    for k, vs in pair_asks.items():
+        if len(vs) >= 5:
+            lim = 3 * statistics.median(vs)
+            kept = [x for x in vs if x <= lim]
+            if len(kept) >= 3:
+                vs = kept
+        pairs[k] = (round(statistics.median(vs)), len(vs))
+    _cache.update(at=time.time(), idx=idx, tiers=tiers, pairs=pairs,
                   samples={"sold": {k: sorted(vs) for k, vs in sold.items()},
                            "asks": {k: sorted(vs) for k, vs in asks.items()}})
     return idx
+
+
+def pair_value(title: str) -> tuple[Optional[float], int]:
+    """(median TOTAL price of genuine 2-piece pair ads of this model, n); (None, 0) under 3."""
+    try:
+        k = _key(title or "")
+        if not k:
+            return None, 0
+        index()
+        v, n = (_cache.get("pairs") or {}).get(k, (None, 0))
+        return (v, n) if v and n >= 3 else (None, 0)
+    except Exception:
+        return None, 0
 
 
 def _fair_bounds(title: str) -> Optional[tuple[int, int, int]]:

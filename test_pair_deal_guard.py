@@ -5,6 +5,10 @@ sys.path.insert(0, "/tmp/gs")
 sys.path.insert(0, ".")
 from scrapers import pair_guard as G
 from scrapers.enrich import price_basis
+import time
+from scrapers import market_value as _mv
+# no live pair index here: this test checks the plain used-value path
+_mv._cache.update(at=time.time(), idx={}, pairs={})
 
 PAIR = "Avantone Pro CLA-10A Active Studio Monitor Pair 2019 - Present - Black"
 USED = 850

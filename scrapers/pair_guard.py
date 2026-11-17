@@ -23,6 +23,13 @@ def total_under_pct(title, price, shipping, used, description=None) -> Optional[
         if qty < 2 or basis != "set":
             return None
         ship = shipping if isinstance(shipping, (int, float)) and not isinstance(shipping, bool) else 0
+        try:
+            from scrapers import market_value
+            pv, _n = market_value.pair_value(title)
+            if pv and pv > 0:
+                used = pv
+        except Exception:
+            pass
         return round((used - (value + (ship or 0))) / used * 100)
     except Exception:
         return None
