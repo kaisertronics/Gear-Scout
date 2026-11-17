@@ -3499,10 +3499,17 @@ def _mics_ctx() -> dict:
                 seen_new.add(l["url"])
                 new.append(l)
         new.sort(key=listed, reverse=True)
+    new_cables = []
+    try:  # cables and connectors fold into one "+N cables and connectors" card (a mic that merely comes with a cable stays)
+        from scrapers.wanted import is_cable_term as _ict, is_gear_with_cable as _igwc
+        from scrapers.home_new_filter import cap_cables
+        new, new_cables = cap_cables(new, lambda l: bool(_ict(l.get("title") or "")) and not _igwc(l.get("title") or ""), cap=0)
+    except Exception:
+        logging.exception("Mics page: cable fold failed")
     from urllib.parse import quote
     mercari = [(q, f"https://www.mercari.com/search/?keyword={quote(q)}&sortBy=2") for q in mic_focus.fb_terms(cfg)]
     return dict(st=st, hits=hits, all_hits=all_hits, by=by, models=models, built=_ago(data.get("built")), built_iso=data.get("built"),
-                auctions=auctions, mercari=mercari, deals=deals, deals_warn=deals_warn, new=new, proposals=_proposals_view(),
+                auctions=auctions, mercari=mercari, deals=deals, deals_warn=deals_warn, new=new, new_cables=new_cables, proposals=_proposals_view(),
                 since=_ago(since) if since else None, since_iso=since, check=check, pct_keys=pct_keys, outboard_keys=outboard_keys,
                 listed=listed, shown=shown, sweep=sweep, terms=mic_focus.sweep_terms(cfg), saved=request.args.get("saved"))
 
@@ -3950,12 +3957,12 @@ def _home_page():
     except Exception:
         logging.exception("Home: one-card-per-ad failed")
     new_cables = []
-    try:  # at most 3 cable/connector cards in New; the rest fold into one "+N more" card
+    try:  # every cable/connector card in New folds into one "+N cables and connectors" card at the end
         from scrapers.enrich import is_accessory_only as _is_acc3
         from scrapers.wanted import is_cable_term as _is_cable_term
         from scrapers.home_new_filter import cap_cables
         new, new_cables = cap_cables(
-            new, lambda l: not l.get("mic") and (_cable_wanted(l) or (_is_acc3(l.get("title")) and _is_cable_term(l.get("title") or ""))))
+            new, lambda l: not l.get("mic") and (_cable_wanted(l) or (_is_acc3(l.get("title")) and _is_cable_term(l.get("title") or ""))), cap=0)
     except Exception:
         logging.exception("Home: cable cap failed")
     new_stacks = []

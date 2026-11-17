@@ -10,7 +10,7 @@
       <div class="listing-grid">{% for l in new[:24]|neighbour_compare %}{{ listing_card(l, true) }}{% endfor %}</div>
       {% if new_cables %}
         <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(new_cables)) }}">
-          <summary>+{{ new_cables|length }} more cable{{ '' if new_cables|length == 1 else 's' }} and connector{{ '' if new_cables|length == 1 else 's' }}</summary><div class="listing-grid"></div>
+          <summary>+{{ new_cables|length }} cable{{ '' if new_cables|length == 1 else 's' }} and connector{{ '' if new_cables|length == 1 else 's' }}</summary><div class="listing-grid"></div>
         </details>
       {% endif %}
       {% for s in new_stacks or [] %}

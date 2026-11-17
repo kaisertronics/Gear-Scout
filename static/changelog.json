@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-17",
+    "title": "Hourly improvements",
+    "items": [
+      "Home's New list no longer shows loose cables and connectors (Neutrik, Tisino, Monoprice snakes); they all sit in one \"+N cables and connectors\" card at the end. Real mics stay as normal cards."
+    ]
+  },
+  {
+    "date": "2026-11-17",
     "title": "Nightly check",
     "items": [
       "Health check: no errors in either container. 190 of the top 200 Feed ads were re-checked for 'still for sale' in the last 6 hours, and half of new ads reach you within 1 hour of being posted.",

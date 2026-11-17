@@ -5,8 +5,13 @@
 
   <section class="panel">
     <h2>🆕 New since you last looked <span class="muted">— {{ new|length }}{% if since %} since {{ since }}{% endif %}, newest first</span></h2>
-    {% if new %}
+    {% if new or new_cables %}
       <div class="listing-grid">{% for l in new[:24]|neighbour_compare %}{{ listing_card(l) }}{% endfor %}</div>
+      {% if new_cables %}
+        <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(new_cables)) }}">
+          <summary>+{{ new_cables|length }} cable{{ '' if new_cables|length == 1 else 's' }} and connector{{ '' if new_cables|length == 1 else 's' }}</summary><div class="listing-grid"></div>
+        </details>
+      {% endif %}
       {% if new|length > 24 %}
         <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(new[24:])) }}">
           <summary>Show all {{ new|length }}</summary><div class="listing-grid"></div>
