@@ -1390,6 +1390,20 @@ def _over_budget_filter(price):
     return bool(value and value > 3000)
 
 
+@app.template_filter("seen_last_hour")
+def _seen_last_hour_filter(first_seen):
+    """True when Gear Scout first saw the ad within the last 60 minutes.
+    Badge only (show-time check); changes no ordering or filtering."""
+    try:
+        d = datetime.fromisoformat(first_seen or "")
+    except (TypeError, ValueError):
+        return False
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=timezone.utc)
+    secs = (datetime.now(timezone.utc) - d).total_seconds()
+    return -300 <= secs <= 3600
+
+
 @app.template_filter("orig_price")
 def _orig_price_filter(price):
     from scrapers.enrich import display_price

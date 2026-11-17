@@ -3,6 +3,7 @@
     "date": "2026-11-17",
     "title": "Hourly improvements",
     "items": [
+      "Ads Gear Scout found within the last hour now carry a small \"Seen in the last hour\" tag, so you can spot the very freshest ones and message the seller first.",
       "Home's New list no longer shows loose cables and connectors (Neutrik, Tisino, Monoprice snakes); they all sit in one \"+N cables and connectors\" card at the end. Real mics stay as normal cards."
     ]
   },
