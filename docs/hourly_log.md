@@ -243,3 +243,4 @@ Hourly (Nov 12 11:10): shipped build_next #104 (Mics page 'Universal Audio on Re
 - Hourly (Nov 16 9:30PM): item 133 shipped: Apollo generation tag on UA interface cards (tag only). Stale: 0 of 89. No Tracebacks. Deployed dashboard: see next line.
   - Deployed dashboard: yes. Pages after: / 200 (0.02s), /mics 200 (0.01s), /login 200. No Tracebacks.
 - Hourly (Nov 16 10:30PM): item 134 shipped: Health panel of hidden-brand bargains (read-only). Stale: 0 of 88. No Tracebacks. Deployed dashboard: yes. Pages: / 200 (0.02s), /mics 200 (0.00s), /login 200. No Tracebacks after.
+- Hourly (Nov 17 7:30AM): item 135 slice shipped: Local and Smokin' hot fold same-model ads into +N more (cross-strip fold left). Stale: 0 of 91. No Tracebacks. Deployed dashboard: yes. Pages: / 200 (0.02s), /mics 200 (0.00s). No Tracebacks after.
