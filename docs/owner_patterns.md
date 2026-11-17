@@ -1,5 +1,12 @@
 # Owner patterns (Nov 16 evening mining from /data/seen_listings.db, read-only)
 
+## Nov 17 block refresh
+1. Only starred 2 items in the past two weeks (the United condenser mic and ATC speakers), but all 49 all-time favorites follow the same pattern: specific boutique brands (Vanguard, Advanced Audio, SE Electronics, Peluso, ATC, Neumann) at mid-range prices.
+2. Reverb is your top source (35% of favorites), eBay second (12%), and regional Craigslist/Facebook split the rest—you're watching all three equally but Reverb has the depth.
+3. You're filtering hard: 118 ads hidden in 14 days, almost all microphones and cheap dupes; this keeps the feed focused on what matters to you.
+4. Your budget range is flexible ($450 for a United mic, $6,000 for ATC speakers)—you buy the deal when the brand and model are right, not to a price target.
+5. You care deeply about brand: Advanced Audio, Vanguard, SE Electronics, Peluso, ATC, Neumann appear over and over in your favorites, even as the feed floods with cheaper knockoffs and generic condensers you hide immediately.
+
 ## Nov 16 evening patterns (107,222 total ads scanned)
 1. Starred ads (49 total) cluster around pro-audio interfaces and boutique mics: Universal Audio (6 items, Apollo/interfaces $1.5K–$2.3K), AudioScape preamplifiers (4, $1K–$2K), Vanguard/Advanced Audio tube condensers (3 each, $350–$850), and ribbon mics (sE VR2, United UT87, $350–$500). Price range spans $50–$13K, averaging $1,474.
 2. Reverb supplies 17 of 49 stars (35%), eBay 6 (12%), and regional Facebook Marketplace plus Craigslist split the remaining 26 stars (Southwest, Mid-Atlantic, Texas, Midwest, Southeast each 2–4 items). This shows equal monitoring across all three but Reverb's deeper inventory wins more listings.

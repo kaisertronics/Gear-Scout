@@ -609,11 +609,11 @@ def build(cfg: dict) -> dict:
 def daily_email(cfg: dict) -> bool:
     """8 AM: the best deals on Home (whole Telex List, then mics), no
     warning signs, best score first."""
-    from scrapers import freshness
+    from scrapers import freshness, pair_guard
     data = load()
     best = [dict(r, mic={"name": "Best deal", "pct": r["deal"]["pct"], "ref_kind": "used",
                          "delivered": r["deal"]["delivered"], "qty": 1})
-            for r in freshness.keep(still_showing(data.get("deals") or [])) if not r.get("warn")][:10]
+            for r in pair_guard.drop_near_market(freshness.keep(still_showing(data.get("deals") or []))) if not r.get("warn")][:10]
     mics = [r for r in freshness.keep(still_showing(data.get("rows") or [])) if r["mic"]["hit"] and not r.get("warn")]
     mics.sort(key=lambda r: -(r.get("score") or r["mic"].get("pct") or 0))
     try:
