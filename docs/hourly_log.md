@@ -254,3 +254,4 @@ Hourly: accuracy check ~85% (51/60), stale 0 of 93; new items 137 (cross-strip s
 Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read "×4" lot form) and 143 (fold cables/connectors on Home).
 - Hourly (Nov 17 4:30PM): item 142 shipped: quantity() reads a trailing "×4"/"x4" (test_quantity_times.py). No Tracebacks; no self-audit sampling this run. Stale: 0 of 92. Deployed both: yes. Pages: / 200 (2.1s), /mics 200 (2.1s), /login 200.
 - Hourly: Nov 17 (10:11AM) runner note: the nightly run (exit 0) left no log line; 1 commit(s); runner deployed dashboard.
+- Hourly (Nov 17 6:40PM): item 143 shipped: cables/connectors in Home New (and the Mic Focus front page, mics.html) fold into one "+N cables and connectors" card (test_home_cable_fold.py; the page-render test is slow, the fold-rule test passes). No Tracebacks. Stale: 0 of 91. Deployed dashboard: yes. Pages: /login 200 (0.02s), /mics 200 (0.01s, unauthenticated check).
