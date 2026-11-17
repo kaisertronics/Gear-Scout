@@ -3958,6 +3958,16 @@ def _home_page():
     except Exception:
         logging.exception("Home: local/hot model stack fold failed")
         local_stacks, hot_stacks = [], []
+    try:  # the same model in New and Smokin' hot / Local shows once; repeats fold into the earlier strip's "+N more"
+        from scrapers.enrich import model_key as _mk137
+        from scrapers.home_new_filter import fold_across_strips
+        (new, new_stacks), (hot, hot_stacks), (local, local_stacks) = fold_across_strips(
+            [(new, new_stacks), (hot, hot_stacks), (local, local_stacks)], _mk137, rows_key="rows")
+        for _s in new_stacks + hot_stacks + local_stacks:
+            if not _s.get("label"):
+                _s["label"] = _s["model"].split("|")[0].replace(":", " ")
+    except Exception:
+        logging.exception("Home: cross-strip model fold failed")
     ctx.update(local_stacks=local_stacks, hot_stacks=hot_stacks)
     ctx.update(new_stacks=new_stacks, new_cables=new_cables,new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
                quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,

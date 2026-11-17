@@ -54,6 +54,38 @@ def fold_model_stacks(items, model_key, price_of, day_of=None, keep=2, min_group
     return [l for i, l in enumerate(items) if i not in fold], stacks
 
 
+def fold_across_strips(strips, model_key, price_of=None, rows_key="items"):
+    """Show-time only. `strips` is an ordered list of (kept_items, stacks), highest priority
+    first (New, Smokin' hot, Local). A model that already has a kept card in an earlier strip
+    has its repeats in later strips moved into that model's stack on the earlier strip (an
+    existing stack for the model, else a new {"model": key, rows_key: [...]}). Mic and
+    favorite ads and ads with no model key are never moved. Nothing is deleted.
+    Returns a new list of (kept_items, stacks) in the same order."""
+    out = [(list(k or []), list(s or [])) for k, s in strips]
+    owner = {}  # model key -> index of the first strip holding a kept card of it
+    for si in range(len(out)):
+        kept, stacks = out[si]
+        keep_now = []
+        for l in kept:
+            k = None
+            if not (l.get("mic") or l.get("favorite")):
+                k = model_key(fold_title(l.get("title")))
+            if k and k in owner and owner[k] < si:
+                esi = owner[k]
+                ekept, estacks = out[esi]
+                st = next((s for s in estacks if s.get("model") == k), None)
+                if st is None:
+                    st = {"model": k, rows_key: []}
+                    estacks.append(st)
+                st.setdefault(rows_key, []).append(l)
+                continue
+            keep_now.append(l)
+            if k and k not in owner:
+                owner[k] = si
+        out[si] = (keep_now, stacks)
+    return out
+
+
 def drop_accessories(items, is_accessory, cable_wanted, enabled=True):
     """Returns items without accessory-only ads, unless a cable is on the Telex List
     (cable_wanted(item) true) or the item is a mic-focus / outboard hit (has a "mic" key)."""

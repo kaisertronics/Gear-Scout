@@ -4,7 +4,8 @@
     "title": "Hourly improvements",
     "items": [
       "Ads that are just an add-on part (an optional or expansion card, or a lone connector like a Neutrik NC3FXX) now get a small \"Add-on part, not the main unit\" tag and no used-value comparison to the full unit. Nothing is hidden.",
-      "Home's Local and Smokin' hot lists now fold 3 or more ads of the same model posted the same day into one \"+N more\" card, like New already does, so four of one mic or box no longer fill a row. Nothing is deleted."
+      "Home's Local and Smokin' hot lists now fold 3 or more ads of the same model posted the same day into one \"+N more\" card, like New already does, so four of one mic or box no longer fill a row. Nothing is deleted.",
+      "If one model already has a card higher up on Home (for example in New), its repeats further down (Smokin' hot, Local) now fold into that card's \"+N more\" instead of showing again. Nothing is deleted."
     ]
   },
   {
