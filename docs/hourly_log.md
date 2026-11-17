@@ -251,3 +251,4 @@ Hourly: accuracy check ~85% (51/60), stale 0 of 93; new items 137 (cross-strip s
 - Hourly (Nov 17 12:30PM): item 138 shipped: "Above your usual budget" tag on ads over ~$3,000 (tag only). Stale: 0 of 94. Deployed dashboard: yes. Pages: / 200 (0.02s), /mics 200 (0.01s), /login 200. No Tracebacks.
 - Hourly (Nov 17 2:30PM): item 140 shipped: pair index (market_value.pair_value) feeds the pair guard on Best deals. No Tracebacks in logs; no self-audit sampling this run. Stale: 0 of 93. Deployed dashboard: yes. Pages: / 200 (0.03s), /mics 200 (0.00s), /login 200.
 - Hourly (Nov 17 3:30PM): item 141 slice 1 shipped: cards warn when the same serial is in another seller's ad (scrapers/serial_repeat.py, stored data only). Stale: 0 of 94. Deployed dashboard: yes. Pages: / 200 (2.0s), /mics 200 (2.0s), /login 200. No Tracebacks.
+Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read "×4" lot form) and 143 (fold cables/connectors on Home).
