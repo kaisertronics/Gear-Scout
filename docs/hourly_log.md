@@ -259,3 +259,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly (Nov 17 8:00PM): item 145 shipped: /starred-new page (ads from the 24h from your most-starred makers, normal freshness and junk filters; test_starred_arrivals.py). No Tracebacks. Stale: 0 of 94. Pages: / 200 (2.07s), /mics 200 (2.04s), /starred-new 200 in test client. Deployed dashboard: see next line.
 - Hourly (Nov 17 9PM): item 146 shipped: "Same item sold before at $X" tag on Reverb cards when the photo matches a recorded sale (scrapers/sold_photo.py, test_sold_photo.py). No Tracebacks. Stale: 0 of 97. Deployed dashboard: see check below.
 - Hourly: Nov 17 (11:41AM) runner note: the code-review run (exit 0) left no log line; 2 commit(s); nothing to deploy.
+- Hourly: Nov 17 1:30 PM accuracy check: ~85% (64/75), stale 0 of 104. Worst: a spare "SE8 Cardioid Capsule" on Home with no part tag. New items: 147 spare-capsule tag, 148 "You starred this exact model" tag.
