@@ -244,3 +244,4 @@ Hourly (Nov 12 11:10): shipped build_next #104 (Mics page 'Universal Audio on Re
   - Deployed dashboard: yes. Pages after: / 200 (0.02s), /mics 200 (0.01s), /login 200. No Tracebacks.
 - Hourly (Nov 16 10:30PM): item 134 shipped: Health panel of hidden-brand bargains (read-only). Stale: 0 of 88. No Tracebacks. Deployed dashboard: yes. Pages: / 200 (0.02s), /mics 200 (0.00s), /login 200. No Tracebacks after.
 - Hourly (Nov 17 7:30AM): item 135 slice shipped: Local and Smokin' hot fold same-model ads into +N more (cross-strip fold left). Stale: 0 of 91. No Tracebacks. Deployed dashboard: yes. Pages: / 200 (0.02s), /mics 200 (0.00s). No Tracebacks after.
+- Hourly (Nov 17 9:30AM): item 136 shipped: "Add-on part, not the main unit" tag on option cards and lone connectors (tag only). Stale: 0 of 92. Deployed dashboard: yes. Pages: / 200 (0.02s), /mics 200 (0.01s), /login 200. No Tracebacks.
