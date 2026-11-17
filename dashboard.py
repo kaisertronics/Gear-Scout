@@ -4439,6 +4439,11 @@ def health():
     except Exception:
         nicknames = []
     try:
+        from scrapers import accessory_terms
+        acc_terms = accessory_terms.cached_report("/data/seen_listings.db", _telex_terms(cfg))
+    except Exception:
+        acc_terms = []
+    try:
         from scrapers import lowest_price
         lowest =lowest_price.cached_report("/data/seen_listings.db")
     except Exception:
@@ -4449,7 +4454,7 @@ def health():
     except Exception:
         quiet = []
     from scrapers import gemini_pause
-    return render_template("health.html", nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, lag=lag, checks=checks,
+    return render_template("health.html", acc_terms=acc_terms, nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, lag=lag, checks=checks,
                            gemini=gemini_pause.calls_today(), gemini_paused=gemini_pause.paused(), sweep=sweep, refresh=refresh, email=email, silent=silent, noisy=noisy,
                            fast_every=FAST_EVERY_MIN, ebay_every=EBAY_EVERY_MIN,
                            page_speed=_page_speed_line())

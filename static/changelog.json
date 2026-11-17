@@ -3,6 +3,7 @@
     "date": "2026-11-16",
     "title": "Hourly improvements",
     "items": [
+      "The Health page has a new \"Searches that bring in cheap cables and parts\" panel: it shows which of your search words keep finding small Reverb accessories under $100 that you then hid, so you can make those searches more specific. It only suggests; nothing changes.",
       "Ads for DIY kits and \"style\" clones of famous gear (like a DIYRE \"SSL Bus Compressor\" style) now show a small \"Clone or kit, not the original\" tag and no longer get compared to the real thing's price.",
       "Model pages for clone-family mics (U87, U47, C12, 251, 67) now show a \"Family ladder\": the original and its clones side by side with their used values, so a $450 clone is easy to size up.",
       "Home and Local no longer show home-theater AV receivers, soundbars and similar (like a Sony AV receiver that came with a calibration mic).",

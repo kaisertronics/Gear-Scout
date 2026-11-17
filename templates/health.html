@@ -64,6 +64,14 @@
     {% else %}<p class="muted">Nothing you hid has dropped 30% or more lately. (This is only a report; nothing is ever unhidden for you.)</p>{% endif %}
   </section>
 
+  {% if acc_terms %}
+  <section class="panel">
+    <h2>🔌 Searches that bring in cheap cables and parts</h2>
+    <ul>{% for a in acc_terms %}<li><b>{{ a.term }}</b>: {{ a.count }} cheap accessories you hid (like "{{ a.example }}")</li>{% endfor %}</ul>
+    <p class="muted">Reverb ads under $100 that look like cables or small parts, which you hid, grouped by the search word they match in the title. Gear Scout does not record which search found each ad, so this is a best guess. Just a suggestion to make those searches more specific; nothing was changed.</p>
+  </section>
+  {% endif %}
+
   {% if nicknames %}
   <section class="panel">
     <h2>🏷️ Nicknames in your stars</h2>
