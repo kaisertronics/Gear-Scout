@@ -260,3 +260,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly (Nov 17 9PM): item 146 shipped: "Same item sold before at $X" tag on Reverb cards when the photo matches a recorded sale (scrapers/sold_photo.py, test_sold_photo.py). No Tracebacks. Stale: 0 of 97. Deployed dashboard: see check below.
 - Hourly: Nov 17 (11:41AM) runner note: the code-review run (exit 0) left no log line; 2 commit(s); nothing to deploy.
 - Hourly: Nov 17 1:30 PM accuracy check: ~85% (64/75), stale 0 of 104. Worst: a spare "SE8 Cardioid Capsule" on Home with no part tag. New items: 147 spare-capsule tag, 148 "You starred this exact model" tag.
+- Hourly: Nov 17 (2:30PM) runner note: the hourly run left unfinished code (docs/build_next.md scrapers/addon_part.py static/changelog.json test_addon_part.py); set aside as git stash "left by the hourly run 2026-11-17 14:30" so later runs aren't blocked.
