@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-11-17",
+    "title": "Nightly check",
+    "items": [
+      "Health check: no errors in either container. 190 of the top 200 Feed ads were re-checked for 'still for sale' in the last 6 hours, and half of new ads reach you within 1 hour of being posted.",
+      "Two Wanted words (Neutrik NE8FDP and 'vanguard microphone' on Facebook) found nothing in their last 6 searches, so they may need a better wording. Worth a look on the Health page.",
+      "The mic-kit price split (the mic's share of a kit ad's price) was already live; it is now marked done on the proposals list.",
+      "New idea added for you to skip or leave: a bright badge on ads posted in the last hour."
+    ]
+  },
+  {
+    "date": "2026-11-17",
     "title": "Hourly improvements",
     "items": [
       "Ads that end in \"×4\" or \"x4\" (like \"Shure VP64A microphone ×4\") are now read as 4 units, so the card shows the price each and compares per unit.",
