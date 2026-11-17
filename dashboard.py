@@ -1301,6 +1301,16 @@ def _mixed_lot(l):
         return False
 
 
+@app.template_filter("addon_part")
+def _addon_part(l):
+    """True for an option/expansion card or lone connector part (tag only, see scrapers/addon_part.py)."""
+    try:
+        from scrapers.addon_part import addon_part
+        return addon_part(l["title"])
+    except Exception:
+        return False
+
+
 @app.template_filter("apollo_generation")
 def _apollo_generation(l):
     """Generation label for a UA interface title (tag only, see scrapers/apollo_generation.py)."""

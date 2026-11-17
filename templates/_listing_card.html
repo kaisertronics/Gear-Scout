@@ -105,8 +105,10 @@
       {% if l.location %}
         <div class="listing-location">📍 {{ l.location.split(' @')[0] }}{% if l.distance is not none %} · {{ '{:,}'.format(l.distance) }} mi{% endif %}</div>
       {% endif %}
-      {% set mxl = l|mixed_lot %}
-      {% if mxl %}<div class="muted mixed-lot-tag" style="font-size:.8em" title="The title does not name one model, so there is no used value to compare it with">🧩 Mixed lot or no model named</div>{% endif %}
+      {% set addon = l|addon_part %}
+      {% set mxl = (l|mixed_lot) or addon %}
+      {% if addon %}<div class="muted mixed-lot-tag" style="font-size:.8em" title="The title is a card or connector part, so the used value of the main unit does not apply">🔌 Add-on part, not the main unit</div>
+      {% elif mxl %}<div class="muted mixed-lot-tag" style="font-size:.8em" title="The title does not name one model, so there is no used value to compare it with">🧩 Mixed lot or no model named</div>{% endif %}
       {% set apg = l|apollo_generation %}{% if apg %}<div class="muted apollo-gen-tag" style="font-size:.8em" title="Read from the title. Different generations sell for different prices, so compare like with like.">🎛️ {{ apg }}</div>{% endif %}
       {% if not mxl and l.price_ctx and l.price_ctx.typical and not l.comp %}
         <div class="listing-typical" title="{{ l.price_ctx.label_title }}">{{ l.price_ctx.label }}{% if l.price_ctx.qty > 1 %} each{% endif %}</div>
