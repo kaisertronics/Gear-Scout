@@ -261,3 +261,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Nov 17 (11:41AM) runner note: the code-review run (exit 0) left no log line; 2 commit(s); nothing to deploy.
 - Hourly: Nov 17 1:30 PM accuracy check: ~85% (64/75), stale 0 of 104. Worst: a spare "SE8 Cardioid Capsule" on Home with no part tag. New items: 147 spare-capsule tag, 148 "You starred this exact model" tag.
 - Hourly: Nov 17 (2:30PM) runner note: the hourly run left unfinished code (docs/build_next.md scrapers/addon_part.py static/changelog.json test_addon_part.py); set aside as git stash "left by the hourly run 2026-11-17 14:30" so later runs aren't blocked.
+- Hourly: Nov 17 3:30 PM shipped item 147 (spare replacement capsules get the add-on part tag; test_capsule_tag.py passes). Deployed dashboard: yes. Stale ads on Home: 0 of 110. Pages: / 200 2.0s, /mics 200 2.0s, /login 200, no Tracebacks. No self-audit render this run.
