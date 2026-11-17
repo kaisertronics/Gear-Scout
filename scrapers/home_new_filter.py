@@ -16,6 +16,16 @@ def cap_cables(items, is_cable, cap=3):
     return kept, extra
 
 
+def fold_title(title):
+    """Title with the "Just listed," prefix and "Active"/"Pair" wording removed, used only to
+    decide whether two ads are the same model (the shown title is never changed)."""
+    import re
+    t = title or ""
+    t = re.sub(r"^\s*just\s+listed\s*[,:\-]*\s*", "", t, flags=re.I)
+    t = re.sub(r"\b(?:active|pair)\b", " ", t, flags=re.I)
+    return re.sub(r"\s+", " ", t).strip()
+
+
 def fold_model_stacks(items, model_key, price_of, day_of=None, keep=2, min_group=3):
     """Show-time only. When `min_group`+ different ads share one model on one day (first_seen
     date), the `keep` cheapest stay in place and the rest fold into one group. Returns
@@ -27,7 +37,7 @@ def fold_model_stacks(items, model_key, price_of, day_of=None, keep=2, min_group
     for idx, l in enumerate(items):
         if l.get("mic") or l.get("favorite"):
             continue
-        k, d = model_key(l.get("title")), day_of(l)
+        k, d = model_key(fold_title(l.get("title"))), day_of(l)
         if k and d:
             groups.setdefault((k, d), []).append(idx)
     fold, stacks = set(), []
