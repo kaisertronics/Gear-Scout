@@ -793,6 +793,15 @@ def _decorate(listings: list[dict]) -> list[dict]:
             l["serial_repeat"] = _sr.get(l.get("url"))
     except Exception:
         pass
+    try:  # Reverb ad whose photo is an ad we saw SOLD (stored data only)
+        from scrapers import sold_photo
+        from scrapers.store import _conn as _sp_conn
+        with _sp_conn() as _spc:
+            _sp = sold_photo.sold_photo_match(_spc, out)
+        for l in out:
+            l["sold_before"] = _sp.get(l.get("url"))
+    except Exception:
+        pass
     return out
 
 
