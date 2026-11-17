@@ -67,6 +67,8 @@ def build_report(limit: int = MAX_ROWS) -> dict:
         brands = usually_hidden_brands()
         if not brands:
             return result
+        from datetime import datetime, timedelta, timezone
+        cut = (datetime.now(timezone.utc) - timedelta(days=2)).isoformat()  # stored times are ISO ("T"), so no datetime('now')
         with _conn() as conn:
             conn.row_factory = None
             cols = ("url", "title", "price", "source_name", "seller", "location", "first_seen", "posted_at",
@@ -74,7 +76,7 @@ def build_report(limit: int = MAX_ROWS) -> dict:
             cands = [dict(zip(cols, rec)) for rec in conn.execute(
                 "SELECT " + ", ".join(cols) + " FROM seen WHERE hidden = 0 AND duplicate = 0 "
                 "AND COALESCE(sold,0) = 0 AND COALESCE(pending,0) = 0 AND price IS NOT NULL "
-                "AND url IS NOT NULL AND last_seen >= datetime('now', '-2 days')").fetchall()]
+                "AND url IS NOT NULL AND last_seen >= ?", (cut,)).fetchall()]
         hits = pick(cands, brands, canonical_brand, parse_price, judge, is_accessory_only)
         fresh = set(r["url"] for r in freshness.keep([h["_row"] for h in hits]))
         result["rows"] = limit_rows(hits, fresh, model_key, limit)

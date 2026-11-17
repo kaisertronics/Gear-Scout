@@ -54,6 +54,8 @@ def build_report(limit: int = MAX_ROWS) -> dict:
         from scrapers import freshness
         from scrapers.enrich import is_accessory_only, model_key, parse_price
         from scrapers.store import _conn
+        from datetime import datetime, timedelta, timezone
+        cut = (datetime.now(timezone.utc) - timedelta(days=2)).isoformat()  # stored times are ISO ("T"), so no datetime('now')
         with _conn() as conn:
             conn.row_factory = None
             starred = [{"title": t, "price": p} for t, p in conn.execute(
@@ -67,7 +69,7 @@ def build_report(limit: int = MAX_ROWS) -> dict:
             cands = [dict(zip(cols, rec)) for rec in conn.execute(
                 "SELECT " + ", ".join(cols) + " FROM seen WHERE favorite = 0 AND hidden = 0 AND duplicate = 0 "
                 "AND COALESCE(sold,0) = 0 AND COALESCE(pending,0) = 0 AND price IS NOT NULL "
-                "AND url IS NOT NULL AND last_seen >= datetime('now', '-2 days')").fetchall()]
+                "AND url IS NOT NULL AND last_seen >= ?", (cut,)).fetchall()]
         hits = under_median(cands, med, model_key, parse_price, is_accessory_only)
         fresh = set(r["url"] for r in freshness.keep([h["_row"] for h in hits]))
         seen_models = {}

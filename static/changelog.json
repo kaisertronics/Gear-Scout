@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-11-17",
+    "title": "Code review",
+    "items": [
+      "The \"Last manual scrape\" and similar lines under the Scrape / Search buttons showed the word \"None\" instead of how long ago it was. They now say, for example, \"12m ago\".",
+      "The \"same serial number in another seller's ad\" warning no longer fires on one dealer's own ads that were posted on several sites (it was wrongly flagging a Top Track U87 that Facebook lists with no seller name).",
+      "Health page: \"Under your usual price\" and \"Bargains from brands you usually hide\" now look only at the last 48 hours of ads, as intended (they were reading a few hours more)."
+    ]
+  },
+  {
+    "date": "2026-11-17",
     "title": "Hourly improvements",
     "items": [
       "New \"★ Starred new\" page (in the menu): ads Gear Scout first found in the last 24 hours from the makers you star most, through the usual freshness and junk filters.",

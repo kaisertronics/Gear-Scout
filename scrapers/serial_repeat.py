@@ -19,6 +19,11 @@ _STOP = {
 }
 
 
+def _seller_key(name):
+    """Seller name with case, spaces and punctuation ignored ("Top Track" = "toptrack")."""
+    return re.sub(r"[^a-z0-9]", "", (name or "").lower())
+
+
 def _words(title):
     return {w for w in re.findall(r"[a-z0-9]+", (title or "").lower())
             if len(w) >= 3 and w not in _STOP and not w.isdigit()}
@@ -54,7 +59,7 @@ def _candidates(conn, serials):
             text = f"{title or ''} {desc or ''}"
             for s in _serials_in(text):
                 if s in found:
-                    found[s].append({"url": url, "title": title, "seller": (seller or "").strip().lower(),
+                    found[s].append({"url": url, "title": title, "seller": _seller_key(seller),
                                      "src": src})
         for s in need:
             _cache[s] = (now, found[s])
@@ -97,13 +102,15 @@ def notes(rows):
         out = {}
         for url, (r, ser) in by_url.items():
             mine = _words(r.get("title"))
-            seller = (r.get("seller") or "").strip().lower()
+            seller = _seller_key(r.get("seller"))
+            if not seller:
+                continue  # no seller name (Facebook): can't tell a cross-post from a different seller
             for s in sorted(ser):
                 for c in cand.get(s, []):
                     if c["url"] == url:
                         continue
-                    if seller and c["seller"] and seller == c["seller"]:
-                        continue  # same seller re-posting their own ad
+                    if not c["seller"] or seller == c["seller"]:
+                        continue  # same seller re-posting their own ad, or the other ad names no seller
                     if not (mine & _words(c["title"])):
                         continue  # different kind of gear: coincidence
                     out[url] = f"Same serial {s} is in another seller's ad"

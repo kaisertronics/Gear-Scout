@@ -29,6 +29,9 @@ ads = [
     ("http://f", "Neve 1073 preamp", "serial 123", "y"),
     ("http://g", "Neumann U87", "serial 7777", "p"),
     ("http://h", "Focusrite Scarlett", "serial 7777", "q"),
+    ("http://i", "Neumann U87 vintage", "serial 8888", "Top Track"),
+    ("http://j", "Neumann U87 vintage", "serial 8888", "toptrack"),
+    ("http://k", "Neumann U87 vintage", "serial 8888", ""),
 ]
 for u, t, d, s in ads:
     db.execute("INSERT INTO seen VALUES (?,?,?,?,?)", (u, t, d, s, "x"))
@@ -58,6 +61,9 @@ check("two sellers flagged", "1295" in (n.get("http://a") or ""))
 check("same seller not flagged", "http://c" not in n)
 check("short serial not flagged", "http://e" not in n)
 check("different models not flagged", "http://g" not in n)
+serial_repeat._cache.clear()
+n2 = serial_repeat.notes([row("http://i"), row("http://k")])
+check("same dealer, spelled differently or with no seller name, not flagged", n2 == {})
 check("never raises", serial_repeat.notes([{"url": None}, {}]) == {})
 store._conn = lambda: 1 / 0
 serial_repeat._cache.clear()

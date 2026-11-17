@@ -116,29 +116,6 @@ def lazy_cards(token):
     return render_template("_lazy_cards.html", items=items)
 
 
-def _ago(when) -> str:
-    """"just now", "12 min ago", "3 h ago", "2 days ago"."""
-    if not when:
-        return ""
-    if isinstance(when, (int, float)):
-        when = datetime.fromtimestamp(when, timezone.utc)
-    elif isinstance(when, str):
-        try:
-            when = datetime.fromisoformat(when)
-        except ValueError:
-            return ""
-    if when.tzinfo is None:
-        when = when.replace(tzinfo=timezone.utc)
-    mins = int((datetime.now(timezone.utc) - when).total_seconds() // 60)
-    if mins < 1:
-        return "just now"
-    if mins < 60:
-        return f"{mins} min ago"
-    if mins < 48 * 60:
-        return f"{mins // 60} h ago"
-    return f"{mins // 1440} days ago"
-
-
 def _last_searches() -> dict:
     """When each kind of scrape/search last finished and what it found —
     shown under every Scrape / Search button."""
@@ -2601,10 +2578,11 @@ def _feed_visit() -> Optional[str]:
     return v.get("previous")
 
 
-def _ago(iso: Optional[str]) -> Optional[str]:
+def _ago(iso) -> Optional[str]:
+    """"3m ago", "5h ago", "2d ago" from an ISO time string or a Unix timestamp (file time)."""
     try:
-        d = datetime.fromisoformat(iso)
-    except (TypeError, ValueError):
+        d = datetime.fromtimestamp(iso, timezone.utc) if isinstance(iso, (int, float)) else datetime.fromisoformat(iso)
+    except (TypeError, ValueError, OverflowError, OSError):
         return None
     if d.tzinfo is None:
         d = d.replace(tzinfo=timezone.utc)
