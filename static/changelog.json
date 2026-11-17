@@ -3,6 +3,7 @@
     "date": "2026-11-17",
     "title": "Hourly improvements",
     "items": [
+      "Ads asking over about $3,000 now carry a small \"Above your usual budget\" tag, so a $9,000 mic no longer looks like it belongs beside $500-$2,000 gear. Nothing is hidden.",
       "Ads that are just an add-on part (an optional or expansion card, or a lone connector like a Neutrik NC3FXX) now get a small \"Add-on part, not the main unit\" tag and no used-value comparison to the full unit. Nothing is hidden.",
       "Home's Local and Smokin' hot lists now fold 3 or more ads of the same model posted the same day into one \"+N more\" card, like New already does, so four of one mic or box no longer fill a row. Nothing is deleted.",
       "If one model already has a card higher up on Home (for example in New), its repeats further down (Smokin' hot, Local) now fold into that card's \"+N more\" instead of showing again. Nothing is deleted."

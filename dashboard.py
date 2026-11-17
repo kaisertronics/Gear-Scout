@@ -1372,6 +1372,17 @@ def _usd_filter(price):
     return display_price(price)[0]
 
 
+@app.template_filter("over_budget")
+def _over_budget_filter(price):
+    """True when the asking price is well past the owner's usual budget (~$3,000)."""
+    from scrapers.enrich import parse_price
+    try:
+        value = parse_price(price) if price else None
+    except Exception:
+        return False
+    return bool(value and value > 3000)
+
+
 @app.template_filter("orig_price")
 def _orig_price_filter(price):
     from scrapers.enrich import display_price
