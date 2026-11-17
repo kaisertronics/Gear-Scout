@@ -3936,11 +3936,25 @@ def _home_page():
     except Exception:
         logging.exception("Home: model stack fold failed")
         new_stacks = []
+    local_stacks, hot_stacks = [], []
+    try:  # same show-time fold for the Local and Smokin' hot strips
+        from scrapers.enrich import model_key as _mk92, parse_price as _pp92
+        from scrapers.home_new_filter import fold_model_stacks as _fold92
+        local, local_stacks = _fold92(local, _mk92, lambda l: _pp92(l.get("price")))
+        hot, hot_stacks = _fold92(hot, _mk92, lambda l: _pp92(l.get("price")))
+        for _s in local_stacks + hot_stacks:
+            _s["label"] = _s["model"].split("|")[0].replace(":", " ")
+            _s["rows"] = _s.pop("items")
+    except Exception:
+        logging.exception("Home: local/hot model stack fold failed")
+        local_stacks, hot_stacks = [], []
+    ctx.update(local_stacks=local_stacks, hot_stacks=hot_stacks)
     ctx.update(new_stacks=new_stacks, new_cables=new_cables,new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
                quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
                mods=mods, preamp_lane=preamp_lane, gem_lane=gem_lane, parts_radar=parts_radar, windows=windows, buy_sheet=buy_sheet)
     ctx = _fresh_lists(ctx)
-    ctx["new_stacks"] = [s for s in ctx.get("new_stacks") or [] if s.get("rows")]  # a fold whose ads all went stale disappears
+    for _k in ("new_stacks", "local_stacks", "hot_stacks"):
+        ctx[_k] = [s for s in ctx.get(_k) or [] if s.get("rows")]  # a fold whose ads all went stale disappears
     try:  # last look: cable cap + freshness shift ads into New's first 24, so strips must skip those too
         from scrapers.reposts import drop_already_shown, collapse_cross_site
         top_new = (ctx.get("new") or [])[:24]
@@ -3966,7 +3980,7 @@ def _home_page():
     try:  # what Home shows gets its sold check first (scrapers/sold_check.SHOWN_FILES)
         shown = [x["url"] for v in ctx.values() if isinstance(v, list) for x in v
                  if isinstance(x, dict) and x.get("url") and x.get("title")]
-        shown += [y["url"] for s in ctx.get("new_stacks") or [] for y in s.get("rows") or [] if y.get("url")]
+        shown += [y["url"] for _k in ("new_stacks", "local_stacks", "hot_stacks") for s in ctx.get(_k) or [] for y in s.get("rows") or [] if y.get("url")]
         Path("/data/shown_home.txt").write_text("\n".join(dict.fromkeys(shown)))
     except OSError:
         pass

@@ -42,7 +42,13 @@
           <summary>Show all {{ local|length }}</summary><div class="listing-grid"></div>
         </details>
       {% endif %}
-    {% else %}
+    {% endif %}
+    {% for s in local_stacks or [] %}
+      <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(s['rows'])) }}">
+        <summary>+{{ s['rows']|length }} more {{ s['label'] }}</summary><div class="listing-grid"></div>
+      </details>
+    {% endfor %}
+    {% if not local %}
       <p class="muted">Nothing local in your budget right now.</p>
     {% endif %}
   </section>
@@ -62,7 +68,13 @@
           <summary>Show all {{ hot|length }}</summary><div class="listing-grid"></div>
         </details>
       {% endif %}
-    {% else %}
+    {% endif %}
+    {% for s in hot_stacks or [] %}
+      <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(s['rows'])) }}">
+        <summary>+{{ s['rows']|length }} more {{ s['label'] }}</summary><div class="listing-grid"></div>
+      </details>
+    {% endfor %}
+    {% if not hot %}
       <p class="muted">No 50%+ deals right now. Every new one goes to your phone the moment a sweep finds it.</p>
     {% endif %}
     {% if deals_warn %}
