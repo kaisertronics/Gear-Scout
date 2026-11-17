@@ -3,6 +3,7 @@
     "date": "2026-11-16",
     "title": "Hourly improvements",
     "items": [
+      "The Health page has a new \"Bargains from brands you usually hide\" list: fresh ads from brands you keep hiding (like Warm Audio, AKG, Lauten) that are 60% or more under used value. It only shows; nothing is unhidden, sent or changed.",
       "Universal Audio interface ads now get a small tag naming the generation read from the title (Apollo Twin MkI, MkII, X or USB, Solo, 8, 16, x4 through x16, Arrow), so you can compare like with like. It only labels; nothing is hidden or re-priced.",
       "The Health page has a new \"Under your usual price\" list: fresh ads priced below the middle price of the ads you starred for that model (it needs 3 or more starred ads of a model). It only shows; nothing is sent or changed.",
       "On Home, repeats of the same model now fold into one \"+N more\" card even when their titles start with \"Just listed,\" or say \"Active\" or \"Pair\".",
