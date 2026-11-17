@@ -40,6 +40,15 @@
     {% else %}<p class="muted">Nothing falling: none of your starred models have dropped 15% or more in the last 30 days.</p>{% endif %}
   </section>
 
+  <section class="panel" id="learned-buy-price">
+    <h2>🎯 Under your usual price</h2>
+    {% if learned.rows %}
+    <ul>{% for l in learned.rows %}<li><a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.title }}</a>{% if l.source %} ({{ l.source }}){% endif %}: ${{ '{:,}'.format(l.price) }}, {{ l.saving_pct }}% under your usual ${{ '{:,}'.format(l.median) }}</li>{% endfor %}</ul>
+    <p class="muted">Fresh ads priced under the middle price of the ads you starred for that model (learned from {{ learned.models }} model{{ '' if learned.models == 1 else 's' }} you starred 3 or more times). Just a report; nothing was changed or sent.</p>
+    {% elif learned.pending %}<p class="muted">Working this out in the background; it will show on the next visit.</p>
+    {% else %}<p class="muted">Nothing fresh under your usual price right now{% if not learned.models %} (no model has 3 or more starred ads with a price yet){% endif %}.</p>{% endif %}
+  </section>
+
   <section class="panel">
     <h2>🏷️ Lowest price in a year</h2>
     {% if lowest %}

@@ -3,6 +3,7 @@
     "date": "2026-11-16",
     "title": "Hourly improvements",
     "items": [
+      "The Health page has a new \"Under your usual price\" list: fresh ads priced below the middle price of the ads you starred for that model (it needs 3 or more starred ads of a model). It only shows; nothing is sent or changed.",
       "On Home, repeats of the same model now fold into one \"+N more\" card even when their titles start with \"Just listed,\" or say \"Active\" or \"Pair\".",
       "Ads that are a mixed lot of several brands, or a generic item with no model named (like \"12 Channel Mixing Board\"), get a small \"Mixed lot or no model named\" tag and no made-up price comparison.",
       "The Health page now opens fast: its three slowest reports are prepared in the background, so the page no longer waits on them (they may show empty for one view right after a restart).",
