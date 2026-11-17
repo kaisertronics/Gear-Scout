@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-17",
+    "title": "Hourly improvements",
+    "items": [
+      "A spare replacement capsule (for example \"sE Electronics SE8 Cardioid Capsule\") now gets the \"Add-on part, not the main unit\" tag and no longer shows a used value for the full mic."
+    ]
+  },
+  {
+    "date": "2026-11-17",
     "title": "Code review",
     "items": [
       "Reverb ads whose main photo matches an ad we saw sell now show a small \"Same item sold before at $X\" tag, so you can see what it went for last time.",

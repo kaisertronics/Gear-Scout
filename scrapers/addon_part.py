@@ -22,6 +22,11 @@ _GEAR = re.compile(
     r"\b(?:mixer|mixing|console|preamp|pre-?amp|compressor|interface|microphone|mic|speaker|monitor|amp|amplifier|"
     r"snake|rack|case|cable\s+kit|lot|bundle|x32|m32|ql[15]|cl[15])\b", re.I)
 
+# A title that ENDS in "capsule" / "capsule only" is the replacement capsule itself.
+_CAPSULE = re.compile(r"\bcapsules?(?:\s+only)?\s*[.!)]*\s*$", re.I)
+# "w/" needs its own check because \b does not match after a slash.
+_W_SLASH = re.compile(r"(?<!\w)w\s*/", re.I)
+
 
 def addon_part(title):
     """True when the title is an option/expansion card itself or a lone connector part."""
@@ -32,4 +37,6 @@ def addon_part(title):
         return not _FULL_UNIT.search(t)
     if _CONNECTOR.search(t):
         return not _GEAR.search(t)
+    if _CAPSULE.search(t):
+        return not (_FULL_UNIT.search(t) or _W_SLASH.search(t))
     return False
