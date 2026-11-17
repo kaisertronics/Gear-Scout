@@ -253,3 +253,4 @@ Hourly: accuracy check ~85% (51/60), stale 0 of 93; new items 137 (cross-strip s
 - Hourly (Nov 17 3:30PM): item 141 slice 1 shipped: cards warn when the same serial is in another seller's ad (scrapers/serial_repeat.py, stored data only). Stale: 0 of 94. Deployed dashboard: yes. Pages: / 200 (2.0s), /mics 200 (2.0s), /login 200. No Tracebacks.
 Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read "×4" lot form) and 143 (fold cables/connectors on Home).
 - Hourly (Nov 17 4:30PM): item 142 shipped: quantity() reads a trailing "×4"/"x4" (test_quantity_times.py). No Tracebacks; no self-audit sampling this run. Stale: 0 of 92. Deployed both: yes. Pages: / 200 (2.1s), /mics 200 (2.1s), /login 200.
+- Hourly: Nov 17 (10:11AM) runner note: the nightly run (exit 0) left no log line; 1 commit(s); runner deployed dashboard.
