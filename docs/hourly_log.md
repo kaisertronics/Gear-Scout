@@ -247,3 +247,4 @@ Hourly (Nov 12 11:10): shipped build_next #104 (Mics page 'Universal Audio on Re
 - Hourly (Nov 17 9:30AM): item 136 shipped: "Add-on part, not the main unit" tag on option cards and lone connectors (tag only). Stale: 0 of 92. Deployed dashboard: yes. Pages: / 200 (0.02s), /mics 200 (0.01s), /login 200. No Tracebacks.
 Hourly: accuracy check ~85% (51/60), stale 0 of 93; new items 137 (cross-strip same-model fold) and 138 ("Above your usual budget" tag).
 - Hourly (Nov 17 11:30AM): item 137 shipped: repeats of a model already shown in New fold into its "+N more" in Hot/Local. Focal Spirit Pro has no model key so it can't fold. Stale: 0 of 94. Deployed dashboard: yes. Pages: / 200 (0.02s), /mics 200 (0.01s), /login 200. No Tracebacks.
+- Hourly (Nov 17 12:30PM): item 138 shipped: "Above your usual budget" tag on ads over ~$3,000 (tag only). Stale: 0 of 94. Deployed dashboard: yes. Pages: / 200 (0.02s), /mics 200 (0.01s), /login 200. No Tracebacks.
