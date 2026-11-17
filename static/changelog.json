@@ -3,6 +3,7 @@
     "date": "2026-11-17",
     "title": "Hourly improvements",
     "items": [
+      "Cards now warn when the same serial number shows up in another seller's ad for the same kind of gear (a possible re-listing, scam or stolen item). It only uses ads we already saved.",
       "Pair ads are now checked against what pairs of that model really sell for (when there are at least 3 pair ads to compare), not against the price of a single one.",
       "A pair of speakers or mics priced at about the normal used price for the pair is no longer shown as a 50%-off Best deal (the old check split the pair price in half and compared it with a pair-priced value). The 8 AM email follows the same rule.",
       "Ads asking over about $3,000 now carry a small \"Above your usual budget\" tag, so a $9,000 mic no longer looks like it belongs beside $500-$2,000 gear. Nothing is hidden.",

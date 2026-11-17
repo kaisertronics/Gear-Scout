@@ -131,7 +131,7 @@
       {% if l.sale and not l.sale.fast %}
         <div class="listing-typical" title="Median price of {{ l.sale.n }} listings of this model Gear Scout watched sell">went for ~{{ l.sale.price }} ({{ l.sale.n }} sold)</div>
       {% endif %}
-      {% if l.ship_status or l.ship_warn or l.watched_auction or l.bundle or l.lot or l.resale or l.no_acc or l.mic_case or l.serial_note or l.cond_grade or l.missing_parts or l.needs_repair or (l.price_ctx and l.price_ctx.deal) or l.previous_price or l.sold or l.pending or (l.sale and l.sale.fast) or l.stale or l.offers_ok or l.motivated or l.closeout or (l.seller_other and l.seller_other >= 2) %}
+      {% if l.ship_status or l.ship_warn or l.watched_auction or l.bundle or l.lot or l.resale or l.no_acc or l.mic_case or l.serial_note or l.serial_repeat or l.cond_grade or l.missing_parts or l.needs_repair or (l.price_ctx and l.price_ctx.deal) or l.previous_price or l.sold or l.pending or (l.sale and l.sale.fast) or l.stale or l.offers_ok or l.motivated or l.closeout or (l.seller_other and l.seller_other >= 2) %}
         <div class="listing-flags">
           {% if l.ship_status == 'ships' %}<span class="flag flag-deal" title="The ad says the seller will ship (from its wording, not verified)">Ships</span>{% elif l.ship_status == 'pickup' %}<span class="flag flag-stale" title="The ad says local pickup only (from its wording, not verified)">Pickup only</span>{% endif %}
           {% if l.watched_auction %}<span class="flag flag-deal" title="An auction from a seller you watch is ending soon">⏱ Watched seller auction · <span class="gs-countdown{% if l.watched_auction.urgent %} gs-urgent{% endif %}" data-end-ts="{{ l.watched_auction.ts }}">{{ l.watched_auction.label }}</span></span>{% endif %}
@@ -151,6 +151,7 @@
           {% if l.no_acc %}<span class="flag flag-stale" title="The ad never mentions a {{ l.no_acc }}. Replacement shock mount / case can cost $50-$300, check before buying.">No shock mount / case?</span>{% endif %}
           {% if l.mic_case %}<span class="flag flag-deal" title="The ad says the case, shock mount or box is included (from the ad's wording, not verified)">🧳 {{ l.mic_case }}</span>{% endif %}
           {% if l.serial_note %}<span class="flag" title="Serial number checked against known production eras (from the ad or its photo, not verified)">🔢 {{ l.serial_note }}</span>{% endif %}
+          {% if l.serial_repeat %}<span class="flag flag-stale" title="This serial number also appears in another seller's ad we have saved. It can mean a re-listed, cross-posted or scam / stolen item. Worth asking for a photo of the serial plate.">⚠️ {{ l.serial_repeat }}</span>{% endif %}
           {% if l.resale %}<span class="flag flag-deal" title="Used value ~${{ '{:,}'.format(l.resale['value']) }} ({{ l.resale['n'] }} comps) x 0.92 after Reverb and payment fees, minus ~${{ l.resale['ship'] }} shipping = ~${{ '{:,}'.format(l.resale['net']) }} net, minus the asking price">Resell ~${{ '{:,}'.format(l.resale['profit']) }} profit</span>{% endif %}
           {% if l.cuts and l.cuts >= 2 %}<span class="flag" title="Price cut {{ l.cuts }} times — a motivated seller">Cut {{ l.cuts }}x — motivated</span>{% endif %}
           {% if l.sold %}<span class="flag flag-sold">Sold / removed</span>

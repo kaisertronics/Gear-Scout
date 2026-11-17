@@ -809,6 +809,13 @@ def _decorate(listings: list[dict]) -> list[dict]:
                 l["serial_note"] = _sn[l["url"]]
     except Exception:
         pass
+    try:  # same serial in a different seller's stored ad (stored data only)
+        from scrapers import serial_repeat
+        _sr = serial_repeat.notes(out)
+        for l in out:
+            l["serial_repeat"] = _sr.get(l.get("url"))
+    except Exception:
+        pass
     return out
 
 
