@@ -199,7 +199,7 @@ _LUNCHBOX = re.compile(r"500\s?-?\s?series|(?<![a-z0-9])500(?![a-z0-9])|lunch\s?
 
 
 # "Yamaha PM 1000 Preamps & EQ's" (no "console" word) is the desk's guts being sold off.
-_PARTS_PREAMP_EQ = re.compile(r"(?<![a-z0-9])(?:preamps|eq'?s|channel\s+strips)(?![a-z0-9])", re.I)
+_PARTS_PREAMP_EQ = re.compile(r"(?<![a-z0-9])(?:preamps|eq'?s|channel\s+strips?)(?![a-z0-9])", re.I)
 _WHOLE_DESK = re.compile(r"(?<![a-z0-9])(?:consoles?|mixers?|mixing)(?![a-z0-9])", re.I)
 
 

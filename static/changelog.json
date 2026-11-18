@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-11-18",
+    "title": "Nightly check",
+    "items": [
+      "Checked everything overnight: both Gear Scout programs are running with no errors, every Wanted term is being searched on schedule, and 183 of the top 200 Feed ads were re-checked as still for sale in the last 6 hours.",
+      "Single console channel strips (like \"Yamaha PM 1000 channel strip\") no longer show on Home as ordinary studio gear; they're treated as console parts, like modules already were.",
+      "One new idea is waiting on Home: \"Mic-kit missing-part price adjust\". Tap Skip if you don't want it."
+    ]
+  },
+  {
+    "date": "2026-11-18",
     "title": "Hourly improvements",
     "items": [
       "Two ads of the same model posted the same day (like two Distressors) now show as one card plus \"+1 more\" on Home, unless the prices are far apart or one is a pair.",
