@@ -2,10 +2,6 @@
 {% from "_listing_card.html" import listing_card %}
 {% block title %}Gear Scout{% endblock %}
 {% block content %}
-  <p class="ships-chip" style="margin:0 0 8px">
-    {% if ships_on %}<a class="btn btn-sm btn-primary" href="{{ url_for('feed') }}">Ships &#10003;</a> <span class="muted">Only ads that say the seller will ship · <a href="{{ url_for('feed') }}">Show all</a></span>
-    {% else %}<a class="btn btn-sm" href="{{ url_for('feed', ships=1) }}">Ships</a>{% endif %}
-  </p>
 
   <section class="panel" id="new">
     <h2>🆕 New since you last looked <span class="muted">— {{ new|length }}{% if since %} since {{ since }}{% endif %}, newest first · Telex List and mics</span></h2>
@@ -28,7 +24,7 @@
         </details>
       {% endif %}
     {% else %}
-      <p class="muted">{% if ships_on %}None ship.{% else %}Nothing new since your last visit.{% endif %}</p>
+      <p class="muted">Nothing new since your last visit.</p>
     {% endif %}
   </section>
 
@@ -53,7 +49,7 @@
       </details>
     {% endfor %}
     {% if not local %}
-      <p class="muted">{% if ships_on %}None ship.{% else %}Nothing local in your budget right now.{% endif %}</p>
+      <p class="muted">Nothing local in your budget right now.</p>
     {% endif %}
   </section>
   {% endif %}
@@ -79,7 +75,7 @@
       </details>
     {% endfor %}
     {% if not hot %}
-      <p class="muted">{% if ships_on %}None ship. {% endif %}No 50%+ deals right now. Every new one goes to your phone the moment a sweep finds it.</p>
+      <p class="muted">No 50%+ deals right now. Every new one goes to your phone the moment a sweep finds it.</p>
     {% endif %}
     {% if deals_warn %}
       <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(deals_warn)) }}">
