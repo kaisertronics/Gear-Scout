@@ -62,9 +62,9 @@ def _reverb_api_price(url: str) -> Optional[str]:
     m = re.search(r"/item/(\d+)", url)
     if not m:
         return None
-    import requests
-    r = requests.get(f"https://api.reverb.com/api/listings/{m.group(1)}", timeout=20,
-                     headers={"Accept": "application/hal+json", "Accept-Version": "3.0"})
+    from scrapers.reverb_api import reverb_get  # same Cloudflare curl fallback as every other Reverb call
+    r = reverb_get(f"https://api.reverb.com/api/listings/{m.group(1)}", timeout=20,
+                   headers={"Accept": "application/hal+json", "Accept-Version": "3.0"})
     if r.status_code == 404:
         return "GONE"
     if r.status_code != 200:

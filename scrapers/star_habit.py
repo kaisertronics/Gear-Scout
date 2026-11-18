@@ -94,7 +94,9 @@ def find() -> dict:
                 rows = [dict(r) for r in conn.execute(
                     "SELECT starred_at, posted_at, first_seen FROM seen "
                     "WHERE favorite = 1 AND starred_at IS NOT NULL AND starred_at != ''")]
-                val = summarize(rows)
+                from zoneinfo import ZoneInfo
+                from scrapers.timefmt import DEFAULT_TZ  # the container clock is UTC; hours should be the owner's
+                val = summarize(rows, ZoneInfo(DEFAULT_TZ))
     except Exception:
         pass
     _cache.update(at=time.time(), val=val)

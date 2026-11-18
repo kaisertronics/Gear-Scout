@@ -18,7 +18,7 @@ _RIBBON_MIC = re.compile(
 _RIBBON_PHRASE = re.compile(
     r"\bribbon\s+(?:mic(?:rophone)?s?|element|velocity)\b|\bmic(?:rophone)?\s+ribbon\b|\bvelocity\s+mic", re.I)
 _CONDENSER_TITLE = re.compile(r"\b(?:condenser|tube|fet|large[\s-]diaphragm|ldc|cardioid)\b", re.I)
-_RIBBON_WORD =re.compile(r"\bribbon\b", re.I)
+_RIBBON_WORD = re.compile(r"\bribbon\b", re.I)
 _NOT_MIC = re.compile(r"hair|gift|satin|bow\b|cable|ribbon\s+cable|typewriter|printer|trim|spool|craft", re.I)
 
 _NOT_RIBBON_GEAR = re.compile(
@@ -29,7 +29,7 @@ _DESC_NOT_THE_MIC = re.compile(
     r"\b(?:getting|hopes?\s+of|looking\s+for|wanted|wtb)\s+(?:a\s+)?ribbon\b"
     r"|\b(?:mic(?:rophone)?\s+box|box\s+for)\b|\bribbon\s+mics?\s+(?:like|such\s+as)\b", re.I)
 
-_RE_RIBBONED =re.compile(r"\bre[\s-]?ribbon(?:ed|ing)?\b|\bnew\s+ribbon\b|\bfresh\s+ribbon\b|\bribbon\s+(?:was\s+)?replaced\b", re.I)
+_RE_RIBBONED = re.compile(r"\bre[\s-]?ribbon(?:ed|ing)?\b|\bnew\s+ribbon\b|\bfresh\s+ribbon\b|\bribbon\s+(?:was\s+)?replaced\b", re.I)
 _BAD = re.compile(
     r"\b(sag(?:ging|ged|s)?|stretch(?:ed)?|damaged|blown|torn|broken|ripped|bent|dented|crinkled|wrinkled|"
     r"needs?\s+(?:a\s+)?re[\s-]?ribbon(?:ing)?|dead\s+ribbon)\b", re.I)
