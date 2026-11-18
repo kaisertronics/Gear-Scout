@@ -3335,6 +3335,21 @@ def _seller_watched(source, seller) -> bool:
 app.jinja_env.globals["seller_watched"] = _seller_watched  # a global so the card macro sees it
 
 
+def _card_ship(l):
+    """'ships' | 'pickup' | 'unknown' for the card's data-ship attribute (Home "Ships" chip hides the rest in the browser)."""
+    try:
+        s = l.get("ship_status")
+        if not s:
+            from scrapers.ship_tag import ship_status
+            s = ship_status(l.get("title"), l.get("description"), l.get("source_name"))
+        return s or "unknown"
+    except Exception:
+        return "unknown"
+
+
+app.jinja_env.globals["card_ship"] = _card_ship
+
+
 @app.route("/sellers")
 def sellers_page():
     """Watched sellers and their latest listings (read from the database only)."""

@@ -3,6 +3,7 @@
     "date": "2026-11-17",
     "title": "Hourly improvements",
     "items": [
+      "New \"Ships only\" button at the top of Home: one tap hides every ad that doesn't say the seller will ship (and any section left empty). Tap again to see everything. It works right in your browser, so the page loads just as fast.",
       "New \"Second chance\" page (under More): ads you opened twice but never starred or hid, still for sale and fresh, newest price drops first. It starts filling as you tap ads from now on.",
       "The \"Ribbon\" condition note no longer shows on preamps, Cloudlifters, mixers, cables and mic bases, or on ads that only mention ribbon mics in passing.",
       "Camcorder and on-camera mics (like the Sony ECM-VG1 or Rode VideoMic) are now treated as accessories, and condenser/tube mics like the Mojave MA-200 no longer get a false \"Ribbon\" condition note.",

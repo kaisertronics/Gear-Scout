@@ -2,6 +2,44 @@
 {% from "_listing_card.html" import listing_card %}
 {% block title %}Gear Scout{% endblock %}
 {% block content %}
+  <p style="margin:0 0 8px">
+    <button type="button" id="ships-chip" class="btn btn-sm" aria-pressed="false">Ships only</button>
+    <span id="ships-note" class="muted" hidden>Showing only ads that say the seller will ship. Tap again to show all.</span>
+  </p>
+  <script>
+  (function () {
+    var btn = document.getElementById('ships-chip'), note = document.getElementById('ships-note');
+    if (!btn) return;
+    var on = false;
+    function apply() {
+      var cards = document.querySelectorAll('.listing-card[data-ship]');
+      for (var i = 0; i < cards.length; i++) {
+        var c = cards[i];
+        c.style.display = (on && c.getAttribute('data-ship') !== 'ships') ? 'none' : '';
+      }
+      var panels = document.querySelectorAll('section.panel');
+      for (var j = 0; j < panels.length; j++) {
+        var p = panels[j], all = p.querySelectorAll('.listing-card[data-ship]');
+        if (!all.length) continue;
+        var vis = 0;
+        for (var k = 0; k < all.length; k++) if (all[k].style.display !== 'none') vis++;
+        p.style.display = (on && vis === 0) ? 'none' : '';
+      }
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.className = on ? 'btn btn-sm btn-primary' : 'btn btn-sm';
+      var label = on ? 'Ships only ✓' : 'Ships only';
+      if (btn.textContent !== label) btn.textContent = label;  // only when changed, so the observer below doesn't re-trigger itself
+      note.hidden = !on;
+    }
+    btn.addEventListener('click', function () { on = !on; apply(); });
+    // Cards that load later ("show more") get filtered too.
+    if (window.MutationObserver) {
+      var t = null;
+      new MutationObserver(function () { if (on) { clearTimeout(t); t = setTimeout(apply, 50); } })
+        .observe(document.body, {childList: true, subtree: true});
+    }
+  })();
+  </script>
 
   <section class="panel" id="new">
     <h2>🆕 New since you last looked <span class="muted">— {{ new|length }}{% if since %} since {{ since }}{% endif %}, newest first · Telex List and mics</span></h2>
