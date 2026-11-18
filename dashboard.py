@@ -4637,8 +4637,13 @@ def health():
         maker_sources = bg_cache.get("maker_sources", _MS.find, 3600, {"sites": [], "rows": []})
     except Exception:
         maker_sources = {"sites": [], "rows": []}
+    try:  # when you usually star gear, from saved data, built in the background
+        from scrapers import bg_cache, star_habit as _SH
+        star_habit = bg_cache.get("star_habit", _SH.find, 3600, None)
+    except Exception:
+        star_habit = None
     from scrapers import gemini_pause
-    return render_template("health.html", maker_sources=maker_sources, peek=peek, learned=learned, acc_terms=acc_terms, nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, lag=lag, checks=checks,
+    return render_template("health.html", star_habit=star_habit, maker_sources=maker_sources,peek=peek, learned=learned, acc_terms=acc_terms, nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, lag=lag, checks=checks,
                            gemini=gemini_pause.calls_today(), gemini_paused=gemini_pause.paused(), sweep=sweep, refresh=refresh, email=email, silent=silent, noisy=noisy,
                            fast_every=FAST_EVERY_MIN, ebay_every=EBAY_EVERY_MIN,
                            page_speed=_page_speed_line())

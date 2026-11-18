@@ -180,4 +180,16 @@
     <p class="muted">Nothing to show yet.</p>
     {% endif %}
   </section>
+
+  <section class="panel" id="star-habit">
+    <h2>⭐ When you usually star gear</h2>
+    <p class="muted">Just a report from saved data; nothing was changed.</p>
+    {% if star_habit and star_habit.ok %}
+      <ul>{% for s in star_habit.summary %}<li>{{ s }}</li>{% endfor %}</ul>
+    {% elif star_habit %}
+      <p class="muted">{{ star_habit.note }}</p>
+    {% else %}
+      <p class="muted">Working on it; refresh in a moment.</p>
+    {% endif %}
+  </section>
 {% endblock %}
