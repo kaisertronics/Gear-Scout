@@ -713,3 +713,41 @@ def purge_all() -> int:
         conn.execute("DELETE FROM seen")
         conn.commit()
     return count
+
+
+# Ads you tapped to open (counted per ad, at most once per 10 minutes so a
+# double tap doesn't count twice). Used by the Second chance page.
+def record_open(global_id: str) -> int:
+    from datetime import datetime, timezone, timedelta
+    if not global_id:
+        return 0
+    now = datetime.now(timezone.utc)
+    with _conn() as conn:
+        conn.execute("CREATE TABLE IF NOT EXISTS ad_opens (global_id TEXT PRIMARY KEY, opens INTEGER, last_open TEXT)")
+        row = conn.execute("SELECT opens, last_open FROM ad_opens WHERE global_id = ?", (global_id,)).fetchone()
+        if row and row[1]:
+            try:
+                if now - datetime.fromisoformat(row[1]) < timedelta(minutes=10):
+                    return row[0]
+            except ValueError:
+                pass
+        n = (row[0] if row else 0) + 1
+        conn.execute("INSERT OR REPLACE INTO ad_opens (global_id, opens, last_open) VALUES (?, ?, ?)",
+                     (global_id, n, now.isoformat()))
+        conn.commit()
+    return n
+
+
+def second_chance_rows(min_opens: int = 2, limit: int = 300) -> list[dict]:
+    """Stored listings opened min_opens+ times, never starred, not hidden or sold."""
+    with _conn() as conn:
+        conn.execute("CREATE TABLE IF NOT EXISTS ad_opens (global_id TEXT PRIMARY KEY, opens INTEGER, last_open TEXT)")
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            """SELECT s.*, o.opens AS opens FROM seen s JOIN ad_opens o ON o.global_id = s.global_id
+               WHERE o.opens >= ? AND s.favorite = 0 AND s.hidden = 0 AND s.duplicate = 0 AND s.sold = 0
+                 AND s.url IS NOT NULL AND s.url != ''
+               ORDER BY COALESCE(s.price_dropped_at, '') DESC, o.last_open DESC LIMIT ?""",
+            (min_opens, limit)).fetchall()
+        rows = [dict(r) for r in rows]
+    return [r for r in rows if not is_hidden_ad(r["global_id"], r.get("url"), r.get("dup_key"))]

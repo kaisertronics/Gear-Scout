@@ -49,6 +49,7 @@
         <a href="{{ url_for('sellers_page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('sellers') else '' }}">Sellers</a>
         <a href="{{ url_for('starred_new') }}" class="{{ 'active' if request.endpoint == 'starred_new' else '' }}" title="Brand-new ads from the makers you star most">★ Starred new</a>
         <a href="{{ url_for('flips_page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('flips') else '' }}">Flips</a>
+        <a href="{{ url_for('second_chance') }}" class="{{ 'active' if request.endpoint == 'second_chance' else '' }}" title="Ads you opened twice but never starred">🔁 Second chance</a>
         <a href="{{ url_for('favorites') }}" class="nav-favorites {{ 'active' if request.endpoint == 'favorites' else '' }}">★ Favorites</a>
         <a href="{{ url_for('savings_page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('savings') else '' }}">💰 Saved</a>
         <a href="{{ url_for('lowest') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('lowest') else '' }}">Price Board</a>
@@ -219,6 +220,18 @@
     grid.innerHTML = '<p class="muted">Loading…</p>';
     try { grid.innerHTML = await (await fetch(d.dataset.lazy)).text(); }
     catch (err) { grid.innerHTML = '<p class="muted">Couldn’t load — reload the page.</p>'; delete d.dataset.loaded; }
+  }, true);
+
+  // Counts taps on an ad (saved on this computer only; feeds the Second chance page).
+  document.addEventListener('click', (e) => {
+    try {
+      const a = e.target.closest && e.target.closest('a.listing-card-link');
+      if (!a) return;
+      const gid = a.parentElement.querySelector('input[name=global_id]');
+      if (!gid || !gid.value) return;
+      const fd = new FormData(); fd.append('global_id', gid.value);
+      navigator.sendBeacon('/listing/opened', fd);
+    } catch (err) {}
   }, true);
 
   // After a ✕ hide: "Hide more like this?" with up to 3 buttons. Nothing happens unless tapped.

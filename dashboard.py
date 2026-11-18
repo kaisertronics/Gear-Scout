@@ -4906,6 +4906,33 @@ def starred_new():
                            grouped_listings=listings, result_count=sum(len(i) for _, i in listings))
 
 
+@app.route("/listing/opened", methods=["POST"])
+def listing_opened():
+    """Counts a tap on an ad (feeds the Second chance page). Stored locally only."""
+    if not request.headers.get("X-GearScout-Test"):
+        try:
+            from scrapers.store import record_open
+            record_open(request.form.get("global_id", ""))
+        except Exception:
+            app.logger.exception("record ad open")
+    return ("", 204)
+
+
+@app.route("/second-chance")
+def second_chance():
+    """Ads you opened 2+ times but never starred or hid, still for sale and fresh,
+    newest price drops first. Saved data only; nothing is fetched or sent."""
+    from scrapers import freshness
+    from scrapers.store import second_chance_rows
+    items = []
+    try:
+        items = freshness.keep(_decorate(second_chance_rows()))
+    except Exception:
+        app.logger.exception("second chance")
+    items.sort(key=lambda l: l.get("price_dropped_at") or "" if l.get("previous_price") else "", reverse=True)
+    return render_template("second_chance.html", items=items)
+
+
 @app.route("/favorites")
 def favorites():
     listings = favorite_listings(limit=300)

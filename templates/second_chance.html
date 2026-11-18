@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_listing_card.html" import listing_card %}
+{% block title %}Gear Scout — Second chance{% endblock %}
+{% block content %}
+  <section class="panel">
+    <h2>🔁 Second chance <span class="muted">— {{ items|length }} ad{{ '' if items|length == 1 else 's' }}</span></h2>
+    <p class="muted">
+      Ads you opened two or more times but never starred or hid. Only ads that are still for sale and
+      posted recently show up, with the newest price drops first. Nothing here is fetched or sent;
+      it only uses what Gear Scout already saved.
+    </p>
+  </section>
+  <section class="panel">
+    {% if items %}
+      <div class="listing-grid">
+        {% for l in items %}{{ listing_card(l) }}{% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">Nothing to take a second look at yet. When you open the same fresh ad twice
+        without starring it, it will show up here, so a good one can't slip away.</p>
+    {% endif %}
+  </section>
+{% endblock %}
