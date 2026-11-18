@@ -1,12 +1,8 @@
 # Owner Patterns
-*Nov 18 2026*
+*Nov 18 2026 (block pass, read-only look at /data/seen_listings.db: 49 stars, 1,271 hidden)*
 
-1. Boutique ribbon and tube mics only—49 stars out of 109k+ ads (0.04%): Advanced Audio, Vanguard, Peluso, sE Voodoo, Daking dominate your collection; you hide generic condensers (AKG C414, Lauten, Warm) by default even when available.
-
-2. Reverb supplies 35% of your stars despite seeing 28,721 listings—you scan aggressively for rare premium brands in mainstream inventory, suggesting Reverb's seller vetting attracts real studio gear.
-
-3. Studio-grade brands beat price—49 stars range $50–$13k (median $775); no bargain-hunting pattern visible, just specific boutique makers regardless of cost.
-
-4. Shipping is non-negotiable—you avoid items without clear shipping info, preferring sellers who can deliver or allow pickup from active studios.
-
-5. 1,271 hidden ads (1.2%) vs. 49 starred shows ruthless selectivity; hidden pile heavily skews toward mass-market gear (AKG, SSL, Lauten, Warm Audio), confirming you're filtering for rare, professional-grade brands.
+1. Stars are boutique mics and classic-console outboard: United UT87/UTTwin87, Vanguard (V4, V13, V44S), Advanced Audio CM12, Peluso P12, sE Voodoo ribbons, Serrano 87, Apollo/AudioScape, Daking, Avalon 737SP, LA-2A transformers.
+2. Reverb is the top star source (17 of 49), then eBay (6) and Facebook regions (about 13 together); Craigslist is rare (1).
+3. Stars span cheap parts to big-ticket gear, so budget alone doesn't predict a star; the maker and model do.
+4. Hides are mass-market condensers: Lauten (98 title hits), Warm Audio (WA-14, 81), AKG (64), plus mixers and SSL-style bus gear; mostly from Reverb, eBay and Mid-Atlantic Facebook.
+5. starred_at is still empty on old stars (saved only from Nov 18), so star-timing habits can't be read yet.

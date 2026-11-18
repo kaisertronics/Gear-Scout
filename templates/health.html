@@ -49,6 +49,15 @@
     {% else %}<p class="muted">Nothing fresh under your usual price right now{% if not learned.models %} (no model has 3 or more starred ads with a price yet){% endif %}.</p>{% endif %}
   </section>
 
+  <section class="panel" id="near-miss-shelf">
+    <h2>🎯 Near-miss shelf</h2>
+    {% if near.rows %}
+    <ul>{% for p in near.rows %}<li><a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}</a>{% if p.source %} ({{ p.source }}){% endif %}: ${{ '{:,}'.format(p.price) }}, {{ p.saving_pct }}% under used value ${{ '{:,}'.format(p.used) }}</li>{% endfor %}</ul>
+    <p class="muted">Fresh ads from the makers you star most, 30-49% under used value: close to a Best deal but not quite. Nothing was changed or sent.</p>
+    {% elif near.pending %}<p class="muted">Working this out in the background; it will show on the next visit.</p>
+    {% else %}<p class="muted">No fresh near-miss ads from your favorite makers right now.</p>{% endif %}
+  </section>
+
   <section class="panel" id="hidden-brand-peek">
     <h2>👀 Bargains from brands you usually hide</h2>
     {% if peek.rows %}
