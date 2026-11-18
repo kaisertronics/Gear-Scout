@@ -138,6 +138,12 @@ def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names
         if HOME_STRIPS[strip]["accessories"]:
             if is_accessory is None:
                 from scrapers.enrich import is_accessory_only as is_accessory
+            if hide_accessories:
+                # Spare capsules / option cards / lone connectors fold out even if mic-focus
+                # tagged them (a starred ad stays). Show-time only.
+                from scrapers.addon_part import addon_part
+                cw = cable_wanted or (lambda l: False)
+                items = [l for l in items if l.get("favorite") or cw(l) or not addon_part(l.get("title"))]
             items = drop_accessories(items, is_accessory, cable_wanted or (lambda l: False), hide_accessories)
     except Exception:
         logging.exception("Home strip %s: accessory filter failed", strip)
