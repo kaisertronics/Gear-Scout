@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-11-18",
+    "title": "Hourly improvements",
+    "items": [
+      "Facebook ads no longer start with \"Just listed,\" on Home cards; the title now reads cleanly.",
+      "USB and podcast mics and entry interfaces (Shure MV7, Scarlett, Volt, Blue Yeti, Samson Q2U) now tuck into the accessories card instead of showing as normal ads, since you only star boutique studio gear. \"Show accessories\" still reveals them."
+    ]
+  },
+  {
     "date": "2026-11-17",
     "title": "Hourly improvements",
     "items": [

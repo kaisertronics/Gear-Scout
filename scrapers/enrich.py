@@ -325,9 +325,18 @@ def title_says_sold(title: Optional[str]) -> bool:
     return bool(_SAYS_SOLD.search(title or ""))
 
 
+# Podcast / USB mics and entry interfaces the owner never stars (boutique tube,
+# ribbon and outboard only): folded away like accessories, show-time only.
+_ENTRY_USB = re.compile(
+    r"\bshure\s+mv7\w*|\bmv7\b|\bscarlett\b|\b(?:ua|universal audio)\s+volt\b|\bvolt\s?[1-4](?:76)?\b|"
+    r"\bsamson\s+q2u\b|\bblue\s+yeti\b|\byeti\s+(?:nano|x|pro)\b|\brode\s+nt[\s-]?usb\b|\bat2020\s?usb\w*", re.I)
+
+
 @functools.lru_cache(maxsize=100_000)
 def is_accessory_only(title: Optional[str]) -> bool:
     t = title or ""
+    if _ENTRY_USB.search(t):
+        return True
     # On-camera / camcorder shotgun mics ("Sony ECM-VG1 Microphone", "Rode VideoMic Pro"):
     # camera accessories, not studio mics. Sony ECM-<letters><digits> only (not ECM-100U etc.).
     if re.search(r"\becm[\s-]?(?:vg|xm|xyst|gz|hgz|cg|cs|b|ms|mm|w)\w*\d\w*\b|\brode\s+video\s?mic(?:ro|ro\w*|\s?(?:pro|go|me|ntg))?\b|\bvideo\s?mic(?:ro)?\b", t, re.I) \
