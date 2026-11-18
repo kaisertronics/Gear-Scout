@@ -762,6 +762,26 @@ def strip_clone_reference(title: Optional[str]) -> str:
     return " ".join(t for k, t in enumerate(tokens) if k not in drop)
 
 
+# Headphones have no model number the matcher can find, so repeats of the
+# same pair never folded into "+N more". Only these popular studio pairs.
+_HEADPHONE_KEYS = (
+    ("sennheiser", r"\bhd[\s-]?800[\s-]?s\b", "hd800s"),
+    ("sennheiser", r"\bhd[\s-]?800\b", "hd800"),
+    ("sennheiser", r"\bhd[\s-]?650\b", "hd650"),
+    ("sennheiser", r"\bhd[\s-]?600\b", "hd600"),
+    ("focal", r"\bfocal\b.*\bspirit[\s-]?(?:pro|professional)\b", "spiritpro"),
+    ("focal", r"\bfocal\b.*\bclear\b", "clear"),
+    ("focal", r"\bfocal\b.*\belex\b", "elex"),
+)
+
+
+def _headphone_key(title: str) -> Optional[str]:
+    for brand, pattern, model in _HEADPHONE_KEYS:
+        if re.search(pattern, title or "", re.I):
+            return f"{brand}:{model}"
+    return None
+
+
 @functools.lru_cache(maxsize=100_000)
 def model_key(title: Optional[str]) -> Optional[str]:
     """The first model-number-looking token in a title, normalized and
@@ -770,6 +790,9 @@ def model_key(title: Optional[str]) -> Optional[str]:
     even when written "WA-47" or "WA 47". A pedal/kit/plugin/500-series
     version gets its own key ("universal:la2a|pedal")."""
     title = strip_clone_reference(title)
+    hp = _headphone_key(title)
+    if hp:
+        return hp
     ua = _iface_match(title)
     if ua:
         # Apollo / Volt / Satellite: the key already carries generation and

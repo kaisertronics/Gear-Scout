@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-18",
+    "title": "Hourly improvements",
+    "items": [
+      "Repeat headphone ads (Focal Spirit Pro/Clear/Elex, Sennheiser HD 600/650/800 S) now fold into one card plus \"+N more\" on Home instead of showing twice."
+    ]
+  },
+  {
+    "date": "2026-11-18",
     "title": "Nightly check",
     "items": [
       "Checked everything overnight: both Gear Scout programs are running with no errors, every Wanted term is being searched on schedule, and 183 of the top 200 Feed ads were re-checked as still for sale in the last 6 hours.",

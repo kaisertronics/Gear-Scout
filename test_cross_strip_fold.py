@@ -8,7 +8,7 @@ from scrapers.enrich import model_key
 
 MODELS = ["Avantone CLA-10", "Phonic T8100", "Hairball Audio Lola 500 Series Mic Preamp"]
 # Focal Spirit Pro has no model key today (model_key returns None), so it is never folded.
-FOCAL = "Focal Spirit Pro Closed Back Headphones"
+FOCAL = "Presonus Eris studio monitor stand"
 
 
 def ad(title, n, **kw):
