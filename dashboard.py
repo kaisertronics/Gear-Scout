@@ -1342,6 +1342,13 @@ def _is_local_pickup(source_name: str) -> bool:
     return bool(re.match(r"(?:FB |Facebook|Craigslist|OfferUp|Kijiji|seattle group)", source_name or ""))
 
 
+@app.template_filter("show_title")
+def _show_title_filter(title):
+    """Card title without Facebook's leading "Just listed," (display only)."""
+    from scrapers.home_new_filter import show_title
+    return show_title(title)
+
+
 @app.template_filter("img")
 def _img_filter(url):
     """The saved copy of a picture when there is one, else the original link."""

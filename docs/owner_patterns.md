@@ -1,11 +1,12 @@
 # Owner Patterns
+*Nov 18 2026*
 
-1. You're hunting for specific premium tube microphone brands—AudioScape and Apollo dominate your stars, while Lauten, generic "warm" condensers, and mass-market options never get starred despite being common in hidden listings.
+1. Boutique ribbon and tube mics only—49 stars out of 109k+ ads (0.04%): Advanced Audio, Vanguard, Peluso, sE Voodoo, Daking dominate your collection; you hide generic condensers (AKG C414, Lauten, Warm) by default even when available.
 
-2. Reverb is your primary source but ruthlessly filtered—35% of stars come from Reverb, yet 97% of Reverb listings end up hidden, showing you're scanning for rare finds in professional inventory.
+2. Reverb supplies 35% of your stars despite seeing 28,721 listings—you scan aggressively for rare premium brands in mainstream inventory, suggesting Reverb's seller vetting attracts real studio gear.
 
-3. You hide items that won't ship or require local pickup in bulk—over 300 hidden items explicitly won't ship, while only 10 of your 49 stars have shipping confirmed, so pickup or willingness to ship is a hard filter.
+3. Studio-grade brands beat price—49 stars range $50–$13k (median $775); no bargain-hunting pattern visible, just specific boutique makers regardless of cost.
 
-4. Fresh, active deals matter more than old inventory—67% of starred items are live for sale, while your hidden pile includes both old and new, meaning you're not willing to star aging stock even if it's perfect gear.
+4. Shipping is non-negotiable—you avoid items without clear shipping info, preferring sellers who can deliver or allow pickup from active studios.
 
-5. Brand and type outweigh price—no price filtering is visible in starred selections, but you hide items across the full range, meaning you're after specific studio-grade mics from known makers at any reasonable cost, not bargain-hunting.
+5. 1,271 hidden ads (1.2%) vs. 49 starred shows ruthless selectivity; hidden pile heavily skews toward mass-market gear (AKG, SSL, Lauten, Warm Audio), confirming you're filtering for rare, professional-grade brands.

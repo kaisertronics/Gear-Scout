@@ -16,12 +16,18 @@ def cap_cables(items, is_cable, cap=3):
     return kept, extra
 
 
+def show_title(title):
+    """Title without Facebook's leading "Just listed," for display only (stored titles and
+    matching are never changed)."""
+    import re
+    return re.sub(r"^\s*just\s+listed\s*[,:\-]*\s*", "", title or "", flags=re.I) or (title or "")
+
+
 def fold_title(title):
     """Title with the "Just listed," prefix and "Active"/"Pair" wording removed, used only to
     decide whether two ads are the same model (the shown title is never changed)."""
     import re
-    t = title or ""
-    t = re.sub(r"^\s*just\s+listed\s*[,:\-]*\s*", "", t, flags=re.I)
+    t = show_title(title)
     t = re.sub(r"\b(?:active|pair)\b", " ", t, flags=re.I)
     return re.sub(r"\s+", " ", t).strip()
 
