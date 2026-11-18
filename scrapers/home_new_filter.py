@@ -32,12 +32,22 @@ def fold_title(title):
     return re.sub(r"\s+", " ", t).strip()
 
 
-def fold_model_stacks(items, model_key, price_of, day_of=None, keep=2, min_group=3):
-    """Show-time only. When `min_group`+ different ads share one model on one day (first_seen
+def default_pair_pred(title):
+    """True when the ad title says it is a pair / matched pair / stereo pair."""
+    import re
+    return bool(re.search(r"\bpairs?\b|\bmatched\b|\bstereo pair\b|\bset of 2\b", title or "", flags=re.I))
+
+
+def fold_model_stacks(items, model_key, price_of, day_of=None, keep=2, min_group=3,
+                      pair_pred=None, two_fold=True):
+    """Also folds a group of exactly 2 (cheaper stays, pricier goes in the stack) unless a
+    price is unknown, the prices are 30%+ apart, or only one of them is a pair.
+    Show-time only. When `min_group`+ different ads share one model on one day (first_seen
     date), the `keep` cheapest stay in place and the rest fold into one group. Returns
     (kept, stacks): stacks is a list of {"model": key, "items": [...]} in order of first
     appearance. Nothing is deleted. Ads with an empty/unsure model key are never folded."""
     items = list(items or [])
+    pair_pred = pair_pred or default_pair_pred
     day_of = day_of or (lambda l: (l.get("first_seen") or "")[:10])
     groups = {}
     for idx, l in enumerate(items):
@@ -48,10 +58,21 @@ def fold_model_stacks(items, model_key, price_of, day_of=None, keep=2, min_group
             groups.setdefault((k, d), []).append(idx)
     fold, stacks = set(), []
     for (k, d), idxs in groups.items():
-        if len(idxs) < min_group:
-            continue
         ranked = sorted(idxs, key=lambda i: (price_of(items[i]) is None, price_of(items[i]) or 0, i))
-        folded = sorted(ranked[keep:])
+        if len(idxs) == 2 and two_fold and min_group > 2:
+            # Two same-model ads on one day: fold the pricier under the cheaper, unless the
+            # prices are unknown or 30%+ apart, or one is a pair and the other a single.
+            lo, hi = ranked
+            plo, phi = price_of(items[lo]), price_of(items[hi])
+            if not plo or not phi or plo < 0.7 * phi:
+                continue
+            if bool(pair_pred(items[lo].get("title"))) != bool(pair_pred(items[hi].get("title"))):
+                continue
+            folded = [hi]
+        elif len(idxs) < min_group:
+            continue
+        else:
+            folded = sorted(ranked[keep:])
         fold.update(folded)
         stacks.append({"model": k, "items": [items[i] for i in folded], "first": folded[0]})
     stacks.sort(key=lambda s: s["first"])

@@ -3,6 +3,7 @@
     "date": "2026-11-18",
     "title": "Hourly improvements",
     "items": [
+      "Two ads of the same model posted the same day (like two Distressors) now show as one card plus \"+1 more\" on Home, unless the prices are far apart or one is a pair.",
       "Spare capsules (like an sE SE8 capsule or Peluso matched capsules), option cards and lone connectors no longer show as normal cards on Home, Deals or the feed.",
       "The Health page has a new \"When you usually star gear\" report (favorite hours, busiest weekday, typical ad age when starred). Star times aren't saved yet, so for now it shows a short friendly note.",
       "The Health page has a new table, \"Where each starred maker shows up\": ads per site over the last 30 days for sE, Vanguard, Peluso, AudioScape and the other makers you star, so you can see which sites actually turn them up.",
