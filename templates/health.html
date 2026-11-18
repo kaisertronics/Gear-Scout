@@ -159,4 +159,25 @@
     </table>
     </div>
   </section>
+
+  <section class="panel" id="maker-sources">
+    <h2>🏭 Where each starred maker shows up</h2>
+    <p class="muted">Ads first seen in the last 30 days, by site. Just a report; nothing was changed.</p>
+    {% if maker_sources and maker_sources.rows %}
+    <div class="table-scroll" style="overflow-x:auto">
+    <table class="health-table">
+      <tr><th>Maker</th>{% for s in maker_sources.sites %}<th>{{ s }}</th>{% endfor %}<th>Total</th></tr>
+      {% for m in maker_sources.rows %}
+      <tr>
+        <td>{{ m.maker }}</td>
+        {% for s in maker_sources.sites %}<td>{{ m.counts.get(s, 0) }}</td>{% endfor %}
+        <td><strong>{{ m.total }}</strong></td>
+      </tr>
+      {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <p class="muted">Nothing to show yet.</p>
+    {% endif %}
+  </section>
 {% endblock %}
