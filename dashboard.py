@@ -4633,8 +4633,8 @@ def health():
     except Exception:
         peek = {"rows": []}
     try:
-        from scrapers import maker_sources as _MS
-        maker_sources = _MS.find()
+        from scrapers import bg_cache, maker_sources as _MS
+        maker_sources = bg_cache.get("maker_sources", _MS.find, 3600, {"sites": [], "rows": []})
     except Exception:
         maker_sources = {"sites": [], "rows": []}
     from scrapers import gemini_pause
