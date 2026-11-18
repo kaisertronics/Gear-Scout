@@ -4483,11 +4483,16 @@ def health():
         run = json.loads(Path("/data/last_run.json").read_text())
     except Exception:
         run = {}
-    with _conn() as conn:
-        last_found = dict(conn.execute("SELECT source_name, MAX(first_seen) FROM seen GROUP BY source_name").fetchall())
-        new_24h = dict(conn.execute(
-            "SELECT source_name, COUNT(*) FROM seen WHERE first_seen >= ? GROUP BY source_name",
-            ((datetime.now(timezone.utc) - timedelta(days=1)).isoformat(),)).fetchall())
+    from scrapers import bg_cache
+
+    def _source_stats():  # two full-table GROUP BYs over the 300 MB ads table: never on the page's own time
+        with _conn() as conn:
+            lf = dict(conn.execute("SELECT source_name, MAX(first_seen) FROM seen GROUP BY source_name").fetchall())
+            n24 = dict(conn.execute(
+                "SELECT source_name, COUNT(*) FROM seen WHERE first_seen >= ? GROUP BY source_name",
+                ((datetime.now(timezone.utc) - timedelta(days=1)).isoformat(),)).fetchall())
+        return lf, n24
+    last_found, new_24h = bg_cache.get("health-source-stats", _source_stats, 300, ({}, {}))
     sites = []
     for s in run.get("sources") or []:
         name = s.get("name")
@@ -4495,7 +4500,7 @@ def health():
                       "error": s.get("error"), "last_new": _ago(last_found.get(name)),
                       "new_24h": new_24h.get(name, 0)})
     # Facebook Marketplace regions and Craigslist cities are many small sources: one row each group.
-    st = sweep_state()
+    st = bg_cache.get("health-sweep-state", sweep_state, 60, {})
     term_rows = []
     for t in wanted.terms(cfg):
         row = {"term": t}
@@ -4564,9 +4569,11 @@ def health():
         noisy = []
     try:
         from scrapers.telex_suggest import suggest_brand_models
-        sharper_brands = suggest_brand_models(_telex_terms(cfg),
-                                              [f.get("title") for f in favorite_listings(limit=300)],
-                                              term_for=_telex_term_for)
+        sharper_brands = bg_cache.get(
+            "health-sharper-brands",
+            lambda: suggest_brand_models(_telex_terms(cfg), [f.get("title") for f in favorite_listings(limit=300)],
+                                         term_for=_telex_term_for),
+            1800, [])
     except Exception:
         sharper_brands = []
     # These three read thousands of stored ads (1-2 s each): shown from a background cache,

@@ -10,6 +10,7 @@ Also: the Telex List's new-lowest-price alerts and its imported model groups
 """
 import logging
 import re
+import sqlite3
 import time
 from datetime import datetime, timezone
 
@@ -147,10 +148,14 @@ def _ensure_sweep(conn):
 
 
 def sweep_state() -> dict[tuple[str, str], dict]:
+    q = "SELECT term, site, searched_at, found, new FROM wanted_sweep"
     with _conn() as conn:
-        _ensure_sweep(conn)
-        return {(t, s): {"searched_at": a, "found": f, "new": n}
-                for t, s, a, f, n in conn.execute("SELECT term, site, searched_at, found, new FROM wanted_sweep")}
+        try:  # a plain read never waits; CREATE TABLE IF NOT EXISTS needs the write lock and queues behind background writers (4-10 s)
+            rows = conn.execute(q).fetchall()
+        except sqlite3.OperationalError:  # table not there yet (brand-new install)
+            _ensure_sweep(conn)
+            rows = conn.execute(q).fetchall()
+        return {(t, s): {"searched_at": a, "found": f, "new": n} for t, s, a, f, n in rows}
 
 
 def search_query(term: str) -> str:
