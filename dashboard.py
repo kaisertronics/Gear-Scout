@@ -3807,6 +3807,11 @@ def _home_page():
         except Exception:
             logging.exception("Home: starred-model chip failed")
         try:
+            from scrapers.gold_maker import tag_gold_maker
+            new = tag_gold_maker(new)  # show-time gold badge only; copies the dicts
+        except Exception:
+            logging.exception("Home: gold maker badge failed")
+        try:
             from scrapers.sweet_spot import sweet_first
             new = sweet_first(new, listed)
         except Exception:

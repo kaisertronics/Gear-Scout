@@ -209,6 +209,7 @@
     <div class="muted">{{ pcl['public'] }}</div></details>{% endif %}
 
   {% if l.starred_model %}<div class="listing-tags"><span class="tag-chip taste-chip" title="You starred this exact model before">You starred this model before</span></div>{% elif l.taste_badge %}<div class="listing-tags"><span class="tag-chip taste-chip" title="Similar to ads you starred">looks like your stars</span></div>{% endif %}
+  {% if l.gold_maker %}<div class="listing-tags"><span class="tag-chip gold-chip" title="A maker you star a lot">Gold maker: {{ l.gold_maker }} arrival</span></div>{% endif %}
   {% if show_term %}{% set mterm = ((l.wanted or [])|first if (l.wanted and l.wanted is not string) else (l.wanted or l.matched_term or '')) %}{% if mterm and mterm|string|trim %}<div class="listing-tags"><span class="tag-chip matched-chip" title="The search term that pulled this ad in">matched: {{ mterm|string|trim }}</span></div>{% endif %}{% endif %}
   <div class="listing-tags">
     {% for t in (l.tags or '').split(',') if t.strip() %}
