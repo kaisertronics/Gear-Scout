@@ -77,6 +77,7 @@ def _conn() -> sqlite3.Connection:
         ("country", "TEXT"),   # where it's sold from; NULL = not known (US/Canada sources)
         ("seller", "TEXT"),    # seller / shop name (Reverb, eBay); NULL = not known
         ("offers_ok", "INTEGER"),  # 1 = the listing accepts offers (Reverb); 0 = no; NULL = not known
+        ("starred_at", "TEXT"),  # when the owner starred it (UTC ISO); kept even if un-starred
     ):
         if col not in existing_cols:
             conn.execute(f"ALTER TABLE seen ADD COLUMN {col} {ddl}")
@@ -661,6 +662,11 @@ def favorite_listings(limit: int = 300) -> list[dict]:
 
 def set_favorite(global_id: str, favorite: bool):
     with _conn() as conn:
+        if favorite:
+            conn.execute(
+                "UPDATE seen SET starred_at = ? WHERE global_id = ? AND COALESCE(favorite, 0) = 0",
+                (datetime.now(timezone.utc).isoformat(), global_id),
+            )
         conn.execute(
             "UPDATE seen SET favorite = ? WHERE global_id = ?",
             (1 if favorite else 0, global_id),
