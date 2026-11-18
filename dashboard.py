@@ -4045,6 +4045,21 @@ def _home_page():
         ctx.update(drop_across_strips(ctx))
     except Exception:
         logging.exception("Home: across-strips dedupe failed")
+    ctx["ships_on"] = request.args.get("ships") == "1"
+    if ctx["ships_on"]:  # "Ships" chip: show-time only, runs after every freshness filter; only the existing ship_tag check
+        try:
+            for _k in ("new", "new_cables", "hot", "mislabeled", "quiet", "motivated", "clones", "maker_auctions", "local",
+                       "lots", "wanted_ads", "fixers", "mods", "preamp_lane", "gem_lane", "parts_radar", "windows"):
+                ctx[_k] = _only_ships(ctx.get(_k) or [])
+            for _k in ("new_stacks", "local_stacks", "hot_stacks"):
+                ctx[_k] = [dict(s, rows=_only_ships(s.get("rows") or [])) for s in ctx.get(_k) or []]
+                ctx[_k] = [s for s in ctx[_k] if s["rows"]]
+            for _o in ctx.get("outboard") or []:
+                _o["rows"] = _only_ships(_o.get("rows") or [])
+            ctx["buy_sheet"] = [dict(b, listing=None, pct=None) if b.get("listing") and not _only_ships([b["listing"]]) else b
+                                for b in ctx.get("buy_sheet") or []]
+        except Exception:
+            logging.exception("Home: ships chip filter failed")
     try:  # $1-$5 stand-in prices on $200+ models show "price not listed, ask" (scrapers/placeholder_price.py)
         for k, v in list(ctx.items()):
             if isinstance(v, list):
