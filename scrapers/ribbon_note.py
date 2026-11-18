@@ -21,7 +21,15 @@ _CONDENSER_TITLE = re.compile(r"\b(?:condenser|tube|fet|large[\s-]diaphragm|ldc|
 _RIBBON_WORD =re.compile(r"\bribbon\b", re.I)
 _NOT_MIC = re.compile(r"hair|gift|satin|bow\b|cable|ribbon\s+cable|typewriter|printer|trim|spool|craft", re.I)
 
-_RE_RIBBONED = re.compile(r"\bre[\s-]?ribbon(?:ed|ing)?\b|\bnew\s+ribbon\b|\bfresh\s+ribbon\b|\bribbon\s+(?:was\s+)?replaced\b", re.I)
+_NOT_RIBBON_GEAR = re.compile(
+    r"\b(?:pre-?amps?|mic\s+pre|activator|booster|cloudlifter|mixer|limiter|compressor|equali[sz]er|eq|"
+    r"modules?|cables?|yoke|base|interface|converter|studio\s+gear|500[\s-]?series)\b", re.I)
+_NOT_RIBBON_MAKER = re.compile(r"\b(?:mojave|jz\s+micro\w*|warm\s+audio|wa[\s-]?\d+\w*)\b", re.I)
+_DESC_NOT_THE_MIC = re.compile(
+    r"\b(?:getting|hopes?\s+of|looking\s+for|wanted|wtb)\s+(?:a\s+)?ribbon\b"
+    r"|\b(?:mic(?:rophone)?\s+box|box\s+for)\b|\bribbon\s+mics?\s+(?:like|such\s+as)\b", re.I)
+
+_RE_RIBBONED =re.compile(r"\bre[\s-]?ribbon(?:ed|ing)?\b|\bnew\s+ribbon\b|\bfresh\s+ribbon\b|\bribbon\s+(?:was\s+)?replaced\b", re.I)
 _BAD = re.compile(
     r"\b(sag(?:ging|ged|s)?|stretch(?:ed)?|damaged|blown|torn|broken|ripped|bent|dented|crinkled|wrinkled|"
     r"needs?\s+(?:a\s+)?re[\s-]?ribbon(?:ing)?|dead\s+ribbon)\b", re.I)
@@ -41,6 +49,15 @@ def ribbon_note(title: Optional[str], description: Optional[str] = None) -> Opti
         # condenser/tube/FET and never "ribbon" is not a ribbon mic (Mojave MA-200).
         if not (_RIBBON_MIC.search(title or "") or _RIBBON_PHRASE.search(description or "")):
             return None
+        # Preamps, mic activators, EQs, cables, bases and "studio gear" lots are not
+        # ribbon mics even when the text says "great with ribbon mics".
+        if _NOT_RIBBON_GEAR.search(title or ""):
+            return None
+        if not _RIBBON_MIC.search(title or ""):
+            # Description-only match: skip known non-ribbon mic makers, wish-lists
+            # ("hopes of getting a ribbon mic") and mic-box listings.
+            if _NOT_RIBBON_MAKER.search(title or "") or _DESC_NOT_THE_MIC.search(description or ""):
+                return None
         if _CONDENSER_TITLE.search(title or "") and not _RIBBON_WORD.search(title or ""):
             return None
         if _RIBBON_WORD.search(text) and _NOT_MIC.search(title or "") and not re.search(r"\bmic", text, re.I):

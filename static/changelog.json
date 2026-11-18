@@ -3,6 +3,7 @@
     "date": "2026-11-17",
     "title": "Hourly improvements",
     "items": [
+      "The \"Ribbon\" condition note no longer shows on preamps, Cloudlifters, mixers, cables and mic bases, or on ads that only mention ribbon mics in passing.",
       "Camcorder and on-camera mics (like the Sony ECM-VG1 or Rode VideoMic) are now treated as accessories, and condenser/tube mics like the Mojave MA-200 no longer get a false \"Ribbon\" condition note.",
       "On the Deals page, a pair ad (for example \"Pair of Mojave MA-200\") now compares its pair price with the pair's used value, so the \"real price\" line no longer says \"over used value\" right next to \"under\".",
       "New ads for a model you starred before now show a small \"You starred this model before\" tag, even if the ad you starred is gone.",
