@@ -328,6 +328,11 @@ def title_says_sold(title: Optional[str]) -> bool:
 @functools.lru_cache(maxsize=100_000)
 def is_accessory_only(title: Optional[str]) -> bool:
     t = title or ""
+    # On-camera / camcorder shotgun mics ("Sony ECM-VG1 Microphone", "Rode VideoMic Pro"):
+    # camera accessories, not studio mics. Sony ECM-<letters><digits> only (not ECM-100U etc.).
+    if re.search(r"\becm[\s-]?(?:vg|xm|xyst|gz|hgz|cg|cs|b|ms|mm|w)\w*\d\w*\b|\brode\s+video\s?mic(?:ro|ro\w*|\s?(?:pro|go|me|ntg))?\b|\bvideo\s?mic(?:ro)?\b", t, re.I) \
+            and not re.search(r"\bwith\b.*\b(?:neumann|u87|c414|sm7b)\b", t, re.I):
+        return True
     # "HOSA 15 ft. XLR-F to DB25": a cable, named by its length and plugs.
     if re.search(r"\b\d+\s?(?:ft|feet|foot|m)\b\.?", t, re.I) and re.search(r"\b(?:xlr|db-?25|trs|ts|rca|1/4|bantam|tt)\b", t, re.I) \
             and not _MAIN_GEAR.search(t) and not re.search(r"\bpatch ?bay\b", t, re.I):

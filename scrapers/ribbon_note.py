@@ -15,7 +15,10 @@ _RIBBON_MIC = re.compile(
     r"\bribbon\s+(?:mic(?:rophone)?s?|element|velocity)\b|\bmic(?:rophone)?\s+ribbon\b|\bvelocity\s+mic"
     r"|\b(?:r[\s-]?(?:121|84|44|88|92)|ae[\s-]?(?:4038|44|88)|4038|vr[\s-]?[12]|rnr[\s-]?1|"
     r"royer|coles|fat\s?head|m[\s-]?160|m[\s-]?260|ribbon\s+(?:r|sf|ps)\d*)\b", re.I)
-_RIBBON_WORD = re.compile(r"\bribbon\b", re.I)
+_RIBBON_PHRASE = re.compile(
+    r"\bribbon\s+(?:mic(?:rophone)?s?|element|velocity)\b|\bmic(?:rophone)?\s+ribbon\b|\bvelocity\s+mic", re.I)
+_CONDENSER_TITLE = re.compile(r"\b(?:condenser|tube|fet|large[\s-]diaphragm|ldc|cardioid)\b", re.I)
+_RIBBON_WORD =re.compile(r"\bribbon\b", re.I)
 _NOT_MIC = re.compile(r"hair|gift|satin|bow\b|cable|ribbon\s+cable|typewriter|printer|trim|spool|craft", re.I)
 
 _RE_RIBBONED = re.compile(r"\bre[\s-]?ribbon(?:ed|ing)?\b|\bnew\s+ribbon\b|\bfresh\s+ribbon\b|\bribbon\s+(?:was\s+)?replaced\b", re.I)
@@ -33,7 +36,12 @@ def ribbon_note(title: Optional[str], description: Optional[str] = None) -> Opti
     """Short ribbon-condition note for a ribbon mic listing, else None."""
     try:
         text = f"{title or ''} {description or ''}"
-        if not _RIBBON_MIC.search(text):
+        # Model-name tokens (coles, m-160, r-84...) count only in the title; the
+        # description needs the real phrase ("ribbon mic"). A title that says
+        # condenser/tube/FET and never "ribbon" is not a ribbon mic (Mojave MA-200).
+        if not (_RIBBON_MIC.search(title or "") or _RIBBON_PHRASE.search(description or "")):
+            return None
+        if _CONDENSER_TITLE.search(title or "") and not _RIBBON_WORD.search(title or ""):
             return None
         if _RIBBON_WORD.search(text) and _NOT_MIC.search(title or "") and not re.search(r"\bmic", text, re.I):
             return None
