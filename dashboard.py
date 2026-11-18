@@ -727,6 +727,8 @@ def _decorate(listings: list[dict]) -> list[dict]:
                     from scrapers import market_value as _mv
                     from scrapers.enrich import is_bundle as _is_bundle
                     _uv = None if _is_bundle(l.get("title")) else _mv.value(l.get("title"), l.get("description"))[0]
+                    from scrapers.shipping_check import used_for_total
+                    _uv = used_for_total(l.get("title"), l.get("description"), _sp, _uv)  # pair ad: compare pair with pair
                     l["ship_warn"] = ship_label(ship_check(_sp, _ss, _uv))
         except Exception:
             l["ship_warn"] = None
@@ -1845,6 +1847,24 @@ def deals():
         trusted, rough = collapse_cross_site(trusted), collapse_cross_site(rough)
     except Exception:
         logging.exception("Deals: duplicate-card folding failed")
+    try:  # pair ad: the 'real price' line compares the pair with the pair value (show-time only;
+        # fixes lines from an older saved page copy too)
+        from scrapers.shipping_check import check as _sc, label as _sl, used_for_total as _uft
+        from scrapers import market_value as _mvd
+        from scrapers.enrich import parse_price
+        for _l in trusted + rough:
+            if not _l.get("ship_warn") or (_l.get("price_ctx") or {}).get("qty", 1) < 2:
+                continue
+            _p = parse_price(_l.get("price"))
+            try:  # same per-piece value the card's "% under" line uses, times the piece count
+                _uv = float(str((_l.get("comp") or {}).get("ref") or "").replace("$", "").replace(",", "")) \
+                    * (_l.get("price_ctx") or {}).get("qty", 2)
+            except ValueError:
+                _uv = _uft(_l.get("title"), _l.get("description"), _p,
+                           _mvd.value(_l.get("title"), _l.get("description"))[0])
+            _l["ship_warn"] = _sl(_sc(_p, _l.get("shipping"), _uv)) or _l["ship_warn"]
+    except Exception:
+        logging.exception("Deals: pair real-price line failed")
     trusted_cables = []
     try:  # cables/connectors: 2 cards in the main list, the rest fold into one card (show-time only)
         from scrapers.enrich import is_accessory_only as _is_acc_d

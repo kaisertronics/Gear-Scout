@@ -3,6 +3,7 @@
     "date": "2026-11-17",
     "title": "Hourly improvements",
     "items": [
+      "On the Deals page, a pair ad (for example \"Pair of Mojave MA-200\") now compares its pair price with the pair's used value, so the \"real price\" line no longer says \"over used value\" right next to \"under\".",
       "New ads for a model you starred before now show a small \"You starred this model before\" tag, even if the ad you starred is gone.",
       "A spare replacement capsule (for example \"sE Electronics SE8 Cardioid Capsule\") now gets the \"Add-on part, not the main unit\" tag and no longer shows a used value for the full mic."
     ]
