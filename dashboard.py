@@ -3767,6 +3767,11 @@ def _home_page():
         except Exception:
             logging.exception("Home: taste badge failed")
         try:
+            from scrapers.taste_score import tag_starred_model
+            new = tag_starred_model(new)  # show-time chip only; copies the dicts
+        except Exception:
+            logging.exception("Home: starred-model chip failed")
+        try:
             from scrapers.sweet_spot import sweet_first
             new = sweet_first(new, listed)
         except Exception:

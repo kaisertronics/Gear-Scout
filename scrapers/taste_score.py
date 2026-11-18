@@ -101,6 +101,55 @@ def tag_taste_badges(items: list, titles: Optional[list] = None, threshold: int 
     return out
 
 
+_keys_cache: dict = {"at": 0.0, "keys": frozenset()}
+
+
+def _model_part(title) -> Optional[str]:
+    try:
+        from scrapers.enrich import model_key
+        return (model_key(title) or "").split("|")[0] or None
+    except Exception:
+        return None
+
+
+def starred_model_keys() -> frozenset:
+    """Model keys of every starred ad (even ones no longer listed), cached 5 minutes."""
+    with _lock:
+        if time.time() - _keys_cache["at"] < _CACHE_SECS:
+            return _keys_cache["keys"]
+    keys = _keys_cache["keys"]
+    try:
+        keys = frozenset(k for k in (_model_part(t) for t in star_titles()) if k)
+    except Exception:
+        logging.exception("Couldn't build starred model keys")
+    with _lock:
+        _keys_cache.update(at=time.time(), keys=keys)
+    return keys
+
+
+def tag_starred_model(items: list, keys=None, key_of: Optional[Callable] = None) -> list:
+    """Return copies of items whose model matches a model you starred before get
+    starred_model=True. Ads that are themselves starred are skipped. Show-time only:
+    nothing is hidden, added or reordered. Any problem -> items unchanged."""
+    try:
+        ks = starred_model_keys() if keys is None else keys
+        if not ks:
+            return items
+        kf = key_of or _model_part
+        out = []
+        for x in items:
+            try:
+                if not x.get("favorite") and kf(x.get("title")) in ks:
+                    x = dict(x)
+                    x["starred_model"] = True
+            except Exception:
+                logging.exception("starred model tag failed")
+            out.append(x)
+        return out
+    except Exception:
+        return items
+
+
 def taste_first(items: list, listed_fn: Callable, titles: Optional[list] = None,
                 brand_of: Optional[Callable] = None) -> list:
     """Items arrive newest first. Days keep their order; inside each day the best lookalikes go
