@@ -24,11 +24,11 @@ kept = dashboard._only_ships(ads)
 want = [a for a in ads if ship_status(a["title"], a["description"], a["source_name"]) == "ships"]
 check(kept == want, "_only_ships keeps exactly the ads ship_status says ships (%d of %d)" % (len(kept), len(ads)))
 
-for path in ("/deals", "/deals?ships=1", "/steals", "/steals?ships=1", "/", "/mics"):
+for path in ("/deals", "/deals?ships=1", "/deals?min=50", "/deals?min=50&ships=1", "/", "/mics"):
     r = c.get(path, headers=H)
     body = r.get_data(as_text=True)
     check(r.status_code == 200, "%s -> %s" % (path, r.status_code))
-    if path.startswith(("/deals", "/steals")):
+    if path.startswith("/deals"):
         if "ships=1" in path:
             check("Show all" in body and "Showing only ads that say the seller will ship" in body,
                   path + " shows the count and a clear link")

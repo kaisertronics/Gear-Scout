@@ -5,11 +5,11 @@
 {% block content %}
 
   <section class="panel">
-    <h2>💸 Deals <span class="muted">— {% set n_all = trusted|length + (trusted_cables|length if trusted_cables else 0) %}{{ n_all }} listing{{ '' if n_all == 1 else 's' }} 10%+ under used prices</span></h2>
+    <h2>💸 Deals <span class="muted">— {% set n_all = steals_band|length + steals_old|length + trusted|length + (trusted_cables|length if trusted_cables else 0) %}{{ n_all }} listing{{ '' if n_all == 1 else 's' }} 10%+ under used prices</span></h2>
     <p class="muted">
       Every listing Gear Scout has collected for your Wanted list (Telex List) that's still for sale and at least
       10% under what the gear goes for used. The price is checked against its comp <strong>and</strong> against what
-      other listings of the same gear ask, and the lower of the two counts. Newest posts first. Ages are from when the
+      other listings of the same gear ask, and the lower of the two counts. The 🔥 Steals band at the top is the {{ min_pct }}%+ ones; the list below leads with the biggest dollar savings from the last 3 days, then newest. Every card says if it's the lowest delivered price listed for that model. Ages are from when the
       seller posted the ad (a "~" means the site doesn't say, so it's when Gear Scout found it). Gear Scout reads deep into Reverb and eBay, so many ads it finds today have
       been up for months. Ads up more than a week are kept under their own filter.
     </p>
@@ -24,28 +24,56 @@
     {{ last_searched(['manual', 'auto']) }}
     <div class="steal-levels">
       {% for key, label in prices %}
-        <a href="{{ url_for('deals', age=age, sort=sort, price=key, ships=1 if ships else None) }}" class="btn btn-sm{{ ' btn-primary' if key == price else '' }}">{{ label }}</a>
+        <a href="{{ url_for('deals', age=age, sort=sort, price=key, min=min_pct, ships=1 if ships else None) }}" class="btn btn-sm{{ ' btn-primary' if key == price else '' }}">{{ label }}</a>
       {% endfor %}
     </div>
     <div class="steal-levels">
       {% for key, label in ages %}
-        <a href="{{ url_for('deals', age=key, sort=sort, price=price, ships=1 if ships else None) }}" class="btn btn-sm{{ ' btn-primary' if key == age else '' }}">{{ label }} <span class="muted">{{ counts[key] }}</span></a>
+        <a href="{{ url_for('deals', age=key, sort=sort, price=price, min=min_pct, ships=1 if ships else None) }}" class="btn btn-sm{{ ' btn-primary' if key == age else '' }}">{{ label }} <span class="muted">{{ counts[key] }}</span></a>
       {% endfor %}
     </div>
     <div class="steal-levels">
       <span class="muted">Sort:</span>
-      {% for key, label in (("new", "Newest posts"), ("discount", "Biggest % off"), ("savings", "Most $ saved"), ("cheap", "Cheapest")) %}
-        <a href="{{ url_for('deals', age=age, sort=key, price=price, ships=1 if ships else None) }}" class="btn btn-sm{{ ' btn-primary' if key == sort else '' }}">{{ label }}</a>
+      {% for key, label in (("best", "Best savings (3 days)"), ("new", "Newest posts"), ("discount", "Biggest % off"), ("savings", "Most $ saved"), ("lowest", "Lowest total")) %}
+        <a href="{{ url_for('deals', age=age, sort=key, price=price, min=min_pct, ships=1 if ships else None) }}" class="btn btn-sm{{ ' btn-primary' if key == sort else '' }}">{{ label }}</a>
+      {% endfor %}
+    </div>
+    <div class="steal-levels">
+      <span class="muted">Steals band at:</span>
+      {% for lv in levels %}
+        <a href="{{ url_for('deals', age=age, sort=sort, price=price, min=lv, ships=1 if ships else None) }}" class="btn btn-sm{{ ' btn-primary' if lv == min_pct else '' }}">{{ lv }}%+ under</a>
       {% endfor %}
     </div>
     <p class="muted">
-      {% if ships %}Showing only ads that say the seller will ship ({{ n_all }} of {{ ships_total }}) · <a href="{{ url_for('deals', age=age, sort=sort, price=price) }}">Show all deals</a>
-      {% else %}<a href="{{ url_for('deals', age=age, sort=sort, price=price, ships=1) }}">Ships-only</a> (hide ads that don't say they'll ship){% endif %}
+      {% if ships %}Showing only ads that say the seller will ship ({{ n_all }} of {{ ships_total }}) · <a href="{{ url_for('deals', age=age, sort=sort, price=price, min=min_pct) }}">Show all deals</a>
+      {% else %}<a href="{{ url_for('deals', age=age, sort=sort, price=price, min=min_pct, ships=1) }}">Ships-only</a> (hide ads that don't say they'll ship){% endif %}
     </p>
     {% if rebuilding %}<p class="muted">Updating with the latest listings in the background — refresh in a minute.</p>{% endif %}
   </section>
 
+  <section class="panel" id="steals-band">
+    <h2>🔥 Steals <span class="muted">— {{ steals_band|length }} posted this week, {{ min_pct }}%+ under used value, newest first</span></h2>
+    {% if steals_band %}
+      <div class="listing-grid">
+        {% for l in steals_band[:24] %}{{ listing_card(l) }}{% endfor %}
+      </div>
+      {% if steals_band|length > 24 %}
+        <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(steals_band[24:200])) }}">
+          <summary>Show {{ [steals_band|length, 200]|min - 24 }} more steals</summary><div class="listing-grid"></div>
+        </details>
+      {% endif %}
+    {% else %}
+      <p class="muted">No fresh steals in this range right now.</p>
+    {% endif %}
+    {% if steals_old %}
+      <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(steals_old[:150])) }}">
+        <summary>Older steals (up more than a week): {{ steals_old|length }}</summary><div class="listing-grid"></div>
+      </details>
+    {% endif %}
+  </section>
+
   <section class="panel">
+    <h2>All deals <span class="muted">— 10%+ under used value</span></h2>
     {% if trusted or trusted_cables %}
       <div class="listing-grid">
         {% for l in trusted[:48] %}{{ listing_card(l) }}{% endfor %}

@@ -17,7 +17,7 @@ import dashboard
 c = dashboard.app.test_client()
 with c.session_transaction() as s:
     s["authenticated"] = True
-for u in ("/", "/mics", "/favorites", "/deals", "/steals"):
+for u in ("/", "/mics", "/favorites", "/deals", "/deals?min=50"):
     r = c.get(u, headers={"X-GearScout-Test": "1"})
     print(u, r.status_code)
     assert r.status_code == 200, u

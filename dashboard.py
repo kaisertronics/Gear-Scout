@@ -1801,6 +1801,66 @@ def _steals(min_pct: int, background: bool = False) -> dict:
     return {name: [l for l in d[name] if l["comp"]["pct"] >= min_pct] for name in ("trusted", "rough")}
 
 
+WA_TAX = 0.107  # same WA sales-tax estimate as the Shopping list
+BEST_FRESH_DAYS = 3  # default sort: biggest $ savings among ads this fresh, then the rest newest first
+
+
+def _delivered_unit(l: dict):
+    """(price + listed shipping) per piece, and whether shipping is known.
+    Unknown shipping is flagged, never counted as zero. Local pickup counts as known (no shipping)."""
+    unit = (l.get("steal") or {}).get("unit")
+    if not unit:
+        return None, True
+    qty = max(1, (l.get("price_ctx") or {}).get("qty") or 1)
+    ship = l.get("shipping")
+    if isinstance(ship, (int, float)) and not isinstance(ship, bool):
+        return float(unit) + ship / qty, True
+    from scrapers.ship_tag import ship_status
+    local = (l.get("source_name") or "").startswith(_LOCAL_FIRST)
+    known = local or ship_status(l.get("title"), l.get("description"), l.get("source_name")) != "ships"
+    return float(unit), known
+
+
+def _lowest_total(l: dict) -> float:
+    d, _ = _delivered_unit(l)
+    return (d if d is not None else 1e12) * (1 + WA_TAX)
+
+
+_lowest_cache: dict = {"id": None, "n": -1, "data": None}
+
+
+def _with_lowest_chips(pools: list[list]) -> list[list]:
+    """Show-time copies of the cards with l['lowest_chip'] set: 'Lowest listed' when no other live
+    listing of the same model (scrapers.enrich.model_key, same 60% parts guard as neighbour_compare)
+    has a lower delivered price, else 'Cheaper: $X at <site>' with that ad's link."""
+    from scrapers.enrich import model_key
+    from scrapers.neighbour_compare import MIN_RATIO
+    out = [[dict(l) for l in pool] for pool in pools]
+    groups: dict = {}
+    for pool in out:
+        for l in pool:
+            try:
+                key = (model_key(l.get("title")) or "").strip()
+                dv, known = _delivered_unit(l)
+            except Exception:
+                continue
+            if key and dv:
+                groups.setdefault(key, []).append((dv, known, l))
+    for rows in groups.values():
+        if len({id(r[2]) for r in rows}) < 2:
+            continue
+        for dv, known, l in rows:
+            cheaper = [r for r in rows if r[2] is not l and r[2].get("url") != l.get("url")
+                       and r[0] < dv and r[0] >= MIN_RATIO * dv]
+            if cheaper:
+                c = min(cheaper, key=lambda r: r[0])
+                l["lowest_chip"] = {"kind": "cheaper", "price": c[0], "site": c[2].get("source_name") or "another site",
+                                    "url": c[2].get("url"), "ship_unknown": not c[1]}
+            else:
+                l["lowest_chip"] = {"kind": "lowest", "ship_unknown": not known}
+    return out
+
+
 def _only_ships(listings):
     """Show-time only: keep ads that say the seller ships (scrapers/ship_tag.py)."""
     from scrapers.ship_tag import ship_status
@@ -1816,8 +1876,18 @@ def deals():
     age = age if age in dict(DEAL_AGES) else "all"
     price = request.args.get("price") or "any"
     price = price if price in dict(DEAL_PRICES) else "any"
-    sort = request.args.get("sort") or "new"
+    sort = request.args.get("sort") or "best"
+    sort = "lowest" if sort == "cheap" else sort  # old links
+    try:
+        min_pct = int(request.args.get("min") or 50)
+    except ValueError:
+        min_pct = 50
+    min_pct = min_pct if min_pct in STEAL_LEVELS else 50
     d = _all_deals()
+    try:  # "Lowest listed" / "Cheaper: $X at site" chips (show-time copies; shared cache untouched)
+        d = dict(zip(("trusted", "rough"), _with_lowest_chips([d["trusted"], d["rough"]])))
+    except Exception:
+        logging.exception("Deals: lowest-listed chips failed")
     lo, _, hi = price.partition("-")
     lo = 0 if price == "any" else float(lo or 0)
     hi = float(hi) if hi and price != "any" else 1e12
@@ -1834,14 +1904,18 @@ def deals():
         return in_price(l) and (a > FRESH_DAYS if age == "old" else (age == "all" or a <= float(age)))
     trusted = [l for l in d["trusted"] if keep(l)]
     rough = [l for l in d["rough"] if keep(l)]
-    order = {"new": _fresh_order,
+    def _best(l):  # biggest $ saved among ads from the last few days first, then the rest newest first
+        a = l.get("age_days")
+        a = 999 if a is None else a
+        return (0, -l["steal"]["saved"], 0) if a <= BEST_FRESH_DAYS else (1, *_fresh_order(l))
+    order = {"new": _fresh_order, "best": _best,
              "discount": lambda l: -l["comp"]["pct"],
              "savings": lambda l: -l["steal"]["saved"],
-             # cheapest delivered: price + listed shipping (per piece)
-             "cheap": lambda l: (l["steal"].get("unit") or 0)
-             + ((l.get("shipping") or 0) / max(1, (l.get("price_ctx") or {}).get("qty") or 1))}
-    trusted.sort(key=order.get(sort, order["new"]))
-    rough.sort(key=order.get(sort, order["new"]))
+             # lowest delivered total: price + listed shipping (per piece) + WA tax estimate
+             "lowest": _lowest_total}
+    sort = sort if sort in order else "best"
+    trusted.sort(key=order[sort])
+    rough.sort(key=order[sort])
     counts = {k: sum(1 for l in d["trusted"] if in_price(l) and (
         _dropped_recently(l) if k == "dropped" else
         (lambda a: a > FRESH_DAYS if k == "old" else (k == "all" or a <= float(k)))(l.get("age_days") or 0)))
@@ -1889,26 +1963,37 @@ def deals():
                              and _is_acc_d(l.get("title")) and _is_cable_term_d(l.get("title") or ""))
         trusted, cheap_cables = cap_cables(trusted, lambda l: _is_cab(l) and _cheap_acc(l), cap=0)
         trusted, trusted_cables = cap_cables(trusted, _is_cab, cap=2)
-        trusted_cables = sorted(cheap_cables + trusted_cables, key=order.get(sort, order["new"]))
+        trusted_cables = sorted(cheap_cables + trusted_cables, key=order[sort])
     except Exception:
         logging.exception("Deals: cable folding failed")
         trusted_cables = []
+    # Steals band: trusted ads 50%+ (or ?min=) under used value, posted this week, newest first.
+    # They leave the main list so no ad shows twice; older steals get their own folded section.
+    def _is_steal(l):
+        return l["comp"]["pct"] >= min_pct
+    steals_band = sorted((l for l in trusted if _is_steal(l) and (l.get("age_days") or 0) <= FRESH_DAYS), key=_fresh_order)
+    steals_old = [l for l in trusted if _is_steal(l) and (l.get("age_days") or 0) > FRESH_DAYS and age != "old"]
+    taken = {id(l) for l in steals_band + steals_old}
+    trusted = [l for l in trusted if id(l) not in taken]
     try:  # cheap items on the Telex List: say why they sit beside pro gear (copies, show-time only)
         from scrapers.telex_tag import needs_tag
         tag = lambda ls: [{**l, "telex_why": True} if needs_tag(l) else l for l in ls]
         trusted, trusted_cables, rough = tag(trusted), tag(trusted_cables), tag(rough)
+        steals_band, steals_old = tag(steals_band), tag(steals_old)
     except Exception:
         logging.exception("Deals: Telex List tag failed")
     ships = request.args.get("ships") == "1"
-    ships_total = len(trusted) + len(trusted_cables) + len(rough)
+    ships_total = len(steals_band) + len(steals_old) + len(trusted) + len(trusted_cables) + len(rough)
     if ships:
         try:
             trusted, trusted_cables, rough = _only_ships(trusted), _only_ships(trusted_cables), _only_ships(rough)
+            steals_band, steals_old = _only_ships(steals_band), _only_ships(steals_old)
         except Exception:
             logging.exception("Deals: ships-only filter failed")
     return render_template("deals.html", trusted=trusted, trusted_cables=trusted_cables, rough=rough, age=age, sort=sort, ages=DEAL_AGES,
                            price=price, prices=DEAL_PRICES, counts=counts, rebuilding=_deals_state["running"],
-                           ships=ships, ships_total=ships_total)
+                           ships=ships, ships_total=ships_total, steals_band=steals_band, steals_old=steals_old,
+                           min_pct=min_pct, levels=STEAL_LEVELS)
 
 
 @app.route("/steals/status")
@@ -1925,29 +2010,13 @@ def steals_status():
 
 @app.route("/steals")
 def steals():
+    """Steals now live at the top of Deals; old links and bookmarks land there."""
     try:
-        min_pct = int(request.args.get("pct") or 50)
+        pct = int(request.args.get("pct") or request.args.get("min") or 50)
     except ValueError:
-        min_pct = 50
-    min_pct = min_pct if min_pct in STEAL_LEVELS else 50
-    data = _steals(min_pct)
-    _verify_top_listings()
-    # Newest posts first; ads up 30+ days get their own section at the bottom.
-    age = lambda l: l.get("age_days") if l.get("age_days") is not None else 999
-    fresh = sorted((l for l in data["trusted"] if age(l) <= FRESH_DAYS), key=_fresh_order)
-    old = sorted((l for l in data["trusted"] if age(l) > FRESH_DAYS), key=lambda l: -l["comp"]["pct"])
-    rough = sorted(data["rough"], key=age)
-    kept = _fresh_lists({"fresh": fresh, "old": old, "rough": rough})
-    fresh, old, rough = kept["fresh"], kept["old"], kept["rough"]
-    ships = request.args.get("ships") == "1"
-    ships_total = len(fresh) + len(old) + len(rough)
-    if ships:
-        try:
-            fresh, old, rough = _only_ships(fresh), _only_ships(old), _only_ships(rough)
-        except Exception:
-            logging.exception("Steals: ships-only filter failed")
-    return render_template("steals.html", trusted=fresh, old=old, rough=rough,
-                           min_pct=min_pct, levels=STEAL_LEVELS, ships=ships, ships_total=ships_total)
+        pct = 50
+    pct = pct if pct in STEAL_LEVELS else 50
+    return redirect(url_for("deals", min=pct, ships=1 if request.args.get("ships") == "1" else None))
 
 
 @app.route("/outboard")

@@ -23,7 +23,7 @@ def check(name, ok):
     fails += 0 if ok else 1
 
 
-for p in ["/", "/mics", "/telex", "/deals", "/steals"]:
+for p in ["/", "/mics", "/telex", "/deals", "/deals?min=50"]:
     r = cl.get(p, headers=H)
     check(f"{p} loads ({r.status_code})", r.status_code in (200, 302))
 

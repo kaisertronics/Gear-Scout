@@ -11,7 +11,7 @@ r = c.get("/health", headers=H)
 assert r.status_code == 200, r.status_code
 assert b"Page speed: not measured yet" in r.data, "empty state missing"
 
-for path in ("/", "/mics", "/health", "/deals", "/steals"):
+for path in ("/", "/mics", "/health", "/deals", "/deals?min=50"):
     r = c.get(path, headers=H)
     assert r.status_code == 200, (path, r.status_code)
     if path == "/mics":

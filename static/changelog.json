@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-11-18",
+    "title": "Deals and Steals are now one page",
+    "items": [
+      "Steals moved to the top of the Deals page (a 🔥 Steals band: fresh ads 50%+ under used value, newest first). The old Steals link still works and brings you there; no ad shows twice.",
+      "Deals now opens on the biggest dollar savings from the last 3 days, then the rest newest first. New \"Lowest total\" sort adds price + shipping + a Washington tax estimate (per piece for lots).",
+      "Each card now says \"Lowest listed\" when no other live ad of that model is cheaper delivered, or \"Cheaper: $X at <site>\" with a link. If an ad doesn't list shipping it says so instead of assuming free."
+    ]
+  },
+  {
+    "date": "2026-11-18",
     "title": "Hourly improvements",
     "items": [
       "The Health page loads fast again (it had slowed to 10-20 seconds because a few counts were being worked out while you waited).",
