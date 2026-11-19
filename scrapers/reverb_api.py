@@ -122,6 +122,29 @@ def _to_listing(item: dict, name: str) -> Listing:
     )
 
 
+_last_stats_log_date = None
+
+
+def _log_stats_sample(batch) -> None:
+    """Once per calendar day, log which fields Reverb's 'stats' block carries
+    (for the first listing of the first non-empty batch). Never raises."""
+    global _last_stats_log_date
+    try:
+        if not batch:
+            return
+        today = datetime.now().date()
+        if _last_stats_log_date == today:
+            return
+        _last_stats_log_date = today
+        first = batch[0]
+        stats = first.get("stats") if isinstance(first, dict) else None
+        keys = sorted(stats.keys()) if isinstance(stats, dict) else "none"
+        top = sorted(first.keys()) if isinstance(first, dict) else "none"
+        logger.info("Reverb stats sample: keys=%s values=%s top_level_keys=%s", keys, stats, top)
+    except Exception:
+        pass
+
+
 def scrape_reverb_api(source: dict, keywords: list[str]) -> ScrapeResult:
     name = source["name"]
     start = time.time()
@@ -144,6 +167,7 @@ def scrape_reverb_api(source: dict, keywords: list[str]) -> ScrapeResult:
             resp = reverb_get(API_URL, params={**params, "page": page}, headers=HEADERS, timeout=20)
             resp.raise_for_status()
             batch = resp.json().get("listings") or []
+            _log_stats_sample(batch)
             items.extend(batch)
             if len(batch) < params["per_page"]:
                 break
