@@ -284,6 +284,7 @@ _JUNK = re.compile(
     r"serato|scratch live|"
     # Wi-Fi routers / range extenders ("N300 RE1000") and cameras sold with a Rode mic
     r"wi-?fi|routers?|range extenders?|mirrorless|dslr|camcorders?|vlog(?:ging)?|"
+    r"quick[\s-]release plates?|tripod (?:head|plate)s?|camera (?:mounts?|cages?|plates?|straps?|bags?|tripods?)|"
     r"multimeter|oscilloscope|signal generator|bass trainer|metronome|"
     # hi-fi turntable parts ("Audio-Technica AT-ART9XI moving coil cartridge")
     r"phono cartridges?|cartridges?|stylus|styli|tonearms?|"
@@ -336,6 +337,11 @@ _ENTRY_USB = re.compile(
 def is_accessory_only(title: Optional[str]) -> bool:
     t = title or ""
     if _ENTRY_USB.search(t):
+        return True
+    # "Just listed, robert's reel to reel": a bare teaser with no model and
+    # almost no words says nothing about the gear.
+    jl = re.match(r"\s*just\s+listed\b[\s,:;.!-]*(.*)$", t, re.I | re.S)
+    if jl and not _model_tokens(jl.group(1)) and len(jl.group(1).split()) < 5:
         return True
     # On-camera / camcorder shotgun mics ("Sony ECM-VG1 Microphone", "Rode VideoMic Pro"):
     # camera accessories, not studio mics. Sony ECM-<letters><digits> only (not ECM-100U etc.).
