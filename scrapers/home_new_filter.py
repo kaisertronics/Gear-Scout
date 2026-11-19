@@ -137,7 +137,42 @@ HOME_STRIPS = {
     "parts_radar": {"accessories": False}, "windows": {"accessories": True},
     # Not Home strips, but the Deals / Steals pages and the Feed use the very same filter.
     "deals": {"accessories": True}, "feed": {"accessories": True},
+    # The morning digest email uses it too (see filter_listings below).
+    "digest": {"accessories": True},
 }
+
+
+def _telex_named(l):
+    """True when a Telex term matched this ad's main gear (same rule as the dashboard's)."""
+    if not l.get("wanted"):
+        return False
+    try:
+        from scrapers.odd_gear import wanted_by_main_gear
+        title = (l.get("title") or "").lower()
+        literal = any(str(t).strip().lower() in title for t in l.get("wanted") or [] if str(t).strip())
+        return wanted_by_main_gear(l) if literal else True
+    except Exception:
+        return True
+
+
+def filter_listings(listings, strip, wanted_terms=None):
+    """Same junk filter for emails and alerts, which hold Listing objects instead of dicts.
+    `wanted_terms` maps listing url -> matched Telex terms. Keeps the original objects and
+    their order; if the filter fails, everything is kept."""
+    import logging
+    listings = list(listings or [])
+    try:
+        from scrapers.wanted import is_cable_term
+        wt = wanted_terms or {}
+        rows = [{"title": l.title, "price": l.price, "description": l.description,
+                 "source_name": l.source_name, "wanted": list(wt.get(l.url) or []), "_obj": l}
+                for l in listings]
+        kept = strip_filter(rows, strip, cable_wanted=lambda r: any(is_cable_term(t) for t in r["wanted"]),
+                            telex_names=_telex_named)
+        return [r["_obj"] for r in kept]
+    except Exception:
+        logging.exception("Listing filter (%s) failed; keeping all", strip)
+        return listings
 
 
 def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names=None, hide_accessories=True):

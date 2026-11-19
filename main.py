@@ -166,14 +166,16 @@ def _wanted_only(listings: list, cfg: dict) -> list:
     # the steal alerts, so the email never disagrees with them.
     since = (_last_digest_time() - timedelta(hours=1)).isoformat()
     deals = {r["url"]: r["steal"] for r in find(cfg, since=since, min_pct=10)["trusted"]}
-    keep, seen = [], set()
+    keep, seen, terms_by_url = [], set(), {}
     for l in listings:
         from scrapers.store import is_overseas
         if is_overseas(getattr(l, "country", None)):
             continue  # overseas sellers are left out
+        hits = wanted.match(l.title, l.price, ms, l.source_name)
         if (l.description or "").startswith("Auction") or exclude_match(l.title, exclude) \
-                or is_not_audio(l.title) or title_says_sold(l.title) or not wanted.match(l.title, l.price, ms, l.source_name):
+                or is_not_audio(l.title) or title_says_sold(l.title) or not hits:
             continue
+        terms_by_url[l.url] = hits
         ad = ((l.title or "").lower().strip(), l.price)
         if ad in seen:
             continue
@@ -181,6 +183,10 @@ def _wanted_only(listings: list, cfg: dict) -> list:
         s = deals.get(l.url)
         l.comp = {"pct": s["pct"], "ref": s["ref"], "label": s["label"], "est": s["est"]} if s else None
         keep.append(l)
+    # Same shared junk filter as Home, Deals, Local and the Feed (spare capsules, option cards,
+    # lone cables, store-new ads, synth boxes, console parts, camera gear).
+    from scrapers.home_new_filter import filter_listings
+    keep = filter_listings(keep, "digest", terms_by_url)
     logger.info("Digest: %d of %d new listings match your Wanted list", len(keep), len(listings))
     # Deals first (biggest discount first): the email shows at most ~40.
     keep.sort(key=lambda l: -(l.comp["pct"] if l.comp else -1))
