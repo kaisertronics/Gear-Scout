@@ -327,11 +327,15 @@ def scrape_ebay_api(source: dict, keywords: list[str], api_cfg: dict, newest: in
             from scrapers.cable_family import alt_query
             alt = alt_query(keywords[0])
             if alt:
-                resp2 = ebay_get(SEARCH_URL, job=job, params={**params, "q": alt, "category_ids": PRO_AUDIO_CATEGORY},
-                                 headers=_headers(token), timeout=30)
-                if resp2.status_code == 200:
-                    have = {i.get("itemId") for i in items}
-                    items += [i for i in resp2.json().get("itemSummaries", []) or [] if i.get("itemId") not in have]
+                try:  # a bonus search: if it is refused or fails, keep what the first search found
+                    resp2 = ebay_get(SEARCH_URL, job=job, params={**params, "q": alt, "category_ids": PRO_AUDIO_CATEGORY},
+                                     headers=_headers(token), timeout=30)
+                    _check_response(resp2)
+                    if resp2.status_code == 200:
+                        have = {i.get("itemId") for i in items}
+                        items += [i for i in resp2.json().get("itemSummaries", []) or [] if i.get("itemId") not in have]
+                except Exception as e:
+                    logger.info("eBay brand+connector search skipped: %s", e)
     except EbayBudgetError as e:
         backup = web_backup()
         if backup:
