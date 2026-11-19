@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-19",
+    "title": "Hourly improvements",
+    "items": [
+      "The Health page now has a \"Stale ads caught on Home\" box listing any Home ad that turned out to be sold, pending or too old, so you can see the check is working."
+    ]
+  },
+  {
+    "date": "2026-11-19",
     "title": "The email digest hides the same junk as the pages",
     "items": [
       "Spare capsules, option cards, lone cables, brand-new store ads, synth boxes, console parts and camera gear are now left out of the digest email too, using the very same filter as Home, Deals, Local and the Feed."

@@ -58,6 +58,15 @@
     {% else %}<p class="muted">No fresh near-miss ads from your favorite makers right now.</p>{% endif %}
   </section>
 
+  <section class="panel" id="stale-on-home">
+    <h2>🚫 Stale ads caught on Home</h2>
+    {% if stale.rows %}
+    <p><strong>{{ stale.rows|length }} of {{ stale.total }}</strong> Home ads flagged.</p>
+    <ul>{% for s in stale.rows %}<li><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title }}</a>: {% if s.reason == 'sold or pending' %}sold or pending{% elif s.reason == 'posted too long ago' %}too old{% elif s.reason == 'relist of an older ad' %}an old ad posted again{% elif s.reason == 'not confirmed live in 24 hours' %}not seen live in the last day{% else %}{{ s.reason }}{% endif %}</li>{% endfor %}</ul>
+    <p class="muted">Ads that were on Home but no longer pass the freshness check. They get dropped from Home the next time it refreshes. Just a report; nothing was changed or sent.</p>
+    {% else %}<p class="muted">None flagged: every ad on Home passes the freshness check.</p>{% endif %}
+  </section>
+
   <section class="panel" id="hidden-brand-peek">
     <h2>👀 Bargains from brands you usually hide</h2>
     {% if peek.rows %}

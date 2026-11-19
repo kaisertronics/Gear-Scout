@@ -8,7 +8,7 @@ import collections
 from scrapers import freshness
 
 
-def main() -> None:
+def _check():
     urls = []
     for path in ("/data/shown_home.txt",):  # Local's own file also lists ads it filters out
         try:
@@ -16,7 +16,30 @@ def main() -> None:
         except OSError:
             pass
     urls = list(dict.fromkeys(urls))
-    bad = freshness.stale_urls(urls)
+    return urls, freshness.stale_urls(urls)
+
+
+def report() -> dict:
+    """Stored data only: {"total": ads on Home, "rows": [{"url","title","reason"}]}."""
+    urls, bad = _check()
+    titles = {}
+    if bad:
+        try:
+            from scrapers.store import _conn
+            keys = list(bad)
+            with _conn() as conn:
+                for i in range(0, len(keys), 400):
+                    chunk = keys[i:i + 400]
+                    for u, t in conn.execute(f"SELECT url, title FROM seen WHERE url IN ({','.join('?' * len(chunk))})", chunk):
+                        if t and u not in titles:
+                            titles[u] = t
+        except Exception:
+            pass
+    return {"total": len(urls), "rows": [{"url": u, "title": titles.get(u) or u, "reason": w} for u, w in bad.items()]}
+
+
+def main() -> None:
+    urls, bad = _check()
     why = collections.Counter(bad.values())
     print(f"Stale ads on Home: {len(bad)} of {len(urls)}" + (f" ({', '.join(f'{n} {w}' for w, n in why.most_common())})" if bad else ""))
 

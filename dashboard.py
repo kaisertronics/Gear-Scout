@@ -4713,6 +4713,11 @@ def health():
         near = near_miss.cached_report()
     except Exception:
         near = {"rows": [], "brands": []}
+    try:  # Home ads the stale check flags, from stored data, built in the background
+        from scrapers import bg_cache, freshness_check as _FC
+        stale = bg_cache.get("stale_report", _FC.report, 600, {"total": 0, "rows": []})
+    except Exception:
+        stale = {"total": 0, "rows": []}
     try:
         from scrapers import bg_cache, maker_sources as _MS
         maker_sources = bg_cache.get("maker_sources", _MS.find, 3600, {"sites": [], "rows": []})
@@ -4724,7 +4729,7 @@ def health():
     except Exception:
         star_habit = None
     from scrapers import gemini_pause
-    return render_template("health.html", star_habit=star_habit, maker_sources=maker_sources,peek=peek, near=near, learned=learned, acc_terms=acc_terms, nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, lag=lag, checks=checks,
+    return render_template("health.html", star_habit=star_habit, maker_sources=maker_sources,peek=peek, near=near, stale=stale, learned=learned, acc_terms=acc_terms, nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, lag=lag, checks=checks,
                            gemini=gemini_pause.calls_today(), gemini_paused=gemini_pause.paused(), sweep=sweep, refresh=refresh, email=email, silent=silent, noisy=noisy,
                            fast_every=FAST_EVERY_MIN, ebay_every=EBAY_EVERY_MIN,
                            page_speed=_page_speed_line())
