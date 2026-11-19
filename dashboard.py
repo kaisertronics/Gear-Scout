@@ -1306,6 +1306,16 @@ def _addon_part(l):
         return False
 
 
+@app.template_filter("box_papers")
+def _box_papers(l):
+    """True when the seller mentions the original box, receipt or papers (tag only, see scrapers/box_papers.py)."""
+    try:
+        from scrapers.box_papers import box_papers
+        return box_papers(l.get("title"), l.get("description"))
+    except Exception:
+        return False
+
+
 @app.template_filter("apollo_generation")
 def _apollo_generation(l):
     """Generation label for a UA interface title (tag only, see scrapers/apollo_generation.py)."""
