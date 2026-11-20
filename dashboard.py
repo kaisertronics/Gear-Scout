@@ -764,6 +764,11 @@ def _decorate(listings: list[dict]) -> list[dict]:
         l["cond_grade"] = condition_grade(l.get("title"), l.get("description"))
         from scrapers.condition_grade import missing_parts as _missing_parts
         l["missing_parts"] = _missing_parts(l.get("title")) and l["cond_grade"] != "For parts / repair"
+        try:
+            from scrapers.service_record import service_record as _service_record
+            l["serviced"] = None if l.get("sold") else _service_record(l.get("title"), l.get("description"))
+        except Exception:
+            l["serviced"] = None
         l["distance"] = distance_miles(home_zip, l.get("location")) if home_zip else None
         # Listings with no known distance (shipped-item sites, older rows)
         # stay visible — the radius only filters what can be measured.

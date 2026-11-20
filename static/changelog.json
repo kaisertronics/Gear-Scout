@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-20",
+    "title": "Hourly improvements",
+    "items": [
+      "Cards now show a small \"Serviced\" tag when the ad says the gear was recapped, re-tubed, serviced, tech-checked or refurbished by a named tech (ads that say \"needs service\", \"not serviced\" or \"as is\" never get it; uses the ad's wording only)."
+    ]
+  },
+  {
+    "date": "2026-11-20",
     "title": "Code review",
     "items": [
       "\"May be sold\" no longer shows on an ad that Gear Scout's own still-for-sale check confirmed recently.",
