@@ -1335,6 +1335,16 @@ def _reverb_hint(l):
         return None
 
 
+@app.template_filter("maybe_sold")
+def _maybe_sold(l):
+    """True when the ad probably vanished from its source (tag only, see scrapers/maybe_sold.py)."""
+    try:
+        from scrapers.maybe_sold import maybe_sold
+        return maybe_sold(l)
+    except Exception:
+        return False
+
+
 @app.template_filter("clone_floor")
 def _clone_floor(l):
     """Hover text when a Peluso/United/Warm Audio ad is under that maker's usual sold floor (tag only, see scrapers/clone_floor.py)."""

@@ -3,6 +3,7 @@
     "date": "2026-11-20",
     "title": "Hourly improvements",
     "items": [
+      "Cards now get a small \"May be sold\" tag when an ad hasn't shown up in its site's searches for 6+ hours while the rest of that site's ads did (uses saved data only; nothing is hidden or re-checked).",
       "The \"Below usual floor\" tag now works for any maker with 8 or more saved sales, not just Peluso, United and Warm Audio.",
       "The 8 AM email now ends with a short \"Starred makers dropped\" list: Reverb ads from the makers you star most whose price just fell (uses saved data only).",
       "Peluso, United and Warm Audio ads priced under what that maker's sold ads usually start at now get a small \"Below usual floor\" tag (hover for the number). Uses sales already saved; shows only once a maker has 5 or more sales.",
