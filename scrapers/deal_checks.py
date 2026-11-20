@@ -212,13 +212,24 @@ def offers_note(r: dict, unit: float, used: Optional[float] = None) -> str:
 # ---------------------------------------------------------------- photo check
 PHOTO_PROMPT = """You're checking a used pro-audio listing photo for a buyer.
 Listing title: {title}
-Answer in JSON: {{"matches": "yes" | "no" | "unsure", "stock_photo": true | false, "note": "<12 words, plain English>"}}
+Answer in JSON: {{"matches": "yes" | "no" | "unsure", "stock_photo": true | false, "note": "<12 words, plain English>", "other_gear": "<other studio gear visible besides the listed item, 8 words max, or none>"}}
 "matches" = does the photo show the item in the title (right brand and model, not a different or cheaper item, not a clone sold as the original)?
 "stock_photo" = it's a catalogue / manufacturer image, not a photo of the actual unit."""
 
 
 def _ensure(conn):
     conn.execute("CREATE TABLE IF NOT EXISTS photo_checks (url TEXT PRIMARY KEY, matches TEXT, stock INTEGER, note TEXT, at TEXT)")
+    if "extra" not in {row[1] for row in conn.execute("PRAGMA table_info(photo_checks)")}:
+        conn.execute("ALTER TABLE photo_checks ADD COLUMN extra TEXT")
+
+
+def extra_gear(answer) -> str:
+    """The AI's 'other gear in the photo' answer, or '' when it names none
+    (empty, none, no, n/a...)."""
+    a = str(answer or "").strip().strip(".").strip()
+    if a.lower() in ("", "none", "no", "n/a", "na", "nothing", "null", "no other gear", "none visible", "not visible"):
+        return ""
+    return a[:80]
 
 
 def photo_results(urls: list[str]) -> dict:
@@ -230,9 +241,9 @@ def photo_results(urls: list[str]) -> dict:
         out = {}
         for i in range(0, len(urls), 500):
             chunk = urls[i:i + 500]
-            for u, m, st, note in conn.execute(
-                    f"SELECT url, matches, stock, note FROM photo_checks WHERE url IN ({','.join('?' * len(chunk))})", chunk):
-                out[u] = {"matches": m, "stock": bool(st), "note": note}
+            for u, m, st, note, extra in conn.execute(
+                    f"SELECT url, matches, stock, note, extra FROM photo_checks WHERE url IN ({','.join('?' * len(chunk))})", chunk):
+                out[u] = {"matches": m, "stock": bool(st), "note": note, "extra": extra_gear(extra)}
     return out
 
 
@@ -262,9 +273,10 @@ def run_photo_checks(rows: list[dict], cfg: dict, limit: int = 12) -> int:
         m = str(out.get("matches") or "unsure").lower()
         with _conn() as conn:
             _ensure(conn)
-            conn.execute("INSERT OR REPLACE INTO photo_checks VALUES (?, ?, ?, ?, ?)",
+            conn.execute("INSERT OR REPLACE INTO photo_checks (url, matches, stock, note, at, extra) VALUES (?, ?, ?, ?, ?, ?)",
                          (r["url"], m if m in ("yes", "no", "unsure") else "unsure", 1 if out.get("stock_photo") else 0,
-                          str(out.get("note") or "")[:120], datetime.now(timezone.utc).isoformat()))
+                          str(out.get("note") or "")[:120], datetime.now(timezone.utc).isoformat(),
+                          extra_gear(out.get("other_gear"))))
             conn.commit()
         n += 1
     return n
