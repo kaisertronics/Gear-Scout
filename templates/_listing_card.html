@@ -111,6 +111,7 @@
       {% elif mxl %}<div class="muted mixed-lot-tag" style="font-size:.8em" title="The title does not name one model, so there is no used value to compare it with">🧩 Mixed lot or no model named</div>{% endif %}
       {% set apg = l|apollo_generation %}{% if apg %}<div class="muted apollo-gen-tag" style="font-size:.8em" title="Read from the title. Different generations sell for different prices, so compare like with like.">🎛️ {{ apg }}</div>{% endif %}
       {% set rvh = l|reverb_hint %}{% if rvh %}<div class="muted reverb-hint-tag" style="font-size:.8em" title="Lowest price on Reverb for this model among ads Gear Scout saw in the last 14 days (no new lookups)">🏷️ {{ rvh }}</div>{% endif %}
+      {% set cfl = l|clone_floor %}{% if cfl %}<div class="muted clone-floor-tag" style="font-size:.8em" title="{{ cfl }}">⬇️ Below usual floor</div>{% endif %}
       {% if l|box_papers %}<div class="muted box-papers-tag" style="font-size:.8em" title="The seller mentions the original box, receipt or papers">📦 Box + papers</div>{% endif %}
       {% if not mxl and l.price_ctx and l.price_ctx.typical and not l.comp %}
         <div class="listing-typical" title="{{ l.price_ctx.label_title }}">{{ l.price_ctx.label }}{% if l.price_ctx.qty > 1 %} each{% endif %}</div>

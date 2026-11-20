@@ -1335,6 +1335,16 @@ def _reverb_hint(l):
         return None
 
 
+@app.template_filter("clone_floor")
+def _clone_floor(l):
+    """Hover text when a Peluso/United/Warm Audio ad is under that maker's usual sold floor (tag only, see scrapers/clone_floor.py)."""
+    try:
+        from scrapers.clone_floor import clone_floor
+        return clone_floor(l)
+    except Exception:
+        return None
+
+
 @app.template_filter("apollo_generation")
 def _apollo_generation(l):
     """Generation label for a UA interface title (tag only, see scrapers/apollo_generation.py)."""
