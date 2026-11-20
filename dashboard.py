@@ -1345,6 +1345,16 @@ def _maybe_sold(l):
         return False
 
 
+@app.template_filter("ad_edit")
+def _ad_edit(l):
+    """'Edited: was $X' / 'Edited: title changed' for starred ads (tag only, see scrapers/ad_edit.py)."""
+    try:
+        from scrapers.ad_edit import edit_note
+        return edit_note(l)
+    except Exception:
+        return None
+
+
 @app.template_filter("clone_floor")
 def _clone_floor(l):
     """Hover text when a Peluso/United/Warm Audio ad is under that maker's usual sold floor (tag only, see scrapers/clone_floor.py)."""

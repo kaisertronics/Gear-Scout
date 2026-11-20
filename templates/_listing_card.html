@@ -113,6 +113,7 @@
       {% set rvh = l|reverb_hint %}{% if rvh %}<div class="muted reverb-hint-tag" style="font-size:.8em" title="Lowest price on Reverb for this model among ads Gear Scout saw in the last 14 days (no new lookups)">🏷️ {{ rvh }}</div>{% endif %}
       {% set cfl = l|clone_floor %}{% if cfl %}<div class="muted clone-floor-tag" style="font-size:.8em" title="{{ cfl }}">⬇️ Below usual floor</div>{% endif %}
       {% if l|maybe_sold %}<div class="muted maybe-sold-tag" style="font-size:.8em" title="This ad has not shown up in the last several hours of searches of its site, so it may have been sold or taken down (saved data only, nothing re-checked)">👻 May be sold</div>{% endif %}
+      {% set aed = l|ad_edit %}{% if aed %}<div class="muted ad-edit-tag" style="font-size:.8em" title="The seller changed this starred ad since Gear Scout first saved it (saved data only, nothing re-checked)">✏️ {{ aed }}</div>{% endif %}
       {% if l|box_papers %}<div class="muted box-papers-tag" style="font-size:.8em" title="The seller mentions the original box, receipt or papers">📦 Box + papers</div>{% endif %}
       {% if not mxl and l.price_ctx and l.price_ctx.typical and not l.comp %}
         <div class="listing-typical" title="{{ l.price_ctx.label_title }}">{{ l.price_ctx.label }}{% if l.price_ctx.qty > 1 %} each{% endif %}</div>

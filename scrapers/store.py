@@ -78,6 +78,7 @@ def _conn() -> sqlite3.Connection:
         ("seller", "TEXT"),    # seller / shop name (Reverb, eBay); NULL = not known
         ("offers_ok", "INTEGER"),  # 1 = the listing accepts offers (Reverb); 0 = no; NULL = not known
         ("starred_at", "TEXT"),  # when the owner starred it (UTC ISO); kept even if un-starred
+        ("edited_title", "TEXT"),  # a different title a re-scrape saw (saved title is kept); NULL = unchanged
     ):
         if col not in existing_cols:
             conn.execute(f"ALTER TABLE seen ADD COLUMN {col} {ddl}")
@@ -312,6 +313,12 @@ def mark_seen(listing, live_only: bool = False) -> str:
                 conn.execute("UPDATE seen SET shipping = ? WHERE global_id = ?", (listing.shipping, listing.global_id))
             if getattr(listing, "offers_ok", None) is not None:
                 conn.execute("UPDATE seen SET offers_ok = ? WHERE global_id = ?", (int(listing.offers_ok), listing.global_id))
+            if getattr(listing, "title", None):
+                from scrapers.ad_edit import titles_differ
+                saved_title = conn.execute("SELECT title FROM seen WHERE global_id = ?", (listing.global_id,)).fetchone()
+                if saved_title and titles_differ(saved_title[0], listing.title):
+                    conn.execute("UPDATE seen SET edited_title = ? WHERE global_id = ?",
+                                 (listing.title, listing.global_id))
             old_value, new_value = parse_price(existing[0]), parse_price(listing.price)
             if old_value and new_value and new_value < old_value * 0.99:
                 conn.execute(
