@@ -322,3 +322,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Nov 20 (10:14AM) runner note: the nightly run (exit 0) left no log line; 0 commit(s); nothing to deploy.
 - Hourly: Nov 20 (11:30) audit only: queue all done; sampled ~38 Home cards, all relevant (only oddity: Avantone CLA-10A monitor pair, queued as item 191). Added proposal 4fe32058 (Ad-edit watcher) and items 190-191. Stale count: Stale ads on Home: 0 of 129. Pages: / 200 2.0s, /mics 200 2.0s. Deployed: no (nothing built), no Tracebacks.
 - Hourly: Nov 20 (12:30) item 190 shipped: "Edited: was $X / title changed" note on starred cards (scrapers/ad_edit.py, store.py edited_title column, test_ad_edit.py ok). Stale count: Stale ads on Home: 0 of 132. Pages before deploy: / 200 2.0s, /mics 200 2.0s. Deployed: see next line.
+- Hourly: Nov 20 (11:37AM) runner note: the code-review run (exit 0) left no log line; 1 commit(s); nothing to deploy.
