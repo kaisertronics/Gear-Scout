@@ -2011,6 +2011,16 @@ def deals():
         steals_band, steals_old = tag(steals_band), tag(steals_old)
     except Exception:
         logging.exception("Deals: Telex List tag failed")
+    try:  # item 184: one card per model across the Deals strips (cheapest stays; show-time only, nothing deleted)
+        from scrapers.enrich import model_key as _mk184, parse_price as _pp184
+        from scrapers.home_new_filter import one_card_per_model as _ocpm184
+        _res184 = _ocpm184([("steals_band", steals_band, None), ("steals_old", steals_old, None),
+                            ("trusted", trusted, None), ("rough", rough, None)],
+                           _mk184, lambda l: _pp184(l.get("price")))
+        steals_band, steals_old = _res184["steals_band"][0], _res184["steals_old"][0]
+        trusted, rough = _res184["trusted"][0], _res184["rough"][0]
+    except Exception:
+        logging.exception("Deals: one-card-per-model failed")
     ships = request.args.get("ships") == "1"
     ships_total = len(steals_band) + len(steals_old) + len(trusted) + len(trusted_cables) + len(rough)
     if ships:
