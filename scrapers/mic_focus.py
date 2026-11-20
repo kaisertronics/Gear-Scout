@@ -646,7 +646,16 @@ def daily_email(cfg: dict) -> bool:
         return False
     pre = f"{len(first)} fresh on Reverb + " if first else ""
     n = len(rows) - len(first)
-    return _email_hits(cfg, f"Gear Scout: {pre}today's {n} best deal{'s' if n != 1 else ''}", rows, older=older)
+    extra = ""
+    try:
+        from scrapers import starred_drops
+        dash = ((cfg.get("email") or {}).get("dashboard_url") or "").rstrip("/")
+        extra = starred_drops.html_block(
+            starred_drops.drops(cfg, skip_urls={r["url"] for r in rows} | {r["url"] for r in older}), dash)
+    except Exception:
+        logger.exception("Starred makers dropped block failed")
+    return _email_hits(cfg, f"Gear Scout: {pre}today's {n} best deal{'s' if n != 1 else ''}", rows, older=older,
+                       extra_html=extra)
 
 
 def reverb_first(cfg: dict, skip_urls=(), hours: int = 36, cap: int = 8) -> list[dict]:
@@ -1128,7 +1137,7 @@ def _offer_link(cfg_email: dict, r: dict) -> str:
             f'border-radius:6px;text-decoration:none;font-size:13px;font-weight:700">Offer{f" ${amt:,}" if amt else ""}</a></div>')
 
 
-def _email_hits(cfg: dict, subject: str, rows: list[dict], older: Optional[list] = None) -> bool:
+def _email_hits(cfg: dict, subject: str, rows: list[dict], older: Optional[list] = None, extra_html: str = "") -> bool:
     """`older`: price cuts on older ads, in their own section after the fresh finds."""
     email_cfg = cfg.get("email") or {}
     if not (email_cfg.get("from") and email_cfg.get("password") and (rows or older)):
@@ -1165,7 +1174,7 @@ def _email_hits(cfg: dict, subject: str, rows: list[dict], older: Optional[list]
     html = (f'<!DOCTYPE html><html><body style="margin:0;background:#f8fafc;font-family:-apple-system,Segoe UI,sans-serif">'
             f'<div style="max-width:620px;margin:0 auto;padding:20px"><div style="background:#161512;color:#efe6d2;padding:16px 20px;'
             f'border-radius:12px 12px 0 0;font-size:18px;font-weight:700">🎤 {escape(subject)}</div>'
-            f'<div style="background:#fff;padding:8px 20px 16px;border-radius:0 0 12px 12px"><table width="100%" cellspacing="0">{cards}</table>{more}{link}</div></div></body></html>')
+            f'<div style="background:#fff;padding:8px 20px 16px;border-radius:0 0 12px 12px"><table width="100%" cellspacing="0">{cards}</table>{more}{extra_html}{link}</div></div></body></html>')
     try:
         return send_html_email(html, subject, email_cfg)
     except Exception:

@@ -3,6 +3,7 @@
     "date": "2026-11-20",
     "title": "Hourly improvements",
     "items": [
+      "The 8 AM email now ends with a short \"Starred makers dropped\" list: Reverb ads from the makers you star most whose price just fell (uses saved data only).",
       "Peluso, United and Warm Audio ads priced under what that maker's sold ads usually start at now get a small \"Below usual floor\" tag (hover for the number). Uses sales already saved; shows only once a maker has 5 or more sales.",
       "When the AI looks at an outboard, console or rack ad's photo it now also spots visible damage (a missing knob, burn marks, missing rack ears) and the card shows a small red \"Photo: ...\" tag (new checks only).",
       "The Deals page now shows each model only once too (no more two Neumann M 147s or a repeated CLA-10 pair).",
