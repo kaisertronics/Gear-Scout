@@ -3,6 +3,7 @@
     "date": "2026-11-20",
     "title": "Hourly improvements",
     "items": [
+      "Home-stereo gear with misspelled brand names (like a \"Herman Kardon Citation\" preamp) no longer shows up on Home.",
       "Big mixing-desk channel strips (like the Yamaha PM-1000 pair) and live-sound mixers (Mackie SR, Soundcraft Spirit and similar) no longer show up on Home."
     ]
   },

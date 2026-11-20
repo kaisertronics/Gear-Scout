@@ -521,7 +521,23 @@ _HIFI = re.compile(
     r"\b(?:tuner|am/?fm|fm stereo|receiver|phono|turntable|record player|integrated amp\w*|"
     r"stereo (?:power )?amp\w*|power amp\w* pair|hi-?fi|audiophile|home (?:theater|stereo)|"
     r"mcintosh|marantz|nikko|dynaco|sansui|kenwood|onkyo|denon|harman kardon|fisher|luxman|"
-    r"sherwood|realistic|nad|rotel|cambridge audio|pioneer sx|sony str|klipsch|polk|cerwin[- ]vega)\b", re.I)
+    r"sherwood|realistic|nad|rotel|cambridge audio|pioneer sx|sony str|klipsch|polk|cerwin[- ]vega|"
+    r"herman kardon|hartman kardon|harmon kardon|"
+    r"citation (?:eleven|twelve|one|two|11|12))\b", re.I)
+# Generic home-stereo wording: only counts as hi-fi when no studio word is present.
+_HIFI_SOFT = re.compile(r"\b(?:vintage stereo (?:pre)?amp\w*|stereo preamp\w*)\b", re.I)
+_HIFI_STUDIO_WORDS = re.compile(
+    r"\b(?:mic|mics|microphones?|studio|recording|rack ?mount|xlr|ribbon|condenser|channel strip|"
+    r"500[\s-]?series|lunchbox|di box|api|neve|ssl|avalon|universal audio|ua|focusrite|manley|"
+    r"chandler|telefunken|millennia|grace|great river|vintech|AEA)\b", re.I)
+
+
+def is_hifi(title: Optional[str]) -> bool:
+    """True when a title looks like home-stereo (hi-fi) gear rather than studio gear."""
+    t = title or ""
+    if _HIFI.search(t):
+        return True
+    return bool(_HIFI_SOFT.search(t) and not _HIFI_STUDIO_WORDS.search(t))
 
 
 def is_generic_term(term: str) -> bool:
@@ -546,7 +562,7 @@ def is_relevant(title: Optional[str], price: Optional[str], terms: tuple) -> boo
     from scrapers.base import WANTED_MATCHERS, fix_brand_spelling
     if WANTED_MATCHERS and any(m(fix_brand_spelling(t.lower())) for m in WANTED_MATCHERS):
         return True  # on your Wanted list (Telex List)
-    if _HIFI.search(t):
+    if is_hifi(t):
         return False
     brand = canonical_brand(t)
     if brand and brand not in _CONSUMER_BRANDS:

@@ -190,6 +190,12 @@ def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names
         items = [l for l in items if l.get("mic") or l.get("favorite") or not is_not_audio(l.get("title"))]
     except Exception:
         logging.exception("Home strip %s: off-topic filter failed", strip)
+    try:  # home-stereo (hi-fi) gear stays off every strip; starred, mic and Telex-named ads stay
+        from scrapers.enrich import is_hifi
+        items = [l for l in items if l.get("mic") or l.get("favorite") or _telex_named(l)
+                 or not is_hifi(l.get("title"))]
+    except Exception:
+        logging.exception("Home strip %s: hi-fi filter failed", strip)
     try:
         if HOME_STRIPS[strip]["accessories"]:
             if is_accessory is None:
