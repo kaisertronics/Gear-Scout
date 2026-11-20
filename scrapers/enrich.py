@@ -333,6 +333,12 @@ _ENTRY_USB = re.compile(
     r"\bsamson\s+q2u\b|\bblue\s+yeti\b|\byeti\s+(?:nano|x|pro)\b|\brode\s+nt[\s-]?usb\b|\bat2020\s?usb\w*", re.I)
 
 
+_FILLER_WORDS = frozenset(
+    "a an the for sale item items stuff things thing nice great good cool new used deal deals "
+    "look check this out my our your listing listed ad post selling must go obo cheap awesome "
+    "audio gear equipment studio misc other".split()) | frozenset("-!.,:;|/&+".split())
+
+
 @functools.lru_cache(maxsize=100_000)
 def is_accessory_only(title: Optional[str]) -> bool:
     t = title or ""
@@ -342,6 +348,14 @@ def is_accessory_only(title: Optional[str]) -> bool:
     # almost no words says nothing about the gear.
     jl = re.match(r"\s*just\s+listed\b[\s,:;.!-]*(.*)$", t, re.I | re.S)
     if jl and not _model_tokens(jl.group(1)) and len(jl.group(1).split()) < 5:
+        return True
+    # Bare teaser of 3 words or fewer made only of filler words ("Nice item",
+    # "For sale", "Great deal"): no brand, model, digits, price or gear word.
+    # Conservative: every word must be a filler word, so "Distressor" stays.
+    words = re.findall(r"[a-z']+|\S", t.lower())
+    if t.strip() and len(t.split()) <= 3 and all(w in _FILLER_WORDS for w in words) \
+            and not _model_tokens(t) and not re.search(r"\d|[$£€]", t) \
+            and not canonical_brand(t) and not _MAIN_GEAR.search(t):
         return True
     # On-camera / camcorder shotgun mics ("Sony ECM-VG1 Microphone", "Rode VideoMic Pro"):
     # camera accessories, not studio mics. Sony ECM-<letters><digits> only (not ECM-100U etc.).
@@ -428,7 +442,9 @@ _OFF_TOPIC = re.compile(
     # non-audio consumer goods ("Revo HUDDIE RE 1000 02 Polarized Sunglasses"
     # matched the "RE 1000" mic term). Earbuds/earphones/headphones are NOT here.
     r"sunglasses|eyewear|eye ?glasses|polari[sz]ed|wrist ?watch(?:es)?|hand ?bags?|"
-    r"perfumes?|colognes?|jewel(?:l)?ery|necklaces?|bracelets?|earrings?)\b", re.I)
+    r"perfumes?|colognes?|jewel(?:l)?ery|necklaces?|bracelets?|earrings?|"
+    # smart glasses ("Meta Vanguard AI"), not the Vanguard mics
+    r"smart ?glasses|ray-?ban meta|meta vanguard|oakley meta|meta glasses)\b", re.I)
 
 
 @functools.lru_cache(maxsize=100_000)

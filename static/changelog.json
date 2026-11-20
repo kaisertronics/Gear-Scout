@@ -10,6 +10,7 @@
     "date": "2026-11-19",
     "title": "Hourly improvements",
     "items": [
+      "Smart glasses ads (like \"Meta Vanguard AI\") no longer show up as studio gear on Home, and empty posts like \"Nice item\" are tucked into the small accessories card. Real Vanguard mics are untouched.",
       "Camera tripod parts (like a quick-release plate) and vague \"Just listed\" posts with no model no longer show up as studio gear on Home.",
       "The Health page now has a \"Stale ads caught on Home\" box listing any Home ad that turned out to be sold, pending or too old, so you can see the check is working."
     ]
