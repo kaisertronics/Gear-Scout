@@ -105,6 +105,17 @@
     </details>
   </section>
   {% endif %}
+
+  {% if over_budget %}
+  <section class="panel" id="above-budget">
+    <h2>Above your budget <span class="muted">— {{ over_budget|length }}</span></h2>
+    <p class="muted">Priced over $5,000, well past your usual range. They're still real deals, just parked here so they don't crowd the list.</p>
+    <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(over_budget[:100])) }}">
+      <summary>Show {{ [over_budget|length, 100]|min }} above your budget</summary>
+      <div class="listing-grid"></div>
+    </details>
+  </section>
+  {% endif %}
 <script>
   (function () {
     const banner = document.getElementById('scrape-status-banner');

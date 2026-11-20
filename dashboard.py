@@ -1927,6 +1927,9 @@ def _only_ships(listings):
             if ship_status(l.get("title"), l.get("description"), l.get("source_name")) == "ships"]
 
 
+DEALS_BUDGET_CEILING = 5000  # Deals: ads priced above this go to the "Above your budget" fold
+
+
 @app.route("/deals")
 def deals():
     # Opens on every deal, newest post first (the filters narrow it down).
@@ -2059,10 +2062,26 @@ def deals():
             steals_band, steals_old = _only_ships(steals_band), _only_ships(steals_old)
         except Exception:
             logging.exception("Deals: ships-only filter failed")
+    over_budget = []
+    try:  # item 192: ads over ~$5,000 sit in a collapsed "Above your budget" section (show-time only; nothing hidden)
+        from scrapers.enrich import parse_price as _pp192
+        def _over192(l):
+            p = _pp192(l.get("price"))
+            return bool(p) and p > DEALS_BUDGET_CEILING and not l.get("favorite")
+        _all192 = steals_band + steals_old + trusted + trusted_cables + rough
+        over_budget = sorted({id(l): l for l in _all192 if _over192(l)}.values(), key=order[sort])
+        if over_budget:
+            steals_band = [l for l in steals_band if not _over192(l)]
+            steals_old = [l for l in steals_old if not _over192(l)]
+            trusted = [l for l in trusted if not _over192(l)]
+            trusted_cables = [l for l in trusted_cables if not _over192(l)]
+            rough = [l for l in rough if not _over192(l)]
+    except Exception:
+        logging.exception("Deals: above-budget section failed")
     return render_template("deals.html", trusted=trusted, trusted_cables=trusted_cables, rough=rough, age=age, sort=sort, ages=DEAL_AGES,
                            price=price, prices=DEAL_PRICES, counts=counts, rebuilding=_deals_state["running"],
                            ships=ships, ships_total=ships_total, steals_band=steals_band, steals_old=steals_old,
-                           min_pct=min_pct, levels=STEAL_LEVELS)
+                           min_pct=min_pct, levels=STEAL_LEVELS, over_budget=over_budget)
 
 
 @app.route("/steals/status")
