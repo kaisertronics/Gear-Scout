@@ -10,6 +10,7 @@
     "date": "2026-11-19",
     "title": "Hourly improvements",
     "items": [
+      "Facebook and Craigslist cards now show \"Reverb lowest now: $X\" when Reverb's current price for the same model is quite different, so you can tell at a glance if it's a good price.",
       "When the AI looks at an ad's photo it now also notes other studio gear in the picture, and the card shows a small \"More gear in photos\" tag (new checks only).",
       "Home now dims a specific model you've hidden three or more times (and never starred), even when you like the maker. Nothing is hidden or deleted, it just fades.",
       "A gaming-chair listing (\"Gaems Vanguard Gaming Environment\") no longer shows up as studio gear on Home.",

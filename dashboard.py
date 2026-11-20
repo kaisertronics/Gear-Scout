@@ -1325,6 +1325,16 @@ def _box_papers(l):
         return False
 
 
+@app.template_filter("reverb_hint")
+def _reverb_hint(l):
+    """'Reverb lowest now: $X' for Facebook/Craigslist cards (tag only, see scrapers/reverb_hint.py)."""
+    try:
+        from scrapers.reverb_hint import reverb_hint
+        return reverb_hint(l)
+    except Exception:
+        return None
+
+
 @app.template_filter("apollo_generation")
 def _apollo_generation(l):
     """Generation label for a UA interface title (tag only, see scrapers/apollo_generation.py)."""
