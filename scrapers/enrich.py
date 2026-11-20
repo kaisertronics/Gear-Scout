@@ -407,6 +407,23 @@ def is_accessory_only(title: Optional[str]) -> bool:
     return not gear_after
 
 
+_MONITOR_WORD = re.compile(
+    r"\b(?:studio\s+monitors?|(?:active|powered|passive|nearfield|near-field)\s+(?:studio\s+)?(?:monitors?|speakers?)|"
+    r"monitor\s+(?:pair|speakers?)|speakers?|monitors)\b", re.I)
+_MONITOR_KEEP = re.compile(
+    r"\b(?:mics?|microphones?|pre-?amps?|preamplifiers?|compressors?|limiters?|equali[sz]ers?|eq|interfaces?|"
+    r"channel\s+strips?|consoles?|mixers?|controllers?|selectors?|switch(?:er)?s?|headphones?|amps?|"
+    r"amplifiers?|di|converters?|outboard|rack|tube|ribbon|condenser)\b", re.I)
+
+
+def is_monitor_only(title: Optional[str]) -> bool:
+    """Studio monitors / speakers (e.g. "Avantone CLA-10 Active Studio Monitor Pair"): shown
+    folded with the accessories at show time. Anything naming a mic, preamp, outboard box or
+    monitor controller is NOT folded."""
+    t = title or ""
+    return bool(_MONITOR_WORD.search(t) and not _MONITOR_KEEP.search(t))
+
+
 _OFF_TOPIC = re.compile(
     r"\b(?:tractors?|backhoes?|skid[\s-]?steers?|track loaders?|loaders?|excavators?|mulchers?|bulldozers?|"
     r"forklifts?|trailers?|semi[\s-]?trucks?|pickup trucks?|4wd|awd|\d+\s?hrs|mowers?|(?<![\w-])(?:atvs?|utvs?)(?![\w-])|snowmobiles?|"

@@ -250,6 +250,9 @@ def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names
                 cw = cable_wanted or (lambda l: False)
                 items = [l for l in items if l.get("favorite") or cw(l) or not addon_part(l.get("title"))]
             items = drop_accessories(items, is_accessory, cable_wanted or (lambda l: False), hide_accessories)
+            if hide_accessories:  # studio monitors / speakers fold with accessories (mic-first owner)
+                from scrapers.enrich import is_monitor_only
+                items = [l for l in items if l.get("mic") or l.get("favorite") or not is_monitor_only(l.get("title"))]
     except Exception:
         logging.exception("Home strip %s: accessory filter failed", strip)
     try:
