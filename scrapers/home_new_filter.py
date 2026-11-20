@@ -113,6 +113,49 @@ def fold_across_strips(strips, model_key, price_of=None, rows_key="items"):
     return out
 
 
+def one_card_per_model(strips, model_key, price_of):
+    """Show-time only. `strips` is an ordered list of (name, items, stacks); stacks is a list
+    (the strip can show "+N more") or None (it cannot). Across ALL strips one model keeps one
+    card: the cheapest (price unknown last, earlier strip wins ties). Every other ad of that
+    model goes into the winner strip's "+N more" stack ({"model", "label", "rows"}); if the
+    winner strip has no stack the extras are simply not shown there. Favorites and ads with
+    no model key are never touched. Nothing is deleted. Returns {name: (kept, stacks)}."""
+    best = {}  # model key -> (sort key, strip index, id of the item)
+    keys = {}
+    for si, (name, items, stacks) in enumerate(strips):
+        for l in items or []:
+            if l.get("favorite"):
+                continue
+            k = model_key(fold_title(l.get("title")))
+            if not k:
+                continue
+            keys[id(l)] = k
+            p = price_of(l)
+            sk = (p is None, p or 0, si)
+            if k not in best or sk < best[k][0]:
+                best[k] = (sk, si, id(l))
+    out = {}
+    for name, items, stacks in strips:
+        out[name] = ([], list(stacks) if stacks is not None else None)
+    for si, (name, items, stacks) in enumerate(strips):
+        kept = out[name][0]
+        for l in items or []:
+            k = keys.get(id(l))
+            if not k or best[k][2] == id(l):
+                kept.append(l)
+                continue
+            osi = best[k][1]
+            ostacks = out[strips[osi][0]][1]
+            if ostacks is None:
+                continue
+            st = next((s for s in ostacks if s.get("model") == k), None)
+            if st is None:
+                st = {"model": k, "label": k.split("|")[0].replace(":", " "), "rows": []}
+                ostacks.append(st)
+            st.setdefault("rows", []).append(l)
+    return out
+
+
 def drop_accessories(items, is_accessory, cable_wanted, enabled=True):
     """Returns items without accessory-only ads, unless a cable is on the Telex List
     (cable_wanted(item) true) or the item is a mic-focus / outboard hit (has a "mic" key)."""

@@ -4149,6 +4149,21 @@ def _home_page():
                 _s["label"] = _s["model"].split("|")[0].replace(":", " ")
     except Exception:
         logging.exception("Home: cross-strip model fold failed")
+    try:  # item 183: one card per model across every strip (cheapest stays, the rest go to "+N more" or are hidden)
+        from scrapers.enrich import model_key as _mk183, parse_price as _pp183
+        from scrapers.home_new_filter import one_card_per_model
+        _res183 = one_card_per_model(
+            [("new", new, new_stacks), ("hot", hot, hot_stacks), ("local", local, local_stacks),
+             ("motivated", motivated, None), ("clones", clones, None), ("preamp_lane", preamp_lane, None),
+             ("gem_lane", gem_lane, None), ("windows", windows, None), ("mislabeled", mislabeled, None)],
+            _mk183, lambda l: _pp183(l.get("price")))
+        new, new_stacks = _res183["new"]
+        hot, hot_stacks = _res183["hot"]
+        local, local_stacks = _res183["local"]
+        motivated, clones, preamp_lane = _res183["motivated"][0], _res183["clones"][0], _res183["preamp_lane"][0]
+        gem_lane, windows, mislabeled = _res183["gem_lane"][0], _res183["windows"][0], _res183["mislabeled"][0]
+    except Exception:
+        logging.exception("Home: one-card-per-model failed")
     ctx.update(local_stacks=local_stacks, hot_stacks=hot_stacks)
     ctx.update(new_stacks=new_stacks, new_cables=new_cables,new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
                quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
