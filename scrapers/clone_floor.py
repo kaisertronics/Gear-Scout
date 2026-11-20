@@ -54,6 +54,44 @@ def floors_from_sales(sales):
     return {m: round(percentile(v)) for m, v in by.items() if len(v) >= MIN_SALES}
 
 
+MIN_SALES_ANY = 8
+_GENERIC_FIRST = {
+    "the", "a", "an", "new", "used", "vintage", "rare", "mint", "nice", "great", "pro", "classic",
+    "pair", "set", "lot", "for", "sale", "free", "original", "custom", "professional", "studio",
+    "audio", "analog", "digital", "tube", "mic", "microphone", "preamp", "rack", "open", "box",
+    "sold", "like", "very", "excellent", "brand", "authentic", "genuine", "japan", "usa",
+}
+
+
+def maker_of(title):
+    """Maker guess from the title's first word (letters only, 3+ chars, not a generic word), else None."""
+    m = re.match(r"^\W*([A-Za-z][A-Za-z&'-]{2,})\b", title or "")
+    if not m:
+        return None
+    w = m.group(1).lower()
+    if w in _GENERIC_FIRST:
+        return None
+    return w.title()
+
+
+def sold_floors_any(sales):
+    """{maker: floor} for any maker (first title word) with MIN_SALES_ANY+ single-item sales.
+    Peluso/United/Warm Audio keep their own stricter rule (floors_from_sales)."""
+    by: dict = {}
+    for title, price in sales or []:
+        try:
+            if not title or not price or float(price) <= 0 or _BUNDLE.search(title):
+                continue
+            if any(p.search(title) for p in _MAKERS.values()):
+                continue
+            mk = maker_of(title)
+            if mk:
+                by.setdefault(mk, []).append(float(price))
+        except Exception:
+            continue
+    return {m: round(percentile(v)) for m, v in by.items() if len(v) >= MIN_SALES_ANY}
+
+
 def _load_floors():
     if _cache["at"] and time.time() - _cache["at"] < 1800:
         return _cache["floors"]
@@ -63,7 +101,12 @@ def _load_floors():
             rows = conn.execute("SELECT title, price FROM confirmed_sales").fetchall()
     except Exception:
         rows = []
-    floors = floors_from_sales(rows)
+    floors = {}
+    try:
+        floors.update(sold_floors_any(rows))
+    except Exception:
+        pass
+    floors.update(floors_from_sales(rows))
     _cache.update(at=time.time(), floors=floors)
     return floors
 
@@ -79,6 +122,10 @@ def floor_hint(title, price, floors):
                 if f and price < f:
                     return maker, f
                 return None
+        mk = maker_of(title)
+        f = (floors or {}).get(mk) if mk else None
+        if f and price < f:
+            return mk, f
         return None
     except Exception:
         return None
