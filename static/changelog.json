@@ -11,6 +11,8 @@
     "date": "2026-11-20",
     "title": "Hourly improvements",
     "items": [
+      "Deals now puts ads over $5,000 in a collapsed \"Above your budget\" section at the bottom, so they stop sitting beside your $500-$2,000 gear (nothing is hidden or deleted).",
+      "An ad that names two or more models in one title (like \"sE Electronics 4400 and Titan\") now shows a small \"Lot of several items\" tag, and its used-value line is left off because one price cannot fit both.",
       "Studio monitors and speakers (like the Avantone CLA-10 pairs) no longer sit among the mic cards on Home; they fold in with the accessories.",
       "Starred ads now show a small \"Edited: was $X\" (or \"Edited: title changed\") note when the seller changes the price or title after you saved it (uses saved data only; nothing is sent or deleted).",
       "Cards now get a small \"May be sold\" tag when an ad hasn't shown up in its site's searches for 6+ hours while the rest of that site's ads did (uses saved data only; nothing is hidden or re-checked).",

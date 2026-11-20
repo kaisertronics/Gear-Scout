@@ -45,3 +45,57 @@ def mixed_lot(title):
     if not brands:
         return not has_model and bool(_GENERIC.search(t))
     return False
+
+
+# ---- "Lot of several items": two models joined by and / & / + (tag only, stored title only) ----
+_JOIN = re.compile(r"\s+(?:and|&)\s+|\s*\+\s*", re.I)
+_UNIT = re.compile(r"^\d+(?:\.\d+)?(?:mm|cm|ft|in|inch|v|w|hz|khz|gb|tb|pin|ch|u|k|x|pk|pack)$", re.I)
+# Words that make "X and <word>" an accessory or filler, not a second item.
+_NOT_ITEM = {
+    "case", "cases", "stand", "stands", "cable", "cables", "cord", "mount", "mounts", "shock", "spider", "power",
+    "supply", "psu", "box", "pop", "filter", "original", "free", "shipping", "the", "a", "an", "extra", "more",
+    "mic", "mics", "microphone", "hard", "soft", "gig", "bag", "clip", "clips", "manual", "manuals", "accessories",
+    "warranty", "receipt", "papers", "cover", "windscreen", "pad", "pads", "tube", "tubes", "rack", "ears",
+    "boom", "arm", "bracket", "adapter", "software", "license", "cd", "dvd", "works", "good", "great", "excellent",
+    "mint", "pickup", "local", "obo", "offers", "trades", "trade", "more", "other", "others", "much",
+}
+
+
+def _clean(tok):
+    return (tok or "").strip(" ,.;:()[]\"'!?*#")
+
+
+def _model_like(tok):
+    """Letters+digits together (SM57, U87, LA-2A) or a plain 3+ digit number (4400); not a size/unit."""
+    t = _clean(tok)
+    if not t or _UNIT.match(t):
+        return False
+    if re.fullmatch(r"\d{3,5}", t):
+        return True
+    return bool(re.search(r"[a-z]", t, re.I) and re.search(r"\d", t) and re.fullmatch(r"[A-Za-z0-9\-/]+", t))
+
+
+def lot_of_several(title):
+    """True when the title names 2+ models joined by "and", "&" or "+".
+
+    The word before the joiner must look like a model (letters+digits). The word after must be
+    another model, or a Capitalised name word that is not accessory wording ("4400 and Titan").
+    "Mic and Stand", "Rack and Pinion", "Allen & Heath", "U87 and Case" do not count."""
+    t = (title or "").strip()
+    if not t:
+        return False
+    parts = _JOIN.split(t)
+    for left, right in zip(parts, parts[1:]):
+        lt = left.split()
+        rt = right.split()
+        if not lt or not rt or not _model_like(lt[-1]):
+            continue
+        r = _clean(rt[0])
+        if _model_like(r):
+            return True
+        if len(r) >= 3 and r[0].isupper() and r[1:].islower() and r.isalpha() and r.lower() not in _NOT_ITEM:
+            return True
+        # "U87 and AKG C414": a brand/name word followed by a model
+        if r.isalpha() and r.lower() not in _NOT_ITEM and len(rt) > 1 and _model_like(rt[1]):
+            return True
+    return False

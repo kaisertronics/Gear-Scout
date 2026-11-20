@@ -1305,6 +1305,16 @@ def _mixed_lot(l):
         return False
 
 
+@app.template_filter("lot_of_several")
+def _lot_of_several(l):
+    """True when the stored title names 2+ models joined by and / & / + (tag only, see scrapers/mixed_lot.py)."""
+    try:
+        from scrapers.mixed_lot import lot_of_several
+        return lot_of_several(l["title"])
+    except Exception:
+        return False
+
+
 @app.template_filter("addon_part")
 def _addon_part(l):
     """True for an option/expansion card or lone connector part (tag only, see scrapers/addon_part.py)."""

@@ -106,8 +106,10 @@
         <div class="listing-location">📍 {{ l.location.split(' @')[0] }}{% if l.distance is not none %} · {{ '{:,}'.format(l.distance) }} mi{% endif %}</div>
       {% endif %}
       {% set addon = l|addon_part %}
-      {% set mxl = (l|mixed_lot) or addon %}
-      {% if addon %}<div class="muted mixed-lot-tag" style="font-size:.8em" title="The title is a card or connector part, so the used value of the main unit does not apply">🔌 Add-on part, not the main unit</div>
+      {% set los = l|lot_of_several %}
+      {% set mxl = (l|mixed_lot) or addon or los %}
+      {% if los and not addon %}<div class="muted mixed-lot-tag" style="font-size:.8em" title="The title names several models, so one used value would not fit any of them">📦 Lot of several items</div>
+      {% elif addon %}<div class="muted mixed-lot-tag" style="font-size:.8em" title="The title is a card or connector part, so the used value of the main unit does not apply">🔌 Add-on part, not the main unit</div>
       {% elif mxl %}<div class="muted mixed-lot-tag" style="font-size:.8em" title="The title does not name one model, so there is no used value to compare it with">🧩 Mixed lot or no model named</div>{% endif %}
       {% set apg = l|apollo_generation %}{% if apg %}<div class="muted apollo-gen-tag" style="font-size:.8em" title="Read from the title. Different generations sell for different prices, so compare like with like.">🎛️ {{ apg }}</div>{% endif %}
       {% set rvh = l|reverb_hint %}{% if rvh %}<div class="muted reverb-hint-tag" style="font-size:.8em" title="Lowest price on Reverb for this model among ads Gear Scout saw in the last 14 days (no new lookups)">🏷️ {{ rvh }}</div>{% endif %}
