@@ -210,9 +210,23 @@ def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names
         logging.exception("Home strip %s: retail-new filter failed", strip)
     try:
         from scrapers.odd_gear import drop_odd_gear
-        items = drop_odd_gear(items, telex_names, console_modules=HOME_STRIPS[strip]["accessories"])
+        # "mods" lists modded units, but a modded PM-1000 channel strip is still a console part.
+        items = drop_odd_gear(items, telex_names,
+                              console_modules=HOME_STRIPS[strip]["accessories"] or strip == "mods")
     except Exception:
         logging.exception("Home strip %s: odd-gear filter failed", strip)
+    if strip == "parts_radar":
+        try:  # transformers / tubes are its job; a console's channel-strip pairs are not
+            from scrapers.odd_gear import is_console_module
+            items = [l for l in items if l.get("favorite") or l.get("mic") or not is_console_module(l)]
+        except Exception:
+            logging.exception("Home strip parts_radar: console-module filter failed")
+    if strip not in ("parts_radar", "deals", "feed", "digest"):
+        try:  # live-sound mixers stay off every Home strip (item 181)
+            from scrapers.odd_gear import drop_live_mixers
+            items = drop_live_mixers(items)
+        except Exception:
+            logging.exception("Home strip %s: live-mixer filter failed", strip)
     if strip != "preamp_lane":
         try:  # full-size consoles live ONLY in the "Preamps & consoles" strip (Home routes them there)
             from scrapers.odd_gear import split_big_consoles

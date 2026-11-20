@@ -307,3 +307,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Nov 19 (10:38PM) runner note: the hourly run left unfinished code (scrapers/home_new_filter.py scrapers/odd_gear.py); set aside as git stash "left by the hourly run 2026-11-19 22:38" so later runs aren't blocked.
 - Hourly: Nov 19 (11:10PM) runner note: the block run (exit 0) left no log line; 0 commit(s); nothing to deploy.
 - Hourly: Nov 19 (11:38PM) runner note: the hourly run left unfinished code (scrapers/home_new_filter.py scrapers/odd_gear.py); set aside as git stash "left by the hourly run 2026-11-19 23:38" so later runs aren't blocked.
+- Hourly: Nov 20 (12:40AM) items 180+181: PM-1000 strips and live mixers (Spirit LX7, Mackie SR24-4) now off every Home strip (Telex term "Pm1000" had let it past the console check). Test test_home_180_181.py 0 fails. Stale count: Stale ads on Home: 0 of 132. Pages: / 200 2.0s. Deployed: see next line.

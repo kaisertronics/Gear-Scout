@@ -382,8 +382,45 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
                 continue
             odd = is_odd_gear(l) or is_field_recorder(l) or is_small_hobby_mixer(l) or is_headphone_or_single_speaker(l) \
                 or is_conference_mic(l) or is_mic_shell(l) or is_handheld_vocal_mic(l) or is_guitar_amp_gear(l) or is_power_tool(l) or is_camera_aviation_gear(l) or is_mic_accessory(l) or (console_modules and is_console_module(l))
+            # A Telex term (e.g. "Pm1000") must not rescue a console part / channel-strip pair (item 180).
+            if console_modules and is_console_module(l) and not (l.get("favorite") or l.get("mic")):
+                continue
             if l.get("favorite") or l.get("mic") or not odd or (wanted and wanted(l)):
                 out.append(l)
         except Exception:
             out.append(l)
+    return out
+
+
+# Live-sound mixers (item 181): 16+ channel desks from the live brands and Mackie SR / Soundcraft
+# Spirit / Yamaha MG-style mixers are not what Home is for. A studio word in the title keeps them.
+_LIVE_MODEL = re.compile(
+    r"(?<![a-z0-9])(?:mackie\s+(?:sr|profx|cfx|dfx)\s?-?\s?\d|soundcraft\s+(?:spirit|efx|signature|notepad|gigrac|ui\s?\d)"
+    r"|yamaha\s+(?:mg\s?-?\s?\d|mgp\s?\d|emx|stagepas)|behringer\s+(?:xenyx\s+)?(?:qx|x32))", re.I)
+_STUDIO_WORD = re.compile(r"(?<![a-z0-9])(?:summing|mastering|tracking)(?![a-z0-9])", re.I)
+
+
+def is_live_mixer(l):
+    """True for live-sound mixers / 16+ channel live-brand desks, unless a studio word is in the title."""
+    try:
+        t = l.get("title") or ""
+        if not t or _LUNCHBOX.search(t) or _STUDIO_WORD.search(t):
+            return False
+        if _LIVE_MODEL.search(t):
+            return True
+        return bool(_BIG_BRAND.search(t) and is_big_console(l))
+    except Exception:
+        return False
+
+
+def drop_live_mixers(items):
+    """Show-time only: live mixers leave Home strips. Starred ads and mic-focus hits stay."""
+    out = []
+    for l in items:
+        try:
+            if is_live_mixer(l) and not l.get("favorite") and not l.get("mic"):
+                continue
+        except Exception:
+            pass
+        out.append(l)
     return out
