@@ -3,6 +3,7 @@
     "date": "2026-11-20",
     "title": "Hourly improvements",
     "items": [
+      "When the AI looks at an outboard, console or rack ad's photo it now also spots visible damage (a missing knob, burn marks, missing rack ears) and the card shows a small red \"Photo: ...\" tag (new checks only).",
       "The Deals page now shows each model only once too (no more two Neumann M 147s or a repeated CLA-10 pair).",
       "Home now shows each model only once across all its sections (the cheapest ad is the card, the rest tuck behind \"+N more\"), so the same Neumann M 147 or Neve 5057 no longer repeats.",
       "Home-stereo gear with misspelled brand names (like a \"Herman Kardon Citation\" preamp) no longer shows up on Home.",

@@ -212,7 +212,7 @@ def offers_note(r: dict, unit: float, used: Optional[float] = None) -> str:
 # ---------------------------------------------------------------- photo check
 PHOTO_PROMPT = """You're checking a used pro-audio listing photo for a buyer.
 Listing title: {title}
-Answer in JSON: {{"matches": "yes" | "no" | "unsure", "stock_photo": true | false, "note": "<12 words, plain English>", "other_gear": "<other studio gear visible besides the listed item, 8 words max, or none>"}}
+Answer in JSON: {{"matches": "yes" | "no" | "unsure", "stock_photo": true | false, "note": "<12 words, plain English>", "other_gear": "<other studio gear visible besides the listed item, 8 words max, or none>", "condition": "<visible condition problem on the item itself, 10 words max, e.g. missing knob, burn marks, missing rack ears, cracked panel; or none>"}}
 "matches" = does the photo show the item in the title (right brand and model, not a different or cheaper item, not a clone sold as the original)?
 "stock_photo" = it's a catalogue / manufacturer image, not a photo of the actual unit."""
 
@@ -221,6 +221,18 @@ def _ensure(conn):
     conn.execute("CREATE TABLE IF NOT EXISTS photo_checks (url TEXT PRIMARY KEY, matches TEXT, stock INTEGER, note TEXT, at TEXT)")
     if "extra" not in {row[1] for row in conn.execute("PRAGMA table_info(photo_checks)")}:
         conn.execute("ALTER TABLE photo_checks ADD COLUMN extra TEXT")
+    if "cond" not in {row[1] for row in conn.execute("PRAGMA table_info(photo_checks)")}:
+        conn.execute("ALTER TABLE photo_checks ADD COLUMN cond TEXT")
+
+
+def cond_note(answer) -> str:
+    """The AI's 'visible condition problem' answer (missing knob, burn marks...),
+    or '' when it names none."""
+    a = str(answer or "").strip().strip(".").strip()
+    if a.lower() in ("", "none", "no", "n/a", "na", "nothing", "null", "no problems", "no issues",
+                     "none visible", "not visible", "no visible problems", "no visible issues"):
+        return ""
+    return a[:80]
 
 
 def extra_gear(answer) -> str:
@@ -241,9 +253,9 @@ def photo_results(urls: list[str]) -> dict:
         out = {}
         for i in range(0, len(urls), 500):
             chunk = urls[i:i + 500]
-            for u, m, st, note, extra in conn.execute(
-                    f"SELECT url, matches, stock, note, extra FROM photo_checks WHERE url IN ({','.join('?' * len(chunk))})", chunk):
-                out[u] = {"matches": m, "stock": bool(st), "note": note, "extra": extra_gear(extra)}
+            for u, m, st, note, extra, cond in conn.execute(
+                    f"SELECT url, matches, stock, note, extra, cond FROM photo_checks WHERE url IN ({','.join('?' * len(chunk))})", chunk):
+                out[u] = {"matches": m, "stock": bool(st), "note": note, "extra": extra_gear(extra), "cond": cond_note(cond)}
     return out
 
 
@@ -273,10 +285,10 @@ def run_photo_checks(rows: list[dict], cfg: dict, limit: int = 12) -> int:
         m = str(out.get("matches") or "unsure").lower()
         with _conn() as conn:
             _ensure(conn)
-            conn.execute("INSERT OR REPLACE INTO photo_checks (url, matches, stock, note, at, extra) VALUES (?, ?, ?, ?, ?, ?)",
+            conn.execute("INSERT OR REPLACE INTO photo_checks (url, matches, stock, note, at, extra, cond) VALUES (?, ?, ?, ?, ?, ?, ?)",
                          (r["url"], m if m in ("yes", "no", "unsure") else "unsure", 1 if out.get("stock_photo") else 0,
                           str(out.get("note") or "")[:120], datetime.now(timezone.utc).isoformat(),
-                          extra_gear(out.get("other_gear"))))
+                          extra_gear(out.get("other_gear")), cond_note(out.get("condition"))))
             conn.commit()
         n += 1
     return n
