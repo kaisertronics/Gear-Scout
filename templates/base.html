@@ -244,12 +244,20 @@
         data: { source: o.source, seller: o.seller }, done: 'Seller hidden' });
       (o.words || []).slice(0, 2).forEach((w) => opts.push({ label: 'Hide ads with ‘' + w + '’' + cnt((o.word_counts || {})[w]),
         url: '/listing/hide_word', data: { word: w }, done: 'Will hide ads with ‘' + w + '’' }));
-      if (!opts.length) return;
+      const reasons = [['too_pricey', 'Too pricey'], ['wrong_brand', 'Wrong brand'],
+        ['not_studio', 'Not studio gear'], ['bad_seller', 'Bad seller']];
+      reasons.forEach((r) => opts.push({ label: r[1], url: '/listing/hide_reason',
+        data: { global_id: gid, reason: r[0] }, done: 'Thanks, noted', reason: true }));
       let box = document.getElementById('gs-hidemore');
       if (!box) { box = document.createElement('div'); box.id = 'gs-hidemore'; box.className = 'gs-hidemore'; document.body.appendChild(box); }
       box.innerHTML = '';
       const q = document.createElement('span'); q.textContent = 'Hide more like this?'; box.appendChild(q);
+      let sawReason = false;
       opts.forEach((op) => {
+        if (op.reason && !sawReason) {
+          sawReason = true;
+          const q2 = document.createElement('span'); q2.textContent = (opts.length > 4 ? 'Why?' : 'Why did you hide it?'); box.appendChild(q2);
+        }
         const b = document.createElement('button'); b.type = 'button'; b.textContent = op.label;
         b.addEventListener('click', async () => {
           box.classList.remove('show');
@@ -262,7 +270,7 @@
       });
       requestAnimationFrame(() => box.classList.add('show'));
       clearTimeout(box._timer);
-      box._timer = setTimeout(() => box.classList.remove('show'), 8000);
+      box._timer = setTimeout(() => box.classList.remove('show'), 10000);
     } catch (err) { /* prompt is optional */ }
   }
 

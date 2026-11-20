@@ -5766,6 +5766,22 @@ def listing_hide_options():
     return jsonify(out)
 
 
+@app.route("/listing/hide_reason", methods=["POST"])
+def listing_hide_reason():
+    """Remembers why an ad was hidden. Store only, no side effects."""
+    from scrapers.hide_reasons import REASONS, record_hide_reason
+    gid = request.form.get("global_id", "").strip()
+    reason = request.form.get("reason", "").strip()
+    if reason not in REASONS or not gid:
+        return jsonify(ok=False, error="bad reason"), 400
+    try:
+        record_hide_reason(gid, reason)
+    except Exception:
+        logging.exception("Couldn't save hide reason")
+        return jsonify(ok=False, error="couldn't save"), 500
+    return jsonify(ok=True)
+
+
 @app.route("/listing/hide_word", methods=["POST"])
 def listing_hide_word():
     """Adds one word to the 'hide ads containing' list (exclude_words)."""
