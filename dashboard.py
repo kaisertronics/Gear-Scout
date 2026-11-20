@@ -617,6 +617,11 @@ def _decorate(listings: list[dict]) -> list[dict]:
     now = datetime.now(timezone.utc)
     from scrapers import price_band as _pb
     _band = _pb.band() if request.endpoint in ("index", "mics_page") else None  # Home and Mics only
+    try:  # models hidden 3+ times and never starred (Home only; display only)
+        from scrapers import model_hide_dim as _mhd
+        _hide_keys = _mhd.keys() if request.endpoint == "index" else frozenset()
+    except Exception:
+        _mhd, _hide_keys = None, frozenset()
     # How many ads each seller has (per site) in the last 90 days: one query.
     seller_counts = {}
     try:
@@ -774,6 +779,10 @@ def _decorate(listings: list[dict]) -> list[dict]:
             _band and not l.get("favorite") and not l["is_deal"] and not l.get("deal")
             and not ((_m.get("pct") or 0) >= 50) and not ((l.get("comp") or {}).get("pct", 0) >= 50)
             and _pb.is_outside(parse_price(l.get("price")), _band))
+        # Same look for a model hidden 3+ times and never starred (even from a liked maker).
+        l["hide_dim"] = bool(_hide_keys and _mhd.is_dim(l, _hide_keys))
+        if l["hide_dim"]:
+            l["price_dim"] = True
         # "Worth it only": 10%+ under B-stock value (or a solid used value for
         # vintage gear); listings without a comp yet are left out.
         if worth_only and not (l["price_ctx"] or {}).get("worth"):

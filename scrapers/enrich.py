@@ -418,7 +418,7 @@ _OFF_TOPIC = re.compile(
     r"strat(?:ocaster)? pickups?|tele(?:caster)? pickups?|(?:acoustic )?guitar pickups?|pickups? set|seymour duncan|dimarzio|lr baggs|pickguards?|"
     r"t-?shirts?|shirts?|hoodies?|sweatshirts?|(?<!new )jerseys?|hats?|caps? \(clothing\)|"
     # furniture ("Mart Stam S34 dining chairs")
-    r"dining|chairs?|armchairs?|sofas?|couch(?:es)?|dressers?|nightstands?|ottomans?|"
+    r"gaems|gaming (?:environment|chair|desk)|dining|chairs?|armchairs?|sofas?|couch(?:es)?|dressers?|nightstands?|ottomans?|"
     # more clothing and records ("Harley-Davidson Women's … Short Sleeve",
     # "Whirr – Distressor EP … Records 2020", "Tri Coloured Vinyl")
     r"short sleeve|long sleeve|women'?s|men'?s (?:tee|shirt)|(?<![\w-])ep(?![\w-])|records \d{4}|"

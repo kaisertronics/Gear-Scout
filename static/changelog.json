@@ -10,6 +10,8 @@
     "date": "2026-11-19",
     "title": "Hourly improvements",
     "items": [
+      "Home now dims a specific model you've hidden three or more times (and never starred), even when you like the maker. Nothing is hidden or deleted, it just fades.",
+      "A gaming-chair listing (\"Gaems Vanguard Gaming Environment\") no longer shows up as studio gear on Home.",
       "Smart glasses ads (like \"Meta Vanguard AI\") no longer show up as studio gear on Home, and empty posts like \"Nice item\" are tucked into the small accessories card. Real Vanguard mics are untouched.",
       "Camera tripod parts (like a quick-release plate) and vague \"Just listed\" posts with no model no longer show up as studio gear on Home.",
       "The Health page now has a \"Stale ads caught on Home\" box listing any Home ad that turned out to be sold, pending or too old, so you can see the check is working."
