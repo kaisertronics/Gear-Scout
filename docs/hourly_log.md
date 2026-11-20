@@ -302,3 +302,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Block deploy (Nov 19): dashboard deployed OK. /login 200, / 200, /mics 200 (fast), no Tracebacks.
 - Hourly (Nov 19 6:50 PM): shipped item 177 (photo check also notes other gear; "More gear in photos" tag; test_extra_gear_photo.py passes). Stale ads on Home: 0 of 131. No Tracebacks. Pages: / 200 2.0s, /mics 200 1.4s. Deployed: see next line.
 - Hourly (Nov 19 7:50 PM): shipped item 179 (Reverb lowest-now hint on Facebook/Craigslist cards; scrapers/reverb_hint.py, test_reverb_hint.py 13 checks pass). Stale ads on Home: 0 of 130. No Tracebacks. Pages: / 200 2.0s, /mics 200 2.1s. Deployed: yes (dashboard).
+- Hourly: accuracy check only (Nov 19 8:28 PM), score ~88% (53/60), stale 0 of 130. Added items 180 (trace why PM-1000 strips still show on Home) and 181 (live-sound mixers off Home).
