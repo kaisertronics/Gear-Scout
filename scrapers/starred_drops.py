@@ -47,6 +47,8 @@ def drops(cfg: dict, hours: int = 36, cap: int = 5, skip_urls=()) -> list[dict]:
         r["_pct"] = (old - new) / old
         out.append(r)
         skip.add(r["url"])
+    from scrapers import freshness
+    out = freshness.keep(out, live_only=True)  # a cut on an older ad is news, but only if still listed
     out.sort(key=lambda r: -r["_pct"])
     return out[:cap]
 

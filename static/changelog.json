@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-11-20",
+    "title": "Code review",
+    "items": [
+      "\"May be sold\" no longer shows on an ad that Gear Scout's own still-for-sale check confirmed recently.",
+      "The 8 AM email's \"Starred makers dropped\" list now only includes ads that are still listed, and starred Facebook ads no longer say \"Edited: title changed\" just because Facebook added or dropped \"Just listed\"."
+    ]
+  },
+  {
+    "date": "2026-11-20",
     "title": "Hourly improvements",
     "items": [
       "Starred ads now show a small \"Edited: was $X\" (or \"Edited: title changed\") note when the seller changes the price or title after you saved it (uses saved data only; nothing is sent or deleted).",

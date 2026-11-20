@@ -27,7 +27,10 @@ def is_maybe_sold(l, newest_by_source):
     try:
         if l.get("sold") or l.get("pending") or l.get("favorite"):
             return False
-        seen = _parse(l.get("last_seen")) if l.get("last_seen") else None
+        # Latest sign of life: a scrape OR the sold-check seeing the ad still listed.
+        signs = [t for t in (_parse(l.get("last_seen")) if l.get("last_seen") else None,
+                             _parse(l.get("confirmed_live_at")) if l.get("confirmed_live_at") else None) if t]
+        seen = max(signs) if signs else None
         newest = (newest_by_source or {}).get(l.get("source_name"))
         if seen is None or newest is None:
             return False

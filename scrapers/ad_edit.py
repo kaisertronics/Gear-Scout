@@ -14,7 +14,8 @@ _cache: dict = {"at": 0.0, "map": {}}
 
 
 def _norm(t):
-    return re.sub(r"[^a-z0-9]+", " ", str(t or "").lower()).strip()
+    t = re.sub(r"^\W*just listed\b", "", str(t or "").lower())  # Facebook adds/drops this teaser on its own
+    return re.sub(r"[^a-z0-9]+", " ", t).strip()
 
 
 def titles_differ(old, new) -> bool:
