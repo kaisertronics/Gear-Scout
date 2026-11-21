@@ -463,7 +463,10 @@ _OFF_TOPIC = re.compile(
     # smart glasses ("Meta Vanguard AI"), not the Vanguard mics
     r"smart ?glasses|ray-?ban meta|meta vanguard|oakley meta|meta glasses|"
     # fire / safety gear ("Vintage Vanguard Protection System V-2, Windup Fire Detection")
-    r"fire detection|fire alarms?|smoke detectors?|heat detectors?|protection systems?)\b", re.I)
+    r"fire detection|fire alarms?|smoke detectors?|heat detectors?|protection systems?|"
+    # plumbing / heating ("Vanguard ManaBloc Modular Manifold Plumbing System")
+    r"plumbing|manabloc|(?:modular|water|pex|hydronic|radiant) manifolds?|manifolds? plumbing|"
+    r"(?<![\w-])pex(?![\w-])|hydronic|radiant heat(?:ing)?|boilers?|water heaters?)\b", re.I)
 
 
 @functools.lru_cache(maxsize=100_000)
