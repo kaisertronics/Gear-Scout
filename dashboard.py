@@ -3672,6 +3672,7 @@ def _mics_ctx() -> dict:
     # Each section in the order of the price the card shows (listing +
     # listed shipping) — sorting by per-piece price put a $1,299 pair first.
     from scrapers.enrich import model_key, parse_price
+    from scrapers.models import is_multi_unit
 
     def shown(l):
         v = parse_price(l.get("price")) or 0
@@ -3691,12 +3692,18 @@ def _mics_ctx() -> dict:
             # "TLM 103", "TLM-103" and "TLM103" are one model
             g = groups.setdefault(re.sub(r"[\s-]", "", label.lower()), {"label": label, "n": 0, "best": l})
             g["n"] += 1
+            # Pairs, bundles and lots never stand for a model's lowest price:
+            # prefer the cheapest single-unit ad (ls is already cheapest first).
+            if (is_multi_unit(g["best"].get("title"), g["best"].get("description"))
+                    and not is_multi_unit(l.get("title"), l.get("description"))):
+                g["best"] = l
         models[k] = sorted(groups.values(), key=lambda g: shown(g["best"]))
         for g in models[k]:
             g["price"] = shown(g["best"])
             # Highlight the cheapest ad of each model on its card (the "💲 Lowest"
             # tag and border the Price Board uses) — here and in "In your price range".
-            if g["n"] > 1 and not _is_acc_lowest(g["best"].get("title")):
+            if (g["n"] > 1 and not _is_acc_lowest(g["best"].get("title"))
+                    and not is_multi_unit(g["best"].get("title"), g["best"].get("description"))):
                 g["best"]["model_lowest"] = True
                 g["best"]["model_lowest_label"] = g["label"]
     # In your price range, newest first (cheapest-first buried new ones

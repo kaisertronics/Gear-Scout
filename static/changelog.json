@@ -3,6 +3,7 @@
     "date": "2026-11-21",
     "title": "Hourly improvements",
     "items": [
+      "On the Mics page, pairs, bundles and lots no longer get the \"Lowest\" tag either; the tag goes to the cheapest single mic of each model.",
       "Pairs, bundles and lots no longer get the green \"Lowest <model>\" tag on Home, since their price covers more than one unit.",
       "Model pages now show a small line \"Lowest private-seller ask\" with the price, where it was listed, the date and a link. It only counts fresh single-item ads from private sellers (no shops, pairs or lots) and uses what is already saved.",
       "Tube mics and tube preamps now have an \"Ask about the tube\" note on the card with a ready-to-copy question about how old the tube is and when it was last replaced. It only copies text; nothing is sent.",
