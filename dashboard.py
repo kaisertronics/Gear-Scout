@@ -5255,8 +5255,15 @@ def favorites():
     except Exception:
         app.logger.exception("drop odds")
         drop_odds = {}
+    try:
+        from scrapers import pair_up as _PU
+        pair_ups = _PU.lines_for(listings)  # memory lookup only; builds in background
+    except Exception:
+        app.logger.exception("pair up")
+        pair_ups = {}
     return render_template(
         "favorites.html",
+        pair_ups=pair_ups,
         star_drops=star_drops,
         drop_odds=drop_odds,
         bought_items=bought_items,
