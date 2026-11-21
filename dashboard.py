@@ -5176,7 +5176,14 @@ def starred_new():
     except Exception:
         app.logger.exception("arrival forecast")
         rhythm = {}
-    return render_template("starred_new.html", brands=res["brands"], stars=res["stars"], rhythm=rhythm,
+    sale_days = {}
+    try:  # busiest posting / price-drop weekday per starred maker; cached an hour, failure hides it
+        from scrapers import sale_day as _SD
+        sale_days = _SD.for_brands([b for b, _ in res["brands"]])
+    except Exception:
+        app.logger.exception("sale day")
+        sale_days = {}
+    return render_template("starred_new.html", brands=res["brands"], stars=res["stars"], rhythm=rhythm, sale_days=sale_days,
                            grouped_listings=listings, result_count=sum(len(i) for _, i in listings))
 
 
