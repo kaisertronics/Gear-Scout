@@ -4321,6 +4321,11 @@ def _home_page():
         ctx.update(drop_across_strips(ctx))
     except Exception:
         logging.exception("Home: across-strips dedupe failed")
+    try:  # private sellers ahead of shops among same-day ads only (scrapers/private_lane.py, show-time only)
+        from scrapers import private_lane
+        ctx = private_lane.apply_to_home(ctx)
+    except Exception:
+        logging.exception("Home: private-seller lane failed")
     try:  # $1-$5 stand-in prices on $200+ models show "price not listed, ask" (scrapers/placeholder_price.py)
         for k, v in list(ctx.items()):
             if isinstance(v, list):
