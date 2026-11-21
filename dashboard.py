@@ -1320,6 +1320,20 @@ def _lot_of_several(l):
         return False
 
 
+@app.template_filter("qty_each")
+def _qty_each(l):
+    """"about $450 each" for a quantity lot title with a stored price, else None (show-time only)."""
+    try:
+        from scrapers.mixed_lot import quantity_count
+        n = quantity_count(l["title"])
+        price = float(l["price"] or 0)
+        if not n or price <= 0:
+            return None
+        return "about ${:,} each".format(int(round(price / n)))
+    except Exception:
+        return None
+
+
 @app.template_filter("addon_part")
 def _addon_part(l):
     """True for an option/expansion card or lone connector part (tag only, see scrapers/addon_part.py)."""

@@ -104,6 +104,18 @@ def _quantity_lot(t):
     return bool(_BRAND_RE.fullmatch(w1) or (w1[0].isupper() and w1.isalpha()))
 
 
+def quantity_count(title):
+    """The count (2-20) when the title is a quantity lot like "4 Earthworks DM20", else None."""
+    t = (title or "").strip()
+    if not t or not _quantity_lot(t):
+        return None
+    m = _QTY.match(t)
+    try:
+        return int(m.group(1))
+    except (AttributeError, ValueError):
+        return None
+
+
 def lot_of_several(title):
     """True when the title names 2+ models joined by "and", "&" or "+", or starts with a count of
     2-20 before a brand/model ("4 Earthworks DM20").

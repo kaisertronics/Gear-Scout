@@ -3,6 +3,7 @@
     "date": "2026-11-20",
     "title": "Hourly improvements",
     "items": [
+      "Multi-mic sets like \"4 Earthworks DM20\" now show \"about $X each\" under the lot tag, so you can see the per-mic price.",
       "Home now treats \"Twin87\" and \"Twin 87\" (and \"U87\" / \"U 87\") as the same mic, so the same ad worded two ways shows as one card.",
       "Titles like \"4 Earthworks DM20\" or \"Set of 3 Neumann U87\" now get the \"Lot of several items\" tag and no used-value line, so a multi-mic set isn't judged like a single mic.",
       "Studio monitors (speakers like the Avantone CLA-10 pair) no longer show up on the Mics page. Starred ones stay.",
