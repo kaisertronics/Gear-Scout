@@ -29,6 +29,9 @@ def fold_title(title):
     import re
     t = show_title(title)
     t = re.sub(r"\b(?:active|pair)\b", " ", t, flags=re.I)
+    # two halves of one sale ("(Listing 1 of 2)", "Single Unit, One of a Matched Pair")
+    t = re.sub(r"\(?\blisting\s+\d+\s+of\s+\d+\b\)?", " ", t, flags=re.I)
+    t = re.sub(r"\bsingle\s+unit\b[,\s\-]*|\bone\s+of\s+a\s+(?:matched\s+)?(?:pair|set)\b", " ", t, flags=re.I)
     return re.sub(r"\s+", " ", t).strip()
 
 
@@ -96,7 +99,7 @@ def fold_across_strips(strips, model_key, price_of=None, rows_key="items"):
         for l in kept:
             k = None
             if not (l.get("mic") or l.get("favorite")):
-                k = model_key(fold_title(l.get("title")))
+                k = model_key(fold_title(l.get("title"))) or listing_twin_key(l.get("title"))
             if k and k in owner and owner[k] < si:
                 esi = owner[k]
                 ekept, estacks = out[esi]
@@ -133,6 +136,17 @@ def spacing_proof_key(model_key, title):
     return k
 
 
+def listing_twin_key(title):
+    """For the halves of one sale ("(Listing 1 of 2)", "One of a Matched Pair") whose model has
+    no number for the model key: the cleaned title itself, so both halves share a key.
+    None for any other ad."""
+    import re
+    if not re.search(r"\blisting\s+\d+\s+of\s+\d+\b|\bone\s+of\s+a\s+(?:matched\s+)?(?:pair|set)\b",
+                     title or "", flags=re.I):
+        return None
+    return "twin:" + re.sub(r"[^a-z0-9]+", "", fold_title(title).lower())
+
+
 def one_card_per_model(strips, model_key, price_of):
     """Show-time only. `strips` is an ordered list of (name, items, stacks); stacks is a list
     (the strip can show "+N more") or None (it cannot). Across ALL strips one model keeps one
@@ -146,7 +160,7 @@ def one_card_per_model(strips, model_key, price_of):
         for l in items or []:
             if l.get("favorite"):
                 continue
-            k = spacing_proof_key(model_key, fold_title(l.get("title")))
+            k = spacing_proof_key(model_key, fold_title(l.get("title"))) or listing_twin_key(l.get("title"))
             if not k:
                 continue
             keys[id(l)] = k
