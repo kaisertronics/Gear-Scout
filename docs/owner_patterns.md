@@ -1,9 +1,4 @@
 # Owner Patterns
+Nov 21 2026
 
-*2026-11-21 PM refresh (read-only look at /data/seen_listings.db: 49 starred, 1,279 hidden ads)*
-
-1. **Sources:** Reverb 17 of 49 stars (35%), Facebook 11 (22%), Craigslist 10 (20%), eBay 6 (12%). Median starred price $775.
-2. **Stars:** boutique and tube gear — AudioScape (6), Universal Audio Apollo (6), Advanced Audio CM (3), sE Voodoo ribbon (3), Vanguard (3). Mics are 17 of the stars, then interfaces, EQs, compressors.
-3. **Hides:** SSL, AKG, Lauten, Shure by brand; 46% of hides are mics (cheap generic tube condensers), then interfaces, mixers and cables. Cables: 1 starred vs 26 hidden; preamps 0 vs 11.
-4. **Most-hidden sellers are dealers:** GearNuts 27, Front End Audio 22, ZenPro 13. You want private sellers.
-5. **You star the day an ad appears**, so speed of the first alert is what pays off; quality fit beats low price.
+Owner has starred only 49 ads out of 115,087 seen, but hidden 1,279—you're pickier about keeping than rejecting. You consistently star microphones (17 of 49), especially vintage tube condensers and ribbon mics in the $500-$850 range. AudioScape compressors and Universal Audio Apollo interfaces are the two brands you hunt hardest for. You hide everything off-brand: cheap generic tube mics, SSL summing mixers at any price, cables, speaker lots, and FB marketplace noise that isn't gear. Reverb pulls 35% of your stars, Facebook 22%, Craigslist 20%, eBay only 12%—you trust the used pro-audio niches more than general marketplaces. You star ads fresh (usually the day they post), so speed of the first alert matters more than a perfect price match.

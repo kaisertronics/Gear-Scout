@@ -1,5 +1,5 @@
 {% macro listing_card(l, show_term=False) %}
-<div data-ship="{{ card_ship(l) }}"{% if l.price_dim %} title="{{ "Dimmed: you've hidden this model several times" if l.hide_dim else 'Dimmed: outside your usual price range' }}"{% endif %} class="listing-card{{ ' price-dim' if l.price_dim else '' }}{{ ' card-dim' if (not l.price_dim and l|brand_dim) else '' }}{{ ' is-deal' if l.is_deal else '' }}{{ ' is-lowest' if l.lowest_for else (' is-model-lowest' if l.model_lowest else '') }}">
+<div data-ship="{{ card_ship(l) }}"{% if l.price_dim %} title="{{ "Dimmed: you've hidden this model several times" if l.hide_dim else 'Dimmed: outside your usual price range' }}"{% endif %} class="listing-card{{ ' price-dim' if l.price_dim else '' }}{{ ' card-dim' if (not l.price_dim and l|brand_dim) else '' }}{{ ' sold-words-dim' if l|says_sold else '' }}{{ ' is-deal' if l.is_deal else '' }}{{ ' is-lowest' if l.lowest_for else (' is-model-lowest' if l.model_lowest else '') }}">
   {% set card_body %}
     {% if l.image_url %}
       <img src="{{ l.image_url|img }}" alt="" class="listing-img" loading="lazy"
@@ -115,6 +115,7 @@
       {% set apg = l|apollo_generation %}{% if apg %}<div class="muted apollo-gen-tag" style="font-size:.8em" title="Read from the title. Different generations sell for different prices, so compare like with like.">🎛️ {{ apg }}</div>{% endif %}
       {% set rvh = l|reverb_hint %}{% if rvh %}<div class="muted reverb-hint-tag" style="font-size:.8em" title="Lowest price on Reverb for this model among ads Gear Scout saw in the last 14 days (no new lookups)">🏷️ {{ rvh }}</div>{% endif %}
       {% set cfl = l|clone_floor %}{% if cfl %}<div class="muted clone-floor-tag" style="font-size:.8em" title="{{ cfl }}">⬇️ Below usual floor</div>{% endif %}
+      {% if l|says_sold %}<div class="muted sold-words-tag" style="font-size:.8em" title="The seller's own ad text says sold or sale pending (saved text only, nothing re-checked, nothing hidden)">Ad text says sold/pending</div>{% endif %}
       {% if l|maybe_sold %}<div class="muted maybe-sold-tag" style="font-size:.8em" title="This ad has not shown up in the last several hours of searches of its site, so it may have been sold or taken down (saved data only, nothing re-checked)">👻 May be sold</div>{% endif %}
       {% set aed = l|ad_edit %}{% if aed %}<div class="muted ad-edit-tag" style="font-size:.8em" title="The seller changed this starred ad since Gear Scout first saved it (saved data only, nothing re-checked)">✏️ {{ aed }}</div>{% endif %}
       {% if l|box_papers %}<div class="muted box-papers-tag" style="font-size:.8em" title="The seller mentions the original box, receipt or papers">📦 Box + papers</div>{% endif %}

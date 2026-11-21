@@ -1393,6 +1393,18 @@ def _maybe_sold(l):
         return False
 
 
+@app.template_filter("says_sold")
+def _says_sold(l):
+    """True when the ad's own saved title/description says sold or pending (tag + dim only, scrapers/sold_words.py)."""
+    try:
+        if l.get("sold") or l.get("pending"):
+            return False
+        from scrapers.sold_words import text_says_sold
+        return text_says_sold(l.get("title"), l.get("description"))
+    except Exception:
+        return False
+
+
 @app.template_filter("ad_edit")
 def _ad_edit(l):
     """'Edited: was $X' / 'Edited: title changed' for starred ads (tag only, see scrapers/ad_edit.py)."""
