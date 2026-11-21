@@ -3193,6 +3193,30 @@ def _mics_render():
     return render_template("mics.html", **_drop_monitor_strips(_fresh_lists(ctx)))
 
 
+def _meetup_rows(cfg) -> list:
+    """Fresh local pickup ads (stored data only): posted in the last 3 days, seen for sale in the last day."""
+    from scrapers import finder_rows, freshness, local_deals
+    rows = finder_rows.clean(finder_rows.recent_rows(local_deals.DAYS, [], local_only=True, limit=8000), cfg)
+    return [l for l in freshness.keep(rows) if local_deals.confirmed(l)]
+
+
+@app.route("/meetup")
+def meetup_page():
+    """Meet-up bands: fresh local ads grouped by distance from home (read-only, no new site visits)."""
+    return _page_fast("meetup", _meetup_render)
+
+
+def _meetup_render():
+    from scrapers import local_deals, meetup_bands
+    from scrapers.reposts import collapse_reposts
+    cfg = load_config_raw()
+    zip_code = local_deals.area(cfg)["zip"]
+    rows = _finder_cards("meetup", _meetup_rows, cfg, 120)
+    rows = collapse_reposts(_sf(rows, "local"))
+    bands = meetup_bands.group(rows, zip_code)
+    return render_template("meetup.html", bands=bands, zip=zip_code, total=sum(len(b["items"]) for b in bands))
+
+
 def _ua_reverb_pulse() -> list:
     """Cheapest fresh Universal Audio ads from Reverb (stored data only, cached 10 min)."""
     import time as _t
@@ -3859,7 +3883,7 @@ PAGE_SNAPSHOT_WINDOW = 900  # seconds after a start; a warm-up that fails can't 
 PAGE_SAVED_MAX_AGE = 20 * 60  # a saved copy older than this isn't shown
 PAGE_WAIT = 2.0             # seconds to wait for a fresh render before showing the saved copy
 _started_at = time.time()
-_page_warm = {"home": threading.Event(), "mics": threading.Event()}
+_page_warm = {"home": threading.Event(), "mics": threading.Event(), "meetup": threading.Event()}
 _page_jobs: dict = {}
 _page_jobs_lock = threading.Lock()
 
@@ -6444,6 +6468,10 @@ def _keep_caches_warm():
             _feed_items(load_config_raw())  # the Feed (home page) first
             _page_save("home", "/", _home_page)  # these two also end the saved-copy note after a restart
             _page_save("mics", "/mics", _mics_render)
+            try:
+                _page_save("meetup", "/meetup", _meetup_render)
+            except Exception:
+                logging.exception("Cache warm-up: meetup failed")
             try:
                 from scrapers import starred_arrivals as _SA
                 _SA.arrivals(lambda items: _sf(items, 'feed'))  # /starred-new's slow cold indexes, built ahead

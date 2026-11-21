@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-21",
+    "title": "Meet-up bands",
+    "items": [
+      "New Meet-up bands page (linked from the Local section on Home): every fresh Facebook / Craigslist pickup ad grouped by how far the seller's town is from home: under 15 miles, 15 to 40, 40 to 100, farther, and ads with no known town. Uses saved data only and sends nothing."
+    ]
+  },
+  {
+    "date": "2026-11-21",
     "title": "Code review",
     "items": [
       "The 'lowest private-seller ask' on model pages, the '$900-$1,000 band' list on the Sellers page and the private-sellers-first order on Home no longer count ads from dealer websites (Vintage King, Guitar Center, Sweetwater, Alto Music, Long & McQuade, Rudy's, Perfect Circuit) as private sellers.",

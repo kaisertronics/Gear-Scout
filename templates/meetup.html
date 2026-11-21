@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_listing_card.html" import listing_card %}
+{% block title %}Meet-up bands · Gear Scout{% endblock %}
+{% block content %}
+
+  <section class="panel">
+    <h2>🧭 Meet-up bands <span class="muted">— {{ total }} fresh local ad{{ '' if total == 1 else 's' }}, grouped by how far the seller is from {{ zip }}</span></h2>
+    <p class="muted">Facebook Marketplace, Craigslist and other pickup sites. Only ads posted in the last 3 days and seen for sale in the last day.
+      Distance is a straight line from the seller's town, so driving is a bit longer. <a href="{{ url_for('index') }}#local">Back to Home</a></p>
+    {% if not bands %}
+      <p class="muted">No fresh local ads right now.</p>
+    {% endif %}
+  </section>
+
+  {% for b in bands %}
+  <section class="panel" id="band-{{ b.key }}">
+    <h2>{{ b.label }} <span class="muted">— {{ b['items']|length }} ad{{ '' if b['items']|length == 1 else 's' }}</span></h2>
+    <div class="listing-grid">{% for l in b['items'][:12] %}{{ listing_card(l) }}{% endfor %}</div>
+    {% if b['items']|length > 12 %}
+      <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(b['items'][12:])) }}">
+        <summary>Show all {{ b['items']|length }}</summary><div class="listing-grid"></div>
+      </details>
+    {% endif %}
+  </section>
+  {% endfor %}
+
+{% endblock %}

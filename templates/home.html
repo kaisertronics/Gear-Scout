@@ -69,6 +69,7 @@
   {% if local_area %}
   <section class="panel" id="local">
     <h2>📍 Local <span class="muted">— {{ local|length }} ad{{ '' if local|length == 1 else 's' }} within {{ local_area.radius }} miles of {{ local_area.zip }}, $100 to $2,000, posted in the last 3 days and seen for sale in the last day, newest first</span></h2>
+    <p class="muted"><a href="{{ url_for('meetup_page') }}">Meet-up bands</a> (all fresh local ads by distance from home)</p>
     <p class="muted">
       {% if request.args.get('ships') == '1' %}Showing only ads that say the seller will ship · <a href="{{ url_for('feed') }}#local">Show all local ads</a>
       {% else %}<a href="{{ url_for('feed', ships=1) }}#local">Ships-only</a> (hide ads that don't say they'll ship){% endif %}
