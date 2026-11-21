@@ -357,3 +357,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Nov 21 (11:43AM) runner note: the code-review run (exit 0) left no log line; 1 commit(s); nothing to deploy.
 - Hourly: Nov 21 (1:00) shipped item 217 (/meetup: fresh local ads grouped by distance band; scrapers/meetup_bands.py, test_meetup_bands.py). Self-audit not done. Stale ads on Home: 0 of 136. Pages: / 200 0.02s, /mics 200 0.01s, /meetup 200 0.01s. No Tracebacks. Deployed: yes (dashboard).
 - Hourly: Nov 21 (2:00) built nothing: queue fully done, queued items 218-219 for next runs. Self-audit not done. Stale ads on Home: 0 of 137. Pages: / 200 2.0s, /mics 200 2.0s. No Tracebacks. Deployed: no.
+- Hourly: Nov 21 (3:00) shipped item 218 (Home/Mics page reused for 90s; repeat opens ~2 ms; dashboard.py, test_page_speed_cache.py). Self-audit not done. Stale ads on Home: 0 of 138. Pages: / 200 0.02s, /mics 200 0.007s. No Tracebacks. Deployed: yes (dashboard).
