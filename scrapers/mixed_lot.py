@@ -104,11 +104,36 @@ def _quantity_lot(t):
     return bool(_BRAND_RE.fullmatch(w1) or (w1[0].isupper() and w1.isalpha()))
 
 
+# Count after the model: "Pre-73 MKIII (3-pack)", "Pre-73 3 pack", "Pre-73 x3", "Pre-73 set of 3".
+_TRAIL_QTY = re.compile(
+    r"(?<![\w.\-])(\d{1,2})[\s\-]?pack(?![\w])"
+    r"|(?<![\w.\-])x(\d{1,2})(?![\w\-]|\.\d)"
+    r"|(?<!\w)set\s+of\s+(\d{1,2})(?![\w\-]|\.\d)",
+    re.I)
+
+
+def _trailing_qty(t):
+    """Count (2-20) found after the start of the title, else None."""
+    for m in _TRAIL_QTY.finditer(t):
+        if m.start() == 0:
+            continue
+        try:
+            n = int(next(g for g in m.groups() if g))
+        except (StopIteration, ValueError):
+            continue
+        if 2 <= n <= 20:
+            return n
+    return None
+
+
 def quantity_count(title):
-    """The count (2-20) when the title is a quantity lot like "4 Earthworks DM20", else None."""
+    """The count (2-20) when the title is a quantity lot like "4 Earthworks DM20"
+    (or ends with "(3-pack)" / "x3"), else None."""
     t = (title or "").strip()
-    if not t or not _quantity_lot(t):
+    if not t:
         return None
+    if not _quantity_lot(t):
+        return _trailing_qty(t)
     m = _QTY.match(t)
     try:
         return int(m.group(1))
@@ -127,6 +152,8 @@ def lot_of_several(title):
     if not t:
         return False
     if _quantity_lot(t):
+        return True
+    if _trailing_qty(t):
         return True
     parts = _JOIN.split(t)
     for left, right in zip(parts, parts[1:]):

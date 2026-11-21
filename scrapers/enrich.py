@@ -461,7 +461,9 @@ _OFF_TOPIC = re.compile(
     r"sunglasses|eyewear|eye ?glasses|polari[sz]ed|wrist ?watch(?:es)?|hand ?bags?|"
     r"perfumes?|colognes?|jewel(?:l)?ery|necklaces?|bracelets?|earrings?|"
     # smart glasses ("Meta Vanguard AI"), not the Vanguard mics
-    r"smart ?glasses|ray-?ban meta|meta vanguard|oakley meta|meta glasses)\b", re.I)
+    r"smart ?glasses|ray-?ban meta|meta vanguard|oakley meta|meta glasses|"
+    # fire / safety gear ("Vintage Vanguard Protection System V-2, Windup Fire Detection")
+    r"fire detection|fire alarms?|smoke detectors?|heat detectors?|protection systems?)\b", re.I)
 
 
 @functools.lru_cache(maxsize=100_000)

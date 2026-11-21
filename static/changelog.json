@@ -3,6 +3,7 @@
     "date": "2026-11-20",
     "title": "Hourly improvements",
     "items": [
+      "Ads ending in \"(3-pack)\", \"x3\" or \"set of 3\" now get the lot tag too, and fire-alarm / smoke-detector gear no longer shows up as studio gear.",
       "The Sellers page now has a \"Sellers in your $900-$1,000 band\" list: private sellers with a fresh ad priced $900 to $1,000 in the last 7 days (shops left out).",
       "Multi-mic sets like \"4 Earthworks DM20\" now show \"about $X each\" under the lot tag, so you can see the per-mic price.",
       "Home now treats \"Twin87\" and \"Twin 87\" (and \"U87\" / \"U 87\") as the same mic, so the same ad worded two ways shows as one card.",
