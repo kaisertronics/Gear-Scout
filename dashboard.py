@@ -4489,6 +4489,11 @@ def _model_dossier_ctx(key: str) -> dict:
     except Exception:
         app.logger.exception("model dossier ads")
     try:
+        from scrapers import offer_window
+        ctx["offer_window"] = offer_window.hint(base)
+    except Exception:
+        app.logger.exception("model dossier offer window")
+    try:
         from scrapers import market_value as mv
         idx = mv.index()
         v, n = idx.get(base, (None, 0))

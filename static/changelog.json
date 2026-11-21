@@ -12,6 +12,7 @@
     "date": "2026-11-21",
     "title": "Hourly improvements",
     "items": [
+      "Model pages now say which weekday offers on that model are most often accepted (or, if there isn't enough offer history, when ads for it most often sell), so you know the best day to send an offer.",
       "New printable \"Insurance gear list\" page (link on the Flips page): everything you bought and still own, what you paid, the date, a link, a blank line to write each serial number, and the total at the top. It only reads your Flips list and sends nothing.",
       "Ads whose own title or saved text says \"sold\", \"sale pending\", \"pending pickup\" or \"no longer available\" now show a small note (\"Ad text says sold/pending\") and are dimmed. Nothing is hidden, and it only reads text Gear Scout already saved.",
       "On the Mics page, pairs, bundles and lots no longer get the \"Lowest\" tag either; the tag goes to the cheapest single mic of each model.",

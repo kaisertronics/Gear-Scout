@@ -87,6 +87,7 @@
 
 <section class="panel">
   <h3>For sale now <span class="muted">(fresh ads only{% if ads_total %}, {{ ads_total }} found{% endif %})</span></h3>
+  {% if offer_window %}<p class="muted" style="margin:0 0 8px">{{ offer_window }}</p>{% endif %}
   {% if private_floor %}
   <p class="muted" style="margin:0 0 8px">Lowest private-seller ask: <b>${{ '{:,.0f}'.format(private_floor.amount) }}</b>
     ({{ private_floor.seller_type }}{% if private_floor.source %}, {{ private_floor.source }}{% endif %}{% if private_floor.date %}, {{ private_floor.date }}{% endif %},
