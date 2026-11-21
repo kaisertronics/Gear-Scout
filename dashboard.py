@@ -3555,7 +3555,13 @@ def sellers_page():
             app.logger.exception("watched seller listings")
             items = []
         rows.append({**w, "items": items})
-    return render_template("sellers.html", rows=rows)
+    try:
+        from scrapers import midband_sellers
+        midband = midband_sellers.cached_report("/data/seen_listings.db")
+    except Exception:
+        app.logger.exception("mid-band sellers")
+        midband = []
+    return render_template("sellers.html", rows=rows, midband=midband)
 
 
 @app.route("/sellers/watch", methods=["POST"])

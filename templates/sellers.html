@@ -11,6 +11,18 @@
   {% if not rows %}<p>No sellers watched yet.</p>{% endif %}
 </section>
 
+<section class="panel" id="midband">
+  <h2>Sellers in your $900-$1,000 band (last 7 days)</h2>
+  <p class="muted">Private sellers with a fresh ad priced $900 to $1,000. Shops and dealers are left out.</p>
+  {% if not midband %}<p class="muted">None right now.</p>{% endif %}
+  {% for s in midband %}
+  <h3>{{ s.seller }} <span class="muted">· {{ s.source }} · {{ s.count }} ad{{ '' if s.count == 1 else 's' }}</span></h3>
+  <ul class="sw-list">
+    {% for a in s.ads %}<li><a href="{{ a.url }}" target="_blank" rel="noopener">{{ a.title }}</a> · ${{ '{:,}'.format(a.price) }}</li>{% endfor %}
+  </ul>
+  {% endfor %}
+</section>
+
 {% for w in rows %}
 <section class="panel">
   <h3>{{ w.seller }} <span class="muted">· {{ w.source }}</span></h3>
