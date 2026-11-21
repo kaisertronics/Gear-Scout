@@ -6344,6 +6344,11 @@ def _keep_caches_warm():
             _feed_items(load_config_raw())  # the Feed (home page) first
             _page_save("home", "/", _home_page)  # these two also end the saved-copy note after a restart
             _page_save("mics", "/mics", _mics_render)
+            try:
+                from scrapers import starred_arrivals as _SA
+                _SA.arrivals(lambda items: _sf(items, 'feed'))  # /starred-new's slow cold indexes, built ahead
+            except Exception:
+                logging.exception('Cache warm-up: starred arrivals failed')
             _older_ads()  # the Offers page's older-ads list (its own 30-minute cache)
             # The Dashboard's default view, ready before anyone asks. Every third pass: it's the
             # costliest step here, and the page already serves its last copy while it rebuilds.
