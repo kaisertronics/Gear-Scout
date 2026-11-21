@@ -3,6 +3,7 @@
     "date": "2026-11-21",
     "title": "Hourly improvements",
     "items": [
+      "SSL, Shure and ATC ads now look a little faded on the cards unless the price is well under (30% or more) what that model usually sells for used. Nothing is hidden or moved, it is only a visual hint.",
       "Saved monitors and audio interfaces now show a note when the same model is for sale from a different seller (price and link), so you can compare or build a pair. Worked out quietly in the background.",
       "New from your starred brands now has a \"Best days to watch\" line: for each maker, the weekday their ads most often first show up and the weekday they most often cut the price (only shown when there is enough history to trust it). It is worked out quietly in the background, so the page stays fast.",
       "Saved ads now show how often similar ads on the same site dropped their price within a week (for example \"about 17% of the time\"), so you can judge whether waiting might pay off. It is worked out quietly in the background, so the page stays fast."

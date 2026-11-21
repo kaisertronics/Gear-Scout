@@ -1092,6 +1092,13 @@ def _brand_fit(l):
     return brand_fit.fit_label(l) if hasattr(l, "get") else None
 
 
+@app.template_filter("brand_dim")
+def _brand_dim(l):
+    """True when an SSL / Shure / ATC card should look faded (not well under used value)."""
+    from scrapers import brand_dim
+    return brand_dim.is_dimmed(l) if hasattr(l, "get") else False
+
+
 @app.template_filter("rare_find")
 def _rare_find(l):
     """'Rare find' label for rare/vintage models, or None (see scrapers/rare_finds.py)."""

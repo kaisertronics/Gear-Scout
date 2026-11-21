@@ -216,6 +216,8 @@ body {
 .listing-card-nolink { opacity: 0.6; cursor: default; }
 .listing-card.price-dim { opacity: 0.5; }
 .listing-card.price-dim:hover { opacity: 0.9; }
+.listing-card.card-dim { opacity: 0.65; }
+.listing-card.card-dim:hover { opacity: 0.95; }
 .listing-img {
   width: 100%;
   height: 140px;
