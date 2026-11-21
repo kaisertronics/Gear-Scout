@@ -218,6 +218,11 @@
     <ul style="margin:4px 0 4px 18px;padding:0">{% for it in pcl['items'] %}<li>{{ it }}</li>{% endfor %}</ul>
     <div class="muted">{{ pcl['public'] }}</div></details>{% endif %}
 
+  {% set tq = l|tube_question %}
+  {% if tq %}<details class="listing-each tube-question" style="font-size:.85em;margin:4px 8px"><summary>💡 Ask about the tube</summary>
+    <div class="muted">{{ tq }}</div>
+    <button type="button" class="btn btn-sm" data-msg="{{ tq }}" onclick="event.preventDefault(); event.stopPropagation(); navigator.clipboard&&navigator.clipboard.writeText(this.dataset.msg); this.textContent='Copied'">Copy question</button></details>{% endif %}
+
   {% if l.starred_model %}<div class="listing-tags"><span class="tag-chip taste-chip" title="You starred this exact model before">You starred this model before</span></div>{% elif l.taste_badge %}<div class="listing-tags"><span class="tag-chip taste-chip" title="Similar to ads you starred">looks like your stars</span></div>{% endif %}
   {% if l.gold_maker %}<div class="listing-tags"><span class="tag-chip gold-chip" title="A maker you star a lot">Gold maker: {{ l.gold_maker }} arrival</span></div>{% endif %}
   {% if show_term %}{% set mterm = ((l.wanted or [])|first if (l.wanted and l.wanted is not string) else (l.wanted or l.matched_term or '')) %}{% if mterm and mterm|string|trim %}<div class="listing-tags"><span class="tag-chip matched-chip" title="The search term that pulled this ad in">matched: {{ mterm|string|trim }}</span></div>{% endif %}{% endif %}

@@ -3,6 +3,7 @@
     "date": "2026-11-21",
     "title": "Hourly improvements",
     "items": [
+      "Tube mics and tube preamps now have an \"Ask about the tube\" note on the card with a ready-to-copy question about how old the tube is and when it was last replaced. It only copies text; nothing is sent.",
       "On Home, ads from private sellers now sit ahead of shops and dealers when they were posted the same day. A newer ad is never pushed below an older one, and nothing is hidden or added.",
       "Studio monitors (like the Avantone CLA-10 pair) no longer show up in the New and Best deals strips on Home and Mics. Starred ones stay.",
       "SSL, Shure and ATC ads now look a little faded on the cards unless the price is well under (30% or more) what that model usually sells for used. Nothing is hidden or moved, it is only a visual hint.",

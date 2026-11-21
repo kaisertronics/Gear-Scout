@@ -1280,6 +1280,18 @@ def _pickup_checks(l):
         return None
 
 
+@app.template_filter("tube_question")
+def _tube_question(l):
+    """Copy-ready 'ask about tube age' question for tube mics/preamps, or None (see scrapers/tube_question.py). Sends nothing."""
+    try:
+        if not hasattr(l, "get"):
+            return None
+        from scrapers import tube_question
+        return tube_question.tube_question(l.get("title"), l.get("description"))
+    except Exception:
+        return None
+
+
 @app.template_filter("dealer_ask")
 def _dealer_ask(l):
     """'Dealers ask ~$X' when 2+ shop ads of the same model exist, or None (see scrapers/dealer_ceiling.py)."""
