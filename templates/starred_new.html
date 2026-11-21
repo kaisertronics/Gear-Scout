@@ -27,6 +27,13 @@
     {% endif %}
   </section>
 
+  {% if unsearched %}
+  <section class="panel">
+    <h2>Words you star that Gear Scout isn't searching for</h2>
+    <p class="muted">{{ unsearched|join(', ') }}. These show up in ads you starred but aren't in your Telex List. Nothing is added automatically.</p>
+  </section>
+  {% endif %}
+
   {% for source_name, items in grouped_listings %}
   <section class="panel">
     <h2>{{ source_name }} <span class="muted">— {{ items|length }}</span></h2>

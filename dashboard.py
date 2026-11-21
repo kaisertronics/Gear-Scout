@@ -5338,8 +5338,15 @@ def starred_new():
         weekdays = _BW.lookup([b for b, _ in res["brands"]])
     except Exception:
         weekdays = {}
+    unsearched = []
+    try:  # display-only hint; never added to settings, a failure just hides it
+        from scrapers import term_suggester as _TS
+        unsearched = _TS.suggest([f.get("title") for f in favorite_listings(limit=300)], _telex_terms(load_config_raw()))
+    except Exception:
+        app.logger.exception("term suggester")
+        unsearched = []
     return render_template("starred_new.html", brands=res["brands"], stars=res["stars"], rhythm=rhythm, weekdays=weekdays,
-                           grouped_listings=listings, result_count=sum(len(i) for _, i in listings))
+                           unsearched=unsearched, grouped_listings=listings, result_count=sum(len(i) for _, i in listings))
 
 
 @app.route("/listing/opened", methods=["POST"])

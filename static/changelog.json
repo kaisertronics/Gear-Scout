@@ -27,6 +27,7 @@
     "date": "2026-11-21",
     "title": "Hourly improvements",
     "items": [
+      "The Starred-new page now lists up to 10 model words that show up in ads you've starred but aren't on your Telex List yet, as ideas only. Nothing is added for you.",
       "When a seller splits a matched pair into two ads (\"Listing 1 of 2\" and \"Listing 2 of 2\"), Home now shows one card instead of two side by side.",
       "Plumbing and heating listings (like the \"Vanguard ManaBloc Modular Manifold Plumbing System\") no longer show on Home as studio gear. Real Vanguard mics still show.",
       "Home and the Mics page now open instantly when you reload or come back within a minute and a half (they took about 1 second to build each time). Hiding or starring an ad still updates the page right away, and the ads shown are checked exactly as before.",
