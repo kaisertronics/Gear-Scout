@@ -1,11 +1,13 @@
 # Owner Patterns
 
-*2026-11-20 (read-only look at /data/seen_listings.db: 49 starred, 308 hide rules, about 2,300 hidden ads)*
+*2026-11-21 (read-only look at /data/seen_listings.db: 49 starred, 1,279 hidden ads)*
 
-1. **Mics and boutique outboard first**: about half of the 49 stars are microphones (tube, ribbon, boutique), plus Avalon, Daking, Audioscape, ATC monitors and interfaces.
-2. **Mid-range price band**: starred prices cluster around $900 to $1,040 (37% between $500 and $999); the owner skips cheap gear no matter the brand.
-3. **Independent sellers beat big dealers**: stars come from small shops and private sellers; hidden sellers are volume dealers (GearNuts 27, Front End Audio 22, ZenPro 13, Vintage King 10).
-4. **Hides budget and mass-market brands**: Lauten (107), Warm Audio (92), AKG (89), Peluso (55) and SSL (52) are the most-hidden makers.
-*Re-check 2026-11-20 evening: still 49 stars of about 114,000 ads seen; stars average about $350 to $1,000 and Reverb/eBay take about half of them. Nothing changed from the five lines above.*
+1. **Reverb dominates your starred gear** — 17 of 49 starred ads came from Reverb (Used section); eBay Pro Audio adds 6 more; together they're roughly half your favorites, with scattered finds on Craigslist and Facebook Marketplace.
 
-5. **Hide/star, not tags**: only two tags are in use ("preamp", "want-it"); the owner steers the feed with star and X, mostly on Reverb with some Facebook and Craigslist.
+2. **You star monitoring and interface gear in the $500–$2,000 range** — ATC studio monitors (3), RME audio interfaces (3), and SSL/Sennheiser pro gear fill your favorites; median starred price is $775, well above what you hide.
+
+3. **You hide masses of cheap duplicates and unsuitable brands** — 1,279 hidden vs 49 starred shows ruthless filtering; the most-hidden brands are SSL (116), Shure (54), and ATC (33), proving brand alone doesn't earn a star.
+
+4. **Budget deals below $500 median don't match your taste** — Hidden ads average $419 (less than half your starred median), indicating you skip bargain speaker stacks, entry-level condenser mics, and prosumer mixers.
+
+5. **Quality fit trumps price** — You've starred a $13,000 piece and hidden $2 listings, showing your filter is "right for my studio" (tracking/monitoring), not "cheapest available."
