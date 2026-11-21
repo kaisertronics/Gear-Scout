@@ -356,3 +356,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Nov 21 (12:00) shipped item 216 (offer-window weekday hint on model page; scrapers/offer_window.py, test_offer_window.py). Self-audit not done. Stale ads on Home: 0 of 138. Pages before deploy: / 200 2.0s, /mics 200 2.0s. No Tracebacks. Deployed: yes (dashboard).
 - Hourly: Nov 21 (11:43AM) runner note: the code-review run (exit 0) left no log line; 1 commit(s); nothing to deploy.
 - Hourly: Nov 21 (1:00) shipped item 217 (/meetup: fresh local ads grouped by distance band; scrapers/meetup_bands.py, test_meetup_bands.py). Self-audit not done. Stale ads on Home: 0 of 136. Pages: / 200 0.02s, /mics 200 0.01s, /meetup 200 0.01s. No Tracebacks. Deployed: yes (dashboard).
+- Hourly: Nov 21 (2:00) built nothing: queue fully done, queued items 218-219 for next runs. Self-audit not done. Stale ads on Home: 0 of 137. Pages: / 200 2.0s, /mics 200 2.0s. No Tracebacks. Deployed: no.
