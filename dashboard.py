@@ -3600,6 +3600,12 @@ def _mics_ctx() -> dict:
     # Hidden (✕), sold or pending since the list was built: gone right away.
     from scrapers.reposts import collapse_reposts
     rows = collapse_reposts(_decorate(mic_focus.still_showing(data.get("rows") or [])))
+    # Studio monitors (speakers) are not mics: fold them out, but keep starred ones.
+    try:
+        from scrapers.enrich import is_monitor_only
+        rows = [l for l in rows if l.get("favorite") or not is_monitor_only(l.get("title"))]
+    except Exception:
+        pass
     for l in rows:
         l["age_days"] = _age_days(l)
         m = l["mic"]
