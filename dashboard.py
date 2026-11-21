@@ -5176,7 +5176,13 @@ def starred_new():
     except Exception:
         app.logger.exception("arrival forecast")
         rhythm = {}
-    return render_template("starred_new.html", brands=res["brands"], stars=res["stars"], rhythm=rhythm,
+    weekdays = {}
+    try:  # memory lookup only; a background thread fills it in
+        from scrapers import brand_weekday as _BW
+        weekdays = _BW.lookup([b for b, _ in res["brands"]])
+    except Exception:
+        weekdays = {}
+    return render_template("starred_new.html", brands=res["brands"], stars=res["stars"], rhythm=rhythm, weekdays=weekdays,
                            grouped_listings=listings, result_count=sum(len(i) for _, i in listings))
 
 

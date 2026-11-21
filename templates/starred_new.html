@@ -14,6 +14,10 @@
       <p class="muted">How often ads under $1,300 turn up:
         {% for b, n in brands %}{% if rhythm.get(b) %}<strong>{{ b|replace('-', ' ')|title }}</strong> {{ rhythm[b].text }}{% if not loop.last %}; {% endif %}{% endif %}{% endfor %}.</p>
     {% endif %}
+    {% if weekdays %}
+      <p class="muted">Best days to watch:
+        {% for b, n in brands %}{% if weekdays.get(b) %}<strong>{{ b|replace('-', ' ')|title }}</strong> {{ weekdays[b].text }}{% if not loop.last %}; {% endif %}{% endif %}{% endfor %}.</p>
+    {% endif %}
     {% if not stars %}
       <p class="muted">You haven't starred anything yet. Tap the star on a few ads you like and this page will start showing brand-new ads from those makers.</p>
     {% elif not brands %}
