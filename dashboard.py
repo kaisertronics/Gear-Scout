@@ -4426,7 +4426,7 @@ def _model_dossier_ctx(key: str) -> dict:
     from scrapers.enrich import model_key, parse_price
     base = (key or "").split("|")[0].strip()
     ctx = {"key": key, "base": base, "label": "", "value": None, "support": None, "sold": None, "range": None,
-           "history": None, "dealer": None, "checks": None, "ads": [], "ads_total": 0}
+           "history": None, "dealer": None, "checks": None, "ads": [], "ads_total": 0, "private_floor": None}
     if not base:
         return ctx
     ctx["label"] = base.split(":")[-1].upper()
@@ -4441,7 +4441,7 @@ def _model_dossier_ctx(key: str) -> dict:
         with _conn() as conn:
             conn.row_factory = __import__("sqlite3").Row
             rows = conn.execute(
-                "SELECT title, price, url, source_name, first_seen, posted_at, location, image_url FROM seen"
+                "SELECT title, price, url, source_name, first_seen, posted_at, location, image_url, seller, description FROM seen"
                 " WHERE COALESCE(hidden,0)=0 AND COALESCE(duplicate,0)=0 AND COALESCE(sold,0)=0 AND url IS NOT NULL"
                 " AND COALESCE(NULLIF(posted_at,''), first_seen) >= ?", (cut,)).fetchall()
         ads = []
@@ -4454,6 +4454,11 @@ def _model_dossier_ctx(key: str) -> dict:
         ads = freshness.keep(ads)
         ads.sort(key=lambda a: (a["amount"] is None, a["amount"] or 0))
         ctx["ads_total"] = len(ads)
+        try:
+            from scrapers import private_floor
+            ctx["private_floor"] = private_floor.floor(ads)
+        except Exception:
+            app.logger.exception("model dossier private floor")
         ctx["ads"] = ads[:12]
     except Exception:
         app.logger.exception("model dossier ads")
