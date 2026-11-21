@@ -3,7 +3,6 @@
     "date": "2026-11-21",
     "title": "Hourly improvements",
     "items": [
-      "The New from your starred brands page now tells you, for each maker you star, which day of the week its ads usually show up and which day its prices usually drop (for example \"Usually posted on Tuesdays (5 of 12 ads)\"). It only shows a pattern once there are at least 5 saved ads behind it.",
       "Saved ads now show how often similar ads on the same site dropped their price within a week (for example \"about 17% of the time\"), so you can judge whether waiting might pay off. It is worked out quietly in the background, so the page stays fast."
     ]
   },
