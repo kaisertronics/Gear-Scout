@@ -125,6 +125,12 @@ def landed(r: dict) -> float:
     return unit + (ship / max(n, 1) if ship else 0)
 
 
+def is_multi_unit(title, description=None) -> bool:
+    """True for a pair, bundle or lot (not a single unit)."""
+    from scrapers.enrich import is_bundle, is_lot, quantity
+    return bool(is_bundle(title) or is_lot(title) or quantity(title, description) > 1)
+
+
 def picks(term: str, rows: list[dict], exclude_words: Optional[list] = None) -> list[dict]:
     """The cheapest working one of each model among `rows` (each with
     'title', 'price', 'description', 'url', 'unit' = price per piece and,
@@ -152,6 +158,8 @@ def picks(term: str, rows: list[dict], exclude_words: Optional[list] = None) -> 
                 or title_says_sold(t) or (exclude_words and exclude_match(t, exclude_words))
                 or (_CLONE.search(t) and not wants_copy and not own_brand)):
             continue
+        if is_multi_unit(t, r.get("description")):
+            continue  # a pair / bundle / lot is never "the lowest" single unit
         cands.append(r)
     by_model: dict[str, list] = {}
     names: dict[str, str] = {}
