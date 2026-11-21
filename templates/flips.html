@@ -15,6 +15,8 @@
   <p class="muted">Suggestions only: Gear Scout never posts, lists, messages or contacts anyone. These are live listings priced low enough to buy and resell on Reverb for at least ${{ min_profit }} and {{ min_pct }}% profit after fees and shipping, with {{ min_comps }}+ comparable listings behind the resale value. Ads with scam signs are left out.</p>
   <p><strong>${{ '{:,.0f}'.format(t.profit) }}</strong> realized profit from <strong>{{ t.sold }}</strong> sold flip{{ 's' if t.sold != 1 }} &middot; <strong>{{ t.open }}</strong> bought, not sold yet{% if t.open %} (${{ '{:,.0f}'.format(t.invested) }} tied up){% endif %}.</p>
 
+  <p><a class="muted" href="{{ url_for('insurance_page') }}">Print insurance list</a></p>
+
   {% if t.open_items %}
   <h3>Bought, waiting to sell</h3>
   <div class="fl-scroll"><table class="fl-table">

@@ -3525,6 +3525,13 @@ def flips_page():
                            min_pct=flips.MIN_PROFIT_PCT, min_comps=flips.MIN_COMPS)
 
 
+@app.route("/insurance")
+def insurance_page():
+    """Printable, read-only list of gear still owned (for insurance). Sends nothing."""
+    from scrapers import flips, insurance_list
+    return render_template("insurance.html", data=insurance_list.rows(flips.load()))
+
+
 @app.route("/flips/bought", methods=["POST"])
 def flips_bought():
     """"I bought this" (only writes /data/flips.json)."""

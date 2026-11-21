@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Insurance gear list · Gear Scout{% endblock %}
+{% block content %}
+<style>
+  .ins-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .ins-table th, .ins-table td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--border); vertical-align: top; }
+  .ins-scroll { overflow-x: auto; }
+  .ins-serial { min-width: 140px; }
+  .ins-line { display: inline-block; min-width: 130px; border-bottom: 1px solid #000; height: 1.2em; }
+  @media print {
+    nav, header, footer, .no-print, .topnav, .navbar { display: none !important; }
+    body { background: #fff !important; color: #000 !important; }
+    .panel { border: none !important; box-shadow: none !important; background: #fff !important; padding: 0 !important; }
+    .ins-table th, .ins-table td { border: 1px solid #999; color: #000; }
+    a { color: #000; text-decoration: none; }
+    .ins-scroll { overflow: visible; }
+  }
+</style>
+
+<section class="panel">
+  <h2>Insurance gear list</h2>
+  <p class="muted no-print">A printable list of the gear you bought and still own, for an insurance company. Write each serial number in by hand. Nothing is sent anywhere. <a href="{{ url_for('flips_page') }}">Back to Flips</a> &middot; <a href="#" onclick="window.print();return false">Print</a></p>
+  {% if not data.rows %}
+  <p>Nothing to list yet. When you tap "I bought this" on a listing, it shows up here until you mark it sold.</p>
+  {% else %}
+  <p><strong>{{ data.rows|length }}</strong> item{{ 's' if data.rows|length != 1 }} &middot; Total paid: <strong>${{ '{:,.0f}'.format(data.total) }}</strong></p>
+  <div class="ins-scroll"><table class="ins-table">
+    <tr><th>Item</th><th>Paid</th><th>Bought</th><th class="ins-serial">Serial #</th></tr>
+    {% for r in data.rows %}
+    <tr>
+      <td>{% if r.url %}<a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a>{% else %}{{ r.title }}{% endif %}{% if r.source %}<br><span class="muted">{{ r.source }}</span>{% endif %}</td>
+      <td>{% if r.paid %}${{ '{:,.0f}'.format(r.paid) }}{% else %}&ndash;{% endif %}</td>
+      <td>{{ r.date or '–' }}</td>
+      <td>{% if r.serial %}{{ r.serial }}{% else %}<span class="ins-line"></span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% endif %}
+</section>
+{% endblock %}
