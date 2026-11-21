@@ -3,6 +3,7 @@
     "date": "2026-11-20",
     "title": "Hourly improvements",
     "items": [
+      "The \"New from your starred brands\" page now shows how often ads under $1,300 turn up for each maker you star (like \"usually every 3 days, last seen 2 days ago\"). It only does the math on ads Gear Scout already saved; nothing is sent or changed.",
       "After you hide an ad with the X, the little prompt now also lets you tap why (Too pricey, Wrong brand, Not studio gear, Bad seller). It only remembers your answer for later; nothing gets hidden or changed because of it.",
       "Cards now show a small \"Serviced\" tag when the ad says the gear was recapped, re-tubed, serviced, tech-checked or refurbished by a named tech (ads that say \"needs service\", \"not serviced\" or \"as is\" never get it; uses the ad's wording only)."
     ]

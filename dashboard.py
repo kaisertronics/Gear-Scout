@@ -5143,7 +5143,14 @@ def starred_new():
     except Exception:
         app.logger.exception("starred arrivals decorate")
         listings = []
-    return render_template("starred_new.html", brands=res["brands"], stars=res["stars"],
+    rhythm = {}
+    try:  # "usually every N days" per starred maker; stored data only, a failure just hides the line
+        from scrapers import arrival_forecast as _AF
+        rhythm = _AF.for_brands([b for b, _ in res["brands"]])
+    except Exception:
+        app.logger.exception("arrival forecast")
+        rhythm = {}
+    return render_template("starred_new.html", brands=res["brands"], stars=res["stars"], rhythm=rhythm,
                            grouped_listings=listings, result_count=sum(len(i) for _, i in listings))
 
 
