@@ -9,6 +9,7 @@ import time
 from collections import Counter
 from datetime import datetime, timezone
 from typing import Optional
+from zoneinfo import ZoneInfo
 
 MIN_SAMPLES = 8
 MIN_SHARE = 0.30
@@ -24,7 +25,7 @@ def _weekday(s) -> Optional[int]:
         d = datetime.fromisoformat(str(s or "").replace("Z", "+00:00"))
         if d.tzinfo is None:
             d = d.replace(tzinfo=timezone.utc)
-        return d.astimezone().weekday()
+        return d.astimezone(ZoneInfo("America/Los_Angeles")).weekday()  # the owner's weekday, not the server's (UTC)
     except Exception:
         return None
 

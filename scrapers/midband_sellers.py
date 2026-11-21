@@ -28,9 +28,16 @@ def _price(v):
         return None
 
 
+_SHOP_SITES = ("vintage king", "guitar center", "sweetwater", "alto music", "long & mcquade",
+               "rudy", "perfect circuit")
+
+
 def is_shop(ad: dict) -> bool:
-    """Shops/dealers: Reverb Brand New / B-Stock ads, or titles that read like a shop's sale ad."""
+    """Shops/dealers: ads from a dealer's own site, Reverb Brand New / B-Stock ads, or titles that read like a shop's sale ad."""
     try:
+        src = str(ad.get("source_name") or "").lower()
+        if any(src.startswith(s) for s in _SHOP_SITES):
+            return True
         from scrapers.shop_fold import is_shop_listing
         from scrapers.shop_ad_tag import looks_like_shop_ad
         return bool(is_shop_listing(ad) or looks_like_shop_ad(ad.get("title"), ad.get("description") or ""))

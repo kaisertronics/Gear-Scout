@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-11-21",
+    "title": "Code review",
+    "items": [
+      "The 'lowest private-seller ask' on model pages, the '$900-$1,000 band' list on the Sellers page and the private-sellers-first order on Home no longer count ads from dealer websites (Vintage King, Guitar Center, Sweetwater, Alto Music, Long & McQuade, Rudy's, Perfect Circuit) as private sellers.",
+      "The 'usually posts / drops price on Tuesdays' lines and the 'offers most often accepted on Fridays' line were counting days by server time (UTC), so an evening post could land on the wrong weekday. They now use your Pacific time."
+    ]
+  },
+  {
+    "date": "2026-11-21",
     "title": "Nightly check",
     "items": [
       "Checked that everything is running: no crashes in the last 24 hours, new ads reach you in about 0.7 hours at the median, and 176 of your top 200 ads were re-checked for 'still for sale' in the last 6 hours.",
