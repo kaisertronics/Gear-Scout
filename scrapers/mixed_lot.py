@@ -75,8 +75,38 @@ def _model_like(tok):
     return bool(re.search(r"[a-z]", t, re.I) and re.search(r"\d", t) and re.fullmatch(r"[A-Za-z0-9\-/]+", t))
 
 
+# "4 Earthworks DM20", "Set of 3 Neumann U87", "2x Neve 1073": a count of 2-20 before a brand/name + model.
+_QTY = re.compile(r"^(?:(?:set|lot|bundle|group)\s+of\s+)?(\d{1,2})\s*x?\s+(\S+)(?:\s+(\S+))?", re.I)
+_QTY_SKIP = {"channel", "channels", "ch", "track", "tracks", "input", "inputs", "space", "pin", "band", "way",
+             "pack", "piece", "pc", "pcs", "tube", "tubes", "slot", "slots", "rack", "unit", "units", "series"}
+
+
+def _quantity_lot(t):
+    m = _QTY.match(t)
+    if not m:
+        return False
+    try:
+        n = int(m.group(1))
+    except ValueError:
+        return False
+    if n < 2 or n > 20:
+        return False
+    w1 = _clean(m.group(2))
+    w2 = _clean(m.group(3) or "")
+    if not w1 or w1.lower() in _QTY_SKIP:
+        return False
+    if _model_like(w1):
+        return True  # "2 SM57", "4 U87"
+    if not w2 or not _model_like(w2):
+        return False
+    if w1.lower() in _QTY_SKIP:
+        return False
+    return bool(_BRAND_RE.fullmatch(w1) or (w1[0].isupper() and w1.isalpha()))
+
+
 def lot_of_several(title):
-    """True when the title names 2+ models joined by "and", "&" or "+".
+    """True when the title names 2+ models joined by "and", "&" or "+", or starts with a count of
+    2-20 before a brand/model ("4 Earthworks DM20").
 
     The word before the joiner must look like a model (letters+digits). The word after must be
     another model, or a Capitalised name word that is not accessory wording ("4400 and Titan").
@@ -84,6 +114,8 @@ def lot_of_several(title):
     t = (title or "").strip()
     if not t:
         return False
+    if _quantity_lot(t):
+        return True
     parts = _JOIN.split(t)
     for left, right in zip(parts, parts[1:]):
         lt = left.split()
