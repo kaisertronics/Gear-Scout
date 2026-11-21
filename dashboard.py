@@ -3146,7 +3146,7 @@ def _inbox(items: list[dict], since: Optional[str]) -> list[dict]:
 
 @app.route("/mics")
 def mics_page():
-    return _mics_render() if request.args else _page_fast("mics", _mics_render)
+    return _mics_render() if request.args else _page_fast("mics", lambda: _ttl_html("mics", _mics_render))
 
 
 def _mics_render():
@@ -3917,6 +3917,31 @@ def _page_saved(name: str) -> Optional[str]:
         return None  # too old: ads on it may have sold or gone stale since, so wait for a fresh page
     note = f'<p class="muted">Showing this page from {_ago(saved)} while it updates. Reload in a minute for the latest.</p>\n'
     return html.replace('<section class="panel"', note + '<section class="panel"', 1)
+
+
+_html_ttl_cache: dict = {}
+HTML_TTL = 90  # seconds a built Home/Mic Focus page is reused (show-time only)
+
+
+@app.after_request
+def _forget_built_pages(resp):
+    """Anything you change (hide, star, settings...) is a POST/PUT/DELETE: the next
+    page view is built fresh instead of reusing the last 90 seconds' copy."""
+    if request.method not in ("GET", "HEAD", "OPTIONS"):
+        _html_ttl_cache.clear()
+    return resp
+
+
+def _ttl_html(name: str, render, ttl: float = HTML_TTL) -> str:
+    """The page as built in the last `ttl` seconds, else build it. The mic-page build
+    (about 1 s of per-ad checks) is the same for everyone within that window; the ad
+    filters themselves are untouched, they just run once per window."""
+    ent = _html_ttl_cache.get(name)
+    if ent and time.time() - ent[0] < ttl:
+        return ent[1]
+    html = render()
+    _html_ttl_cache[name] = (time.time(), html)
+    return html
 
 
 def _page_fast(name: str, render) -> str:
