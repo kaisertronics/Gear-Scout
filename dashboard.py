@@ -3166,7 +3166,7 @@ def _mics_render():
     except Exception:
         app.logger.exception("UA Reverb pulse panel")
         ctx["ua_pulse"] = []
-    return render_template("mics.html", **_fresh_lists(ctx))
+    return render_template("mics.html", **_drop_monitor_strips(_fresh_lists(ctx)))
 
 
 def _ua_reverb_pulse() -> list:
@@ -3888,6 +3888,35 @@ def _page_fast(name: str, render) -> str:
 HOT_MIN_PRICE = 100  # Home's Smokin' hot deals
 
 
+def _drop_monitor_strips(ctx: dict) -> dict:
+    """Show-time only: studio monitors/speakers that are not mics leave every strip on
+    Home and Mic Focus (New, Best deals, local...). Starred ads always stay."""
+    try:
+        from scrapers.enrich import is_monitor_only
+
+        def _bad(y):
+            return (isinstance(y, dict) and y.get("title") and not y.get("favorite")
+                    and is_monitor_only(y.get("title")))
+        out = dict(ctx)
+        for k, v in ctx.items():
+            if isinstance(v, list):
+                nv = []
+                for x in v:
+                    if _bad(x):
+                        continue
+                    if isinstance(x, dict) and isinstance(x.get("rows"), list):
+                        x = dict(x, rows=[y for y in x["rows"] if not _bad(y)])
+                    nv.append(x)
+                out[k] = nv
+            elif isinstance(v, dict) and any(isinstance(vv, list) for vv in v.values()):
+                out[k] = {kk: ([y for y in vv if not _bad(y)] if isinstance(vv, list) else vv)
+                          for kk, vv in v.items()}
+        return out
+    except Exception:
+        logging.exception("Monitor strip filter failed")
+        return ctx
+
+
 def _fresh_lists(ctx: dict) -> dict:
     """Every list of ads in a page's context, minus ads that fail the shared freshness
     rule (scrapers/freshness.py): old, relisted, sold or not seen live in 24 hours.
@@ -4275,7 +4304,7 @@ def _home_page():
     ctx.update(new_stacks=new_stacks, new_cables=new_cables,new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
                quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
                mods=mods, preamp_lane=preamp_lane, gem_lane=gem_lane, parts_radar=parts_radar, windows=windows, buy_sheet=buy_sheet)
-    ctx = _fresh_lists(ctx)
+    ctx = _drop_monitor_strips(_fresh_lists(ctx))
     for _k in ("new_stacks", "local_stacks", "hot_stacks"):
         ctx[_k] = [s for s in ctx.get(_k) or [] if s.get("rows")]  # a fold whose ads all went stale disappears
     try:  # last look: cable cap + freshness shift ads into New's first 24, so strips must skip those too

@@ -1,13 +1,9 @@
 # Owner Patterns
 
-*2026-11-21 (read-only look at /data/seen_listings.db: 49 starred, 1,279 hidden ads)*
+*2026-11-21 PM refresh (read-only look at /data/seen_listings.db: 49 starred, 1,279 hidden ads)*
 
-1. **Reverb dominates your starred gear** — 17 of 49 starred ads came from Reverb (Used section); eBay Pro Audio adds 6 more; together they're roughly half your favorites, with scattered finds on Craigslist and Facebook Marketplace.
-
-2. **You star monitoring and interface gear in the $500–$2,000 range** — ATC studio monitors (3), RME audio interfaces (3), and SSL/Sennheiser pro gear fill your favorites; median starred price is $775, well above what you hide.
-
-3. **You hide masses of cheap duplicates and unsuitable brands** — 1,279 hidden vs 49 starred shows ruthless filtering; the most-hidden brands are SSL (116), Shure (54), and ATC (33), proving brand alone doesn't earn a star.
-
-4. **Budget deals below $500 median don't match your taste** — Hidden ads average $419 (less than half your starred median), indicating you skip bargain speaker stacks, entry-level condenser mics, and prosumer mixers.
-
-5. **Quality fit trumps price** — You've starred a $13,000 piece and hidden $2 listings, showing your filter is "right for my studio" (tracking/monitoring), not "cheapest available."
+1. **Sources:** Reverb 17 of 49 stars (35%), Facebook 11 (22%), Craigslist 10 (20%), eBay 6 (12%). Median starred price $775.
+2. **Stars:** boutique and tube gear — AudioScape (6), Universal Audio Apollo (6), Advanced Audio CM (3), sE Voodoo ribbon (3), Vanguard (3). Mics are 17 of the stars, then interfaces, EQs, compressors.
+3. **Hides:** SSL, AKG, Lauten, Shure by brand; 46% of hides are mics (cheap generic tube condensers), then interfaces, mixers and cables. Cables: 1 starred vs 26 hidden; preamps 0 vs 11.
+4. **Most-hidden sellers are dealers:** GearNuts 27, Front End Audio 22, ZenPro 13. You want private sellers.
+5. **You star the day an ad appears**, so speed of the first alert is what pays off; quality fit beats low price.

@@ -3,6 +3,7 @@
     "date": "2026-11-21",
     "title": "Hourly improvements",
     "items": [
+      "Studio monitors (like the Avantone CLA-10 pair) no longer show up in the New and Best deals strips on Home and Mics. Starred ones stay.",
       "SSL, Shure and ATC ads now look a little faded on the cards unless the price is well under (30% or more) what that model usually sells for used. Nothing is hidden or moved, it is only a visual hint.",
       "Saved monitors and audio interfaces now show a note when the same model is for sale from a different seller (price and link), so you can compare or build a pair. Worked out quietly in the background.",
       "New from your starred brands now has a \"Best days to watch\" line: for each maker, the weekday their ads most often first show up and the weekday they most often cut the price (only shown when there is enough history to trust it). It is worked out quietly in the background, so the page stays fast.",
