@@ -113,6 +113,26 @@ def fold_across_strips(strips, model_key, price_of=None, rows_key="items"):
     return out
 
 
+def join_letter_digit(title):
+    """Title with a space/hyphen between a letter and a digit removed ("Twin 87" -> "Twin87",
+    "U-87" -> "U87"); used only to decide whether two ads are the same model."""
+    import re
+    return re.sub(r"(?<=[A-Za-z])[ \-]+(?=\d)", "", title or "")
+
+
+_BRAND_ALIASES = {"united": "ut", "united-studio-technologies": "ut"}
+
+
+def spacing_proof_key(model_key, title):
+    """Model key that ignores a space/hyphen between letters and digits. Falls back to the
+    plain key when the joined title gives none."""
+    k = model_key(join_letter_digit(title)) or model_key(title)
+    brand, sep, model = (k or "").partition(":")
+    if sep and brand in _BRAND_ALIASES:  # "United Studio Technologies" and "UT" are one maker
+        k = _BRAND_ALIASES[brand] + ":" + model
+    return k
+
+
 def one_card_per_model(strips, model_key, price_of):
     """Show-time only. `strips` is an ordered list of (name, items, stacks); stacks is a list
     (the strip can show "+N more") or None (it cannot). Across ALL strips one model keeps one
@@ -126,7 +146,7 @@ def one_card_per_model(strips, model_key, price_of):
         for l in items or []:
             if l.get("favorite"):
                 continue
-            k = model_key(fold_title(l.get("title")))
+            k = spacing_proof_key(model_key, fold_title(l.get("title")))
             if not k:
                 continue
             keys[id(l)] = k
