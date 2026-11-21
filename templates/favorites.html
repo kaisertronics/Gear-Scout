@@ -66,7 +66,6 @@
         <div class="fav-wrap">
         {{ listing_card(l) }}
         {% if star_drops and star_drops.get(l.global_id) %}<div class="listing-each" style="margin-top:.3em;color:#2e7d32">&#8595; {{ star_drops[l.global_id] }}</div>{% endif %}
-        {% if drop_odds and drop_odds.get(l.global_id) %}<div class="listing-each" style="margin-top:.3em;color:#666;font-size:.85em">{{ drop_odds[l.global_id] }}</div>{% endif %}
         {% if l.global_id %}<div class="listing-each" style="margin-top:.3em"><a href="/packet?id={{ l.global_id|urlencode }}">Buy-day packet</a></div>{% endif %}
         {% if l.url %}
           {% set b = bought_map.get(l.url) %}

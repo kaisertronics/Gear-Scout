@@ -5243,16 +5243,9 @@ def favorites():
     except Exception:
         app.logger.exception("star drop lines")
         star_drops = {}
-    try:
-        from scrapers import drop_odds as _DO
-        drop_odds = _DO.lines_for(listings)
-    except Exception:
-        app.logger.exception("drop odds")
-        drop_odds = {}
     return render_template(
         "favorites.html",
         star_drops=star_drops,
-        drop_odds=drop_odds,
         bought_items=bought_items,
         bought_map=bought_map,
         saved_changes=saved_changes,
