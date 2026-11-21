@@ -4801,7 +4801,25 @@ def health():
             row[site] = _ago(s.get("searched_at"))
             row[site + "_new"] = s.get("new") or 0
         row["fb_slow"] = _cable_part_number(t)  # searched on Facebook every 3 days (see telex.run_wanted_sweep)
+        row["fb_at"] = (st.get((t, "fb")) or {}).get("searched_at")
         term_rows.append(row)
+    # How long Facebook really takes to come round: the oldest search among terms in the normal rotation
+    # (connector part numbers, every 3 days by design, and terms covered by a brand search are left out).
+    fb_round_days = None
+    try:
+        ages = []
+        for r in term_rows:
+            if r.get("fb_slow") or not r.get("fb_at"):
+                continue
+            d = datetime.fromisoformat(r["fb_at"])
+            d = d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+            h = (datetime.now(timezone.utc) - d).total_seconds() / 3600
+            if h < 200:  # older than that means "not in the rotation", not "waiting its turn"
+                ages.append(h)
+        if ages:
+            fb_round_days = round(max(ages) / 24, 1)
+    except Exception:
+        fb_round_days = None
     items = _feed_items(cfg)
     # Freshness: for Feed listings found in the last day with a known posting
     # time, how long after the seller posted Gear Scout found them.
@@ -4950,7 +4968,7 @@ def health():
     except Exception:
         star_habit = None
     from scrapers import gemini_pause
-    return render_template("health.html", star_habit=star_habit, maker_sources=maker_sources,peek=peek, near=near, stale=stale, learned=learned, acc_terms=acc_terms, nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, lag=lag, checks=checks,
+    return render_template("health.html", star_habit=star_habit, maker_sources=maker_sources,peek=peek, near=near, stale=stale, learned=learned, acc_terms=acc_terms, nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, fb_round_days=fb_round_days, lag=lag, checks=checks,
                            gemini=gemini_pause.calls_today(), gemini_paused=gemini_pause.paused(), sweep=sweep, refresh=refresh, email=email, silent=silent, noisy=noisy,
                            fast_every=FAST_EVERY_MIN, ebay_every=EBAY_EVERY_MIN,
                            page_speed=_page_speed_line())

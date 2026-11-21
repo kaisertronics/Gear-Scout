@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-11-21",
+    "title": "Nightly check",
+    "items": [
+      "Checked that everything is running: no crashes in the last 24 hours, new ads reach you in about 0.7 hours at the median, and 176 of your top 200 ads were re-checked for 'still for sale' in the last 6 hours.",
+      "The Health page used to say each Wanted term is searched on Facebook 'about once a day'. In truth the slowest terms wait about 3 days, because Gear Scout deliberately goes easy on your Facebook account. The page now shows the real number.",
+      "Worth a look: the Health page flags 'Neutrik NE8FDP' as finding nothing lately. It's a connector part number, so that is probably normal, but it may be worth removing from your Telex List."
+    ]
+  },
+  {
+    "date": "2026-11-21",
     "title": "Hourly improvements",
     "items": [
       "Ads whose own title or saved text says \"sold\", \"sale pending\", \"pending pickup\" or \"no longer available\" now show a small note (\"Ad text says sold/pending\") and are dimmed. Nothing is hidden, and it only reads text Gear Scout already saved.",
