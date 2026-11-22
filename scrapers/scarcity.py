@@ -62,15 +62,30 @@ def _build() -> dict:
     except Exception:
         months = 1
     _cache.update(at=time.time(), idx=ads, months=months)
+    from scrapers import diskcache
+    diskcache.save("scarcity", {"idx": ads, "months": months})
     return ads
 
 
 def index(max_age: float = 1800) -> dict:
+    if _cache["idx"] is None:  # first use since a restart: the saved copy (any age up to 6 h), refreshed below
+        from scrapers import diskcache
+        saved = diskcache.load("scarcity")
+        if saved and _cache["idx"] is None:
+            _cache.update(at=saved[1], idx=saved[0]["idx"], months=saved[0]["months"])
     if _cache["idx"] is not None and time.time() - _cache["at"] < max_age:
         return _cache["idx"]
     if _cache["idx"] is not None:
         if not _lock.acquire(blocking=False):
             return _cache["idx"]
+        # stale but usable: refresh in the background, answer with what we have
+        def _refresh():
+            try:
+                _build()
+            finally:
+                _lock.release()
+        threading.Thread(target=_refresh, name="scarcity-refresh", daemon=True).start()
+        return _cache["idx"]
     else:
         _lock.acquire()
     try:

@@ -27,7 +27,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from flask import Flask, copy_current_request_context, jsonify, redirect, render_template as _flask_render_template, request, send_from_directory, session, url_for
+from flask import Flask, copy_current_request_context, g, jsonify, redirect, render_template as _flask_render_template, request, send_from_directory, session, url_for
 from flask_sock import Sock
 from ruamel.yaml import YAML
 
@@ -66,8 +66,37 @@ _AD_PAGES = frozenset((
 _OWN_SORT_ROW = frozenset(("deals.html",))  # draws its own Sort row (same ?sort=lowest)
 
 
+# The page data (not the HTML) from each ad page's last normal render, so ?sort=lowest can
+# re-order a copy of it at show time instead of rebuilding the whole page cold.
+_ctx_cache: "OrderedDict[tuple, tuple]" = OrderedDict()  # key -> (time, template name, data)
+_CTX_TTL = 1200    # seconds a sorted page may reuse that data (the show-time freshness filter still runs)
+_CTX_MAX = 60
+
+
+def _ctx_key():
+    try:
+        return (request.path, tuple(sorted((k, v) for k, v in request.args.items(multi=True) if k != "sort")))
+    except RuntimeError:
+        return None
+
+
+def _ctx_remember(name, ctx):
+    key = _ctx_key()
+    if key is None or request.method != "GET" or getattr(g, "_ctx_from_cache", False):
+        return
+    _ctx_cache[key] = (time.time(), name, ctx)
+    _ctx_cache.move_to_end(key)
+    while len(_ctx_cache) > _CTX_MAX:
+        _ctx_cache.popitem(last=False)
+
+
 def render_template(name, **ctx):
     """flask.render_template plus the shared show-time freshness filter for ad pages."""
+    if name in _AD_PAGES and not name.startswith("_") and request:
+        try:
+            _ctx_remember(name, ctx)
+        except Exception:
+            logging.exception("Page data remember failed")
     if name in _AD_PAGES and not (request and request.args.get("stale") == "1"):
         try:
             from scrapers import freshness
@@ -84,6 +113,27 @@ def render_template(name, **ctx):
             except Exception:
                 logging.exception("Lowest-price sort failed")
     return _flask_render_template(name, **ctx)
+
+@app.before_request
+def _sorted_from_saved_data():
+    """?sort=lowest: if this page was just built the usual way, re-sort a copy of that data
+    right now instead of rebuilding the page. Nothing cached is changed. No saved data
+    (first visit, or older than _CTX_TTL): the page builds normally and saves its data."""
+    if request.method != "GET" or not _sort_is_lowest() or request.args.get("nocache"):
+        return None
+    key = _ctx_key()
+    ent = _ctx_cache.get(key) if key else None
+    if not ent and key and key[0] == "/":  # the front page is the Mics page when Mic Focus is on (warm-up saves it as /mics)
+        try:
+            if (load_config_raw().get("mic_focus") or {}).get("enabled"):
+                ent = _ctx_cache.get(("/mics", key[1]))
+        except Exception:
+            ent = None
+    if not ent or time.time() - ent[0] > _CTX_TTL:
+        return None
+    g._ctx_from_cache = True
+    return render_template(ent[1], **ent[2])
+
 
 # A fresh secret each container start is fine — it just invalidates existing
 # login sessions on restart, which simply means logging in again.
@@ -371,10 +421,19 @@ def fb_session_status() -> dict:
         return {"present": False}
 
 
+LIVE_SEARCH_STALL = 20 * 60  # a "running" search that hasn't reported in this long is not running
+
+
 def _load_live_search_status() -> dict:
     if LIVE_SEARCH_STATUS_PATH.exists():
         try:
-            return json.loads(LIVE_SEARCH_STATUS_PATH.read_text())
+            st = json.loads(LIVE_SEARCH_STATUS_PATH.read_text())
+            if (st.get("state") == "running" and time.time() - LIVE_SEARCH_STATUS_PATH.stat().st_mtime > LIVE_SEARCH_STALL
+                    and (_live_search_thread is None or not _live_search_thread.is_alive())):
+                # Left over from before a restart or a crash: it would block deploys and the Search page forever.
+                st = {"state": "failed", "query": st.get("query"), "reason": "The search was interrupted."}
+                _write_live_search_status(st)
+            return st
         except (json.JSONDecodeError, OSError):
             pass
     return {"state": "idle"}
@@ -6593,6 +6652,7 @@ def _keep_caches_warm():
     sale speeds, market values) at start-up and every 4 minutes, so pages
     open fast even right after a restart or a big scrape."""
     passes = 0
+    time.sleep(10)  # after a restart, let the first page loads in before the warm-up competes with them
     while True:
         passes += 1
         try:
@@ -6606,6 +6666,16 @@ def _keep_caches_warm():
             load_market()
             from scrapers import market_value as _mvw
             _mvw.index(max_age=1200)  # refreshed here, before page loads find it stale
+            # The pages people open first go right after the cheap caches, so a restart answers
+            # them (fresh, not the saved copy) in about a minute; the heavy panels below come after.
+            _feed_items(load_config_raw())  # the Feed (home page) first
+            _page_save("home", "/", _home_page)  # these two also end the saved-copy note after a restart
+            _page_save("mics", "/mics", _mics_render)
+            try:
+                _page_save("meetup", "/meetup", _meetup_render)
+            except Exception:
+                logging.exception("Cache warm-up: meetup failed")
+            time.sleep(2)  # let page requests have the interpreter between big steps
             try:
                 from scrapers import market_pulse as _MP
                 _MP.pulse(load_config_raw())
@@ -6641,6 +6711,7 @@ def _keep_caches_warm():
                     _cached_find(_n, _f, _cfg, ttl=240)
                 except Exception:
                     logging.exception("Cache warm-up: %s failed", _n)
+                time.sleep(1)
             try:
                 from scrapers import shopping_list as _SL
                 _SL.build()  # the /shopping page's 10-minute cache (and its bundle offers)
@@ -6656,13 +6727,6 @@ def _keep_caches_warm():
                 _cached_find("windows", _PW.find, _cfg, ttl=1500)  # reads ~75 days of ads: its own slower refresh
             except Exception:
                 logging.exception("Cache warm-up: windows failed")
-            _feed_items(load_config_raw())  # the Feed (home page) first
-            _page_save("home", "/", _home_page)  # these two also end the saved-copy note after a restart
-            _page_save("mics", "/mics", _mics_render)
-            try:
-                _page_save("meetup", "/meetup", _meetup_render)
-            except Exception:
-                logging.exception("Cache warm-up: meetup failed")
             try:
                 from scrapers import starred_arrivals as _SA
                 _SA.arrivals(lambda items: _sf(items, 'feed'))  # /starred-new's slow cold indexes, built ahead
@@ -6688,6 +6752,7 @@ def _keep_caches_warm():
             _verify_top_listings()
         except Exception:
             logging.exception("Cache warm-up failed")
+        _load_live_search_status()  # clears a search left 'running' by a crash or restart
         time.sleep(300)
 
 

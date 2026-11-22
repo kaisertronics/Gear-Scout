@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-11-22",
+    "title": "Lowest-price sorting and restarts are much faster",
+    "items": [
+      "Tapping 'Lowest price' now re-orders the page you were just looking at instead of rebuilding it from scratch, so it opens in a moment instead of timing out.",
+      "After a restart, the Home and Mics pages are prepared first and the heavy background work waits its turn. The slow-to-build lists (market values, rare-gear counts, shopping list, price history) are saved to disk and reloaded, so the site answers within about a minute instead of dragging for many minutes."
+    ]
+  },
+  {
+    "date": "2026-11-22",
     "title": "Phone layout cleaned up",
     "items": [
       "The menu at the top of every page used to wrap into nine rows and push the ads off the first screen. On a phone it is now one swipeable strip under the search box, and it scrolls to the page you're on.",

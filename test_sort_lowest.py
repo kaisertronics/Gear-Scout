@@ -114,5 +114,37 @@ for url in PAGES:
 r = c.get("/sources", headers=H)
 check('id="sort-bar"' not in r.get_data(as_text=True), "/sources (lists sites, not ads) has no Sort bar")
 
+# ---- sorted requests reuse the usual page's saved data and never rebuild or overwrite it
+import time as _t
+built = []
+_orig_flask_render = dashboard._flask_render_template
+def _route_probe(name, **ctx):
+    built.append(name)
+    return _orig_flask_render(name, **ctx)
+dashboard._flask_render_template = _route_probe
+dashboard._ctx_cache.clear()
+c.get("/mics?term=zzz", headers=H)           # usual page: builds and saves its data
+key = ("/mics", (("term", "zzz"),))
+check(key in dashboard._ctx_cache, "usual page saved its data for the sorted view")
+saved_at = dashboard._ctx_cache[key][0]
+saved_ctx = dashboard._ctx_cache[key][2]
+calls = []
+real_mics = dashboard._mics_render
+dashboard._mics_render = lambda *a, **k: calls.append(1) or real_mics(*a, **k)
+r = c.get("/mics?term=zzz&sort=lowest", headers=H)
+check(r.status_code == 200 and not calls, "sorted page did not rebuild the page (route not run)")
+check(dashboard._ctx_cache[key][0] == saved_at and dashboard._ctx_cache[key][2] is saved_ctx,
+      "sorted request left the saved data untouched")
+check(('id="sort-bar"' in r.get_data(as_text=True)) or "Lowest price" in r.get_data(as_text=True),
+      "sorted page served from saved data still has the Sort bar")
+# too old: rebuilds once, then is reused again
+dashboard._ctx_cache[key] = (_t.time() - dashboard._CTX_TTL - 5, dashboard._ctx_cache[key][1], saved_ctx)
+c.get("/mics?term=zzz&sort=lowest", headers=H)
+check(len(calls) == 1, "data older than the limit: page builds once")
+c.get("/mics?term=zzz&sort=lowest", headers=H)
+check(len(calls) == 1, "...and the next sorted view reuses it")
+dashboard._mics_render = real_mics
+dashboard._flask_render_template = _orig_flask_render
+
 print("\nFAILED: %d" % len(bad) if bad else "\nall passed")
 raise SystemExit(1 if bad else 0)

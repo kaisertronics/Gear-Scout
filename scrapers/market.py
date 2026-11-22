@@ -316,8 +316,15 @@ def load_market() -> MarketIndex:
     with _market_lock:
         if _market_cache["m"] is not None and time.time() - _market_cache["at"] < 60:
             return _market_cache["m"]
+        from scrapers import diskcache
+        if _market_cache["m"] is None:  # first use since a restart: the saved copy, rebuilt in a minute
+            saved = diskcache.load("market")
+            if saved:
+                _market_cache.update(at=time.time(), m=saved[0])
+                return saved[0]
         m = _load_market_uncached()
         _market_cache.update(at=time.time(), m=m)
+        diskcache.save("market", m)
         return m
 
 

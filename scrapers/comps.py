@@ -59,14 +59,26 @@ def _build_index_apart() -> dict:
             return _build_index()
 
 
+def _save_index():
+    from scrapers import diskcache
+    diskcache.save("price_index", _index_cache["index"])
+
+
 def price_index(force: bool = False) -> dict:
     """Typical prices from Gear Scout's own history, refreshed every 15
     minutes — in the background: a page never waits for the rebuild (it
     reads every priced listing), it uses the last one."""
+    if _index_cache["index"] is None:  # first use since a restart: the saved copy, refreshed in the background
+        from scrapers import diskcache
+        saved = diskcache.load("price_index")
+        if saved and _index_cache["index"] is None:
+            _index_cache.update(index=saved[0], at=saved[1] - 901)  # reads as stale: the branch below rebuilds it
+            force = False
     if force or _index_cache["index"] is None:
         with _cold_lock:  # callers arriving together wait for one build instead of each starting one
             if _index_cache["index"] is None or (force and time.time() - _index_cache["at"] > 60):
                 _index_cache.update(index=_build_index_apart(), at=time.time())
+                _save_index()
     elif time.time() - _index_cache["at"] > 900 and not _index_cache.get("running"):
         import threading
 
@@ -74,6 +86,7 @@ def price_index(force: bool = False) -> dict:
             _index_cache["running"] = True
             try:
                 _index_cache.update(index=_build_index_apart(), at=time.time())
+                _save_index()
             finally:
                 _index_cache["running"] = False
         threading.Thread(target=rebuild, name="price-index", daemon=True).start()

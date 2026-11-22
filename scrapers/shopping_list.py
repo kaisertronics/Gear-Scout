@@ -293,9 +293,31 @@ _lock = threading.Lock()
 def build():
     """The shopping list with live matches; rebuilt at most every 10 minutes."""
     with _lock:
-        if _cache["data"] is None or time.time() - _cache["at"] > 600:
+        if _cache["data"] is None:  # first use since a restart: the saved copy (up to 6 h), refreshed in the background
+            from scrapers import diskcache
+            saved = diskcache.load("shopping_list")
+            if saved:
+                _cache["data"], _cache["at"] = saved
+        if _cache["data"] is None:
             _cache["data"], _cache["at"] = _build(), time.time()
+            _save()
+        elif time.time() - _cache["at"] > 600 and not _cache.get("running"):
+            _cache["running"] = True
+
+            def _refresh():
+                try:
+                    data = _build()
+                    _cache["data"], _cache["at"] = data, time.time()
+                    _save()
+                finally:
+                    _cache["running"] = False
+            threading.Thread(target=_refresh, name="shopping-refresh", daemon=True).start()
         return _cache["data"]
+
+
+def _save():
+    from scrapers import diskcache
+    diskcache.save("shopping_list", _cache["data"])
 
 
 def load_state():
