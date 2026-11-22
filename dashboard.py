@@ -5311,9 +5311,24 @@ def jobs_active():
     return jsonify(jobs=out)
 
 
+_starred_new_cache: dict = {"at": 0.0, "ctx": None}
+_starred_new_lock = threading.Lock()
+STARRED_NEW_TTL = 90  # seconds the computed page data is reused (cold build can take ~70s)
+
+
 @app.route("/starred-new")
 def starred_new():
-    """Ads first seen in the last 24 hours from the makers you star most (saved data only)."""
+    """Ads first seen in the last 24 hours from the makers you star most (saved data only).
+    The computed page data is kept for 90 seconds so reopening it is instant."""
+    with _starred_new_lock:  # one builder at a time; others wait and then reuse its result
+        ctx = _starred_new_cache["ctx"]
+        if ctx is None or time.time() - _starred_new_cache["at"] >= STARRED_NEW_TTL:
+            ctx = _starred_new_context()
+            _starred_new_cache.update(at=time.time(), ctx=ctx)
+    return render_template("starred_new.html", **ctx)
+
+
+def _starred_new_context() -> dict:
     from scrapers import starred_arrivals as _SA
     try:
         res = _SA.arrivals(lambda items: _sf(items, "feed"))
@@ -5345,8 +5360,8 @@ def starred_new():
     except Exception:
         app.logger.exception("term suggester")
         unsearched = []
-    return render_template("starred_new.html", brands=res["brands"], stars=res["stars"], rhythm=rhythm, weekdays=weekdays,
-                           unsearched=unsearched, grouped_listings=listings, result_count=sum(len(i) for _, i in listings))
+    return dict(brands=res["brands"], stars=res["stars"], rhythm=rhythm, weekdays=weekdays,
+                unsearched=unsearched, grouped_listings=listings, result_count=sum(len(i) for _, i in listings))
 
 
 @app.route("/listing/opened", methods=["POST"])
