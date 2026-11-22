@@ -1116,3 +1116,99 @@ details.panel > summary { cursor: pointer; }
 .proposal-list li { margin: 0 0 .7em; line-height: 1.45; }
 .proposal-list form { margin-left: .4em; }
 .offer-help .btn { margin-left: .4em; padding: 1px 8px; font-size: 12px; }
+
+/* ---------- Phones, second pass (Nov 22) ----------
+   The menu used to wrap into nine rows and push the ads off the first
+   screen. On a phone it is now one swipeable strip under the search box. */
+@media (max-width: 640px) {
+  html { -webkit-text-size-adjust: 100%; }
+  body { overflow-x: hidden; }
+  .topbar { padding-top: env(safe-area-inset-top); }
+  .topbar-inner {
+    padding: 10px max(12px, env(safe-area-inset-left)) 0 max(12px, env(safe-area-inset-right));
+    gap: 8px 12px;
+  }
+  .brand { order: 1; font-size: 20px; }
+  .brand img { width: 42px; }
+  .topbar-search { order: 2; flex: 1 1 100%; }
+  .topbar-search input { min-height: 44px; padding: 8px 12px; }
+  .topbar-search-btn { min-width: 48px; min-height: 44px; }
+  .topbar nav {
+    order: 3;
+    position: relative;
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    gap: 4px 18px;
+    margin: 0 -12px;
+    padding: 0 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 28px), transparent 100%);
+  }
+  .topbar nav::-webkit-scrollbar { display: none; }
+  .topbar nav a, .logout-form { flex: 0 0 auto; }
+  .topbar nav a {
+    display: inline-flex; align-items: center;
+    min-height: 44px; padding: 0 2px; font-size: 15px;
+    border-bottom-width: 3px;
+  }
+  .logout-form button { min-height: 36px; white-space: nowrap; }
+  /* Mic-focus menu: show the "More" links in the same strip instead of a dropdown the strip would clip. */
+  .nav-more, .nav-more-list { display: contents; }
+  .nav-more > summary { display: none; }
+  .nav-more-list { position: static; }
+  .nav-more-list a { padding: 0 2px; }
+
+  /* Buttons and chips big enough for a thumb. */
+  .btn, .btn-sm, button.btn, a.btn { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+  .steal-levels, .sort-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .settings-tab { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+
+  /* Tables that are not turned into cards scroll sideways inside themselves
+     instead of widening the whole page. */
+  .an-table, .mic-targets, .mic-models, .sw-table, .sw-setup { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .sw-setup td:nth-child(3), .an-table td:last-child { min-width: 160px; }
+  .an-boards { grid-template-columns: minmax(0, 1fr); }
+  .mercari-list { columns: 1; }
+
+  img, video, canvas, svg { max-width: 100%; }
+  pre, code { overflow-wrap: anywhere; white-space: pre-wrap; }
+  .panel, .container { overflow-wrap: anywhere; }
+  .gs-toast { max-width: calc(100vw - 24px); bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .container { padding-bottom: calc(48px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 380px) {
+  .listing-grid { gap: 8px; }
+  .topbar nav { gap: 4px 14px; }
+}
+@media (max-width: 640px) {
+  /* Small print on cards was 10-12px; bump it so it is readable without zooming. */
+  .stat-label, .fix-hint, .blocked-hint, .badge, .listing-price, .listing-source, .tag-chip, .tag-edit,
+  .tag-input, .tag-edit button, .listing-was, .listing-typical, .flag, .hide-btn, .listing-location,
+  .listing-each, .gs-progress-meta, .source-tag, .new-tag, .age-tag, .board-label, .telex-new-term,
+  .listing-wanted, .listing-checked, .lowest-tag, .listing-ship, .inbox-note, .an-table th, .an-table,
+  .status-table th, .offer-help .btn, .btn-sm { font-size: 13px; }
+  .hide-btn, .tag-edit button { min-height: 32px; }
+}
+@media (max-width: 640px) {
+  /* Headings: the italic display font ran words together at small sizes, and the grey sub-note
+     after each heading was set in it too. Give the note its own readable line. */
+  h1, h2, .panel h2 { word-spacing: .12em; letter-spacing: 0; }
+  h1 { font-size: 28px; }
+  h2 > .muted, h2 > small {
+    display: block; margin-top: 4px;
+    font-family: 'GS Plex', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal; font-weight: 500; font-size: 14px; line-height: 1.4; word-spacing: 0;
+  }
+}
+@media (max-width: 640px) {
+  .intro-fold { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; cursor: pointer; }
+  .intro-fold.intro-open { display: block; -webkit-line-clamp: unset; }
+}
+@media (max-width: 640px) {
+  .listing-card-link > .source-tag, .listing-card-link > .age-tag, .listing-card-link > .new-tag { align-self: flex-start; }
+}

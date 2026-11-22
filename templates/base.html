@@ -422,5 +422,24 @@
     el.textContent = text;
   };
 </script>
+  <script>
+    // On a phone, long explanatory paragraphs under a page title are folded to 3 lines (tap to read all)
+    // so the ads start on the first screen.
+    (function () {
+      if (!window.matchMedia || !window.matchMedia('(max-width: 640px)').matches) return;
+      document.querySelectorAll('.panel > h2 + p.muted').forEach(function (p) {
+        if (p.textContent.trim().length < 220 || p.querySelector('a, form, button, input')) return;
+        p.classList.add('intro-fold');
+        p.addEventListener('click', function () { p.classList.toggle('intro-open'); });
+      });
+    })();
+    // On a phone the menu is a swipeable strip: bring the current page's link into view.
+    (function () {
+      var a = document.querySelector('.topbar nav a.active');
+      if (a && a.parentElement && a.parentElement.scrollWidth > a.parentElement.clientWidth) {
+        a.parentElement.scrollLeft = Math.max(0, a.offsetLeft - 24);
+      }
+    })();
+  </script>
 </body>
 </html>

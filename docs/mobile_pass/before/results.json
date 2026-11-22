@@ -1,0 +1,1346 @@
+{
+ "/ @390x844": {
+  "scrollW": 587,
+  "vw": 587,
+  "wide": [],
+  "tap": 555,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a.active 53x31"
+  ],
+  "small": 809,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "button#ships-chip.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 5.5
+ },
+ "/?inbox=1 @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 1110,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 1695,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 5.0
+ },
+ "/mics @390x844": {
+  "scrollW": 495,
+  "vw": 495,
+  "wide": [],
+  "tap": 235,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 239,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "span.source-tag.source-tag-reverb 10px"
+  ],
+  "overflow": 0,
+  "secs": 4.8
+ },
+ "/deals @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 156,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 187,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 5.2
+ },
+ "/steals @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 156,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 187,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 11.8
+ },
+ "/outboard @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 119,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 137,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "span.source-tag.source-tag-ebay 10px"
+  ],
+  "overflow": 0,
+  "secs": 42.2
+ },
+ "/telex @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 4498,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 6875,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 39.0
+ },
+ "/wanted @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 39,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 4,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "button.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 2.2
+ },
+ "/lowest @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 38,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 180,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "span.muted.board-label 11px"
+  ],
+  "overflow": 0,
+  "secs": 4.6
+ },
+ "/starred-new @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 709,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 1003,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "span.source-tag.source-tag-fb 10px"
+  ],
+  "overflow": 0,
+  "secs": 4.0
+ },
+ "/favorites @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 237,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 256,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "span.source-tag.source-tag-fb 10px"
+  ],
+  "overflow": 0,
+  "secs": 64.8
+ },
+ "/second-chance @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 32,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 2,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 4.1
+ },
+ "/shopping @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 266,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 6,
+  "smallEx": [
+   "button#budget-save.btn.btn-primary 12px",
+   "button.btn.btn-sm 12px",
+   "button.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 59.0
+ },
+ "/health @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 30,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 3.6
+ },
+ "/search?q=neve @390x844": {
+  "error": "Page.goto: Timeout 240000ms exceeded.\nCall log:\nnavigating to \"http://localhost:8420/search?q=neve\", waiting until \"load",
+  "overflow": -1
+ },
+ "/sources @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 199,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 134,
+  "smallEx": [
+   "span.badge.badge-ok 12px",
+   "button.btn.btn-primary 12px",
+   "span.badge.badge-type 12px"
+  ],
+  "overflow": 0,
+  "secs": 56.9
+ },
+ "/settings @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 50,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 8,
+  "smallEx": [
+   "code 12px",
+   "code 12px",
+   "code 12px"
+  ],
+  "overflow": 0,
+  "secs": 85.8
+ },
+ "/offers @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 30,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 3.4
+ },
+ "/overseas @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 32,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 2,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 2.2
+ },
+ "/sellers @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 33,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 3,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "button.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 120.1
+ },
+ "/flips @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 150,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 120,
+  "smallEx": [
+   "button.btn.btn-sm 12px",
+   "button.btn.btn-sm 12px",
+   "button.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 107.8
+ },
+ "/saved @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 62,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 60,
+  "smallEx": [
+   "span 12.8px",
+   "span 12.8px",
+   "span 12.8px"
+  ],
+  "overflow": 0,
+  "secs": 13.8
+ },
+ "/sweetwater @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 65,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 39,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "th 12px"
+  ],
+  "overflow": 0,
+  "secs": 2.2
+ },
+ "/fb-posts @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 40,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 4,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "div.gs-progress-meta 12px"
+  ],
+  "overflow": 0,
+  "secs": 3.5
+ },
+ "/ask @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 32,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 2.0
+ },
+ "/learning @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 89,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 69,
+  "smallEx": [
+   "th 12px",
+   "th 12px",
+   "button.hide-btn 12px"
+  ],
+  "overflow": 0,
+  "secs": 55.5
+ },
+ "/whats-new @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 30,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 2.4
+ },
+ "/meetup @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 439,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 533,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "span.source-tag.source-tag-offerup 10px"
+  ],
+  "overflow": 0,
+  "secs": 5.1
+ },
+ "/funding @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 32,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 3.1
+ },
+ "/insurance @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 30,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 1.8
+ },
+ "/dashboard @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 1979,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 3127,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "div.stat-label 12px"
+  ],
+  "overflow": 0,
+  "secs": 10.0
+ },
+ "/model @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 32,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 2,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 1.9
+ },
+ "/compare @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 30,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 1.9
+ },
+ "/offer @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 30,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 322x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 1.9
+ },
+ "/mics/built @390x844": {
+  "scrollW": 980,
+  "vw": 980,
+  "wide": [],
+  "tap": 0,
+  "tapEx": [],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 1.6
+ },
+ "/builder @390x844": {
+  "scrollW": 980,
+  "vw": 980,
+  "wide": [],
+  "tap": 0,
+  "tapEx": [],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 1.6
+ },
+ "/login @390x844": {
+  "scrollW": 390,
+  "vw": 390,
+  "wide": [],
+  "tap": 1,
+  "tapEx": [
+   "button.btn.btn-primary 254x33"
+  ],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 1.6
+ },
+ "/ @360x740": {
+  "scrollW": 587,
+  "vw": 587,
+  "wide": [],
+  "tap": 567,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a.active 53x31"
+  ],
+  "small": 825,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "button#ships-chip.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 4.7
+ },
+ "/?inbox=1 @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 1110,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 1692,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 20.7
+ },
+ "/mics @360x740": {
+  "scrollW": 495,
+  "vw": 495,
+  "wide": [],
+  "tap": 235,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 240,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "span.source-tag.source-tag-reverb 10px"
+  ],
+  "overflow": 0,
+  "secs": 4.4
+ },
+ "/deals @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 156,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 187,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 10.7
+ },
+ "/steals @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 156,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 187,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 6.3
+ },
+ "/outboard @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 119,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 137,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "span.source-tag.source-tag-ebay 10px"
+  ],
+  "overflow": 0,
+  "secs": 38.7
+ },
+ "/telex @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 4473,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 6875,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 8.2
+ },
+ "/wanted @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 39,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 4,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "button.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 1.8
+ },
+ "/lowest @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 38,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 180,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "span.muted.board-label 11px"
+  ],
+  "overflow": 0,
+  "secs": 2.0
+ },
+ "/starred-new @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 704,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 1010,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "span.source-tag.source-tag-fb 10px"
+  ],
+  "overflow": 0,
+  "secs": 2.7
+ },
+ "/favorites @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 237,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 256,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "span.source-tag.source-tag-fb 10px"
+  ],
+  "overflow": 0,
+  "secs": 2.1
+ },
+ "/second-chance @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 32,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 2,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 1.9
+ },
+ "/shopping @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 264,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 6,
+  "smallEx": [
+   "button#budget-save.btn.btn-primary 12px",
+   "button.btn.btn-sm 12px",
+   "button.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 1.9
+ },
+ "/health @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 30,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 2.1
+ },
+ "/search?q=neve @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 3602,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 5449,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "button.btn.btn-primary 12px"
+  ],
+  "overflow": 0,
+  "secs": 8.3
+ },
+ "/sources @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 199,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 134,
+  "smallEx": [
+   "span.badge.badge-ok 12px",
+   "button.btn.btn-primary 12px",
+   "span.badge.badge-type 12px"
+  ],
+  "overflow": 0,
+  "secs": 1.8
+ },
+ "/settings @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 50,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 8,
+  "smallEx": [
+   "code 12px",
+   "code 12px",
+   "code 12px"
+  ],
+  "overflow": 0,
+  "secs": 1.7
+ },
+ "/offers @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 30,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 1.8
+ },
+ "/overseas @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 32,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 2,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 1.7
+ },
+ "/sellers @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 33,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 3,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "button.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 2.0
+ },
+ "/flips @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 150,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 120,
+  "smallEx": [
+   "button.btn.btn-sm 12px",
+   "button.btn.btn-sm 12px",
+   "button.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 1.9
+ },
+ "/saved @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 62,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 60,
+  "smallEx": [
+   "span 12.8px",
+   "span 12.8px",
+   "span 12.8px"
+  ],
+  "overflow": 0,
+  "secs": 4.0
+ },
+ "/sweetwater @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 65,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 39,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "th 12px"
+  ],
+  "overflow": 0,
+  "secs": 1.9
+ },
+ "/fb-posts @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 40,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 4,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "div.gs-progress-meta 12px"
+  ],
+  "overflow": 0,
+  "secs": 1.9
+ },
+ "/ask @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 32,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 1.8
+ },
+ "/learning @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 89,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 69,
+  "smallEx": [
+   "th 12px",
+   "th 12px",
+   "button.hide-btn 12px"
+  ],
+  "overflow": 0,
+  "secs": 5.1
+ },
+ "/whats-new @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 30,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 2.1
+ },
+ "/meetup @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 439,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 533,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "span.source-tag.source-tag-offerup 10px"
+  ],
+  "overflow": 0,
+  "secs": 3.3
+ },
+ "/funding @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 32,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 2.0
+ },
+ "/insurance @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 30,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 1.7
+ },
+ "/dashboard @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 2052,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 3353,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px",
+   "div.stat-label 12px"
+  ],
+  "overflow": 0,
+  "secs": 5.0
+ },
+ "/model @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 32,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 2,
+  "smallEx": [
+   "a.btn.btn-sm 12px",
+   "a.btn.btn-sm 12px"
+  ],
+  "overflow": 0,
+  "secs": 1.8
+ },
+ "/compare @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 30,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 1.7
+ },
+ "/offer @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 30,
+  "tapEx": [
+   "a.brand 159x30",
+   "input 292x35",
+   "button.topbar-search-btn 38x35",
+   "a 53x31"
+  ],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 1.7
+ },
+ "/mics/built @360x740": {
+  "scrollW": 980,
+  "vw": 980,
+  "wide": [],
+  "tap": 0,
+  "tapEx": [],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 1.6
+ },
+ "/builder @360x740": {
+  "scrollW": 980,
+  "vw": 980,
+  "wide": [],
+  "tap": 0,
+  "tapEx": [],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 1.6
+ },
+ "/login @360x740": {
+  "scrollW": 360,
+  "vw": 360,
+  "wide": [],
+  "tap": 1,
+  "tapEx": [
+   "button.btn.btn-primary 254x33"
+  ],
+  "small": 0,
+  "smallEx": [],
+  "overflow": 0,
+  "secs": 1.7
+ }
+}

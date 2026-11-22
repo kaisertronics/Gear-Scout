@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-11-22",
+    "title": "Phone layout cleaned up",
+    "items": [
+      "The menu at the top of every page used to wrap into nine rows and push the ads off the first screen. On a phone it is now one swipeable strip under the search box, and it scrolls to the page you're on.",
+      "Buttons and filter chips are bigger to tap, small print on the ad cards is larger, page headings no longer run their words together, and the long explanation under a page title folds to three lines (tap it to read all).",
+      "Wide tables scroll inside themselves instead of stretching the page. Nothing changed on the computer layout."
+    ]
+  },
+  {
+    "date": "2026-11-22",
     "title": "Sort by lowest price on every ad page",
     "items": [
       "Every page that lists ads (Home, Deals, Mics, Search, Favorites, Telex List, Lowest, Outboard, Starred-new, Second chance, the per-site lists and more) now has a Sort bar at the top with \"Lowest price\". It orders by what you'd really pay: the price plus the listed shipping (per piece for pairs and lots), cheapest first. Ads with no price go last.",
