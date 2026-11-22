@@ -27,7 +27,7 @@ HTTP_TIMEOUT = 3
 _lock = threading.Lock()
 _mem: dict = {}        # url -> (time, True sold | False live | None unknown)
 _inflight: dict = {}   # url -> Future
-_pool = ThreadPoolExecutor(max_workers=12, thread_name_prefix="live-check")
+_pool = ThreadPoolExecutor(max_workers=16, thread_name_prefix="live-check")
 _loaded = [False]
 _last_save = [0.0]
 
@@ -159,10 +159,12 @@ def _recently_checked(urls) -> set:
         return set()
 
 
-def screen(urls, budget: float = 4.0, cap: int = 120, on_late: Optional[Callable] = None,
+def screen(urls, budget: float = 4.0, cap: int = 120, first: int = 40, on_late: Optional[Callable] = None,
            checker: Callable = check_one) -> set:
     """The links among `urls` (in page order) that are sold/ended right now. Checks at most
-    `cap` ads that have no fresh answer, waits at most `budget` seconds, never raises."""
+    `cap` ads that have no fresh answer. Only the first `first` of those (the top of the page, what
+    you look at) are waited for, for at most `budget` seconds; the rest are checked in the
+    background and `on_late` fires if one turns out sold. Never raises."""
     try:
         _load()
         now = time.time()
@@ -199,10 +201,16 @@ def screen(urls, budget: float = 4.0, cap: int = 120, on_late: Optional[Callable
                 futs[u] = f
         if not futs:
             return gone
-        done, pending = wait(list(futs.values()), timeout=budget)
-        for u, f in futs.items():
-            if f in done and f.result():
-                gone.add(u)
+        ordered = list(futs.items())
+        top = [f for _, f in ordered[:first]]
+        wait(top, timeout=budget)
+        pending = []
+        for u, f in ordered:
+            if f.done():
+                if f.result():
+                    gone.add(u)
+            else:
+                pending.append(f)
         if pending and on_late:
             def finish():
                 wait(list(pending))

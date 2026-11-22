@@ -49,7 +49,7 @@ def test_cache_reuse():
 def test_cap():
     reset()
     calls = []
-    lc.screen([REV % i for i in range(300)], cap=120, checker=lambda u: calls.append(u) or False)
+    lc.screen([REV % i for i in range(300)], cap=120, first=1000, checker=lambda u: calls.append(u) or False)
     assert len(calls) == 120
 
 
@@ -63,6 +63,15 @@ def test_budget_and_late():
     assert time.time() - t < 1.0 and gone == set()      # page not held up
     assert late.wait(4)                                   # background finished and told the page cache
     assert lc.screen([REV % 7], checker=slow) == {REV % 7}  # next view drops it with no wait
+
+
+def test_only_top_awaited():
+    reset()
+    def slow(u):
+        time.sleep(1.0); return u.endswith("1-x")
+    t = time.time()
+    lc.screen([REV % i for i in range(1, 6)], first=2, budget=3, checker=slow)
+    assert time.time() - t < 2.5   # waited for the first two, not the whole list
 
 
 def test_newest_first():

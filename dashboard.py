@@ -133,14 +133,25 @@ def _newest_first(ctx, key):
     return ctx
 
 
+_fresh_cache = [0.0, ("", "")]
+
+
 def _fresh_line() -> str:
-    """"Newest ad found 2 min ago · 1,460 new in the last hour", live from the database."""
+    """"Newest ad found 2 min ago · 1,460 new in the last hour", from the database (counted at most every 30 s)."""
     from scrapers.store import _conn
     now = datetime.now(timezone.utc)
+    if time.time() - _fresh_cache[0] < 30 and _fresh_cache[1][0]:
+        newest, n = _fresh_cache[1][1]
+        return _fresh_text(now, newest, n)
     cut = (now - timedelta(hours=1)).isoformat()
     with _conn() as conn:
         newest, n = conn.execute("SELECT MAX(first_seen), SUM(first_seen >= ?) FROM seen WHERE first_seen >= ?",
                                  (cut, (now - timedelta(hours=24)).isoformat())).fetchone()
+    _fresh_cache[:] = [time.time(), ("x", (newest, n))]
+    return _fresh_text(now, newest, n)
+
+
+def _fresh_text(now, newest, n) -> str:
     if not newest:
         return "No new ads found in the last day"
     mins = max(0, int((now - datetime.fromisoformat(newest).astimezone(timezone.utc)).total_seconds() // 60))
