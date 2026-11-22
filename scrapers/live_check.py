@@ -181,15 +181,11 @@ def screen(urls, budget: float = 4.0, cap: int = 120, first: int = 40, on_late: 
                     todo.append(u)
                 else:
                     todo.append(u)
-        picked, ebay = [], 0
-        for u in todo:
-            if len(picked) >= cap:
-                break
-            if kind(u) == "ebay":
-                if ebay >= EBAY_CAP:
-                    continue
-                ebay += 1
-            picked.append(u)
+        # cheap site checks first (those are waited for); eBay's API is slower and has a daily
+        # allowance, so a few of those go last and finish in the background
+        picked = [u for u in todo if kind(u) != "ebay"][:cap]
+        picked += [u for u in todo if kind(u) == "ebay"][:max(0, min(EBAY_CAP, cap - len(picked)))]
+        picked = picked[:cap]
         futs = {}
         with _lock:
             for u in picked:
@@ -200,7 +196,7 @@ def screen(urls, budget: float = 4.0, cap: int = 120, first: int = 40, on_late: 
         if not futs:
             return gone
         ordered = list(futs.items())
-        top = [f for _, f in ordered[:first]]
+        top = [f for u, f in ordered[:first] if kind(u) != "ebay"]
         wait(top, timeout=budget)
         pending = []
         for u, f in ordered:
