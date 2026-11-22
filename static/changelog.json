@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-11-22",
+    "title": "Sort by lowest price on every ad page",
+    "items": [
+      "Every page that lists ads (Home, Deals, Mics, Search, Favorites, Telex List, Lowest, Outboard, Starred-new, Second chance, the per-site lists and more) now has a Sort bar at the top with \"Lowest price\". It orders by what you'd really pay: the price plus the listed shipping (per piece for pairs and lots), cheapest first. Ads with no price go last.",
+      "It sorts inside each section (each site's list, each strip, each fold), so fresh ads stay in their fresh sections - nothing is added or hidden. The choice is in the web address (?sort=lowest), so you can bookmark or share it."
+    ]
+  },
+  {
+    "date": "2026-11-22",
     "title": "Sold and gone ads cleaned out everywhere",
     "items": [
       "Search, Favorites, Mics, the per-site lists, Telex groups, Lowest and the other ad pages now hide ads that sold, are pending, or that their site hasn't shown for 3 days (30 days for shops). Search says how many it hid and has a \"Show them\" link, so nothing is lost.",

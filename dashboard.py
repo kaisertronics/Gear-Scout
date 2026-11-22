@@ -77,7 +77,7 @@ def render_template(name, **ctx):
         except Exception:
             logging.exception("Browse freshness filter failed")
     if name in _AD_PAGES and not name.startswith("_") and request:
-        ctx.setdefault("sort_control", name not in _OWN_SORT_ROW)
+        ctx.setdefault("sort_control", name not in _OWN_SORT_ROW and name != "sources.html")  # Sources lists sites, not ads
         if _sort_is_lowest():
             try:
                 ctx = sort_lowest(ctx)
@@ -1962,9 +1962,19 @@ def _delivered_unit(l: dict):
     """(price + listed shipping) per piece, and whether shipping is known.
     Unknown shipping is flagged, never counted as zero. Local pickup counts as known (no shipping)."""
     unit = (l.get("steal") or {}).get("unit")
-    if not unit:
+    ctx = l.get("price_ctx") or {}
+    qty = max(1, ctx.get("qty") or 1)
+    if not unit:  # not a Deals row: use the ad's own price, per piece
+        own = l.get("unit")
+        unit = own if isinstance(own, (int, float)) and not isinstance(own, bool) and own > 0 else None
+        unit = unit or ctx.get("unit_value")
+        if not unit:
+            from scrapers.enrich import parse_price
+            raw = l.get("price")  # sites sometimes hand over a number instead of "$1,200"
+            raw = f"${raw}" if isinstance(raw, (int, float)) and not isinstance(raw, bool) else raw
+            unit = (parse_price(raw if isinstance(raw, str) else None) or 0) / qty
+    if not unit or unit <= 0:
         return None, True
-    qty = max(1, (l.get("price_ctx") or {}).get("qty") or 1)
     ship = l.get("shipping")
     if isinstance(ship, (int, float)) and not isinstance(ship, bool):
         return float(unit) + ship / qty, True
@@ -1979,7 +1989,46 @@ def _lowest_total(l: dict) -> float:
     return (d if d is not None else 1e12) * (1 + WA_TAX)
 
 
-_lowest_cache: dict = {"id": None, "n": -1, "data": None}
+def _sort_is_lowest() -> bool:
+    try:
+        return request.args.get("sort") == "lowest"
+    except RuntimeError:  # no request (background render)
+        return False
+
+
+def _is_ad(x) -> bool:
+    return isinstance(x, dict) and isinstance(x.get("url"), str) and bool(x.get("title"))
+
+
+def _row_ad(x):
+    """The ad inside a page row: the ad itself, or the first item of an (ad, why) pair."""
+    if _is_ad(x):
+        return x
+    if isinstance(x, (list, tuple)) and x and _is_ad(x[0]):
+        return x[0]
+    return None
+
+
+def sort_lowest(value, depth: int = 0):
+    """The ONE lowest-price sort for every ad page. Returns a copy of a page's template data in
+    which every list of ads (however deep: strips, folds, per-source sections, (ad, why) pairs)
+    is ordered by delivered price (price + listed shipping, per piece), cheapest first; ads with
+    no price go last, ties keep their order. Nothing is added or removed, and cached data is not
+    touched."""
+    if depth > 6:
+        return value
+    if isinstance(value, dict) and not _is_ad(value):
+        return {k: sort_lowest(v, depth + 1) if isinstance(v, (dict, list, tuple)) else v
+                for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        items = [sort_lowest(x, depth + 1) if isinstance(x, (dict, list, tuple)) and not _is_ad(x) else x
+                 for x in value]
+        if len(items) > 1 and all(_row_ad(x) for x in items):
+            items = sorted(items, key=lambda x: _lowest_total(_row_ad(x)))
+        return items if isinstance(value, list) else tuple(items)
+    return value
+
+
 
 
 def _with_lowest_chips(pools: list[list]) -> list[list]:
@@ -3237,7 +3286,7 @@ def _meetup_rows(cfg) -> list:
 @app.route("/meetup")
 def meetup_page():
     """Meet-up bands: fresh local ads grouped by distance from home (read-only, no new site visits)."""
-    return _page_fast("meetup", _meetup_render)
+    return _meetup_render() if _sort_is_lowest() else _page_fast("meetup", _meetup_render)
 
 
 def _meetup_render():
@@ -4715,8 +4764,10 @@ def mics_settings():
 def feed():
     from scrapers import wanted
     cfg = load_config_raw()
-    if set(request.args) == {"ships"}:
-        return _home_page()  # Home with the Local section's Ships-only filter (not saved as the snapshot)
+    if request.args and set(request.args) <= {"ships", "sort"} and request.args.get("sort") in (None, "lowest"):
+        if request.args.get("sort") and (cfg.get("mic_focus") or {}).get("enabled"):
+            return _mics_render()  # the front page is Mic Focus: same page, sorted
+        return _home_page()  # also Home sorted by lowest price (?sort=lowest)  # Home with the Local section's Ships-only filter (not saved as the snapshot)
     if not request.args:
         if (cfg.get("mic_focus") or {}).get("enabled"):
             return mics_page()  # Mic Focus: the mics are the front page (the inbox is at /?inbox=1)

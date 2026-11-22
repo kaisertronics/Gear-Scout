@@ -1,0 +1,16 @@
+{# The shared Sort bar for every ad page: "Usual order" or "Lowest price" (delivered: price + listed
+   shipping, per piece; ads with no price last). The choice is the ?sort=lowest link, so it can be
+   shared. The sorting itself is dashboard.sort_lowest, applied in render_template. #}
+{% macro sort_bar() %}
+  {% set lowest = request.args.get('sort') == 'lowest' %}
+  {% set base = request.args.to_dict() %}
+  {% set _ = base.pop('sort', None) %}
+  {% set usual = request.path ~ ('?' ~ (base|urlencode) if base else '') %}
+  {% set _ = base.update({'sort': 'lowest'}) %}
+  <div class="steal-levels sort-bar" id="sort-bar">
+    <span class="muted">Sort:</span>
+    <a href="{{ usual }}" class="btn btn-sm{{ '' if lowest else ' btn-primary' }}">Usual order</a>
+    <a href="{{ request.path }}?{{ base|urlencode }}" class="btn btn-sm{{ ' btn-primary' if lowest else '' }}" rel="nofollow">Lowest price</a>
+    {% if lowest %}<span class="muted">cheapest delivered first (price + listed shipping); no-price ads last</span>{% endif %}
+  </div>
+{% endmacro %}

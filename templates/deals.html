@@ -34,7 +34,7 @@
     </div>
     <div class="steal-levels">
       <span class="muted">Sort:</span>
-      {% for key, label in (("best", "Best savings (3 days)"), ("new", "Newest posts"), ("discount", "Biggest % off"), ("savings", "Most $ saved"), ("lowest", "Lowest total")) %}
+      {% for key, label in (("best", "Best savings (3 days)"), ("new", "Newest posts"), ("discount", "Biggest % off"), ("savings", "Most $ saved"), ("lowest", "Lowest price")) %}
         <a href="{{ url_for('deals', age=age, sort=key, price=price, min=min_pct, ships=1 if ships else None) }}" class="btn btn-sm{{ ' btn-primary' if key == sort else '' }}">{{ label }}</a>
       {% endfor %}
     </div>

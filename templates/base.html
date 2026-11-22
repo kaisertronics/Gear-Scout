@@ -68,6 +68,7 @@
   </header>
     <div id="gs-jobs" class="gs-jobs" style="display:none;"></div>
 <main class="container">
+    {% if sort_control %}{% from "_sort_control.html" import sort_bar %}{{ sort_bar() }}{% endif %}
     {% block content %}{% endblock %}
   </main>
 
