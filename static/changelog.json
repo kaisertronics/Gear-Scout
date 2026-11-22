@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-11-22",
+    "title": "Hourly improvements",
+    "items": [
+      "The Starred-new page now lists starred models where the used value is a guess (fewer than 3 sold prices on file), so you know where Gear Scout is least sure of the price. Nothing is changed."
+    ]
+  },
+  {
     "date": "2026-11-21",
     "title": "Meet-up bands",
     "items": [
