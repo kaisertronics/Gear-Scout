@@ -5311,18 +5311,56 @@ def jobs_active():
     return jsonify(jobs=out)
 
 
-_starred_new_cache: dict = {"at": 0.0, "ctx": None}
+_starred_new_cache: dict = {"at": 0.0, "ctx": None, "opened": 0.0, "thread": False}
 _starred_new_lock = threading.Lock()
 STARRED_NEW_TTL = 90  # seconds the computed page data is reused (cold build can take ~70s)
+STARRED_NEW_MAX_STALE = 1800  # a built copy older than this is never shown; the page waits for a fresh one
+STARRED_NEW_REFRESH = 60      # background rebuild every this many seconds...
+STARRED_NEW_WATCH = 1800      # ...but only while the page was opened in the last 30 minutes
+
+
+def _starred_new_rebuild() -> bool:
+    """Builds the page data (one builder at a time) and keeps it. Safe from any thread."""
+    with _starred_new_lock:
+        if _starred_new_cache["ctx"] is not None and time.time() - _starred_new_cache["at"] < 5:
+            return False  # someone just built it
+        with app.test_request_context("/starred-new"):
+            ctx = _starred_new_context()
+        _starred_new_cache.update(at=time.time(), ctx=ctx)
+    return True
+
+
+def _starred_new_keeper():
+    """Keeps the built page warm: every minute, only while someone opened it in the last
+    30 minutes, so an unused page costs nothing."""
+    while True:
+        time.sleep(STARRED_NEW_REFRESH)
+        try:
+            if time.time() - _starred_new_cache["opened"] < STARRED_NEW_WATCH:
+                if time.time() - _starred_new_cache["at"] >= STARRED_NEW_REFRESH - 5:
+                    _starred_new_rebuild()
+        except Exception:
+            logging.exception("starred-new keep-warm")
 
 
 @app.route("/starred-new")
 def starred_new():
     """Ads first seen in the last 24 hours from the makers you star most (saved data only).
-    The computed page data is kept for 90 seconds so reopening it is instant."""
-    with _starred_new_lock:  # one builder at a time; others wait and then reuse its result
+    The last built copy is shown at once (a background thread refreshes it every minute
+    while the page is in use); only a first-ever or 30-minute-old copy makes it wait."""
+    _starred_new_cache["opened"] = time.time()
+    if not _starred_new_cache["thread"]:
+        _starred_new_cache["thread"] = True
+        threading.Thread(target=_starred_new_keeper, name="starred-new-keeper", daemon=True).start()
+    ctx = _starred_new_cache["ctx"]
+    age = time.time() - _starred_new_cache["at"]
+    if ctx is not None and age < STARRED_NEW_MAX_STALE:
+        if age >= STARRED_NEW_TTL and not _starred_new_lock.locked():
+            threading.Thread(target=_starred_new_rebuild, name="starred-new-refresh", daemon=True).start()
+        return render_template("starred_new.html", **ctx)
+    with _starred_new_lock:  # nothing usable yet: wait for one builder, then reuse its result
         ctx = _starred_new_cache["ctx"]
-        if ctx is None or time.time() - _starred_new_cache["at"] >= STARRED_NEW_TTL:
+        if ctx is None or time.time() - _starred_new_cache["at"] >= STARRED_NEW_MAX_STALE:
             ctx = _starred_new_context()
             _starred_new_cache.update(at=time.time(), ctx=ctx)
     return render_template("starred_new.html", **ctx)
@@ -5330,6 +5368,10 @@ def starred_new():
 
 def _starred_new_context() -> dict:
     from scrapers import starred_arrivals as _SA
+    if _price_index_cache["at"] == 0:
+        # Cold start: the price history (its own process) and the market values (this
+        # process) are independent, so build them side by side instead of one after the other.
+        threading.Thread(target=lambda: _price_index(), name="starred-new-prewarm", daemon=True).start()
     try:
         res = _SA.arrivals(lambda items: _sf(items, "feed"))
     except Exception:

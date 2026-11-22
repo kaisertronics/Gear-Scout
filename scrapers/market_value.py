@@ -106,8 +106,18 @@ def index(max_age: float = 1800) -> dict:
     # One thread rebuilds; the rest serve the old index (or wait on first build)
     # instead of all rebuilding at once and stalling the dashboard.
     if _cache["idx"] is not None:
-        if not _build_lock.acquire(blocking=False):
-            return _cache["idx"]
+        # Stale: whoever asks gets the old index at once; one background thread rebuilds
+        # it (a build is ~20 s of work and used to make that one page open wait for it).
+        if _build_lock.acquire(blocking=False):
+            def _rebuild():
+                try:
+                    _build_index()
+                except Exception:
+                    logger.exception("market value index rebuild failed")
+                finally:
+                    _build_lock.release()
+            threading.Thread(target=_rebuild, name="market-value-index", daemon=True).start()
+        return _cache["idx"]
     else:
         _build_lock.acquire()
     try:

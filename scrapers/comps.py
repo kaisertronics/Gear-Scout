@@ -14,6 +14,7 @@ A model with a B-stock value is judged against that instead.
 """
 import re
 import statistics
+import threading
 import time
 from typing import Optional
 
@@ -23,6 +24,7 @@ WORTH_RATIO = 0.9   # 10%+ under
 FLOOR_RATIO = 0.2   # under a fifth of the comp = a mismatch or placeholder
 
 _index_cache: dict = {"at": 0.0, "index": None}
+_cold_lock = threading.Lock()
 
 
 def _build_index() -> dict:
@@ -62,7 +64,9 @@ def price_index(force: bool = False) -> dict:
     minutes — in the background: a page never waits for the rebuild (it
     reads every priced listing), it uses the last one."""
     if force or _index_cache["index"] is None:
-        _index_cache.update(index=_build_index_apart(), at=time.time())
+        with _cold_lock:  # callers arriving together wait for one build instead of each starting one
+            if _index_cache["index"] is None or (force and time.time() - _index_cache["at"] > 60):
+                _index_cache.update(index=_build_index_apart(), at=time.time())
     elif time.time() - _index_cache["at"] > 900 and not _index_cache.get("running"):
         import threading
 
