@@ -181,8 +181,6 @@ def screen(urls, budget: float = 4.0, cap: int = 120, first: int = 40, on_late: 
                     todo.append(u)
                 else:
                     todo.append(u)
-        fresh = _recently_checked([u for u in todo if u not in _inflight])
-        todo = [u for u in todo if u not in fresh]
         picked, ebay = [], 0
         for u in todo:
             if len(picked) >= cap:
