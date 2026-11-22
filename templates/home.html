@@ -2,6 +2,7 @@
 {% from "_listing_card.html" import listing_card %}
 {% block title %}Gear Scout{% endblock %}
 {% block content %}
+  {% if fresh_line %}<p class="muted fresh-line" style="margin:0 0 8px;font-weight:600">🕒 {{ fresh_line }}</p>{% endif %}
   <p style="margin:0 0 8px">
     <button type="button" id="ships-chip" class="btn btn-sm" aria-pressed="false">Ships only</button>
     <span id="ships-note" class="muted" hidden>Showing only ads that say the seller will ship. Tap again to show all.</span>

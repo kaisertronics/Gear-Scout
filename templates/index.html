@@ -3,6 +3,7 @@
 {% block title %}Gear Scout — Dashboard{% endblock %}
 {% from "_last_searched.html" import last_searched with context %}
 {% block content %}
+  {% if fresh_line %}<p class="muted fresh-line" style="margin:0 0 8px;font-weight:600">🕒 {{ fresh_line }}</p>{% endif %}
 
   <div class="scrape-now-row">
     <form method="post" action="{{ url_for('scrape_start') }}" id="scrape-now-form">

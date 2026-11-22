@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-11-22",
+    "title": "Sold ads no longer sit at the top, and New is truly newest-first",
+    "items": [
+      "Before Home, Browse all, Deals, Mics, Starred-new, Search and Favorites are drawn, Gear Scout now double-checks the ads on screen (Reverb, Craigslist, Shopify and some eBay) and drops any that already sold. Answers are remembered for 15 minutes so pages stay fast.",
+      "The 🆕 New sections on Home and Browse all are now strictly newest first, by when the seller posted the ad (or when Gear Scout found it).",
+      "A line at the top of Home and Browse all says how long ago the newest ad was found and how many new ads showed up in the last hour."
+    ]
+  },
+  {
+    "date": "2026-11-22",
     "title": "Tap 🚫 Gone on ads that were already taken down",
     "items": [
       "Every ad now has a 🚫 Gone button next to the ✕. Tap it when an ad has been removed or sold: it disappears at once and stays gone, and a 10-second Undo link appears in case you tapped by mistake.",

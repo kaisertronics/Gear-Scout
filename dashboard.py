@@ -90,6 +90,63 @@ def _ctx_remember(name, ctx):
         _ctx_cache.popitem(last=False)
 
 
+# Pages whose ads get a live "still for sale?" check just before they are drawn
+# (scrapers/live_check.py): Home, Browse all, Deals, Mics, Starred-new, Search, Favorites.
+_LIVE_PAGES = frozenset(("home.html", "index.html", "deals.html", "mics.html", "starred_new.html",
+                         "search.html", "favorites.html"))
+LIVE_BUDGET = 4.0   # seconds a page view may wait for those checks
+LIVE_CAP = 120      # ads checked per page view
+
+
+def _bust_built_pages():
+    """A check that finished after its page was drawn found a sold ad: forget the built
+    copies so the next view is drawn without it (the data behind the pages is untouched)."""
+    _html_ttl_cache.clear()
+
+
+def _drop_sold_now(ctx):
+    from scrapers import freshness, live_check
+    gone = live_check.screen(freshness.context_urls(ctx), budget=LIVE_BUDGET, cap=LIVE_CAP,
+                             on_late=_bust_built_pages)
+    return freshness.filter_context(ctx, {u: "sold or ended" for u in gone}) if gone else ctx
+
+
+def _post_time(l: dict) -> str:
+    """When the ad went up as a sortable UTC string: the seller's post time if known, else first seen."""
+    for field in ("posted_at", "first_seen"):
+        try:
+            d = datetime.fromisoformat(l.get(field) or "")
+        except (TypeError, ValueError):
+            continue
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=timezone.utc)
+        return d.astimezone(timezone.utc).isoformat()
+    return ""
+
+
+def _newest_first(ctx, key):
+    items = ctx.get(key)
+    if not items or not isinstance(items, list):
+        return ctx
+    ctx = dict(ctx)
+    ctx[key] = sorted(items, key=_post_time, reverse=True)
+    return ctx
+
+
+def _fresh_line() -> str:
+    """"Newest ad found 2 min ago · 1,460 new in the last hour", live from the database."""
+    from scrapers.store import _conn
+    now = datetime.now(timezone.utc)
+    cut = (now - timedelta(hours=1)).isoformat()
+    with _conn() as conn:
+        newest, n = conn.execute("SELECT MAX(first_seen), SUM(first_seen >= ?) FROM seen WHERE first_seen >= ?",
+                                 (cut, (now - timedelta(hours=24)).isoformat())).fetchone()
+    if not newest:
+        return "No new ads found in the last day"
+    mins = max(0, int((now - datetime.fromisoformat(newest).astimezone(timezone.utc)).total_seconds() // 60))
+    return f"Newest ad found {mins} min ago · {int(n or 0):,} new in the last hour"
+
+
 def render_template(name, **ctx):
     """flask.render_template plus the shared show-time freshness filter for ad pages."""
     if name in _AD_PAGES and not name.startswith("_") and request:
@@ -105,6 +162,17 @@ def render_template(name, **ctx):
                 ctx = freshness.filter_context(ctx, bad)
         except Exception:
             logging.exception("Browse freshness filter failed")
+    if name in _LIVE_PAGES and request and request.args.get("stale") != "1":
+        try:
+            ctx = _drop_sold_now(ctx)
+        except Exception:
+            logging.exception("Show-time liveness check failed")
+    if name in ("home.html", "index.html") and request:
+        try:
+            ctx = _newest_first(ctx, "new" if name == "home.html" else "new_items")
+            ctx["fresh_line"] = _fresh_line()
+        except Exception:
+            logging.exception("Newest-first ordering failed")
     if name in _AD_PAGES and not name.startswith("_") and request:
         ctx.setdefault("sort_control", name not in _OWN_SORT_ROW and name != "sources.html")  # Sources lists sites, not ads
         if _sort_is_lowest():
