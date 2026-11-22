@@ -5173,7 +5173,13 @@ def health():
     except Exception:
         star_habit = None
     from scrapers import gemini_pause
-    return render_template("health.html", star_habit=star_habit, maker_sources=maker_sources,peek=peek, near=near, stale=stale, learned=learned, acc_terms=acc_terms, nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, fb_round_days=fb_round_days, lag=lag, checks=checks,
+    try:
+        from scrapers.store import gone_report, recent_gone
+        gone, gone_recent = gone_report(7), recent_gone(7)[:15]
+    except Exception:
+        logging.exception("Gone report failed")
+        gone, gone_recent = {"total": 0, "rows": []}, []
+    return render_template("health.html", gone=gone, gone_recent=gone_recent, star_habit=star_habit, maker_sources=maker_sources,peek=peek, near=near, stale=stale, learned=learned, acc_terms=acc_terms, nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, fb_round_days=fb_round_days, lag=lag, checks=checks,
                            gemini=gemini_pause.calls_today(), gemini_paused=gemini_pause.paused(), sweep=sweep, refresh=refresh, email=email, silent=silent, noisy=noisy,
                            fast_every=FAST_EVERY_MIN, ebay_every=EBAY_EVERY_MIN,
                            page_speed=_page_speed_line())
@@ -6173,6 +6179,28 @@ def listing_hide():
     if global_id:
         set_hidden(global_id, request.form.get("hidden", "1") == "1")
     return redirect(request.form.get("next") or url_for("index"))
+
+
+@app.route("/listing/gone", methods=["POST"])
+def listing_gone():
+    """🚫 Gone: the owner says this ad was removed or sold. Marks every copy of the link sold (the
+    show-time freshness rule then hides it on every page, including cached ones) and files it for the
+    Health page's 'Reported gone by you' line. Undoable with /listing/gone_restore."""
+    from scrapers.store import report_gone
+    got = report_gone(request.form.get("global_id", ""))
+    if not got:
+        return jsonify({"ok": False}), 404
+    return jsonify({"ok": True, "url": got["url"]})
+
+
+@app.route("/listing/gone_restore", methods=["POST"])
+def listing_gone_restore():
+    from scrapers.store import restore_gone
+    url = request.form.get("url", "")
+    ok = restore_gone(url)
+    if request.headers.get("X-Requested-With") == "fetch":
+        return jsonify({"ok": ok})
+    return redirect(request.form.get("next") or url_for("health"))
 
 
 @app.route("/listing/hide_options")

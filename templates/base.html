@@ -121,6 +121,32 @@
         return;
       }
 
+      if (form.classList.contains('listing-gone-form')) {
+        e.preventDefault();
+        const card = form.closest('.listing-card');
+        card.style.opacity = '0.3';
+        try {
+          const resp = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+          if (!resp.ok) throw new Error('bad status');
+          const url = (await resp.json()).url;
+          const box = card.closest('.inbox-item');
+          if (box && window.gsInboxDrop) window.gsInboxDrop(box); else card.remove();
+          gsToast('Marked gone. <a href="#" class="gone-undo">Undo</a>', 10000, function (t) {
+            const a = t.querySelector('.gone-undo');
+            if (a) a.addEventListener('click', async function (ev) {
+              ev.preventDefault();
+              const fd = new FormData(); fd.append('url', url);
+              try { await fetch('/listing/gone_restore', { method: 'POST', headers: { 'X-Requested-With': 'fetch' }, body: fd }); } catch (err) {}
+              location.reload();
+            });
+          });
+        } catch (err) {
+          card.style.opacity = '';
+          gsToast('Couldn’t mark that — try again.');
+        }
+        return;
+      }
+
       if (form.classList.contains('listing-hide-form')) {
         e.preventDefault();
         const card = form.closest('.listing-card');
@@ -275,12 +301,14 @@
     } catch (err) { /* prompt is optional */ }
   }
 
-  function gsToast(text) {
+  function gsToast(text, ms, after) {
     const t = document.getElementById('gs-toast');
-    t.textContent = text;
+    if (after) t.innerHTML = text; else t.textContent = text;   // HTML only from our own code (the Undo link)
+    t.classList.toggle('has-action', !!after);
     t.classList.add('show');
+    if (after) after(t);
     clearTimeout(t._timer);
-    t._timer = setTimeout(() => t.classList.remove('show'), 3500);
+    t._timer = setTimeout(() => t.classList.remove('show'), ms || 3500);
   }
 </script>
 <script>

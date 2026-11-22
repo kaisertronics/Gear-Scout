@@ -1113,7 +1113,8 @@ def deep_crawl(cfg: dict) -> int:
     exact = [u for l in touched for u in urls_by_id.get(str(l), [])]
     for i in range(0, len(exact), 200):
         with _conn() as conn:
-            conn.executemany("UPDATE seen SET last_seen = ?, confirmed_live_at = ?, sold = 0, sold_at = NULL WHERE url = ?",
+            conn.executemany("UPDATE seen SET last_seen = ?, confirmed_live_at = ?, sold = 0, sold_at = NULL WHERE url = ?"
+                             " AND url NOT IN (SELECT url FROM reported_gone WHERE restored_at IS NULL)",
                              [(stamp, stamp, u) for u in exact[i:i + 200]])
             conn.commit()
     DEEP_MARK.write_text(stamp)

@@ -58,6 +58,21 @@
     {% else %}<p class="muted">No fresh near-miss ads from your favorite makers right now.</p>{% endif %}
   </section>
 
+  <section class="panel" id="reported-gone">
+    <h2>🚫 Reported gone by you</h2>
+    {% if gone.total %}
+    <p><strong>{{ gone.total }}</strong> ad{{ '' if gone.total == 1 else 's' }} you marked gone in the last 7 days. Age = days from when Gear Scout first saw the ad to your tap.</p>
+    <ul>{% for g in gone.rows %}<li>{{ g.source }}: {{ g.n }} (typical age {{ g.median_age if g.median_age is not none else '?' }} days, oldest {{ g.max_age if g.max_age is not none else '?' }}); {{ g.live72 }} had been seen live within 3 days{% if g.lying %} <strong>— this site keeps showing ads that are already gone</strong>{% endif %}</li>{% endfor %}</ul>
+    {% else %}<p class="muted">Nothing reported gone this week. Tap 🚫 Gone on any ad that has already been taken down.</p>{% endif %}
+    {% if gone_recent %}
+    <details><summary>Recently marked gone (restore a mistake)</summary>
+    <ul>{% for g in gone_recent %}<li>{{ g.title }} <span class="muted">({{ g.source_name }})</span>
+      {% if g.restored_at %}<span class="muted">restored</span>{% else %}
+      <form method="post" action="{{ url_for('listing_gone_restore') }}" style="display:inline"><input type="hidden" name="url" value="{{ g.url }}"><input type="hidden" name="next" value="/health"><button type="submit" class="btn btn-sm" style="min-height:40px">Restore</button></form>{% endif %}</li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+  </section>
+
   <section class="panel" id="stale-on-home">
     <h2>🚫 Stale ads caught on Home</h2>
     {% if stale.rows %}

@@ -22,3 +22,9 @@ You approved these, but the routines aren't allowed to message anyone, so they s
 - **Guitar Center / Sweetwater used gear** — both block automated visits (Akamai “Access Denied”, PerimeterX captcha). If you sign up for their own used-gear email alerts, those emails could be fed into Gear Scout.
 - **Fewer, sharper Telex terms** — brand-only terms (stam, ssl, drawmer, daking, maag, phoenix audio, link audio) still match hundreds of listings; specific models would make the Price Board and New section sharper.
 - ~~"SSL style" listings under the "ssl" term~~ — decided 2026-10-22: leave as is (owner doesn't mind them).
+
+## Owner "Gone" reports (added Nov 22)
+The 🚫 Gone button feeds the `reported_gone` table; Health shows "Reported gone by you". **Nightly job:** read
+`store.gone_report(7)`; for any source with `lying` true (>=3 owner reports in 7 days where the ad had been seen live
+within 72h), add a line to docs/quality_log.md and consider a tighter live window or an extra sold-check pass for that
+source in scrapers/freshness.py / sold_check.py. Do not change the rules automatically; the owner must OK loosening or tightening Home/Deals/Steals freshness.

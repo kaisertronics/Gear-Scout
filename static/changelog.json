@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-11-22",
+    "title": "Tap 🚫 Gone on ads that were already taken down",
+    "items": [
+      "Every ad now has a 🚫 Gone button next to the ✕. Tap it when an ad has been removed or sold: it disappears at once and stays gone, and a 10-second Undo link appears in case you tapped by mistake.",
+      "The Health page has a new 'Reported gone by you' section with a Restore button, and shows which sites show you the most dead ads so Gear Scout can learn to catch them sooner."
+    ]
+  },
+  {
+    "date": "2026-11-22",
     "title": "Lowest-price sorting and restarts are much faster",
     "items": [
       "Tapping 'Lowest price' now re-orders the page you were just looking at instead of rebuilding it from scratch, so it opens in a moment instead of timing out.",

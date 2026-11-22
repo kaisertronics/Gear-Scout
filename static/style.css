@@ -866,6 +866,14 @@ section[id^="src-"] { scroll-margin-top: 64px; }
   background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; max-width: 90vw;
   box-shadow: 0 6px 20px rgba(0,0,0,0.25); transition: opacity .2s, transform .2s; pointer-events: none; z-index: 50; }
 .gs-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.gs-toast.has-action.show { pointer-events: auto; }
+.gs-toast .gone-undo { color: #fde68a; font-weight: 700; text-decoration: underline; display: inline-block; padding: 8px 6px; margin: -8px 0 -8px 6px; }
+.listing-gone-form { position: absolute; top: 8px; left: 40px; margin: 0; }
+.gone-btn {
+  min-height: 26px; border-radius: 13px; border: none; cursor: pointer; padding: 0 9px;
+  background: rgba(255,255,255,0.85); color: var(--muted); font-size: 12px; line-height: 26px; opacity: 0.8;
+}
+.gone-btn:hover { opacity: 1; color: var(--red-text); }
 .gs-hidemore { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none;
   background: #1e293b; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 14px; max-width: 94vw;
   display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center;
@@ -1188,11 +1196,14 @@ details.panel > summary { cursor: pointer; }
 @media (max-width: 640px) {
   /* Small print on cards was 10-12px; bump it so it is readable without zooming. */
   .stat-label, .fix-hint, .blocked-hint, .badge, .listing-price, .listing-source, .tag-chip, .tag-edit,
-  .tag-input, .tag-edit button, .listing-was, .listing-typical, .flag, .hide-btn, .listing-location,
+  .tag-input, .tag-edit button, .listing-was, .listing-typical, .flag, .hide-btn, .gone-btn, .listing-location,
   .listing-each, .gs-progress-meta, .source-tag, .new-tag, .age-tag, .board-label, .telex-new-term,
   .listing-wanted, .listing-checked, .lowest-tag, .listing-ship, .inbox-note, .an-table th, .an-table,
   .status-table th, .offer-help .btn, .btn-sm { font-size: 13px; }
   .hide-btn, .tag-edit button { min-height: 32px; }
+  /* Gone button: 40px tap target next to the small ✕ */
+  .listing-gone-form { top: 0; left: 44px; }
+  .gone-btn { min-height: 40px; padding: 0 12px; border-radius: 20px; }
 }
 @media (max-width: 640px) {
   /* Headings: the italic display font ran words together at small sizes, and the grey sub-note

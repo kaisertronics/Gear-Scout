@@ -8,6 +8,7 @@ import re
 import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Optional
 
 logger = logging.getLogger(__name__)
 
@@ -116,6 +117,11 @@ def _conn() -> sqlite3.Connection:
         from scrapers.enrich import parse_price
         for rowid, p in conn.execute("SELECT rowid, price FROM price_history WHERE value IS NULL").fetchall():
             conn.execute("UPDATE price_history SET value = ? WHERE rowid = ?", (parse_price(p), rowid))
+    # Ads the owner tapped "Gone" on: sticky (a re-scan must not bring them back), and the
+    # evidence for which sources show ads that are already taken down.
+    conn.execute("CREATE TABLE IF NOT EXISTS reported_gone (url TEXT PRIMARY KEY, global_id TEXT, title TEXT, "
+                 "source_name TEXT, first_seen TEXT, last_seen TEXT, confirmed_live_at TEXT, "
+                 "reported_at TEXT, restored_at TEXT)")
     conn.execute("PRAGMA optimize")
     conn.commit()
     if "dup_key" not in existing_cols:
@@ -293,7 +299,8 @@ def mark_seen(listing, live_only: bool = False) -> str:
             conn.execute("UPDATE seen SET last_seen = ?, confirmed_live_at = ? WHERE global_id = ?",
                          (now, now, listing.global_id))
             if not getattr(listing, "sold", None):
-                conn.execute("UPDATE seen SET sold = 0, sold_at = NULL WHERE global_id = ? AND sold = 1",
+                conn.execute("UPDATE seen SET sold = 0, sold_at = NULL WHERE global_id = ? AND sold = 1"
+                             " AND url NOT IN (SELECT url FROM reported_gone WHERE restored_at IS NULL)",
                              (listing.global_id,))
             # Facebook picture links expire after a few days; a listing seen
             # again comes with a fresh one.
@@ -445,6 +452,78 @@ def mark_sold(url: str):
         conn.execute("UPDATE seen SET sold = 1, sold_at = COALESCE(sold_at, ?) WHERE url = ?",
                      (datetime.now(timezone.utc).isoformat(), url))
         conn.commit()
+
+
+def report_gone(global_id: str) -> Optional[dict]:
+    """The owner says this ad is gone (removed or sold): marks every row with its link sold and
+    remembers who reported it, from which source and how old it was. None if the ad is unknown."""
+    now = datetime.now(timezone.utc).isoformat()
+    with _conn() as conn:
+        row = conn.execute("SELECT url, title, source_name, first_seen, last_seen, confirmed_live_at "
+                           "FROM seen WHERE global_id = ?", (global_id,)).fetchone()
+        if not row or not row[0]:
+            return None
+        url = row[0]
+        conn.execute("INSERT OR REPLACE INTO reported_gone (url, global_id, title, source_name, first_seen, last_seen, "
+                     "confirmed_live_at, reported_at, restored_at) VALUES (?,?,?,?,?,?,?,?,NULL)",
+                     (url, global_id, row[1], row[2], row[3], row[4], row[5], now))
+        conn.execute("UPDATE seen SET sold = 1, sold_at = COALESCE(sold_at, ?) WHERE url = ?", (now, url))
+        conn.commit()
+    return {"url": url, "title": row[1], "source_name": row[2]}
+
+
+def restore_gone(url: str) -> bool:
+    """Undo report_gone (a mistaken tap): the ad is live again and the report no longer counts."""
+    with _conn() as conn:
+        hit = conn.execute("SELECT 1 FROM reported_gone WHERE url = ? AND restored_at IS NULL", (url,)).fetchone()
+        if not hit:
+            return False
+        conn.execute("UPDATE reported_gone SET restored_at = ? WHERE url = ?",
+                     (datetime.now(timezone.utc).isoformat(), url))
+        conn.execute("UPDATE seen SET sold = 0, sold_at = NULL WHERE url = ?", (url,))
+        conn.commit()
+    return True
+
+
+def recent_gone(days: int = 7) -> list[dict]:
+    """Owner reports from the last `days` days, newest first (restored ones flagged)."""
+    since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    with _conn() as conn:
+        conn.row_factory = sqlite3.Row
+        return [dict(r) for r in conn.execute(
+            "SELECT * FROM reported_gone WHERE reported_at >= ? ORDER BY reported_at DESC", (since,))]
+
+
+def gone_report(days: int = 7) -> dict:
+    """For the Health page: owner reports per source (not restored), the typical age of those ads,
+    and the sources where 3+ were still 'seen live' within 72 hours of the report."""
+    def ts(v):
+        try:
+            d = datetime.fromisoformat(str(v))
+            return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+        except (TypeError, ValueError):
+            return None
+    by = {}
+    for r in recent_gone(days):
+        if r["restored_at"]:
+            continue
+        rep, first = ts(r["reported_at"]), ts(r["first_seen"])
+        live = ts(r["confirmed_live_at"]) or ts(r["last_seen"])
+        e = by.setdefault(r["source_name"] or "?", {"source": r["source_name"] or "?", "n": 0, "ages": [], "live72": 0})
+        e["n"] += 1
+        if rep and first:
+            e["ages"].append(max(0.0, (rep - first).total_seconds() / 86400))
+        if rep and live and (rep - live).total_seconds() <= 72 * 3600:
+            e["live72"] += 1
+    rows = []
+    for e in by.values():
+        ages = sorted(e.pop("ages"))
+        e["median_age"] = round(ages[len(ages) // 2], 1) if ages else None
+        e["max_age"] = round(ages[-1], 1) if ages else None
+        e["lying"] = e["live72"] >= 3
+        rows.append(e)
+    rows.sort(key=lambda e: -e["n"])
+    return {"total": sum(e["n"] for e in rows), "rows": rows}
 
 
 def pending_favorite_price_drops() -> list[dict]:

@@ -205,6 +205,11 @@
     <button type="submit" class="hide-btn" title="Hide this listing" aria-label="Hide this listing">✕</button>
   </form>
 
+  <form method="post" action="{{ url_for('listing_gone') }}" class="listing-gone-form">
+    <input type="hidden" name="global_id" value="{{ l.global_id }}">
+    <button type="submit" class="gone-btn" title="This ad was removed or sold" aria-label="This ad was removed or sold">🚫 Gone</button>
+  </form>
+
   {% set dka = l|dealer_ask %}
   {% if dka %}<div class="muted dealer-ask" style="font-size:.85em;margin:4px 8px" title="{{ dka['n'] }} shop ads of this model, ${{ '%.0f'|format(dka['low']) }} to ${{ '%.0f'|format(dka['high']) }}">🏪 {{ dka['text'] }} ({{ dka['n'] }} shop ads)</div>{% endif %}
   {% set mlk = l|model_link %}
