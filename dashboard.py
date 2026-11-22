@@ -27,7 +27,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from flask import Flask, copy_current_request_context, jsonify, redirect, render_template, request, send_from_directory, session, url_for
+from flask import Flask, copy_current_request_context, jsonify, redirect, render_template as _flask_render_template, request, send_from_directory, session, url_for
 from flask_sock import Sock
 from ruamel.yaml import YAML
 
@@ -51,6 +51,40 @@ from scrapers.store import (
 )
 
 app = Flask(__name__)
+
+# Pages that list ads. Every one of them is cleaned at show time by the shared browse rule
+# (scrapers/freshness.py: no sold/pending ads, none their site stopped showing); add
+# ?stale=1 to a link to see everything. Pages about your own purchases, offers and
+# settings are left alone on purpose.
+_AD_PAGES = frozenset((
+    "home.html", "index.html", "feed.html", "feed_all.html", "deals.html", "outboard.html", "telex.html",
+    "mics.html", "meetup.html", "wanted.html", "sellers.html", "search.html", "starred_new.html",
+    "second_chance.html", "favorites.html", "lowest.html", "fb_posts.html", "overseas.html",
+    "sweetwater.html", "model.html", "_lazy_cards.html", "sources.html"))
+
+
+_OWN_SORT_ROW = frozenset(("deals.html",))  # draws its own Sort row (same ?sort=lowest)
+
+
+def render_template(name, **ctx):
+    """flask.render_template plus the shared show-time freshness filter for ad pages."""
+    if name in _AD_PAGES and not (request and request.args.get("stale") == "1"):
+        try:
+            from scrapers import freshness
+            bad = freshness.browse_stale_urls(freshness.context_urls(ctx))
+            if bad:
+                ctx = freshness.filter_context(ctx, bad)
+        except Exception:
+            logging.exception("Browse freshness filter failed")
+    if name in _AD_PAGES and not name.startswith("_") and request:
+        ctx.setdefault("sort_control", name not in _OWN_SORT_ROW)
+        if _sort_is_lowest():
+            try:
+                ctx = sort_lowest(ctx)
+            except Exception:
+                logging.exception("Lowest-price sort failed")
+    return _flask_render_template(name, **ctx)
+
 # A fresh secret each container start is fine — it just invalidates existing
 # login sessions on restart, which simply means logging in again.
 app.secret_key = os.environ.get("DASHBOARD_SECRET_KEY") or secrets.token_hex(32)
@@ -5250,7 +5284,9 @@ def scrape_status():
 @app.route("/search")
 def search():
     q = request.args.get("q", "").strip()
-    listings = search_listings(q, limit=300) if q else []
+    show_stale = request.args.get("stale") == "1"
+    hidden_rows: list = []
+    listings = search_listings(q, limit=300, include_stale=show_stale, stale_out=hidden_rows) if q else []
     grouped_listings = _group_by_source(listings)
     ebay_api = load_config_raw().get("ebay_api") or {}
     return render_template(
@@ -5259,6 +5295,8 @@ def search():
         q=q,
         grouped_listings=grouped_listings,
         result_count=len(listings),
+        stale_hidden=len(hidden_rows),
+        show_stale=show_stale,
         ebay_api_configured=bool(ebay_api.get("client_id") and ebay_api.get("client_secret")),
         is_watched=_is_watched(q),
         watch_saved=request.args.get("watch_saved"),
@@ -5442,11 +5480,16 @@ def second_chance():
 
 @app.route("/favorites")
 def favorites():
-    listings = favorite_listings(limit=300)
+    listings = all_favs = favorite_listings(limit=300)
+    hidden_n = 0
+    if request.args.get("stale") != "1":  # sold or vanished ads drop off (?stale=1 shows them)
+        from scrapers import freshness as _FR
+        shown = _FR.keep_browsable(listings)
+        hidden_n, listings = len(listings) - len(shown), shown
     grouped_listings = _group_by_source(listings)
     try:
         from scrapers import market_value as _MV
-        star_offers = _MV.star_offer_notes(listings)
+        star_offers = _MV.star_offer_notes(all_favs)  # needs the sold ones too
     except Exception:
         app.logger.exception("star offer notes")
         star_offers = []
@@ -5501,6 +5544,7 @@ def favorites():
         deals=_deals_from(grouped_listings),
         grouped_listings=grouped_listings,
         result_count=len(listings),
+        stale_hidden=hidden_n,
     )
 
 

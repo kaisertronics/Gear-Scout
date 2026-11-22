@@ -187,3 +187,109 @@ def keep(items, live_only: bool = False) -> list:
         logging.getLogger(__name__).exception("Freshness check failed")
         return items
     return [x for x in items if _url(x) not in bad]
+
+
+# ---- Browse rule: a looser show-time check for pages you search or scroll (Search, Favorites,
+# Mics, source pages, groups...). Unlike the rule above it has no "posted recently" test, so
+# older ads still show -- but never ones that sold, or that their site stopped showing.
+BROWSE_SEEN_HOURS = 72
+BROWSE_MAX_DAYS = 30
+# Sites we re-scan on every sweep: an ad that wasn't in the results for 72 hours is gone.
+_RESCANNED = re.compile(r"^(?:Reverb|eBay|FB |FB$|Facebook|Craigslist|OfferUp|Kijiji|seattle group|ShopGoodwill)", re.I)
+
+
+def is_rescanned(source_name: Optional[str]) -> bool:
+    return bool(_RESCANNED.match(source_name or ""))
+
+
+def why_unbrowsable(r: dict, now: Optional[datetime] = None) -> str:
+    """'' when a browse page may show the ad, otherwise the reason."""
+    now = now or datetime.now(timezone.utc)
+    if r.get("sold") or r.get("pending"):
+        return "sold or pending"
+    seen = [d for d in map(_ts, (r.get("last_seen"), r.get("confirmed_live_at"), r.get("first_seen"))) if d]
+    if not seen:
+        return ""
+    age = now - max(seen)
+    if is_rescanned(r.get("source_name")) and age > timedelta(hours=BROWSE_SEEN_HOURS):
+        return "not seen live in 72 hours"
+    if age > timedelta(days=BROWSE_MAX_DAYS):
+        return "no sighting in 30 days"
+    return ""
+
+
+def browse_stale_urls(urls) -> dict:
+    """{url: reason} for the given links a browse page should hide (read from the database).
+    A link stored twice counts as one ad: any sold mark or any live sighting applies to both."""
+    from scrapers.store import _conn
+    urls = [u for u in dict.fromkeys(urls) if u]
+    rows = {}
+    with _conn() as conn:
+        for i in range(0, len(urls), 400):
+            chunk = urls[i:i + 400]
+            for rec in conn.execute(f"SELECT {', '.join(_FIELDS)} FROM seen WHERE url IN ({','.join('?' * len(chunk))})",
+                                    chunk):
+                r = dict(zip(_FIELDS, rec))
+                rows[r["url"]] = _merge(rows[r["url"]], r) if r["url"] in rows else r
+    now = datetime.now(timezone.utc)
+    out = {}
+    for u in urls:
+        why = why_unbrowsable(rows[u], now) if u in rows else ""
+        if why:
+            out[u] = why
+    return out
+
+
+def keep_browsable(items) -> list:
+    """The items (dicts or Listing objects with a url) a browse page may show. Never raises."""
+    items = list(items or [])
+    if not items:
+        return items
+    try:
+        bad = browse_stale_urls([_url(x) for x in items])
+    except Exception:
+        import logging
+        logging.getLogger(__name__).exception("Browse freshness check failed")
+        return items
+    return [x for x in items if _url(x) not in bad]
+
+
+def context_urls(value, depth: int = 0) -> list:
+    """Every ad link (a dict holding a url and a title) inside a page's template data."""
+    out = []
+    if depth > 6:
+        return out
+    if isinstance(value, dict):
+        if isinstance(value.get("url"), str) and value.get("title"):
+            out.append(value["url"])
+        for v in value.values():
+            if isinstance(v, (dict, list, tuple)):
+                out += context_urls(v, depth + 1)
+    elif isinstance(value, (list, tuple)):
+        for x in value:
+            if isinstance(x, (dict, list, tuple)):
+                out += context_urls(x, depth + 1)
+    return out
+
+
+def filter_context(value, bad: dict, depth: int = 0):
+    """A page's template data with every ad (a dict holding a url and a title) whose url is in
+    `bad` taken out, however deep it sits (lists, tuples, groups, dicts of lists)."""
+    if depth > 6:
+        return value
+    if isinstance(value, dict):
+        return {k: filter_context(v, bad, depth + 1) if isinstance(v, (dict, list, tuple)) else v
+                for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        kept = []
+        for x in value:
+            if isinstance(x, dict) and x.get("url") in bad and x.get("title"):
+                continue
+            y = filter_context(x, bad, depth + 1) if isinstance(x, (dict, list, tuple)) else x
+            # a (site, [ads]) group whose ads all went: drop the empty heading too
+            if (isinstance(x, tuple) and len(x) == 2 and isinstance(x[1], list) and x[1] and not y[1]
+                    and context_urls(x[1])):
+                continue
+            kept.append(y)
+        return kept if isinstance(value, list) else tuple(kept)
+    return value

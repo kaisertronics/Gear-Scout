@@ -604,7 +604,8 @@ def recent_listings(limit: int = 100, source_name: str = None) -> list[dict]:
         return [dict(r) for r in rows]
 
 
-def search_listings(query_text: str, limit: int = 300) -> list[dict]:
+def search_listings(query_text: str, limit: int = 300, include_stale: bool = False,
+                    stale_out: list = None) -> list[dict]:
     """Keyword search across title/description/tags, all sources at once,
     newest first.
 
@@ -616,7 +617,11 @@ def search_listings(query_text: str, limit: int = 300) -> list[dict]:
     same as the scheduled run's keyword filter uses everywhere else.
 
     Same URL-not-null filter as recent_listings, for the same reason
-    (legacy pre-migration rows with nothing to show)."""
+    (legacy pre-migration rows with nothing to show).
+
+    Ads the shared browse rule hides (sold, pending, or not seen live lately:
+    scrapers/freshness.py) are left out unless include_stale; they are
+    appended to stale_out when a list is given (to show "N older ads hidden")."""
     from scrapers.base import keyword_match
 
     # Coarse SQL prefilter, one clause per word (all must hit, any order) —
@@ -652,6 +657,17 @@ def search_listings(query_text: str, limit: int = 300) -> list[dict]:
         or keyword_match(r["description"] or "", keywords)
         or keyword_match(r["tags"] or "", keywords)
     ]
+    if not include_stale:
+        from scrapers import freshness
+        now = datetime.now(timezone.utc)
+        shown = []
+        for r in matched:
+            if freshness.why_unbrowsable(r, now):
+                if stale_out is not None:
+                    stale_out.append(r)
+            else:
+                shown.append(r)
+        matched = shown
     return matched[:limit]
 
 

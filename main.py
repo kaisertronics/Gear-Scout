@@ -732,6 +732,18 @@ def run_fast_lane():
         logger.exception("Fast lane failed")
 
 
+def run_backlog_sold_check():
+    """Every 30 minutes: mark ads a site stopped showing, and verify the oldest-checked ones
+    (Reverb in bulk, other sites gently). Leaves the machine to a running scrape."""
+    try:
+        if _run_lock.locked():
+            return
+        from scrapers.sold_check import run_backlog_check
+        run_backlog_check()
+    except Exception:
+        logger.exception("Backlog sold check failed")
+
+
 def run_fb_posts_batch():
     # Leaves the machine to a scrape that's already running (CPU, memory
     # and the Facebook account) — the next batch is 15 minutes away.
@@ -872,6 +884,9 @@ def run_schedule():
     # Fast lane (Nov 1): the newest Reverb / eBay mics every 2 minutes, deals pushed at once.
     scheduler.add_job(run_fast_lane, IntervalTrigger(minutes=2, timezone=tz_name),
                       name="fast lane", max_instances=1, coalesce=True, misfire_grace_time=60)
+
+    scheduler.add_job(run_backlog_sold_check, IntervalTrigger(minutes=30, timezone=tz_name),
+                      name="gear_scout_backlog_sold", max_instances=1, coalesce=True, misfire_grace_time=600)
 
     # Both jobs always run and re-read their settings each time, so changes
     # made on the FB Posts page apply without restarting anything.

@@ -421,3 +421,96 @@ def run_sold_check(max_http: int = 120, max_fb: int = 60) -> dict:
     fb_thread.join()
     logger.info("Sold check: %d listings checked, %d sold or removed, %.0fs", checked, sold, time.time() - start)
     return {"checked": checked, "sold": sold}
+
+
+# ---- Backlog clean-up (Nov 22: "many stale ads that are sold are showing up").
+# The hourly check only reaches a few hundred ads, so thousands that sold or vanished stayed
+# marked "for sale". Two bounded passes, run every 30 minutes by the scheduler.
+EXPIRE_DAYS = 7  # a re-scanned site that hasn't shown an ad for this long no longer has it
+BACKLOG_REVERB = 600  # Reverb's API is quick and has no daily cap
+BACKLOG_OTHER = 80  # other websites: gentle
+BACKLOG_RECHECK_HOURS = 24
+
+
+def expire_unseen(days: int = EXPIRE_DAYS) -> int:
+    """Marks sold (noting the last time it was seen as the "gone by" date) the ads on sites we
+    re-scan every sweep that haven't been seen for `days`. Skips favorites (those get real checks),
+    any site that hasn't had a sighting in the last 2 days (if a scraper is paused or broken, its ads
+    aren't 'gone', we just haven't looked), and Reverb: its sweeps only read the newest pages, so
+    an old ad can be live yet never re-seen (Nov 22 spot check: 3 of 5 were) -- Reverb ads are
+    verified through its API instead (run_backlog_check). Only ads with a recorded sighting count:
+    one never re-seen since it was first stored (no last_seen) may well still be up (Nov 22 sample:
+    2 of 4 Craigslist, 1 of 2 Kijiji). Returns how many were marked."""
+    from scrapers.freshness import _RESCANNED
+    now = datetime.now(timezone.utc)
+    cut = (now - timedelta(days=days)).isoformat()
+    alive_cut = (now - timedelta(days=2)).isoformat()
+    n = 0
+    with _conn() as conn:
+        _ensure(conn)
+        last = {s: m for s, m in conn.execute(
+            "SELECT source_name, MAX(COALESCE(last_seen, confirmed_live_at, first_seen)) FROM seen GROUP BY source_name")}
+        live = [s for s, m in last.items()
+                if s and _RESCANNED.match(s) and not s.startswith('Reverb') and m and m >= alive_cut]
+        for i in range(0, len(live), 400):
+            chunk = live[i:i + 400]
+            cur = conn.execute(
+                f"""UPDATE seen SET sold = 1, sold_at = COALESCE(sold_at, last_seen, confirmed_live_at, first_seen)
+                    WHERE sold = 0 AND favorite = 0 AND last_seen IS NOT NULL AND source_name IN ({','.join('?' * len(chunk))})
+                    AND MAX(COALESCE(last_seen, '0'), COALESCE(confirmed_live_at, '0'), COALESCE(first_seen, '0')) < ?""",
+                (*chunk, cut))
+            n += cur.rowcount
+        conn.commit()
+    if n:
+        logger.info("Backlog: %d ads not seen for %d+ days marked sold", n, days)
+    return n
+
+
+def _backlog_candidates(reverb_cap: int, other_cap: int) -> tuple[list[str], list[str]]:
+    """(Reverb links, other-website links) not checked in a day, never-checked first then the
+    longest since a check. Only ads a page could still show (seen in the last 30 days)."""
+    now = datetime.now(timezone.utc)
+    seen_cut = (now - timedelta(days=30)).isoformat()
+    due = (now - timedelta(hours=BACKLOG_RECHECK_HOURS)).isoformat()
+    base = ("SELECT url FROM seen WHERE url LIKE 'http%' AND sold = 0 AND duplicate = 0"
+            " AND MAX(COALESCE(last_seen, '0'), COALESCE(confirmed_live_at, '0'), COALESCE(first_seen, '0')) >= ?"
+            " AND (sold_checked_at IS NULL OR sold_checked_at < ?) AND ")
+    order = " GROUP BY url ORDER BY MAX(sold_checked_at) IS NULL DESC, MAX(sold_checked_at) ASC LIMIT ?"
+    with _conn() as conn:
+        _ensure(conn)
+        reverb = [u for (u,) in conn.execute(base + "url LIKE '%reverb.com/item/%'" + order, (seen_cut, due, reverb_cap))]
+        other = [u for (u,) in conn.execute(
+            base + "url NOT LIKE '%reverb.com/item/%' AND url NOT LIKE '%ebay.com/%' AND url NOT LIKE '%facebook.com%'"
+                   " AND url NOT LIKE '%shopgoodwill.com%' AND url NOT LIKE '%search/posts%'" + order,
+            (seen_cut, due, other_cap))]
+    return reverb, other
+
+
+def run_backlog_check(reverb_cap: int = BACKLOG_REVERB, other_cap: int = BACKLOG_OTHER) -> dict:
+    """Expire what vanished, then verify the oldest-checked ads. A page that can't be read is
+    recorded as checked but never marks anything sold (check_url returns None for that)."""
+    from concurrent.futures import ThreadPoolExecutor
+    start = time.time()
+    expired = expire_unseen()
+    reverb, other = _backlog_candidates(reverb_cap, other_cap)
+    checked = sold = 0
+    lock = __import__("threading").Lock()
+
+    def one(url):
+        nonlocal checked, sold
+        try:
+            gone = check_url(url)
+        except Exception as e:
+            logger.debug("Backlog check failed for %s: %s", url, e)
+            gone = None
+        _record(url, gone)
+        with lock:
+            checked += 1
+            sold += bool(gone)
+        time.sleep(0.1)
+
+    with ThreadPoolExecutor(max_workers=4, thread_name_prefix="backlog-check") as pool:
+        list(pool.map(one, reverb + other))
+    logger.info("Backlog check: %d marked sold for not being seen, %d checked, %d found sold or removed, %.0fs",
+                expired, checked, sold, time.time() - start)
+    return {"expired": expired, "checked": checked, "sold": sold}

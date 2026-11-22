@@ -52,6 +52,7 @@
         </div>
       </div>
       <p class="muted">{{ result_count }} result{{ 's' if result_count != 1 else '' }} for "{{ q }}" (from listings already collected — click "Search live now" above to check every site fresh)</p>
+      {% if stale_hidden %}<p class="muted">{{ stale_hidden }} older or unverified ad{{ '' if stale_hidden == 1 else 's' }} hidden (sold, or not seen on their site lately). <a href="{{ url_for('search', q=q, stale=1) }}">Show them</a></p>{% elif show_stale %}<p class="muted">Showing older and unverified ads too. <a href="{{ url_for('search', q=q) }}">Hide them</a></p>{% endif %}
     {% endif %}
   </section>
 

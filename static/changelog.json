@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-11-22",
+    "title": "Sold and gone ads cleaned out everywhere",
+    "items": [
+      "Search, Favorites, Mics, the per-site lists, Telex groups, Lowest and the other ad pages now hide ads that sold, are pending, or that their site hasn't shown for 3 days (30 days for shops). Search says how many it hid and has a \"Show them\" link, so nothing is lost.",
+      "Gear Scout now sweeps up the old backlog: ads that eBay, Facebook, Craigslist, Kijiji or ShopGoodwill stopped showing for a week are marked gone, and it double-checks Reverb ads (and some other sites) a few hundred at a time, every half hour. Ads it can't be sure about stay out of the way but are one click (\"Show them\") from view."
+    ]
+  },
+  {
+    "date": "2026-11-22",
     "title": "Hourly improvements",
     "items": [
       "The Starred-new page now lists starred models where the used value is a guess (fewer than 3 sold prices on file), so you know where Gear Scout is least sure of the price. Nothing is changed."
