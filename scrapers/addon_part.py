@@ -28,6 +28,27 @@ _CAPSULE = re.compile(r"\bcapsules?(?:\s+only)?\s*[.!)]*\s*$", re.I)
 _W_SLASH = re.compile(r"(?<!\w)w\s*/", re.I)
 
 
+# Item 230: camera/tripod heads, mic boom arms / stands / shock mounts and "capsule for ..."
+# replacement capsules are not mics. Show-time filter only (Home strips).
+_PAN_HEAD = re.compile(r"\b(?:pan[\s-]?(?:and[\s-]?)?(?:tilt[\s-]?)?head|tripod|ball[\s-]?head|fluid[\s-]?head)\b", re.I)
+_ARM_STAND = re.compile(
+    r"\b(?:(?:boom|desk|mic|microphone|studio|broadcast|scissor)[\s-]*(?:mount(?:ed)?[\s-]*)?(?:boom[\s-]*)?arms?"
+    r"|(?:mic|microphone|boom)[\s-]+stands?|shock[\s-]?mounts?)\b", re.I)
+_CAPSULE_FOR = re.compile(r"\bcapsules?\s+for\b", re.I)
+
+
+def home_accessory_junk(title):
+    """True for tripod / pan heads, mic boom arms, stands and shock mounts, and replacement
+    capsules ("capsule for ..."). A title bundling one with a mic ("SM7B with boom arm",
+    "M147 with K47 capsule") is a full mic and stays."""
+    t = (title or "").strip()
+    if not t:
+        return False
+    if not (_PAN_HEAD.search(t) or _ARM_STAND.search(t) or _CAPSULE_FOR.search(t)):
+        return False
+    return not (_FULL_UNIT.search(t) or _W_SLASH.search(t))
+
+
 def addon_part(title):
     """True when the title is an option/expansion card itself or a lone connector part."""
     t = (title or "").strip()

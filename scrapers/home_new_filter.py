@@ -280,9 +280,11 @@ def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names
             if hide_accessories:
                 # Spare capsules / option cards / lone connectors fold out even if mic-focus
                 # tagged them (a starred ad stays). Show-time only.
-                from scrapers.addon_part import addon_part
+                from scrapers.addon_part import addon_part, home_accessory_junk
                 cw = cable_wanted or (lambda l: False)
                 items = [l for l in items if l.get("favorite") or cw(l) or not addon_part(l.get("title"))]
+                # Item 230: pan heads, boom arms / stands / shock mounts, "capsule for" parts
+                items = [l for l in items if l.get("favorite") or not home_accessory_junk(l.get("title"))]
             items = drop_accessories(items, is_accessory, cable_wanted or (lambda l: False), hide_accessories)
             if hide_accessories:  # studio monitors / speakers fold with accessories (mic-first owner)
                 from scrapers.enrich import is_monitor_only
