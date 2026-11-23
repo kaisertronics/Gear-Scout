@@ -5561,6 +5561,16 @@ def _starred_new_rebuild() -> bool:
     return True
 
 
+def _starred_new_prewarm() -> bool:
+    """Warm-up step: fill /starred-new's cache if empty or past its TTL, so the first open is instant."""
+    try:
+        if _starred_new_cache["ctx"] is None or time.time() - _starred_new_cache["at"] >= STARRED_NEW_TTL:
+            return _starred_new_rebuild()
+    except Exception:
+        logging.exception('Cache warm-up: starred-new prewarm failed')
+    return False
+
+
 def _starred_new_keeper():
     """Keeps the built page warm: every minute, only while someone opened it in the last
     30 minutes, so an unused page costs nothing."""
@@ -6837,6 +6847,7 @@ def _keep_caches_warm():
                 _SA.arrivals(lambda items: _sf(items, 'feed'))  # /starred-new's slow cold indexes, built ahead
             except Exception:
                 logging.exception('Cache warm-up: starred arrivals failed')
+            _starred_new_prewarm()  # fills /starred-new's page cache (own try/except inside)
             _older_ads()  # the Offers page's older-ads list (its own 30-minute cache)
             # The Dashboard's default view, ready before anyone asks. Every third pass: it's the
             # costliest step here, and the page already serves its last copy while it rebuilds.
