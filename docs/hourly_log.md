@@ -366,3 +366,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Nov 22 (~10:30) shipped /starred-new speed-up (serves last built copy, background refresh, indexes build in parallel; cold ~34s vs ~57s; test_starred_new_warm_224b.py passes). Queue exhausted, no new items added this run. Self-audit not done. Stale ads on Home: 0 of 143. Pages: / 200 0.04s, /mics 200 0.01s, /login 200. No Tracebacks. Deployed: yes (dashboard).
 - Hourly: Nov 22 (1:30PM) runner note: the code-review run left unfinished code (dashboard.py test_sort_lowest.py); set aside as git stash "left by the code-review run 2026-11-22 13:30" so later runs aren't blocked.
 - Hourly: Nov 22 (2:46PM) runner note: the hourly run (exit 143) left no log line; 2 commit(s); runner deployed both.
+- Hourly: Nov 22 (4:02PM) runner note: the hourly run (exit 143) left no log line; 4 commit(s); runner deployed both.
