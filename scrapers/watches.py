@@ -69,7 +69,9 @@ def seed_from_stored(query: str, max_price) -> int:
     after the user saves a search from the Search page, so only listings
     that appear after that point alert."""
     from scrapers.store import search_listings
-    rows = [r for r in search_listings(query, limit=2000) if _within_price(r.get("price"), max_price)]
+    # include_stale: an older stored ad the Search page hides is still "already out there"; if the
+    # next live search finds it again it must not alert as new
+    rows = [r for r in search_listings(query, limit=2000, include_stale=True) if _within_price(r.get("price"), max_price)]
     now = datetime.now(timezone.utc).isoformat()
     with _conn() as conn:
         _ensure_tables(conn)

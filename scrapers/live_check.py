@@ -177,9 +177,7 @@ def screen(urls, budget: float = 4.0, cap: int = 120, first: int = 40, on_late: 
                 if c and now - c[0] < ttl:
                     if c[1]:
                         gone.add(u)
-                elif u in _inflight:
-                    todo.append(u)
-                else:
+                else:  # (an ad already being checked is picked up again below and shares that check)
                     todo.append(u)
         # cheap site checks first (those are waited for); eBay's API is slower and has a daily
         # allowance, so a few of those go last and finish in the background

@@ -158,7 +158,7 @@ def _fresh_text(now, newest, n) -> str:
     return f"Newest ad found {mins} min ago · {int(n or 0):,} new in the last hour"
 
 
-def render_template(name, **ctx):
+def render_template(name, /, **ctx):  # positional-only: a page value called "name" must not clash
     """flask.render_template plus the shared show-time freshness filter for ad pages."""
     if name in _AD_PAGES and not name.startswith("_") and request:
         try:
@@ -4936,7 +4936,7 @@ def feed():
     if request.args and set(request.args) <= {"ships", "sort"} and request.args.get("sort") in (None, "lowest"):
         if request.args.get("sort") and (cfg.get("mic_focus") or {}).get("enabled"):
             return _mics_render()  # the front page is Mic Focus: same page, sorted
-        return _home_page()  # also Home sorted by lowest price (?sort=lowest)  # Home with the Local section's Ships-only filter (not saved as the snapshot)
+        return _home_page()  # Home with the Local section's Ships-only filter, or sorted by lowest price (not saved as the snapshot)
     if not request.args:
         if (cfg.get("mic_focus") or {}).get("enabled"):
             return mics_page()  # Mic Focus: the mics are the front page (the inbox is at /?inbox=1)
