@@ -1293,6 +1293,21 @@ def _thin_value(l) -> bool:
 app.add_template_filter(_thin_value, "thin_value")
 
 
+def _dated_value(l) -> bool:
+    """True when a card's "Used market" value rests on confirmed sold prices
+    whose newest sale is over 90 days old (market_value.value_support)."""
+    try:
+        if not hasattr(l, "get") or (l.get("comp") or {}).get("label") != "Used market":
+            return False
+        from scrapers import market_value
+        return market_value.value_support(l.get("title")).get("dated") is True
+    except Exception:
+        return False
+
+
+app.add_template_filter(_dated_value, "dated_value")
+
+
 @app.template_filter("fair_range")
 def _fair_range(l):
     """('$X–$Y', comps) fair-price range for a listing's model, or None (see market_value.fair_range)."""

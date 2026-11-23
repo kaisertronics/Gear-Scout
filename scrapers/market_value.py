@@ -39,7 +39,8 @@ _SKIP = re.compile(
 
 _PAIR = re.compile(r"\b(?:matched )?pairs?\b|\bstereo pair\b", re.I)
 
-_cache: dict = {"at": 0.0, "idx": None, "sold": None, "tiers": None, "pairs": None}
+_cache: dict = {"at": 0.0, "idx": None, "sold": None, "tiers": None, "pairs": None,
+          "sold_newest": {}}
 _build_lock = threading.Lock()
 
 _MINT = re.compile(r"\bmint\b|\blike[- ]new\b|\bexcellent condition\b|\bpristine\b|\bbarely used\b|\bopen[- ]box\b", re.I)
@@ -168,13 +169,17 @@ def _build_index() -> dict:
             tier_asks.setdefault(k, {}).setdefault(_tier(title, desc), []).append(v)
     with _conn() as conn:
         _ensure_sales(conn)
-        sales = conn.execute("SELECT title, price FROM confirmed_sales WHERE at >= ?", (cut,)).fetchall()
+        sales = conn.execute("SELECT title, price, at FROM confirmed_sales WHERE at >= ?", (cut,)).fetchall()
     sold: dict = {}
-    for title, v in sales:
+    sold_newest: dict = {}
+    for title, v, sat in sales:
         if title and v and not _SKIP.search(title) and not is_partial(title) and not is_accessory_only(title):
             k = _key(title)
             if k:
                 sold.setdefault(k, []).append(v)
+                if sat and (k not in sold_newest or str(sat) > sold_newest[k]):
+                    sold_newest[k] = str(sat)
+    _cache["sold_newest"] = sold_newest
     _cache["sold"] = {k: (round(statistics.median(vs)), len(vs)) for k, vs in sold.items()}
     # Fantasy asks (> 3x the model's median) would inflate the value; drop them.
     for k, vs in list(asks.items()):
@@ -286,7 +291,8 @@ def _overall(k, v, n):
     return (v if n >= MIN_N else None), n
 
 
-THIN_COMPS = 4   # fewer comparable asking ads than this, with no sold price, = a rough value
+DATED_DAYS = 90  # newest confirmed sale older than this = "value may be dated"
+THIN_COMPS = 4  # fewer comparable asking ads than this, with no sold price, = a rough value
 
 
 def support_for_key(k: Optional[str]) -> dict:
@@ -298,7 +304,22 @@ def support_for_key(k: Optional[str]) -> dict:
         return {"n": 0, "sold_n": 0, "thin": False}
     n = index().get(k, (None, 0))[1]
     sn = (_cache.get("sold") or {}).get(k, (None, 0))[1]
-    return {"n": n, "sold_n": sn, "thin": 0 < n < THIN_COMPS and sn < 1}
+    return {"n": n, "sold_n": sn, "thin": 0 < n < THIN_COMPS and sn < 1,
+            "dated": sn >= MIN_N and _newest_sale_is_dated(k)}
+
+
+def _newest_sale_is_dated(k: str) -> bool:
+    """True when the newest confirmed sale behind model k is over DATED_DAYS old."""
+    try:
+        iso = (_cache.get("sold_newest") or {}).get(k)
+        if not iso:
+            return False
+        dt = datetime.fromisoformat(str(iso).strip().replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return datetime.now(timezone.utc) - dt > timedelta(days=DATED_DAYS)
+    except Exception:
+        return False
 
 
 def value_support(title: str) -> dict:

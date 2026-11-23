@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-11-23",
+    "title": "Hourly improvements",
+    "items": [
+      "Cards now say \"value may be dated\" when the sold prices behind an item's used value are all over 3 months old, so you know the number may have moved."
+    ]
+  },
+  {
     "date": "2026-11-22",
     "title": "The 🆕 New section shows new ads again",
     "items": [
