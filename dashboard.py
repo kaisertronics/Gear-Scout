@@ -4034,7 +4034,10 @@ def _mics_ctx() -> dict:
         deals = drop_near_market(deals)
     except Exception:
         logging.exception("pair guard failed")
-    since = _visit_marker()
+    # New = the last 24 hours at least (longer if you were away longer), so every
+    # visit has fresh ads at the top; the page is a shared saved copy, so this
+    # can't depend on who asked.
+    since = min(_visit_marker() or "9", (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat())
     new = []
     if since:
         seen_new = set()
