@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-22",
+    "title": "The 🆕 New section shows new ads again",
+    "items": [
+      "The 🆕 New section on Home and Mics had stopped showing anything since Nov 15, because Gear Scout's own background checks kept resetting your 'last visit' time. Each browser now remembers its own last visit, and the section always shows at least the last 24 hours of new ads."
+    ]
+  },
+  {
+    "date": "2026-11-22",
     "title": "Sold ads no longer sit at the top, and New is truly newest-first",
     "items": [
       "Before Home, Browse all, Deals, Mics, Starred-new, Search and Favorites are drawn, Gear Scout now double-checks the ads on screen (Reverb, Craigslist, Shopify and some eBay) and drops any that already sold. Answers are remembered for 15 minutes so pages stay fast.",
