@@ -49,6 +49,21 @@ def maker_of(title: str):
     return None
 
 
+# Makers whose names are everyday words: a title must also read like studio gear.
+_GENERIC = {"vanguard", "serrano", "united"}
+_GEAR = re.compile(
+    r"\b(?:mics?|microphones?|condenser|ribbon|tube|preamps?|pre-amps?|compressor|limiter|eq|channel\s+strip|"
+    r"la-?2a|1176|v(?:1|2|4|13|44s?)|ut\s?(?:47|67|87)|serrano\s+(?:47|67|87)|united\s+studio)\b", re.I)
+_NOT_AUDIO = re.compile(
+    r"\b(?:medals?|keyboards?|gaming|mouse|laptops?|jerseys?|coins?|knife|knives|bikes?|cars?|trucks?)\b", re.I)
+
+
+def _generic_ok(key: str, title: str) -> bool:
+    if key not in _GENERIC:
+        return True
+    return bool(_GEAR.search(title or "")) and not _NOT_AUDIO.search(title or "")
+
+
 def sibling_terms() -> list:
     return list(dict.fromkeys(t for v in MAKERS.values() for t in v[2]))
 
@@ -76,7 +91,7 @@ def pick(rows: list, now=None) -> list:
     for r in rows:
         t = when(r)
         k = maker_of(r.get("title"))
-        if not k or t is None or t < cut or t > now + timedelta(hours=2) or r.get("url") in seen:
+        if not k or not _generic_ok(k, r.get("title")) or t is None or t < cut or t > now + timedelta(hours=2) or r.get("url") in seen:
             continue
         seen.add(r.get("url"))
         out.append((t, dict(r, maker=MAKERS[k][0])))
