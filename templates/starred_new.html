@@ -46,6 +46,18 @@
   </section>
   {% endif %}
 
+  {% if dated_comps %}
+  <section class="panel">
+    <h2>Starred models whose sold prices are getting old</h2>
+    <ul>
+      {% for t in dated_comps %}
+      <li>{{ t.title }} <span class="muted">— {{ t.sold_n }} sold price{{ '' if t.sold_n == 1 else 's' }} on file</span></li>
+      {% endfor %}
+    </ul>
+    <p class="muted">Nothing is changed; these values may have moved since the last sale.</p>
+  </section>
+  {% endif %}
+
   {% for source_name, items in grouped_listings %}
   <section class="panel">
     <h2>{{ source_name }} <span class="muted">— {{ items|length }}</span></h2>

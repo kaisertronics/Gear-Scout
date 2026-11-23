@@ -5665,8 +5665,15 @@ def _starred_new_context() -> dict:
     except Exception:
         app.logger.exception("thin comps")
         thin_comps = []
+    dated_comps = []
+    try:  # stored data only; a failure just hides the panel
+        from scrapers import dated_values as _DV
+        dated_comps = _DV.dated_models([f.get("title") for f in favorite_listings(limit=300)])
+    except Exception:
+        app.logger.exception("dated comps")
+        dated_comps = []
     return dict(brands=res["brands"], stars=res["stars"], rhythm=rhythm, weekdays=weekdays,
-                unsearched=unsearched, thin_comps=thin_comps, grouped_listings=listings, result_count=sum(len(i) for _, i in listings))
+                unsearched=unsearched, thin_comps=thin_comps, dated_comps=dated_comps,grouped_listings=listings, result_count=sum(len(i) for _, i in listings))
 
 
 @app.route("/listing/opened", methods=["POST"])
