@@ -1308,6 +1308,28 @@ def _dated_value(l) -> bool:
 app.add_template_filter(_dated_value, "dated_value")
 
 
+def _value_basis_note(l) -> str:
+    """Tooltip sentence saying how many sold / asking prices a card's "Used
+    market" value rests on. Empty when unknown. Show-time only."""
+    try:
+        if not hasattr(l, "get") or (l.get("comp") or {}).get("label") != "Used market":
+            return ""
+        from scrapers import market_value
+        s = market_value.value_support(l.get("title"))
+        sold_n = int(s.get("sold_n") or 0)
+        if sold_n >= 1:
+            return f"Based on {sold_n} sold price{'s' if sold_n != 1 else ''}"
+        n = int(s.get("n") or 0)
+        if n >= 1:
+            return f"Based on {n} asking price{'s' if n != 1 else ''}"
+        return ""
+    except Exception:
+        return ""
+
+
+app.add_template_filter(_value_basis_note, "value_basis_note")
+
+
 @app.template_filter("fair_range")
 def _fair_range(l):
     """('$X–$Y', comps) fair-price range for a listing's model, or None (see market_value.fair_range)."""
