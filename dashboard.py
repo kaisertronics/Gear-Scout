@@ -3032,24 +3032,37 @@ _feed_cache: dict = {"key": None, "at": 0.0, "data": None}
 
 
 def _feed_visit() -> Optional[str]:
-    """Your previous Feed visit (UTC ISO). Coming back after 30+ minutes
-    starts a new visit; reloading in between keeps the same "new" line."""
+    return _browser_visit("feed")
+
+
+def _browser_visit(name: str) -> Optional[str]:
+    """Your previous visit, tracked per browser in a cookie (UTC ISO). A new
+    visit starts when you come back after 30+ minutes; reloads in between keep
+    the same "new" line. Background hits (warmers, health checks, tests) and
+    other devices never move it. First time on a browser: the last 24 hours."""
     now = datetime.now(timezone.utc)
-    try:
-        v = json.loads(FEED_VISIT_FILE.read_text())
-    except Exception:
-        v = {}
     if request.headers.get("X-GearScout-Test") or request.headers.get("X-Warm"):
-        return v.get("previous")
-    current = v.get("current")
-    if not current or now - datetime.fromisoformat(current) > timedelta(minutes=30):
-        v["previous"] = current
-    v["current"] = now.isoformat()
+        return (now - timedelta(hours=24)).isoformat()
+    cur = request.cookies.get(f"gs_{name}_cur")
+    prev = request.cookies.get(f"gs_{name}_prev")
     try:
-        FEED_VISIT_FILE.write_text(json.dumps(v))
-    except OSError:
-        pass
-    return v.get("previous")
+        cur_d = datetime.fromisoformat(cur) if cur else None
+    except ValueError:
+        cur_d = None
+    if cur_d is None or now - cur_d > timedelta(minutes=30):
+        prev = cur if cur_d else None
+        g._visit_set = getattr(g, "_visit_set", {})
+        g._visit_set[f"gs_{name}_prev"] = prev or ""
+    g._visit_set = getattr(g, "_visit_set", {})
+    g._visit_set[f"gs_{name}_cur"] = now.isoformat()
+    return prev or (now - timedelta(hours=24)).isoformat()
+
+
+@app.after_request
+def _set_visit_cookies(resp):
+    for k, v in (getattr(g, "_visit_set", None) or {}).items():
+        resp.set_cookie(k, v, max_age=60 * 60 * 24 * 400, samesite="Lax")
+    return resp
 
 
 def _ago(iso) -> Optional[str]:
@@ -5315,25 +5328,7 @@ VISIT_FILE = Path("/data/last_visit.json")
 
 
 def _visit_marker() -> Optional[str]:
-    """The time of your previous Dashboard visit (UTC ISO). A new visit
-    starts when you come back after 30+ minutes away; refreshing or
-    clicking around in between keeps the same "new since" point."""
-    now = datetime.now(timezone.utc)
-    try:
-        v = json.loads(VISIT_FILE.read_text())
-    except Exception:
-        v = {}
-    if request.headers.get("X-GearScout-Test"):  # maintenance checks aren't visits
-        return v.get("previous")
-    current = v.get("current")
-    if not current or now - datetime.fromisoformat(current) > timedelta(minutes=30):
-        v["previous"] = current
-    v["current"] = now.isoformat()
-    try:
-        VISIT_FILE.write_text(json.dumps(v))
-    except OSError:
-        pass
-    return v.get("previous")
+    return _browser_visit("dash")
 
 
 _mismatch_cache: dict = {"key": None, "at": 0.0, "n": 0}
