@@ -382,3 +382,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Nov 23 (11:00AM) shipped: 'value may be dated' flag on cards (item 227, test_dated_value_227.py); Stale ads on Home: 0 of 79; pages / 200 2.0s, /mics 200 2.0s, /deals 200 1.1s; deployed yes.
 - Hourly: Nov 23 (11:27AM) self-check only: no Tracebacks, all queue items done; added build_next items 228-229; Stale ads on Home: 0 of 80; pages / 200 2.0s, /mics 200 2.1s; nothing built, nothing deployed.
 - Hourly: Nov 23 (11:44AM) runner note: the code-review run (exit 0) left no log line; 2 commit(s); nothing to deploy.
+- Hourly: Nov 23 (12:10PM) shipped: dated-values panel on /starred-new (item 228, test_dated_models_228.py); Stale ads on Home: 1 of 81 (1 sold or pending) - fix first next run; pages /login 200 0.03s, / 200 0.03s, /mics 200 0.01s (right after restart, first load unauthenticated); deployed yes.
