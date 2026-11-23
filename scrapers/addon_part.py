@@ -46,7 +46,25 @@ def home_accessory_junk(title):
         return False
     if not (_PAN_HEAD.search(t) or _ARM_STAND.search(t) or _CAPSULE_FOR.search(t)):
         return False
-    return not (_FULL_UNIT.search(t) or _W_SLASH.search(t))
+    if not (_FULL_UNIT.search(t) or _W_SLASH.search(t)):
+        return True
+    # Item 232: "Boom arm and shock mount kit" - the bundle words only mean "full unit" when a
+    # mic / preamp model word is also there (a real model like U87, SM7B, TLM 103, or "microphone").
+    return not _MIC_WORD.search(_strip_accessory_words(t))
+
+
+_MIC_WORD = re.compile(
+    r"\b(?:mics?|microphones?|preamps?|pre-amps?|condenser|ribbon|dynamic|"
+    r"[a-z]{1,4}[\s-]?\d{2,4}[a-z]{0,3}|[a-z]{1,4}\d[a-z]{0,3}\d*)\b", re.I)
+# Part numbers of the accessory itself ("PSA1", "PH-22") must not count as a mic model.
+_ACC_MODEL = re.compile(r"\b(?:psa\d|ph[\s-]?\d+|ms\d+|ma\d+|k&m\s*\d+|\d+\s*(?:mm|cm|in|inch|lb|ft))\b", re.I)
+
+
+def _strip_accessory_words(t):
+    t = _ARM_STAND.sub(" ", t)
+    t = _PAN_HEAD.sub(" ", t)
+    t = _CAPSULE_FOR.sub(" ", t)
+    return _ACC_MODEL.sub(" ", t)
 
 
 def addon_part(title):
