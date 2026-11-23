@@ -381,3 +381,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Nov 23 (10:18AM) runner note: the nightly run (exit 0) left no log line; 0 commit(s); nothing to deploy.
 - Hourly: Nov 23 (11:00AM) shipped: 'value may be dated' flag on cards (item 227, test_dated_value_227.py); Stale ads on Home: 0 of 79; pages / 200 2.0s, /mics 200 2.0s, /deals 200 1.1s; deployed yes.
 - Hourly: Nov 23 (11:27AM) self-check only: no Tracebacks, all queue items done; added build_next items 228-229; Stale ads on Home: 0 of 80; pages / 200 2.0s, /mics 200 2.1s; nothing built, nothing deployed.
+- Hourly: Nov 23 (11:44AM) runner note: the code-review run (exit 0) left no log line; 2 commit(s); nothing to deploy.
