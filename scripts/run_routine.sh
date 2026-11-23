@@ -107,6 +107,11 @@ post_run() {
   return 0
 }
 
+note_status() { # routine, text: the watchdog in Gear Scout reads this (every outcome counts as the runner being alive)
+  mkdir -p "$PROJECT/.runner_status" && echo "$(date '+%F %T') $2" > "$PROJECT/.runner_status/$1" 2>/dev/null
+  return 0
+}
+
 run_main() {
   r="$1"
   case "$r" in hourly) tmo=75;; block) tmo=150;; nightly|code-review) tmo=120;; *) echo "usage: $0 hourly|nightly|code-review|block" >&2; exit 2;; esac
@@ -114,6 +119,7 @@ run_main() {
   # Someone else's unfinished edits in the tree: the run would only skip, so don't spend an AI run on it.
   if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
     echo "$(date '+%Y-%m-%d %H:%M:%S') $r skipped: uncommitted changes in the tree (no AI used): $(git status --porcelain --untracked-files=no | awk '{print $2}' | tr '\n' ' ')" >> "$LOGDIR/accounts_runs.log"
+    note_status "$r" "skipped: unfinished edits in the project folder"
     stall_alarm "uncommitted changes block every run ($(git status --porcelain --untracked-files=no | awk '{print $2}' | tr '\n' ' '))"
     exit 0
   fi
@@ -140,6 +146,7 @@ run_main() {
   # Every routine, not just hourly and block: the Nov 14 code review left its edits behind and
   # blocked all runs for two days.
   [ "$code" -ne 75 ] && post_run "$r" "$before" "$code"
+  [ "$code" -eq 0 ] && note_status "$r" "finished OK" || note_status "$r" "ended with exit $code (143 = hit its time limit)"
   [ "$code" -eq 0 ] && [ "$r" != hourly ] && touch "$LOGDIR/plan2_heartbeat_$r"
   exit "$code"
 }

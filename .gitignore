@@ -17,3 +17,6 @@ migration/
 
 # Studio wiring drawings: kept on this Mac, not in the public repo
 docs/studio-wiring/
+
+# Written by scripts/run_routine.sh for the watchdog
+.runner_status/
