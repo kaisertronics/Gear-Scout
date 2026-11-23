@@ -3051,16 +3051,16 @@ def _browser_visit(name: str) -> Optional[str]:
         cur_d = None
     if cur_d is None or now - cur_d > timedelta(minutes=30):
         prev = cur if cur_d else None
-        flask_g._visit_set = getattr(flask_g, "_visit_set", {})
-        flask_g._visit_set[f"gs_{name}_prev"] = prev or ""
-    flask_g._visit_set = getattr(flask_g, "_visit_set", {})
-    flask_g._visit_set[f"gs_{name}_cur"] = now.isoformat()
+        g._visit_set = getattr(g, "_visit_set", {})
+        g._visit_set[f"gs_{name}_prev"] = prev or ""
+    g._visit_set = getattr(g, "_visit_set", {})
+    g._visit_set[f"gs_{name}_cur"] = now.isoformat()
     return prev or (now - timedelta(hours=24)).isoformat()
 
 
 @app.after_request
 def _set_visit_cookies(resp):
-    for k, v in (getattr(flask_g, "_visit_set", None) or {}).items():
+    for k, v in (getattr(g, "_visit_set", None) or {}).items():
         resp.set_cookie(k, v, max_age=60 * 60 * 24 * 400, samesite="Lax")
     return resp
 
