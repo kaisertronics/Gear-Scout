@@ -1494,6 +1494,16 @@ def _open_to_trades(l):
         return False
 
 
+@app.template_filter("trade_swap")
+def _trade_swap(l):
+    """Up to 2 owned items (bought in flips) the owner could offer in a trade. Show-time only."""
+    try:
+        from scrapers import flips, market_value, trade_swap
+        return trade_swap.suggestions(l, flips.load, market_value.value)
+    except Exception:
+        return []
+
+
 @app.template_filter("seller_reply")
 def _seller_reply(l):
     """How often this seller answered your offers, or None (see scrapers/seller_reply.py)."""

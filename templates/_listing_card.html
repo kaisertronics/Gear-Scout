@@ -28,7 +28,9 @@
       {% if unm %}<div class="listing-each muted" title="Unnamed mic; a guess from clues in the ad ({{ unm.reason }})">🔎 Might be: {{ unm.guesses|join(' · ') }}</div>{% endif %}
       {% set rlc = l|relisted_cheaper %}
       {% if rlc %}<span class="age-tag" title="This seller had it up for more on another link, so they may take a lower offer">Relisted cheaper: was ${{ '{:,}'.format(rlc.was) }}{% if rlc.date %} on {{ rlc.date }}{% endif %}</span>{% endif %}
-      {% if l|open_to_trades %}<span class="age-tag" title="The ad says the seller would consider a trade">Open to trades</span>{% endif %}
+      {% if l|open_to_trades %}<span class="age-tag" title="The ad says the seller would consider a trade">Open to trades</span>
+      {% set tswap = l|trade_swap %}
+      {% if tswap %}<div class="listing-each muted" title="Gear you bought that could go toward a trade (rough used values)">🔁 You could offer: {% for t in tswap %}{{ t.title }} (used ~${{ '{:,}'.format(t.value) }}){% if not loop.last %}; {% endif %}{% endfor %}</div>{% endif %}{% endif %}
       {% set srep = l|seller_reply %}
       {% if srep %}<div class="listing-each{{ '' if srep.good else ' muted' }}" title="{{ srep.title }}">⏱️ {{ srep.text }}</div>{% endif %}
       {% set oodds = l|offer_odds %}
