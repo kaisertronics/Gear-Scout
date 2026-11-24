@@ -415,3 +415,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly (Nov 24 afternoon): no Tracebacks. Build queue all done; sampled ~51 cards on Home/Deals/Steals, all real studio gear, no problems; added items 257-258 to build_next.md. Stale: 0 of 79. Pages: / 200 2.0s, /mics 200 2.7s. Deployed: no (nothing changed).
 - Hourly: Nov 24 (11:38AM) runner note: the code-review run (exit 0) left no log line; 2 commit(s); runner deployed both.
 - Hourly (Nov 24 1:00): no Tracebacks. Built item 257 (Telex List "last new ad N days ago" per wanted term; scrapers/term_timer.py, test_term_timer_257.py). Self-audit of cards not done this run. Stale: 0 of 77. Pages: / 200 0.03s, /mics 200 0.01s, /telex 200 (test client), /login 200. Deployed: dashboard.
+- Hourly: Nov 24 (1:03PM) runner note: the block run (exit 0) left no log line; 1 commit(s); runner deploy of both refused (see runner_deploys.log), next run retries.
