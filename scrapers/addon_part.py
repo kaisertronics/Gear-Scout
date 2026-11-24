@@ -24,6 +24,15 @@ _GEAR = re.compile(
 
 # A title that ENDS in "capsule" / "capsule only" is the replacement capsule itself.
 _CAPSULE = re.compile(r"\bcapsules?(?:\s+only)?\s*[.!)]*\s*$", re.I)
+# Item 241: trailing decoration ("**FREE SHIPPING**", "!!!", "- fast ship") must not defeat the end anchor.
+_TRAIL_DECOR = re.compile(
+    r"(?:[\s*\-!~=_.|]+|\b(?:free|fast)\s+(?:shipping|ship)\b|\bships?\s+(?:free|fast)\b)+$", re.I)
+
+
+def _strip_decor(t):
+    return _TRAIL_DECOR.sub("", t).strip()
+
+
 # "w/" needs its own check because \b does not match after a slash.
 _W_SLASH = re.compile(r"(?<!\w)w\s*/", re.I)
 
@@ -76,6 +85,6 @@ def addon_part(title):
         return not _FULL_UNIT.search(t)
     if _CONNECTOR.search(t):
         return not _GEAR.search(t)
-    if _CAPSULE.search(t):
+    if _CAPSULE.search(_strip_decor(t)):
         return not (_FULL_UNIT.search(t) or _W_SLASH.search(t))
     return False
