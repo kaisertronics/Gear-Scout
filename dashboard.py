@@ -6055,6 +6055,18 @@ def triage():
     return render_template("triage.html", ad=ad, skip=skip, skip_csv=",".join(skip))
 
 
+@app.route("/auction-board")
+def auction_board():
+    """Buy-list auctions ending in the next 24 hours, soonest first (stored data only)."""
+    from scrapers import auction_board as _AB
+    rows = []
+    try:
+        rows = _AB.find(load_config_raw())
+    except Exception:
+        app.logger.exception("auction board")
+    return render_template("auction_board.html", rows=rows)
+
+
 @app.route("/listing/favorite", methods=["POST"])
 def listing_favorite():
     global_id = request.form.get("global_id", "")

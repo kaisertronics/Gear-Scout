@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Gear Scout — Auction board{% endblock %}
+{% block content %}
+<style>
+  .ab{max-width:720px;margin:0 auto}
+  .ab .row{display:flex;gap:12px;justify-content:space-between;padding:.7em 0;border-bottom:1px solid #333}
+  .ab .t{font-weight:600}
+  .ab .r{text-align:right;white-space:nowrap}
+</style>
+<section class="panel ab">
+  <h2>Auction board <span class="muted">— eBay auctions on your buy list ending in the next 24 hours, soonest first</span></h2>
+  {% if not rows %}
+    <p>No buy-list auctions are ending in the next 24 hours right now.</p>
+  {% else %}
+    {% for r in rows %}
+    <div class="row">
+      <div>
+        <div class="t"><a href="{{ r.url }}">{{ r.title }}</a></div>
+        <div class="muted">Ends in {{ r.time_left }}{% if r.bids is not none %} · {{ r.bids }} bid{{ '' if r.bids == 1 else 's' }}{% endif %}</div>
+      </div>
+      <div class="r">
+        <div>{% if r.price %}Bid ${{ '%g'|format(r.price|float) }}{% else %}Bid unknown{% endif %}</div>
+        <div class="muted">{% if r.max_bid %}Suggested max ${{ r.max_bid }}{% else %}no comp yet{% endif %}</div>
+      </div>
+    </div>
+    {% endfor %}
+  {% endif %}
+</section>
+{% endblock %}
