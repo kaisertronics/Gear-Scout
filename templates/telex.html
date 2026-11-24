@@ -90,6 +90,7 @@
   {% for v in view %}{% set term, items, unpriced = v.term, v.all_items, v.unpriced %}
   <section class="panel" id="t-{{ loop.index }}">
     <h2>{{ term }} <span class="muted">— {{ items|length }} ·
+      {% if v.newest_label %}{{ v.newest_label }} ·{% endif %}
       {% if sweep.get(term) %}searched {{ sweep[term].searched_at|local }}{% else %}not searched yet — coming up within 30 minutes{% endif %} ·
       <a href="{{ url_for('feed', term=term) }}">all {{ feed_counts.get(term, 0) }} on the Feed →</a> ·
       <a href="{{ url_for('search', q=term) }}">live search →</a></span>

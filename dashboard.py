@@ -2759,6 +2759,7 @@ def telex():
     age = lambda r: r.get("age_days") if r.get("age_days") is not None else 999
     unit = lambda r: (r.get("price_ctx") or {}).get("unit_value") or parse_price(r.get("price")) or 1e12
     from scrapers.fb_twins import hide_twins
+    from scrapers.term_timer import newest_age_label
     items = hide_twins(_feed_items(cfg))  # Facebook ad-twins: newest only (display only)
     _mark_lowest(items)
     view, new_all, feed_counts = [], {}, {}
@@ -2781,7 +2782,7 @@ def telex():
             new_all.setdefault(r["url"], (r, entry))
         feed_counts[entry] = len(its)
         view.append({"term": entry, "all_items": its, "fresh": fresh, "old": old, "unpriced": [],
-                     "new_count": len(new)})
+                     "new_count": len(new), "newest_label": newest_age_label(its)})
     view.sort(key=lambda v: v["new_count"] == 0)  # stable: keeps your order otherwise
     new_items = sorted(new_all.values(), key=lambda x: age(x[0]))
     from scrapers.telex import state as telex_state
