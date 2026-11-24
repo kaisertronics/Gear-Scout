@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-24",
+    "title": "Email: room to offer",
+    "items": [
+      "In the 8 AM deals email, an ad whose price hasn't moved in 14+ days now says \"price unchanged, room to offer\"."
+    ]
+  },
+  {
+    "date": "2026-11-24",
     "title": "Saved: room to offer first",
     "items": [
       "On Saved there is a new \"Room to offer first\" link that puts ads whose price hasn't moved in 14+ days at the top."

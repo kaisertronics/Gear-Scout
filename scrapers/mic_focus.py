@@ -1162,6 +1162,18 @@ def _email_hits(cfg: dict, subject: str, rows: list[dict], older: Optional[list]
                 cuts[g] = t
     except Exception:
         cuts = {}
+    room = {}
+    try:
+        from scrapers.same_price import label as _same_label
+        from scrapers.store import price_history_for as _ph
+        gids2 = list({r["global_id"] for r in rows[:35] if r.get("global_id")})
+        hist2 = _ph(gids2) if gids2 else {}
+        for r in rows[:35]:
+            g = r.get("global_id")
+            if g and g not in cuts and _same_label(hist2.get(g, []), r.get("first_seen")):
+                room[g] = "price unchanged, room to offer"
+    except Exception:
+        room = {}
     for r in rows[:35]:
         if r.get("_older") and not marked:
             marked.add(1)
@@ -1180,6 +1192,8 @@ def _email_hits(cfg: dict, subject: str, rows: list[dict], older: Optional[list]
                   f'<span style="font-size:12px;color:#64748b;font-weight:400"> {dl}{escape(off)}</span></div>'
                   + (f'<div style="font-size:12px;color:#b45309;font-weight:700">{escape(cuts[r["global_id"]])}</div>'
                      if r.get("global_id") in cuts else "") +
+                  (f'<div style="font-size:12px;color:#b45309;font-weight:700">{escape(room[r["global_id"]])}</div>'
+                   if r.get("global_id") in room else "") +
                   f'<div style="font-size:12px;color:#64748b">{escape(str(r.get("source_name") or ""))}'
                   f'{" · " + escape(str(r["location"]).split(" @")[0]) if r.get("location") else ""}</div>'
                   f'{_offer_link(email_cfg, r)}</td></tr>')
