@@ -5809,6 +5809,13 @@ def second_chance():
     return render_template("second_chance.html", items=items)
 
 
+@app.route("/quiet-brands")
+def quiet_brands():
+    """Brands you usually skip (hidden 20+ times, never starred). Read-only list."""
+    from scrapers import brand_mute
+    return render_template("quiet_brands.html", rows=brand_mute.report(), min_hidden=brand_mute.MIN_HIDDEN)
+
+
 @app.route("/auctions.ics")
 def auctions_ics():
     """Calendar feed of when your starred auctions end (read-only)."""

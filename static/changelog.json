@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-23",
+    "title": "Hourly improvements",
+    "items": [
+      "New page listing brands you usually skip (nothing is hidden automatically)"
+    ]
+  },
+  {
+    "date": "2026-11-23",
     "title": "Starred auctions can now remind you from your phone calendar",
     "items": [
       "The Favorites page has a new link, 'Add auction end times to your phone calendar'. Add it to your calendar app and every starred auction that hasn't ended shows up as a 30-minute event at its end time, with a 15-minute heads-up."

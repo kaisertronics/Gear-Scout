@@ -86,7 +86,7 @@
     <h2>👀 Bargains from brands you usually hide</h2>
     {% if peek.rows %}
     <ul>{% for p in peek.rows %}<li><a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}</a>{% if p.source %} ({{ p.source }}){% endif %}: ${{ '{:,}'.format(p.price) }}, {{ p.saving_pct }}% under used value ${{ '{:,}'.format(p.used) }}{% if p.saving_pct > 75 %} (check carefully){% endif %}</li>{% endfor %}</ul>
-    <p class="muted">Just a peek; these brands stay hidden elsewhere. Nothing was changed or sent.</p>
+    <p class="muted">Just a peek; these brands stay hidden elsewhere. Nothing was changed or sent. <a href="/quiet-brands">Brands you usually skip</a></p>
     {% elif peek.pending %}<p class="muted">Working this out in the background; it will show on the next visit.</p>
     {% else %}<p class="muted">No fresh 60%+ bargains from hidden brands right now.</p>{% endif %}
   </section>

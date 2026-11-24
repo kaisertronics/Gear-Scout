@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Gear Scout — Brands you usually skip{% endblock %}
+{% block content %}
+  <section class="panel">
+    <h2>🤫 Brands you usually skip</h2>
+    <p class="muted">Brands you have hidden {{ min_hidden }} or more times and never starred.
+      Nothing is hidden automatically; this is just a list.</p>
+    {% if rows %}
+    <ul>{% for r in rows %}<li><strong>{{ r.brand }}</strong>: hidden {{ r.hidden }} times, starred {{ r.starred }}</li>{% endfor %}</ul>
+    {% else %}
+    <p class="muted">No brand qualifies yet.</p>
+    {% endif %}
+    <p class="muted"><a href="/health">Back to Health</a></p>
+  </section>
+{% endblock %}
