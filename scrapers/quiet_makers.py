@@ -23,13 +23,13 @@ def _parse(s: str) -> Optional[datetime]:
 
 def pick(rows: list, now: Optional[datetime] = None) -> list:
     """Pure. rows need title, first_seen. Quiet makers, longest-quiet first."""
-    from scrapers.clone_makers import MAKERS, maker_of
+    from scrapers.clone_makers import MAKERS, _generic_ok, maker_of
     now = now or datetime.now(timezone.utc)
     cutoff = now - timedelta(days=QUIET_DAYS)
     stats: dict = {}
     for r in rows:
         k, t = maker_of(r.get("title")), _parse(r.get("first_seen"))
-        if not k or not t:
+        if not k or not t or not _generic_ok(k, r.get("title")):
             continue
         s = stats.setdefault(k, {"count": 0, "last": t})
         s["count"] += 1
