@@ -3,6 +3,7 @@
     "date": "2026-11-24",
     "title": "Hourly improvements",
     "items": [
+      "Deals page has a new \"Most price cuts first\" sort, so sellers who keep lowering their price come first",
       "The 8 AM best-deals email now says \"Cut twice\" on any deal whose seller has lowered the price two or more times",
       "Saved page: new link to show ads with the most price cuts first",
       "Ads whose seller has cut the price two or more times now carry a small \"Cut twice\" tag, a sign they want it gone",

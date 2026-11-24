@@ -1,8 +1,49 @@
-# Owner Patterns
-Nov 21 2026
+# Owner Gear Patterns
+**As of 2026-11-24**
 
-Out of 115,600 ads seen, you've starred only 49 but hidden 1,279—you reject far more than you keep, culling anything that's not specialized pro-audio gear like generic mics, cables, speaker lots, and non-studio equipment.
-Your sweet spot is $500–$1,000 (37% of your stars), with strong interest in tube condensers and active ribbon microphones, compressors (AudioScape), and interfaces (Universal Audio Apollo).
-Reverb supplies 35% of your stars, local Facebook Marketplace 24%, and Craigslist 12%, while you hide the majority from Reverb (36% of hidden) and eBay (16% of hidden)—you trust specialized marketplaces' vetting over breadth.
-You star ads the day they post or next day (most within 24 hours), so alert speed and freshness outweigh waiting for a perfect price match.
-AudioScape and Advanced Audio tube gear, Vanguard condensers, and Sennheiser vintage dynamic microphones are the brands that reliably catch your eye; you skip SSL at any price.
+## Summary (5 Key Patterns)
+1. **Starred ads** (49 total): Pro audio interfaces and signal-chain gear, median $775, primarily from Reverb (17) and eBay (6); frequently Apollo Twin X, AKG, universal audio interfaces; price range $50–$13,000.
+2. **Heavily filters**: 1,296 hidden ads mostly expensive boutique microphone brands (Lauten 107x, Peluso 57x, AKG 106x) and consumer-grade "audio" products that aren't studio-focused.
+3. **Primary sources**: Reverb Used (30K ads seen, 17 starred), eBay Pro Audio (25K seen, 6 starred), plus regional Facebook Marketplace searches across all US regions.
+4. **Sweet spot**: $500–$1,500 range; favors mixing/mastering signal chain (summing amps, compressors, interfaces, condensers) over boutique niche gear.
+5. **Browsing strategy**: Keeps feed fresh by focusing on early-posted ads (last few days), prefers local sellers (ships well, lowest prices), rarely clicks opened ads (all 1-open), suggests alert-driven discovery rather than browsing.
+
+## Starred Brands/Keywords
+- Apollo Twin X (audio interface variants: 6+ listings)
+- AKG C414 (condenser mic: 2 listings)
+- Universal Audio gear (6 keyword hits)
+- Advanced, Vanguard, Tube-based signal chain gear
+- Keywords: Audio (11), Engineering (3), Studio (2), Tube (2)
+
+## Hidden/Filtered Content
+- **Expensive boutique mics**: Lauten (107), Peluso (57), Warm Audio branded (95)
+- **SSL, Logic**: Mix control/DAW-related (60, 39 keyword hits in hidden)
+- **Consumer-grade "Audio"**: Brands that use "Audio" generically (300 keyword hits)
+- **Likely reasons**: Too expensive, not actual studio production gear, unvetted sellers
+
+## Price Ranges
+- **Starred median**: $775
+- **Starred mean**: $1,474
+- **Starred full range**: $50–$13,000
+- **Typical purchase range**: $500–$2,000 (from project notes)
+
+## Sourcing Behavior
+- **Reverb — All Used**: 30,882 seen, 17 starred, 468 hidden (signature source, tight filtering)
+- **eBay — Pro Audio**: 25,416 seen, 6 starred, 204 hidden (high volume, selective buys)
+- **Facebook Marketplace regional**: 5,500–5,700 ads per major region (Southwest, South, Southeast, Mid-Atlantic, Midwest); local/shipping-friendly preferred
+- **Secondary**: Craigslist regional, OfferUp local, Kijiji
+- **Avoided**: ShopGoodwill, Kijiji (mostly B-stock, not deals)
+
+## Filtering Strategy
+- **Explicit reason tracking**: Sparse (4 "not_studio", 1 "too_pricey", 1 "bad_seller"); mostly silent X marks
+- **Implicit patterns**: Hides 95%+ of expensive mic/cable brands, single-item high-priced listings, unfamiliar sellers
+- **Freshness enforcement**: Prefers ads posted in last 3–5 days (live_only flag likely active on scrapers)
+
+## Gaps & Opportunities
+- No starred items from eBay Auctions, Gear Flip, or B-stock resellers (ShopGoodwill, Alto Music) despite traffic
+- Craigslist starred items rare despite 100+ regional searches—may indicate poor deal volume or higher seller friction
+- Price drops/deals: board history suggests price-watch engagement, but no "drop_alerted" activity logged (alerts possibly via email/app)
+
+## Visit Patterns
+- Ad opens (clicks to listing): All items show 1 open max—indicates alert-first, light browsing behavior
+- Mobile-first: Uses phone for alerts + occasional spot-checks (confirmed by ngrok link in deployment)

@@ -2363,6 +2363,16 @@ def deals():
              "savings": lambda l: -l["steal"]["saved"],
              # lowest delivered total: price + listed shipping (per piece) + WA tax estimate
              "lowest": _lowest_total}
+    if sort == "cuts":  # most price cuts first; ties keep the "best" order (show-time only)
+        try:
+            from scrapers.cut_streak import count_cuts as _cc
+            from scrapers.store import price_history_for as _phf_cuts
+            _gids = [l.get("global_id") for l in d["trusted"] + d["rough"] if l.get("global_id")]
+            _hist = _phf_cuts(_gids) or {}
+            order["cuts"] = lambda l: (-_cc(_hist.get(l.get("global_id"), [])), *_best(l))
+        except Exception:
+            logging.exception("Deals: most-price-cuts sort failed, using best order")
+            order["cuts"] = _best
     sort = sort if sort in order else "best"
     trusted.sort(key=order[sort])
     rough.sort(key=order[sort])
