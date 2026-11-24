@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-11-24",
+    "title": "Code review fixes",
+    "items": [
+      "Quick look and the Auction board showed every price as $0; they now show the real price.",
+      "The manual Facebook Posts search now waits when Facebook has asked the account to slow down, like every other Facebook search.",
+      "The 'best month to sell' line on Insurance says which sold prices the median covers."
+    ]
+  },
+  {
     "date": "2026-11-23",
     "title": "Fewer false 'new ad' alerts and a cleaner Quiet makers strip",
     "items": [
