@@ -1694,6 +1694,38 @@ def _cut_streak(l):
         return None
 
 
+_SAME_CACHE: dict = {}
+
+
+@app.template_filter("same_price")
+def _same_price(l):
+    """'Price unchanged 14+ days, room to offer' (tag only, cached ~10 min, skipped when a cut-streak tag shows)."""
+    try:
+        gid = l.get("global_id")
+        fs = l.get("first_seen")
+        if not gid or not fs:
+            return None
+        from scrapers.same_price import _days_since, MIN_DAYS
+        d = _days_since(fs)
+        if d is None or d < MIN_DAYS:
+            return None
+        if _cut_streak(l):
+            return None
+        now = time.time()
+        hit = _SAME_CACHE.get(gid)
+        if hit and now - hit[0] < _CUT_TTL:
+            return hit[1] or None
+        from scrapers.same_price import label
+        from scrapers.store import price_history_for
+        text = label(price_history_for([gid]).get(gid, []), fs)
+        if len(_SAME_CACHE) >= _CUT_MAX:
+            _SAME_CACHE.clear()
+        _SAME_CACHE[gid] = (now, text)
+        return text or None
+    except Exception:
+        return None
+
+
 @app.template_filter("clone_floor")
 def _clone_floor(l):
     """Hover text when a Peluso/United/Warm Audio ad is under that maker's usual sold floor (tag only, see scrapers/clone_floor.py)."""

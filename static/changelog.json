@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-24",
+    "title": "Same-price tag",
+    "items": [
+      "Ads that have been up 14+ days without the seller changing the price now carry a small \"Price unchanged 14+ days, room to offer\" tag, a hint that an offer may work."
+    ]
+  },
+  {
+    "date": "2026-11-24",
     "title": "Code review fixes",
     "items": [
       "Quick look and the Auction board showed every price as $0; they now show the real price.",
