@@ -1330,6 +1330,19 @@ def _value_basis_note(l) -> str:
 app.add_template_filter(_value_basis_note, "value_basis_note")
 
 
+def _you_own(l) -> bool:
+    """True when the ad's model matches gear marked bought in the flips tracker.
+    Show-time only, read-only (see scrapers/own_match.py)."""
+    try:
+        from scrapers import flips, own_match
+        return own_match.owns_cached(l.get("title"), flips.load)
+    except Exception:
+        return False
+
+
+app.add_template_filter(_you_own, "you_own")
+
+
 @app.template_filter("fair_range")
 def _fair_range(l):
     """('$X–$Y', comps) fair-price range for a listing's model, or None (see market_value.fair_range)."""

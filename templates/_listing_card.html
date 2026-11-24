@@ -118,6 +118,7 @@
       {% if l|says_sold %}<div class="muted sold-words-tag" style="font-size:.8em" title="The seller's own ad text says sold or sale pending (saved text only, nothing re-checked, nothing hidden)">Ad text says sold/pending</div>{% endif %}
       {% if l|maybe_sold %}<div class="muted maybe-sold-tag" style="font-size:.8em" title="This ad has not shown up in the last several hours of searches of its site, so it may have been sold or taken down (saved data only, nothing re-checked)">👻 May be sold</div>{% endif %}
       {% set aed = l|ad_edit %}{% if aed %}<div class="muted ad-edit-tag" style="font-size:.8em" title="The seller changed this starred ad since Gear Scout first saved it (saved data only, nothing re-checked)">✏️ {{ aed }}</div>{% endif %}
+      {% if l|you_own %}<div class="muted you-own-tag" style="font-size:.8em" title="A gear item you marked bought in the flips tracker has the same model">🏠 You own one of these</div>{% endif %}
       {% if l|box_papers %}<div class="muted box-papers-tag" style="font-size:.8em" title="The seller mentions the original box, receipt or papers">📦 Box + papers</div>{% endif %}
       {% if not mxl and l.price_ctx and l.price_ctx.typical and not l.comp %}
         <div class="listing-typical" title="{{ l.price_ctx.label_title }}">{{ l.price_ctx.label }}{% if l.price_ctx.qty > 1 %} each{% endif %}</div>
