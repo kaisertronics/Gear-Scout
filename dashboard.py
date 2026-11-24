@@ -1667,6 +1667,33 @@ def _ad_edit(l):
         return None
 
 
+_CUT_CACHE: dict = {}
+_CUT_TTL = 600
+_CUT_MAX = 2000
+
+
+@app.template_filter("cut_streak")
+def _cut_streak(l):
+    """'Cut twice' / 'Cut N times' from saved price history (tag only, cached ~10 min)."""
+    try:
+        gid = l.get("global_id")
+        if not gid:
+            return None
+        now = time.time()
+        hit = _CUT_CACHE.get(gid)
+        if hit and now - hit[0] < _CUT_TTL:
+            return hit[1] or None
+        from scrapers.cut_streak import label
+        from scrapers.store import price_history_for
+        text = label(price_history_for([gid]).get(gid, []))
+        if len(_CUT_CACHE) >= _CUT_MAX:
+            _CUT_CACHE.clear()
+        _CUT_CACHE[gid] = (now, text)
+        return text or None
+    except Exception:
+        return None
+
+
 @app.template_filter("clone_floor")
 def _clone_floor(l):
     """Hover text when a Peluso/United/Warm Audio ad is under that maker's usual sold floor (tag only, see scrapers/clone_floor.py)."""
