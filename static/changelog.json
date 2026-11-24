@@ -3,6 +3,7 @@
     "date": "2026-11-24",
     "title": "Hourly improvements",
     "items": [
+      "Saved page has a new \"Active sellers first\" link that floats ads whose seller changed the price recently to the top",
       "Saved ads now say whether the seller looks active (price changed recently) or quiet (price untouched for two weeks or more)",
       "Dangerous and Neve summing boxes and monitor controllers now carry a small tag saying they are not preamps",
       "Venue sound-system gear (BSS Soundweb, dbx DriveRack, PA power amps) no longer shows up on Home as studio gear",

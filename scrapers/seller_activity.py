@@ -42,6 +42,13 @@ def line(listing, history, now=None) -> str:
     return ""
 
 
+def sort_active_first(listings, lines) -> list:
+    """Stable: listings whose line starts with 'Active seller' first, rest keep their order."""
+    lines = lines or {}
+    return sorted(listings or [], key=lambda l: 0 if str(
+        lines.get(l.get("global_id"), "")).startswith("Active seller") else 1)
+
+
 def lines_for(listings, history_by_id) -> dict:
     out = {}
     for l in listings or []:

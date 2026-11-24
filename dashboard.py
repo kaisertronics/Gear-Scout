@@ -5850,6 +5850,24 @@ def favorites():
         from scrapers import freshness as _FR
         shown = _FR.keep_browsable(listings)
         hidden_n, listings = len(listings) - len(shown), shown
+    try:
+        from scrapers.store import price_history_for as _phf
+        _hist = _phf([l.get("global_id") for l in listings])
+    except Exception:
+        app.logger.exception("favorites price history")
+        _hist = {}
+    try:
+        from scrapers import seller_activity as _SA
+        seller_activity = _SA.lines_for(listings, _hist)
+    except Exception:
+        app.logger.exception("seller activity")
+        seller_activity = {}
+    sort_active = request.args.get("sort") == "active"
+    if sort_active:  # show-time reorder only: active sellers first, same order otherwise
+        try:
+            listings = _SA.sort_active_first(listings, seller_activity)
+        except Exception:
+            app.logger.exception("active sellers first")
     grouped_listings = _group_by_source(listings)
     try:
         from scrapers import market_value as _MV
@@ -5878,19 +5896,10 @@ def favorites():
         bought_items, bought_map = [], {}
     try:
         from scrapers import star_drop as _SD
-        from scrapers.store import price_history_for as _phf
-        _hist = _phf([l.get("global_id") for l in listings])
         star_drops = _SD.lines_for(listings, _hist)
     except Exception:
         app.logger.exception("star drop lines")
         star_drops = {}
-        _hist = {}
-    try:
-        from scrapers import seller_activity as _SA
-        seller_activity = _SA.lines_for(listings, _hist)
-    except Exception:
-        app.logger.exception("seller activity")
-        seller_activity = {}
     try:
         from scrapers import drop_odds as _DO
         drop_odds = _DO.lines_for(listings)  # memory lookup only; builds in background
@@ -5908,6 +5917,7 @@ def favorites():
         pair_ups=pair_ups,
         star_drops=star_drops,
         seller_activity=seller_activity,
+        sort_active=sort_active,
         drop_odds=drop_odds,
         bought_items=bought_items,
         bought_map=bought_map,
