@@ -5694,7 +5694,15 @@ def _starred_new_context() -> dict:
     except Exception:
         app.logger.exception("dated comps")
         dated_comps = []
-    return dict(brands=res["brands"], stars=res["stars"], rhythm=rhythm, weekdays=weekdays,
+    cheaper = []
+    try:  # stored data only; a failure just hides the line
+        from scrapers import cheaper_sibling as _CS
+        cheaper = _CS.for_starred([f.get("title") for f in favorite_listings(limit=300)],
+                                  lambda items: _sf(items, "feed"))
+    except Exception:
+        app.logger.exception("cheaper sibling")
+        cheaper = []
+    return dict(brands=res["brands"], stars=res["stars"], rhythm=rhythm, weekdays=weekdays, cheaper=cheaper,
                 unsearched=unsearched, thin_comps=thin_comps, dated_comps=dated_comps,grouped_listings=listings, result_count=sum(len(i) for _, i in listings))
 
 

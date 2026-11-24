@@ -27,6 +27,14 @@
     {% endif %}
   </section>
 
+  {% if cheaper %}
+  <section class="panel">
+    {% for c in cheaper %}
+    <p class="muted">No fresh {{ c.model }} under its used value right now, but a {{ c.sibling }} is up for ${{ '{:,.0f}'.format(c.price) }}{% if c.url %} (<a href="{{ c.url }}" target="_blank" rel="noopener">see ad</a>){% endif %}.</p>
+    {% endfor %}
+  </section>
+  {% endif %}
+
   {% if unsearched %}
   <section class="panel">
     <h2>Words you star that Gear Scout isn't searching for</h2>
