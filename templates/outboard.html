@@ -28,4 +28,20 @@
       <p class="muted">No outboard from your buy list is asking {{ min_pct }}%+ under its used value right now.</p>
     {% endif %}
   </section>
+  <section class="panel">
+    <h2>🆕 Just listed <span class="muted">— {{ fresh|length }} fresh ad{{ '' if fresh|length == 1 else 's' }} from your buy list, any price</span></h2>
+    <p class="muted">Posted in the last 3 days and still for sale, even when the asking price is close to what the model usually goes for used. Newest first.</p>
+    {% if fresh %}
+      <div class="listing-grid">
+        {% for l in fresh %}
+          <div>
+            <div class="muted" style="margin-bottom:4px;"><strong>{{ l.outboard }}</strong></div>
+            {{ listing_card(l) }}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">Nothing new from your buy list in the last 3 days.</p>
+    {% endif %}
+  </section>
 {% endblock %}

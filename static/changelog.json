@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-11-23",
+    "title": "Outboard now shows every fresh ad from your buy list, at any price",
+    "items": [
+      "A Manley Variable Mu at $2,995 was found but never shown, because pages only list ads well under their used value. The Outboard page has a new 🆕 Just listed section: every ad from the last 3 days for your buy list (1176, LA-2A, Fairchild, Pultec, API, Neve, and now Manley / Vari-Mu, Tube-Tech, Chandler, Shadow Hills, Maag, Empirical Labs, dbx, Urei, Summit, Purple Audio), newest first, still for sale, any price up to $5,000.",
+      "Ads with 'Fairchild tubes' in the title are no longer labelled Fairchild when they are really Manley."
+    ]
+  },
+  {
+    "date": "2026-11-23",
     "title": "Hourly improvements",
     "items": [
       "Loose replacement capsules with 'FREE SHIPPING' stars after the title no longer slip onto Home as if they were mics.",

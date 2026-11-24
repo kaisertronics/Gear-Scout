@@ -2466,7 +2466,16 @@ def outboard_page():
         rows.sort(key=lambda r: (str(r["_when"])[:10], (r.get("deal") or {}).get("pct") or 0), reverse=True)
     except Exception:
         app.logger.exception("outboard page")
-    return render_template("outboard.html", rows=rows, min_pct=outboard.MIN_PCT, days=outboard.DAYS)
+    fresh = []
+    try:  # every fresh ad for the buy list at any price, so nothing priced near market goes unseen
+        deal_urls = {r["url"] for r in rows}
+        fresh = [l for l in _decorate(_cached_find("outboard_fresh", outboard.fresh_all, load_config_raw()))
+                 if l.get("url") not in deal_urls]
+        for l in fresh:
+            l["outboard"] = l.get("outboard") or ""
+    except Exception:
+        app.logger.exception("outboard fresh list")
+    return render_template("outboard.html", rows=rows, fresh=fresh, min_pct=outboard.MIN_PCT, days=outboard.DAYS)
 
 
 _group_cache: dict = {"key": None, "at": 0.0, "data": None, "running": False}

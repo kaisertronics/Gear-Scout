@@ -21,6 +21,9 @@ MIN_PRICE = 100
 
 # The owner's buy list (docs/owner_purchases.md). Each entry: (label, pattern).
 TARGETS = (
+    # Added Nov 23 after a Manley Variable Mu ($2,995, Renton) sat in the database unseen: these are
+    # all on the owner's search-word list but had no page that showed them.
+    ("Vari-Mu / Manley", re.compile(r"\bvari(?:able)?[\s-]?mu\b|\bvmu-?1\b|\bmanley\b.*\b(?:compressor|limiter|eq|equali[sz]er|pre-?amp|massive passive|mid ?eq|slam|voxbox|variable)", re.I)),
     ("1176", re.compile(r"\b(?:1176|1178)|\bhairball\b", re.I)),
     ("LA-2A", re.compile(r"\bla-?2a\b|\bwa-?2a\b|\bt-?4\b.*\bleveling\b", re.I)),
     ("Fairchild", re.compile(r"\bfairchild\b|\b670\b(?=.*(?:compressor|limiter))", re.I)),
@@ -32,6 +35,8 @@ TARGETS = (
     ("Neve", re.compile(r"\bneve\b.*\b(?:1073|1084|1272|33609|31102|preamp|eq|module)", re.I)),
     ("Neumann / Telex", re.compile(r"\b(?:neumann|telefunken|siemens|telex)\b.*\b(?:v\d{2,3}|w\d{3}|eq|pre-?amp|compressor|u73|u84|ela)\b", re.I)),
     ("G Buss / SSL", re.compile(r"\bg[\s-]?buss\b|\bssl\b.*\b(?:compressor|bus comp|g\s?comp|xlogic)", re.I)),
+    ("Tube-Tech / Chandler / Shadow Hills", re.compile(r"\btube-?tech\b|\bchandler\b.*\b(?:limited|zener|tg|rs|germanium|curve bender|compressor|eq|pre)|\bshadow hills\b|\bmassenburg\b|\bmaag\b.*\b(?:eq4|magnum|eq|module)|\bempirical labs\b|\bdangerous (?:music|d-box|bax|compressor)", re.I)),
+    ("dbx / Urei / Summit", re.compile(r"\b(?:dbx\s?160|urei|universal audio\s?(?:610|1108|la-?3a|1176|2-?610)|summit audio|tla-?100|retro (?:instruments )?(?:sta-?level|176|powerstrip)|purple audio)\b", re.I)),
 )
 
 # A mic with one of these words in the title is the mic, not outboard.
@@ -55,6 +60,49 @@ def target_of(title: str):
         if pat.search(title):
             return label
     return None
+
+
+def fresh_all(cfg: dict, days: int = 3, max_price: int = 5000) -> list[dict]:
+    """Every fresh, still-for-sale ad for the buy list at ANY price (in budget), newest first.
+    `find` only keeps ads well under used value, so an ad priced near market (a $2,995 Manley
+    Vari-Mu, Nov 23) showed on no page. Same sold / junk checks and the same freshness rule."""
+    from scrapers import freshness, market_value as MV
+    from scrapers.enrich import (exclude_match, is_accessory_only, is_not_audio, is_partial, item_form,
+                                 needs_repair, parse_price, price_basis, title_says_sold)
+    from scrapers.store import _conn
+    cut = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    with _conn() as conn:
+        conn.row_factory = sqlite3.Row
+        rows = [dict(r) for r in conn.execute(
+            "SELECT * FROM seen WHERE url LIKE 'http%' AND hidden = 0 AND duplicate = 0"
+            " AND COALESCE(sold, 0) = 0 AND COALESCE(pending, 0) = 0 AND price IS NOT NULL"
+            " AND price NOT LIKE 'C$%' AND (country IS NULL OR country = 'US')"
+            " AND url NOT LIKE '%search/posts%' AND COALESCE(description, '') NOT LIKE 'Auction%'"
+            " AND COALESCE(posted_at, first_seen) >= ?", (cut,))]
+    exclude_words = cfg.get("exclude_words") or []
+    out, seen_ads = [], set()
+    for r in rows:
+        title = r.get("title") or ""
+        label = target_of(title)
+        if not label:
+            continue
+        if MV.skip_listing(title) or title_says_sold(title) or exclude_match(title, exclude_words) \
+                or is_accessory_only(title) or is_partial(title) or is_not_audio(title) \
+                or needs_repair(title, r.get("description")) or item_form(title) in ("plugin", "pedal", "kit"):
+            continue
+        ask = parse_price(r.get("price"))
+        if not ask or ask < MIN_PRICE or ask > max_price:
+            continue
+        ad = (title.lower().strip(), round(ask))
+        if ad in seen_ads:
+            continue
+        seen_ads.add(ad)
+        r["outboard"] = label
+        r["_when"] = r.get("posted_at") or r.get("first_seen") or ""
+        out.append(r)
+    out = freshness.keep(out)
+    out.sort(key=lambda r: str(r["_when"]), reverse=True)
+    return out
 
 
 def find(cfg: dict) -> list[dict]:
