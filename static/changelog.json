@@ -11,6 +11,7 @@
     "date": "2026-11-24",
     "title": "Hourly improvements",
     "items": [
+      "Saved page: ads you opened once 3+ days ago and never came back to now say \"opened once, N days ago - still interested?\"",
       "New phone page, Quick look (/triage): shows one fresh ad at a time with a big photo and three big buttons (Star, Hide, Skip), newest first",
       "New page, Auction board (/auction-board): eBay auctions ending in the next 24 hours for gear on your buy list, soonest first, with the current bid and a suggested top bid",
       "Deals page has a new \"Most price cuts first\" sort, so sellers who keep lowering their price come first",

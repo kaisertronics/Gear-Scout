@@ -5899,6 +5899,12 @@ def favorites():
     except Exception:
         app.logger.exception("seller activity")
         seller_activity = {}
+    try:
+        from scrapers import opened_once as _OO
+        opened_once = _OO.notes_for(listings)
+    except Exception:
+        app.logger.exception("opened once")
+        opened_once = {}
     sort_active = request.args.get("sort") == "active"
     if sort_active:  # show-time reorder only: active sellers first, same order otherwise
         try:
@@ -5961,6 +5967,7 @@ def favorites():
         pair_ups=pair_ups,
         star_drops=star_drops,
         seller_activity=seller_activity,
+        opened_once=opened_once,
         sort_active=sort_active,
         sort_cuts=sort_cuts,
         drop_odds=drop_odds,
