@@ -3837,7 +3837,14 @@ def flips_page():
 def insurance_page():
     """Printable, read-only list of gear still owned (for insurance). Sends nothing."""
     from scrapers import flips, insurance_list
-    return render_template("insurance.html", data=insurance_list.rows(flips.load()))
+    data = insurance_list.rows(flips.load())
+    try:  # sell-timing hint under each item; stored data only, never breaks the page
+        from scrapers import sell_timing
+        for r in data["rows"]:
+            r["timing"] = sell_timing.hint_for(r["title"])
+    except Exception:
+        pass
+    return render_template("insurance.html", data=data)
 
 
 @app.route("/flips/bought", methods=["POST"])

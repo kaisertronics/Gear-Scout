@@ -28,7 +28,7 @@
     <tr><th>Item</th><th>Paid</th><th>Bought</th><th class="ins-serial">Serial #</th></tr>
     {% for r in data.rows %}
     <tr>
-      <td>{% if r.url %}<a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a>{% else %}{{ r.title }}{% endif %}{% if r.source %}<br><span class="muted">{{ r.source }}</span>{% endif %}</td>
+      <td>{% if r.url %}<a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a>{% else %}{{ r.title }}{% endif %}{% if r.source %}<br><span class="muted">{{ r.source }}</span>{% endif %}{% if r.timing %}<br><span class="muted no-print" style="font-size:12px">{{ r.timing }}</span>{% endif %}</td>
       <td>{% if r.paid %}${{ '{:,.0f}'.format(r.paid) }}{% else %}&ndash;{% endif %}</td>
       <td>{{ r.date or '–' }}</td>
       <td>{% if r.serial %}{{ r.serial }}{% else %}<span class="ins-line"></span>{% endif %}</td>

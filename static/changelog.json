@@ -3,6 +3,7 @@
     "date": "2026-11-23",
     "title": "Hourly improvements",
     "items": [
+      "The Insurance gear list now notes, under gear you own, which month of the year that model has sold for the most (when there are at least 5 saved sold prices across more than one month).",
       "Ads for a model you already bought now carry a small 'You own one of these' tag.",
       "The Starred-new page now points out a cheaper look-alike when a starred famous mic (like a U87) has no fresh ad under its used value but a close clone is for sale in your budget.",
       "The \"Clone makers, newest\" strip no longer shows things like a Vanguard war medal or a Corsair Vanguard gaming keyboard that only shared a maker's name.",
