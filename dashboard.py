@@ -5879,10 +5879,18 @@ def favorites():
     try:
         from scrapers import star_drop as _SD
         from scrapers.store import price_history_for as _phf
-        star_drops = _SD.lines_for(listings, _phf([l.get("global_id") for l in listings]))
+        _hist = _phf([l.get("global_id") for l in listings])
+        star_drops = _SD.lines_for(listings, _hist)
     except Exception:
         app.logger.exception("star drop lines")
         star_drops = {}
+        _hist = {}
+    try:
+        from scrapers import seller_activity as _SA
+        seller_activity = _SA.lines_for(listings, _hist)
+    except Exception:
+        app.logger.exception("seller activity")
+        seller_activity = {}
     try:
         from scrapers import drop_odds as _DO
         drop_odds = _DO.lines_for(listings)  # memory lookup only; builds in background
@@ -5899,6 +5907,7 @@ def favorites():
         "favorites.html",
         pair_ups=pair_ups,
         star_drops=star_drops,
+        seller_activity=seller_activity,
         drop_odds=drop_odds,
         bought_items=bought_items,
         bought_map=bought_map,
