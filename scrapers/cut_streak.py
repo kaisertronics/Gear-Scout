@@ -21,6 +21,13 @@ def count_cuts(history) -> int:
     return cuts
 
 
+def sort_most_cuts_first(items, history_by_id) -> list:
+    """Stable: ads with more price cuts first, ties keep their current order."""
+    history_by_id = history_by_id or {}
+    return sorted(items or [], key=lambda l: -count_cuts(
+        history_by_id.get(l.get("global_id"))))
+
+
 def label(history) -> str:
     n = count_cuts(history)
     if n < 2:

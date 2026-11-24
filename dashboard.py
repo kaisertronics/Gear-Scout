@@ -5895,6 +5895,13 @@ def favorites():
             listings = _SA.sort_active_first(listings, seller_activity)
         except Exception:
             app.logger.exception("active sellers first")
+    sort_cuts = request.args.get("sort") == "cuts"
+    if sort_cuts:  # show-time reorder only: most price cuts first, same order otherwise
+        try:
+            from scrapers import cut_streak as _CS
+            listings = _CS.sort_most_cuts_first(listings, _hist)
+        except Exception:
+            app.logger.exception("most cuts first")
     grouped_listings = _group_by_source(listings)
     try:
         from scrapers import market_value as _MV
@@ -5945,6 +5952,7 @@ def favorites():
         star_drops=star_drops,
         seller_activity=seller_activity,
         sort_active=sort_active,
+        sort_cuts=sort_cuts,
         drop_odds=drop_odds,
         bought_items=bought_items,
         bought_map=bought_map,

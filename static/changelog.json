@@ -3,6 +3,7 @@
     "date": "2026-11-24",
     "title": "Hourly improvements",
     "items": [
+      "Saved page: new link to show ads with the most price cuts first",
       "Ads whose seller has cut the price two or more times now carry a small \"Cut twice\" tag, a sign they want it gone",
       "Saved page has a new \"Active sellers first\" link that floats ads whose seller changed the price recently to the top",
       "Saved ads now say whether the seller looks active (price changed recently) or quiet (price untouched for two weeks or more)",
