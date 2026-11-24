@@ -413,3 +413,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Nov 24 (10:11AM) runner note: the nightly run (exit 0) left no log line; 1 commit(s); nothing to deploy.
 - Hourly (Nov 24 11:30): no Tracebacks. Built item 256 (opened-once nudge on Saved; scrapers/opened_once.py, test_opened_once_256.py). Home card review not done this run. Stale: 0 of 77. Pages: / 200 0.02s, /mics 200 0.01s, /login 200. Deployed: dashboard.
 - Hourly (Nov 24 afternoon): no Tracebacks. Build queue all done; sampled ~51 cards on Home/Deals/Steals, all real studio gear, no problems; added items 257-258 to build_next.md. Stale: 0 of 79. Pages: / 200 2.0s, /mics 200 2.7s. Deployed: no (nothing changed).
+- Hourly: Nov 24 (11:38AM) runner note: the code-review run (exit 0) left no log line; 2 commit(s); runner deployed both.
