@@ -19,7 +19,7 @@
         <div class="muted">Ends in {{ r.time_left }}{% if r.bids is not none %} · {{ r.bids }} bid{{ '' if r.bids == 1 else 's' }}{% endif %}</div>
       </div>
       <div class="r">
-        <div>{% if r.price %}Bid ${{ '%g'|format(r.price|float) }}{% else %}Bid unknown{% endif %}</div>
+        <div>{% if r.price %}Bid {{ r.price }}{% else %}Bid unknown{% endif %}</div>
         <div class="muted">{% if r.max_bid %}Suggested max ${{ r.max_bid }}{% else %}no comp yet{% endif %}</div>
       </div>
     </div>

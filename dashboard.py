@@ -6371,6 +6371,12 @@ def _run_fbposts_job(term: str):
     from scrapers.fb_posts import scrape_facebook_posts
     from scrapers.store import mark_seen
     try:
+        from scrapers.fb_posts_background import facebook_paused
+        if facebook_paused():  # Facebook asked the account to slow down: no searches until it ends
+            FBPOSTS_STATUS_PATH.write_text(json.dumps(
+                {"state": "failed", "query": term,
+                 "reason": "Facebook searching is paused for a few hours because Facebook asked the account to slow down. It resumes on its own."}))
+            return
         started = time.time()
         FBPOSTS_STATUS_PATH.write_text(json.dumps({"state": "running", "query": term, "started": started}))
 

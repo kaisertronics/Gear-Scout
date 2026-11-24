@@ -68,6 +68,6 @@ def hint_for(title: str) -> Optional[str]:
         if not b:
             return None
         return (f"Sold prices for this model have run highest in {b['name']} "
-                f"(median ${b['median']:,}, from {b['n']} sold prices).")
+                f"(median ${b['median']:,} that month; {b['n']} sold prices in all).")
     except Exception:
         return None

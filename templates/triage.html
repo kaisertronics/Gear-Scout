@@ -21,7 +21,7 @@
   {% else %}
     {% if ad.image_url %}<img src="{{ ad.image_url|img }}" alt="">{% endif %}
     <h2><a href="{{ ad.url }}">{{ ad.title }}</a></h2>
-    <div class="price">{% if ad.price %}${{ '%g'|format(ad.price|float) }}{% else %}No price listed{% endif %}</div>
+    <div class="price">{% if ad.price %}{{ ad.price }}{% else %}No price listed{% endif %}</div>
     <p class="muted">{{ ad.source_name }}</p>
     <div class="btns">
       <form method="post" action="/listing/favorite">
