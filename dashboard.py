@@ -1494,6 +1494,13 @@ def _open_to_trades(l):
         return False
 
 
+@app.template_filter("summing_tag")
+def _summing_tag(l):
+    """Small tag text for Dangerous Music / Neve summing and monitor-controller ads, else ''."""
+    from scrapers.odd_gear import summing_tag
+    return summing_tag(l) if hasattr(l, "get") else ""
+
+
 @app.template_filter("trade_swap")
 def _trade_swap(l):
     """Up to 2 owned items (bought in flips) the owner could offer in a trade. Show-time only."""

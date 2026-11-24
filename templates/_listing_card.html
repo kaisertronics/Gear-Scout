@@ -31,6 +31,8 @@
       {% if l|open_to_trades %}<span class="age-tag" title="The ad says the seller would consider a trade">Open to trades</span>
       {% set tswap = l|trade_swap %}
       {% if tswap %}<div class="listing-each muted" title="Gear you bought that could go toward a trade (rough used values)">🔁 You could offer: {% for t in tswap %}{{ t.title }} (used ~${{ '{:,}'.format(t.value) }}){% if not loop.last %}; {% endif %}{% endfor %}</div>{% endif %}{% endif %}
+      {% set sumtag = l|summing_tag %}
+      {% if sumtag %}<span class="age-tag" title="This box sums or controls monitoring at the end of the chain; it does not add channels">{{ sumtag }}</span>{% endif %}
       {% set srep = l|seller_reply %}
       {% if srep %}<div class="listing-each{{ '' if srep.good else ' muted' }}" title="{{ srep.title }}">⏱️ {{ srep.text }}</div>{% endif %}
       {% set oodds = l|offer_odds %}

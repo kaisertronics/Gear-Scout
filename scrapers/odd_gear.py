@@ -428,6 +428,26 @@ def is_live_mixer(l):
         return False
 
 
+# Summing mixers / monitor controllers (item 246): Dangerous Music and Neve boxes that sit at the
+# end of the chain. Tag only, so they are not read as channel gear (a preamp). Never hides anything.
+_SUMMING_BRAND = re.compile(r"(?<![a-z0-9])(?:dangerous(?:\s+music)?|neve)(?![a-z0-9])", re.I)
+_SUMMING_MODEL = re.compile(
+    r"(?<![a-z0-9])(?:summing|monitor\s+(?:controller|section)|2[\s-]?bus(?:\s+lt)?|d[\s-]?box|liaison"
+    r"|monitor\s+(?:st|sr)|8816|8804|5059)(?![a-z0-9])", re.I)
+SUMMING_TAG = "Summing / monitoring, not a preamp"
+
+
+def summing_tag(l):
+    """SUMMING_TAG for a Dangerous Music / Neve summing mixer or monitor controller ad, else ''."""
+    try:
+        t = l.get("title") or ""
+        if _SUMMING_BRAND.search(t) and _SUMMING_MODEL.search(t):
+            return SUMMING_TAG
+    except Exception:
+        pass
+    return ""
+
+
 def drop_live_mixers(items):
     """Show-time only: live mixers leave Home strips. Starred ads and mic-focus hits stay."""
     out = []
