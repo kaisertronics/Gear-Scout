@@ -5951,6 +5951,13 @@ def favorites():
             listings = _CS.sort_most_cuts_first(listings, _hist)
         except Exception:
             app.logger.exception("most cuts first")
+    sort_same = request.args.get("sort") == "same"
+    if sort_same:  # show-time reorder only: 'room to offer' ads first, same order otherwise
+        try:
+            from scrapers import same_price as _SP
+            listings = _SP.sort_room_to_offer_first(listings, _hist)
+        except Exception:
+            app.logger.exception("room to offer first")
     grouped_listings = _group_by_source(listings)
     try:
         from scrapers import market_value as _MV
@@ -6003,6 +6010,7 @@ def favorites():
         opened_once=opened_once,
         sort_active=sort_active,
         sort_cuts=sort_cuts,
+        sort_same=sort_same,
         drop_odds=drop_odds,
         bought_items=bought_items,
         bought_map=bought_map,

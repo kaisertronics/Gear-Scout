@@ -39,3 +39,21 @@ def label(history, first_seen, now=None) -> str:
     if len(vals) > 1:
         return ""
     return TEXT
+
+
+def sort_room_to_offer_first(listings, hist):
+    """New list: ads with the 'room to offer' tag first, original order otherwise."""
+    try:
+        items = list(listings or [])
+    except Exception:
+        return listings
+    hist = hist or {}
+    flags = []
+    for l in items:
+        try:
+            flags.append(bool(label(hist.get(l.get("global_id"), []), l.get("first_seen"))))
+        except Exception:
+            flags.append(False)
+    first = [l for l, f in zip(items, flags) if f]
+    rest = [l for l, f in zip(items, flags) if not f]
+    return first + rest

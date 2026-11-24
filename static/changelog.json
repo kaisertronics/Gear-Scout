@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-24",
+    "title": "Saved: room to offer first",
+    "items": [
+      "On Saved there is a new \"Room to offer first\" link that puts ads whose price hasn't moved in 14+ days at the top."
+    ]
+  },
+  {
+    "date": "2026-11-24",
     "title": "Same-price tag",
     "items": [
       "Ads that have been up 14+ days without the seller changing the price now carry a small \"Price unchanged 14+ days, room to offer\" tag, a hint that an offer may work."
