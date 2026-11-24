@@ -411,3 +411,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly (Nov 24 evening): no Tracebacks. Built item 254 (/triage page; scrapers/triage.py, test_triage_254.py). No new proposal this run. Stale: 0 of 81. Pages: see deploy check below. Deployed: dashboard.
 - Hourly (Nov 24 night): no Tracebacks. Built item 255 (/auction-board; scrapers/auction_board.py, test_auction_board_255.py). Stale: 0 of 78. Pages: / 200 2.0s, /mics 200 2.0s, /login 200. Deployed: dashboard.
 - Hourly: Nov 24 (10:11AM) runner note: the nightly run (exit 0) left no log line; 1 commit(s); nothing to deploy.
+- Hourly (Nov 24 11:30): no Tracebacks. Built item 256 (opened-once nudge on Saved; scrapers/opened_once.py, test_opened_once_256.py). Home card review not done this run. Stale: 0 of 77. Pages: / 200 0.02s, /mics 200 0.01s, /login 200. Deployed: dashboard.
