@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-23",
+    "title": "Starred auctions can now remind you from your phone calendar",
+    "items": [
+      "The Favorites page has a new link, 'Add auction end times to your phone calendar'. Add it to your calendar app and every starred auction that hasn't ended shows up as a 30-minute event at its end time, with a 15-minute heads-up."
+    ]
+  },
+  {
+    "date": "2026-11-23",
     "title": "Outboard now shows every fresh ad from your buy list, at any price",
     "items": [
       "A Manley Variable Mu at $2,995 was found but never shown, because pages only list ads well under their used value. The Outboard page has a new 🆕 Just listed section: every ad from the last 3 days for your buy list (1176, LA-2A, Fairchild, Pultec, API, Neve, and now Manley / Vari-Mu, Tube-Tech, Chandler, Shadow Hills, Maag, Empirical Labs, dbx, Urei, Summit, Purple Audio), newest first, still for sale, any price up to $5,000.",

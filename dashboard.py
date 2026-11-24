@@ -5775,6 +5775,15 @@ def second_chance():
     return render_template("second_chance.html", items=items)
 
 
+@app.route("/auctions.ics")
+def auctions_ics():
+    """Calendar feed of when your starred auctions end (read-only)."""
+    from flask import Response
+    from scrapers.auction_calendar import build_ics
+    body = build_ics(favorite_listings(limit=300), countdown=auction_countdown)
+    return Response(body, mimetype="text/calendar", headers={"Cache-Control": "no-store"})
+
+
 @app.route("/favorites")
 def favorites():
     listings = all_favs = favorite_listings(limit=300)
