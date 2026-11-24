@@ -138,6 +138,21 @@ def is_guitar_amp_gear(l):
     return bool(_GUITAR_AMP_BOX.search(t) or _GUITAR_AMP_MIC.search(t))
 
 
+# PA / install gear (not studio): BSS Soundweb / BLU-link DSP, dbx DriveRack, PA power amps
+# (Crown, QSC, ART SLA, Behringer EP), line arrays, speaker processors.
+_PA_INSTALL = re.compile(
+    r"(?<![a-z0-9])(?:soundweb|blu[\s-]?link|blu[\s-]?\d{2,3}|drive?[\s-]?rack|driver[\s-]?rack|line\s+arrays?|speaker\s+processors?"
+    r"|(?:crown|qsc|behringer|art)\b[^,;]{0,40}?(?:power\s+)?amp(?:lifier)?s?"
+    r"|art\s+sla\s?-?\d*|behringer\s+ep\s?-?\d{3,4}|(?:power\s+amp(?:lifier)?s?))(?![a-z0-9])", re.I)
+
+
+def is_pa_install_gear(l):
+    t = l.get("title") or ""
+    if not t:
+        return False
+    return bool(_PA_INSTALL.search(t))
+
+
 # Power tools (Bauer / Harbor Freight breaker hammers, demolition tools): not audio at all.
 # Matches tool phrases, or a bare "15 Amp ... lb" tool pattern. Real audio titles never match.
 _POWER_TOOL = re.compile(
@@ -381,7 +396,7 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
                     and not _wanted_names_guitar(l):
                 continue
             odd = is_odd_gear(l) or is_field_recorder(l) or is_small_hobby_mixer(l) or is_headphone_or_single_speaker(l) \
-                or is_conference_mic(l) or is_mic_shell(l) or is_handheld_vocal_mic(l) or is_guitar_amp_gear(l) or is_power_tool(l) or is_camera_aviation_gear(l) or is_mic_accessory(l) or (console_modules and is_console_module(l))
+                or is_conference_mic(l) or is_mic_shell(l) or is_handheld_vocal_mic(l) or is_guitar_amp_gear(l) or is_pa_install_gear(l) or is_power_tool(l) or is_camera_aviation_gear(l) or is_mic_accessory(l) or (console_modules and is_console_module(l))
             # A Telex term (e.g. "Pm1000") must not rescue a console part / channel-strip pair (item 180).
             if console_modules and is_console_module(l) and not (l.get("favorite") or l.get("mic")):
                 continue
