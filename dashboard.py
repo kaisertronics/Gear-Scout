@@ -1343,6 +1343,19 @@ def _you_own(l) -> bool:
 app.add_template_filter(_you_own, "you_own")
 
 
+def _needs_converter(l) -> bool:
+    """True when the ad's saved text says 220/230/240V, export or 100V Japan voltage.
+    Show-time only, no network (see scrapers/voltage_warning.py)."""
+    try:
+        from scrapers.voltage_warning import needs_converter
+        return needs_converter(l.get("title"), l.get("description"))
+    except Exception:
+        return False
+
+
+app.add_template_filter(_needs_converter, "needs_converter")
+
+
 @app.template_filter("fair_range")
 def _fair_range(l):
     """('$X–$Y', comps) fair-price range for a listing's model, or None (see market_value.fair_range)."""
