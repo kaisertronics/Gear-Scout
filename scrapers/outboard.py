@@ -152,3 +152,31 @@ def find(cfg: dict) -> list[dict]:
         out.append(r)
     out.sort(key=lambda r: (str(r["_when"])[:10], r["deal"]["pct"]), reverse=True)
     return out
+
+
+def alert_fresh(cfg: dict, hours: int = 3, max_price: int = 3000, cap: int = 5) -> int:
+    """Phone push, once per ad, for buy-list ads found in the last few hours at any price up to
+    `max_price` (the near-market ones no other alert covers). Runs with the scraper's cycle."""
+    from scrapers.notify import push_enabled, send_push
+    from scrapers.store import _conn
+    if not push_enabled(cfg):
+        return 0
+    since = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
+    found = [r for r in fresh_all(cfg, days=2, max_price=max_price) if (r.get("first_seen") or "") >= since]
+    if not found:
+        return 0
+    with _conn() as conn:
+        conn.execute("CREATE TABLE IF NOT EXISTS outboard_alerted (url TEXT PRIMARY KEY, at TEXT)")
+        done = {u for (u,) in conn.execute("SELECT url FROM outboard_alerted")}
+        todo = [r for r in found if r["url"] not in done]
+        for r in todo:  # remember all, even those over the cap, so a burst never repeats later
+            conn.execute("INSERT OR IGNORE INTO outboard_alerted VALUES (?, ?)",
+                         (r["url"], datetime.now(timezone.utc).isoformat()))
+        conn.commit()
+    sent = 0
+    for r in todo[:cap]:
+        where = (r.get("location") or "").split(" @")[0]
+        if send_push(cfg, f"New {r['outboard']}: {r['price']}", f"{(r.get('title') or '')[:120]}\n{r.get('source_name') or ''}"
+                     + (f" · {where}" if where else ""), url=r["url"], tags=["new"], image=r.get("image_url")):
+            sent += 1
+    return sent

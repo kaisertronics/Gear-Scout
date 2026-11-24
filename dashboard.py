@@ -2478,6 +2478,40 @@ def outboard_page():
     return render_template("outboard.html", rows=rows, fresh=fresh, min_pct=outboard.MIN_PCT, days=outboard.DAYS)
 
 
+def _fresh_unlisted(cfg) -> list:
+    """Fresh, in-budget ads for your search words that the Dashboard drops because they aren't 10%+
+    under their comp (about 300 in 3 days, Nov 23). Same freshness rule as everywhere; nothing hidden
+    that was sold, hidden or a duplicate. Newest first."""
+    from scrapers import freshness
+    from scrapers.enrich import is_relevant, parse_price
+    from scrapers.learning import keywords_with_learned
+    terms = tuple(keywords_with_learned(cfg))
+    cut = (datetime.now(timezone.utc) - timedelta(days=3)).isoformat()
+    rows = [l for l in recent_listings(limit=3000)
+            if (l.get("first_seen") or "") >= cut and not l.get("hidden") and not l.get("sold")
+            and not l.get("duplicate") and not l.get("pending") and not l.get("is_auction")
+            and is_relevant(l.get("title"), l.get("price"), terms)]
+    rows = freshness.keep(rows)
+    dec = _decorate(rows)
+    worth, no_comp = _apply_comp_rule(list(dec))
+    shown = {id(x) for x in worth + no_comp}
+    lost = [l for l in dec if id(l) not in shown and 300 <= (parse_price(l.get("price")) or 0) <= BUDGET[1] * 1.3
+            and not str(l.get("price") or "").startswith("C$")]
+    lost.sort(key=lambda l: l.get("first_seen") or "", reverse=True)
+    return lost[:200]
+
+
+@app.route("/fresh")
+def fresh_page():
+    """Fresh, in-budget ads that are close to their usual price: not deals, but not hidden either."""
+    items = []
+    try:
+        items = _cached_find("fresh_unlisted", _fresh_unlisted, load_config_raw(), ttl=600)
+    except Exception:
+        app.logger.exception("fresh page")
+    return render_template("fresh.html", items=items)
+
+
 _group_cache: dict = {"key": None, "at": 0.0, "data": None, "running": False}
 
 

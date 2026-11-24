@@ -697,6 +697,11 @@ def run_watch_cycle():
             alert_new(cfg)
         except Exception:
             logger.exception("Steal alert check failed")
+        try:  # every fresh buy-list ad (Manley, 1176, Pultec...) once, even priced near market
+            from scrapers.outboard import alert_fresh
+            alert_fresh(cfg)
+        except Exception:
+            logger.exception("Buy-list alert check failed")
         # Alerts you set up by asking the AI assistant.
         try:
             from scrapers.assistant import check_alerts
