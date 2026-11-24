@@ -1150,6 +1150,18 @@ def _email_hits(cfg: dict, subject: str, rows: list[dict], older: Optional[list]
     marked = set()
     if older:
         rows = rows[:25] + [dict(r, _older=True) for r in older[:10]]
+    cuts = {}
+    try:
+        from scrapers.cut_streak import label as _cut_label
+        from scrapers.store import price_history_for
+        gids = list({r["global_id"] for r in rows[:35] if r.get("global_id")})
+        hist = price_history_for(gids) if gids else {}
+        for g in gids:
+            t = _cut_label(hist.get(g, []))
+            if t:
+                cuts[g] = t
+    except Exception:
+        cuts = {}
     for r in rows[:35]:
         if r.get("_older") and not marked:
             marked.add(1)
@@ -1166,6 +1178,8 @@ def _email_hits(cfg: dict, subject: str, rows: list[dict], older: Optional[list]
                   f'<a href="{escape(r["url"])}" style="color:#1e3a5f;font-weight:700;font-size:15px;text-decoration:none">{escape(r["title"][:110])}</a>'
                   f'<div style="font-size:18px;font-weight:700;color:#166534">{escape(_price_text(m).replace(" delivered", ""))}'
                   f'<span style="font-size:12px;color:#64748b;font-weight:400"> {dl}{escape(off)}</span></div>'
+                  + (f'<div style="font-size:12px;color:#b45309;font-weight:700">{escape(cuts[r["global_id"]])}</div>'
+                     if r.get("global_id") in cuts else "") +
                   f'<div style="font-size:12px;color:#64748b">{escape(str(r.get("source_name") or ""))}'
                   f'{" · " + escape(str(r["location"]).split(" @")[0]) if r.get("location") else ""}</div>'
                   f'{_offer_link(email_cfg, r)}</td></tr>')
