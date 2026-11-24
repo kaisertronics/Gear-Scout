@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Gear Scout — Quick look{% endblock %}
+{% block content %}
+<style>
+  .tg{max-width:520px;margin:0 auto;text-align:center}
+  .tg img{width:100%;max-height:60vh;object-fit:contain;border-radius:8px;background:#111}
+  .tg h2{margin:.6em 0 .2em;font-size:1.25em}
+  .tg .price{font-size:1.6em;font-weight:700;margin:.1em 0}
+  .tg .btns{display:flex;gap:10px;margin:1em 0}
+  .tg .btns form{flex:1;margin:0}
+  .tg .btn{display:block;width:100%;min-height:64px;font-size:1.2em;font-weight:700;border-radius:10px;
+    border:1px solid #555;background:#222;color:#fff;text-decoration:none;line-height:64px;padding:0;cursor:pointer}
+  .tg .btn.star{background:#b8860b}
+  .tg .btn.hide{background:#7a2222}
+</style>
+<section class="panel tg">
+  {% if not ad %}
+    <h2>All caught up</h2>
+    <p>No more fresh ads to look at right now. Check back later.</p>
+    {% if skip %}<p><a class="btn" href="/triage">Look at the skipped ones again</a></p>{% endif %}
+  {% else %}
+    {% if ad.image_url %}<img src="{{ ad.image_url|img }}" alt="">{% endif %}
+    <h2><a href="{{ ad.url }}">{{ ad.title }}</a></h2>
+    <div class="price">{% if ad.price %}${{ '%g'|format(ad.price|float) }}{% else %}No price listed{% endif %}</div>
+    <p class="muted">{{ ad.source_name }}</p>
+    <div class="btns">
+      <form method="post" action="/listing/favorite">
+        <input type="hidden" name="global_id" value="{{ ad.global_id }}">
+        <input type="hidden" name="favorite" value="1">
+        <input type="hidden" name="next" value="/triage{% if skip_csv %}?skip={{ skip_csv }}{% endif %}">
+        <button class="btn star" type="submit">Star</button>
+      </form>
+      <form method="post" action="/listing/hide">
+        <input type="hidden" name="global_id" value="{{ ad.global_id }}">
+        <input type="hidden" name="hidden" value="1">
+        <input type="hidden" name="next" value="/triage{% if skip_csv %}?skip={{ skip_csv }}{% endif %}">
+        <button class="btn hide" type="submit">Hide</button>
+      </form>
+      <a class="btn" href="/triage?skip={{ (skip + [ad.global_id])|join(',') }}">Skip</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

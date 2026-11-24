@@ -6046,6 +6046,15 @@ def packet():
     return render_template("packet.html", pk=pk)
 
 
+@app.route("/triage")
+def triage():
+    """Quick look: one newest fresh ad at a time (stored data only). Skipped ids live in the link."""
+    from scrapers import triage as _triage
+    skip = [s for s in request.args.get("skip", "").split(",") if s][-200:]
+    ad = _triage.next_ad(skip, lambda items: _sf(items, "feed"))
+    return render_template("triage.html", ad=ad, skip=skip, skip_csv=",".join(skip))
+
+
 @app.route("/listing/favorite", methods=["POST"])
 def listing_favorite():
     global_id = request.form.get("global_id", "")
