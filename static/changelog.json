@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-11-23",
+    "title": "Fewer false 'new ad' alerts and a cleaner Quiet makers strip",
+    "items": [
+      "Saving a new search no longer makes older ads Gear Scout had already seen alert you later as if they were new.",
+      "The Quiet makers strip on Home ignores non-audio ads that just share a maker's name."
+    ]
+  },
+  {
     "date": "2026-11-24",
     "title": "Hourly improvements",
     "items": [
