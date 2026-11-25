@@ -9,7 +9,7 @@
       {% for l in hot %}
       <div class="now-card" style="border:1px solid #888;border-radius:12px;padding:16px;margin:14px 0">
         <div style="font-size:1.5em;font-weight:700;line-height:1.25">{{ l.title }}</div>
-        <div style="font-size:2.2em;font-weight:800;margin:8px 0">{% if l.price %}${{ '{:,}'.format(l.price|int) }}{% else %}Price not listed{% endif %}</div>
+        <div style="font-size:2.2em;font-weight:800;margin:8px 0">{% if l.price %}{% if l.price is string %}{{ l.price }}{% else %}${{ '{:,.0f}'.format(l.price) }}{% endif %}{% else %}Price not listed{% endif %}</div>
         <div style="font-size:1.2em">
           {% set tag = (l.source_name or '')|source_tag %}{{ tag[0] }}
           {% if l.age_days is not none %}&middot; {% set d = l.age_days %}{{ '' if l.age_known else '~' }}{% if d < 1 %}posted today{% elif d < 60 %}{{ d|int }} day{{ '' if d|int == 1 else 's' }} old{% else %}{{ (d / 30)|int }} months old{% endif %}{% endif %}

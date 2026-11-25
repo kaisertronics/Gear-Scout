@@ -102,6 +102,16 @@ def _bust_built_pages():
     """A check that finished after its page was drawn found a sold ad: forget the built
     copies so the next view is drawn without it (the data behind the pages is untouched)."""
     _html_ttl_cache.clear()
+    _forget_meetup_bands()
+
+
+def _forget_meetup_bands():
+    """The Meet-up page keeps its unsorted bands 10 minutes; a hide / Gone / sold finding drops them."""
+    try:
+        from scrapers import meetup_bands
+        meetup_bands.clear_cache()
+    except Exception:
+        pass
 
 
 def _drop_sold_now(ctx):
@@ -857,7 +867,7 @@ def _decorate(listings: list[dict]) -> list[dict]:
     # remembered one is dropped as soon as either is rebuilt.
     _ref = _decorate_cache.get(("ref", 0))
     if _ref is None or _ref[1][0] is not index or _ref[1][1] is not market:
-        for _k in [k for k in _decorate_cache if k[0] == "ctx"]:
+        for _k in [k for k in list(_decorate_cache) if k[0] == "ctx"]:  # list(): other threads add entries meanwhile
             _decorate_cache.pop(_k, None)
         _decorate_cache[("ref", 0)] = (time.time(), (index, market))
     _ew = "\x00".join(str(w) for w in exclude_words)
@@ -4535,6 +4545,7 @@ def _forget_built_pages(resp):
     page view is built fresh instead of reusing the last 90 seconds' copy."""
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         _html_ttl_cache.clear()
+        _forget_meetup_bands()
     return resp
 
 
@@ -5052,7 +5063,17 @@ def now_page():
     def render():
         if time.time() - _now_hot["t"] > 600:
             _home_page(ctx_only=True)  # nothing recent: build it once
-        return render_template("now.html", hot=list(_now_hot["hot"]))
+        ctx = {"hot": list(_now_hot["hot"])}
+        try:  # the same show-time checks Home gets when it is drawn (not seen lately / found sold)
+            from scrapers import freshness
+            bad = freshness.browse_stale_urls(freshness.context_urls(ctx))
+            if bad:
+                ctx = freshness.filter_context(ctx, bad)
+            ctx = _drop_sold_now(ctx)
+        except Exception:
+            logging.exception("Now page: show-time filter failed")
+            ctx = {"hot": []}  # never show an unchecked ad
+        return render_template("now.html", **ctx)
     return _ttl_html("now", render, 60)
 
 

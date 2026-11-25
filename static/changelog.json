@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-11-25",
+    "title": "Code review",
+    "items": [
+      "The new Now page showed every price as $0; it now shows the real price. It also now skips ads that Home would have hidden as sold or not seen lately.",
+      "Hiding an ad or marking it Gone on the Meet-up page now takes it off straight away (it could linger for up to 10 minutes)."
+    ]
+  },
+  {
+    "date": "2026-11-25",
     "title": "Nightly check",
     "items": [
       "Quiet night: no crashes or errors in the last 24 hours, and both Gear Scout parts are running.",
