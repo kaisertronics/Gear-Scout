@@ -4,6 +4,8 @@ group(listings, home_zip) -> ordered list of bands:
     {"key", "label", "items": [listing dicts with "meetup_miles" added]}
 Empty bands are left out. The caller does the freshness / junk filtering first; this
 only places each ad by its town. Inside a band the newest post comes first."""
+import threading
+import time
 from datetime import datetime, timezone
 from typing import Callable, Optional
 
@@ -56,6 +58,31 @@ def group(listings, home_zip: str, dist: Optional[Callable] = None) -> list:
         if rows:
             out.append({"key": key, "label": label, "items": rows})
     return out
+
+
+_CACHE: dict = {}
+_LOCK = threading.Lock()
+
+
+def cached_bands(key, build: Callable, ttl: float = 600, now: Callable = time.time) -> list:
+    """Show-time cache for the unsorted bands. build() -> bands; reused for ttl seconds per key.
+    The sort functions below return new band dicts, so cached bands are never changed."""
+    t = now()
+    with _LOCK:
+        hit = _CACHE.get(key)
+        if hit and t - hit[0] < ttl:
+            return hit[1]
+    value = build()
+    with _LOCK:
+        _CACHE[key] = (now(), value)
+        for k in [k for k, v in _CACHE.items() if t - v[0] >= ttl * 6]:
+            _CACHE.pop(k, None)
+    return value
+
+
+def clear_cache() -> None:
+    with _LOCK:
+        _CACHE.clear()
 
 
 def sort_cheapest_delivered(bands, delivered) -> list:

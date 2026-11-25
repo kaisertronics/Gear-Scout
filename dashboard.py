@@ -3660,7 +3660,7 @@ def _meetup_rows(cfg) -> list:
 @app.route("/meetup")
 def meetup_page():
     """Meet-up bands: fresh local ads grouped by distance from home (read-only, no new site visits)."""
-    if _sort_is_lowest() or request.args.get("sort") in ("delivered", "cuts"):
+    if _sort_is_lowest() or request.args.get("sort") in ("delivered", "cuts"):  # bands cached in _meetup_render
         return _meetup_render()
     return _page_fast("meetup", _meetup_render)
 
@@ -3670,9 +3670,12 @@ def _meetup_render():
     from scrapers.reposts import collapse_reposts
     cfg = load_config_raw()
     zip_code = local_deals.area(cfg)["zip"]
-    rows = _finder_cards("meetup", _meetup_rows, cfg, 120)
-    rows = collapse_reposts(_sf(rows, "local"))
-    bands = meetup_bands.group(rows, zip_code)
+    def _build_bands():
+        rows = _finder_cards("meetup", _meetup_rows, cfg, 120)
+        rows = collapse_reposts(_sf(rows, "local"))
+        return meetup_bands.group(rows, zip_code)
+    # unsorted bands are kept 10 minutes so the cuts / delivered sorts only re-order (show-time only)
+    bands = meetup_bands.cached_bands(("meetup", zip_code, _sort_is_lowest()), _build_bands, ttl=600)
     sort_delivered = _sort_arg() == "delivered"
     if sort_delivered:  # show-time reorder only: cheapest price + listed shipping first inside each band
         try:
