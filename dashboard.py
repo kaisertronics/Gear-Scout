@@ -4660,9 +4660,10 @@ def _sf(items, strip):
                         hide_accessories=load_config_raw().get("hide_accessories", True))
 
 
-def _home_page():
+def _home_page(ctx_only=False):
     """Home: new results, smokin' hot deals, outboard (Distressor), a compact
-    Mics section, what's coming next, and the "Check these" list last."""
+    Mics section, what's coming next, and the "Check these" list last.
+    ctx_only=True returns the finished page data (same filters) without rendering or saving anything."""
     ctx = _mics_ctx()
     cfg = load_config_raw()
     st, by, listed = ctx["st"], ctx["by"], ctx["listed"]
@@ -5027,6 +5028,9 @@ def _home_page():
                            if isinstance(x, dict) and isinstance(x.get("rows"), list) else x) for x in v]
     except Exception:
         logging.exception("Home: placeholder price mask failed")
+    _now_hot["t"], _now_hot["hot"] = time.time(), list(ctx.get("hot") or [])[:3]  # /now reuses this
+    if ctx_only:
+        return ctx
     try:  # what Home shows gets its sold check first (scrapers/sold_check.SHOWN_FILES)
         shown = [x["url"] for v in ctx.values() if isinstance(v, list) for x in v
                  if isinstance(x, dict) and x.get("url") and x.get("title")]
@@ -5035,6 +5039,21 @@ def _home_page():
     except OSError:
         pass
     return render_template("home.html", **ctx)
+
+
+_now_hot: dict = {"t": 0.0, "hot": []}
+
+
+@app.route("/now")
+def now_page():
+    """The 3 best fresh Smokin' hot deals in big type for a phone. Same hot list and
+    fresh/junk filters as Home (it reuses the list Home's last build made, which the
+    background warm-up refreshes every few minutes); if it is empty, say so (never older ads)."""
+    def render():
+        if time.time() - _now_hot["t"] > 600:
+            _home_page(ctx_only=True)  # nothing recent: build it once
+        return render_template("now.html", hot=list(_now_hot["hot"]))
+    return _ttl_html("now", render, 60)
 
 
 def _proposals_view() -> dict:

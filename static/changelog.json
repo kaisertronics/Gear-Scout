@@ -13,6 +13,7 @@
     "date": "2026-11-25",
     "title": "Hourly improvements",
     "items": [
+      "New /now page: the 3 best fresh deals in big type for your phone.",
       "Health now has a small \"Which pushes you open\" table: for each kind of phone push (price drop, Wanted, mic, auction and so on) how many were sent in the last 14 days and how many you opened. Only pushes that open your dashboard can be counted. Nothing new is sent.",
       "Home's gem and preamp strips now judge a pair or set ad per piece against the used value of one unit, so a $350 pair of mics is no longer shown as only \"46% under\" when each one really costs about $175.",
       "Pages that list lots of ads (Favorites, Deals) rebuild faster: the per-ad checks are remembered for a few minutes. Nothing you see changes.",
