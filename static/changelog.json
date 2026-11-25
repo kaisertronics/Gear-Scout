@@ -3,6 +3,7 @@
     "date": "2026-11-25",
     "title": "Hourly improvements",
     "items": [
+      "Your Favorites page now opens much faster: it is built ahead of time and kept ready, and any star or hide you make shows up right away.",
       "Home's Best deals heading now says how many of those ads have not changed price in 14+ days (sellers most likely to take a lower offer). Uses saved data only and sends nothing.",
       "Home's Best deals heading also says how many of those ads were price-cut twice or more (sellers who keep dropping the price). Uses saved data only and sends nothing.",
       "The top of your Favorites page now says how many starred ads have not changed price in 14+ days, with a link that puts them first. Uses saved data only and sends nothing.",

@@ -6025,6 +6025,16 @@ def auctions_ics():
 
 @app.route("/favorites")
 def favorites():
+    """Starred ads. The page build (market values, per-card checks) is the slow part, so a
+    build is reused for HTML_TTL seconds (the warm-up keeps one ready after a restart).
+    Any star/hide/setting change is a POST, which clears the saved build at once."""
+    if not set(request.args) <= {"sort", "stale"}:
+        return _favorites_render()
+    key = "favorites?" + "&".join(f"{k}={request.args.get(k)}" for k in sorted(request.args))
+    return _ttl_html(key, _favorites_render)
+
+
+def _favorites_render():
     listings = all_favs = favorite_listings(limit=300)
     hidden_n = 0
     if request.args.get("stale") != "1":  # sold or vanished ads drop off (?stale=1 shows them)
@@ -7213,6 +7223,12 @@ def _keep_caches_warm():
                 _page_save("meetup", "/meetup", _meetup_render)
             except Exception:
                 logging.exception("Cache warm-up: meetup failed")
+            try:  # Starred ads page: built ahead (the market values are warm by now)
+                with app.test_request_context("/favorites", headers={"X-Warm": "1"}):
+                    _fav_html = _favorites_render()
+                _html_ttl_cache["favorites?"] = (time.time(), _fav_html, WARM_HTML_TTL)
+            except Exception:
+                logging.exception("Cache warm-up: favorites failed")
             time.sleep(2)  # let page requests have the interpreter between big steps
             try:
                 from scrapers import market_pulse as _MP
