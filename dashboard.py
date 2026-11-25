@@ -753,6 +753,31 @@ def _telex_names(l: dict) -> bool:
         return True
 
 
+_DECORATE_TTL = 300.0
+_DECORATE_MAX = 30000
+_decorate_cache: dict = {}
+_decorate_cache_on = True  # tests switch it off to compare output
+
+
+def _dcache(kind: str, key, compute, copy_dict: bool = False):
+    """Briefly remembers a show-time result that depends only on the ad's own
+    text/price (key holds every input, so a changed title/price misses).
+    Dicts are handed out as fresh copies because callers edit them."""
+    if not _decorate_cache_on:
+        return compute()
+    k = (kind, key)
+    now = time.time()
+    hit = _decorate_cache.get(k)
+    if hit is not None and now - hit[0] < _DECORATE_TTL:
+        val = hit[1]
+    else:
+        val = compute()
+        if len(_decorate_cache) >= _DECORATE_MAX:
+            _decorate_cache.clear()
+        _decorate_cache[k] = (now, dict(val) if copy_dict and val is not None else val)
+    return dict(val) if copy_dict and val is not None else val
+
+
 def _decorate(listings: list[dict]) -> list[dict]:
     """Drops listings matching the user's exclude words and adds display
     flags: needs_repair, typical price / deal, and 'was' price after a drop."""
@@ -815,11 +840,20 @@ def _decorate(listings: list[dict]) -> list[dict]:
     except Exception:
         logging.exception("Couldn't load hidden sellers")
         _hs, hidden_sel = None, frozenset()
+    # Price comparisons depend on the price index and market tables, so a
+    # remembered one is dropped as soon as either is rebuilt.
+    _ref = _decorate_cache.get(("ref", 0))
+    if _ref is None or _ref[1][0] is not index or _ref[1][1] is not market:
+        for _k in [k for k in _decorate_cache if k[0] == "ctx"]:
+            _decorate_cache.pop(_k, None)
+        _decorate_cache[("ref", 0)] = (time.time(), (index, market))
+    _ew = "\x00".join(str(w) for w in exclude_words)
     out = []
     for l in listings:
         if hidden_sel and _hs.is_hidden(l, hidden_sel):
             continue
-        if (exclude_match(l.get("title"), exclude_words) or is_not_audio(l.get("title")) or title_says_sold(l.get("title"))
+        if (_dcache("excl", (l.get("title"), _ew), lambda: exclude_match(l.get("title"), exclude_words))
+                or is_not_audio(l.get("title")) or title_says_sold(l.get("title"))
                 or (hide_acc and is_accessory_only(l.get("title")) and not _cable_wanted(l))
                 or (hide_pedals and item_form(l.get("title")) == "pedal")
                 or not _collision_ok(l.get("title"), l.get("description"))):
@@ -847,21 +881,24 @@ def _decorate(listings: list[dict]) -> list[dict]:
                 l["stale"] = {"days": days, "offer": f"${max(5, round(value * 0.85 / 5) * 5):,}"}
         except (TypeError, ValueError):
             pass
+        _tk = (l.get("title"), l.get("description"))  # motivated/closeout read only title + description
         try:
             from scrapers.motivated import reason as motivated_reason
-            l["motivated"] = motivated_reason(l)
+            l["motivated"] = _dcache("mot", _tk, lambda: motivated_reason(l))
         except Exception:
             l["motivated"] = None
         try:
             from scrapers.closeout import label as closeout_label
-            l["closeout"] = closeout_label(l)
+            l["closeout"] = _dcache("clo", _tk, lambda: closeout_label(l))
         except Exception:
             l["closeout"] = None
         l["age_days"] = _age_days(l)
         l["age_known"] = bool(l.get("posted_at"))
-        l["needs_repair"] = needs_repair(l.get("title"), l.get("description"))
-        l["price_ctx"] = price_context(l.get("title"), l.get("price"), index, market,
-                                       description=l.get("description"))
+        l["needs_repair"] = _dcache("rep", (l.get("title"), l.get("description")),
+                                    lambda: needs_repair(l.get("title"), l.get("description")))
+        l["price_ctx"] = _dcache("ctx", (l.get("title"), l.get("price"), l.get("description")),
+                                 lambda: price_context(l.get("title"), l.get("price"), index, market,
+                                                       description=l.get("description")), copy_dict=True)
         try:
             from scrapers.clone_tag import looks_like_clone
             if looks_like_clone(l.get("title")):
@@ -933,12 +970,13 @@ def _decorate(listings: list[dict]) -> list[dict]:
         except Exception:
             l["serial_note"] = None
         from scrapers.condition_grade import grade as condition_grade
-        l["cond_grade"] = condition_grade(l.get("title"), l.get("description"))
+        l["cond_grade"] = _dcache("grd", _tk, lambda: condition_grade(l.get("title"), l.get("description")))
         from scrapers.condition_grade import missing_parts as _missing_parts
         l["missing_parts"] = _missing_parts(l.get("title")) and l["cond_grade"] != "For parts / repair"
         try:
             from scrapers.service_record import service_record as _service_record
-            l["serviced"] = None if l.get("sold") else _service_record(l.get("title"), l.get("description"))
+            l["serviced"] = None if l.get("sold") else _dcache(
+                "svc", _tk, lambda: _service_record(l.get("title"), l.get("description")))
         except Exception:
             l["serviced"] = None
         l["distance"] = distance_miles(home_zip, l.get("location")) if home_zip else None
