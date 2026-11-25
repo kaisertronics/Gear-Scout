@@ -3,6 +3,7 @@
     "date": "2026-11-25",
     "title": "Hourly improvements",
     "items": [
+      "Home's gem and preamp strips now judge a pair or set ad per piece against the used value of one unit, so a $350 pair of mics is no longer shown as only \"46% under\" when each one really costs about $175.",
       "Pages that list lots of ads (Favorites, Deals) rebuild faster: the per-ad checks are remembered for a few minutes. Nothing you see changes.",
       "Your Favorites page now opens much faster: it is built ahead of time and kept ready, and any star or hide you make shows up right away.",
       "Home's Best deals heading now says how many of those ads have not changed price in 14+ days (sellers most likely to take a lower offer). Uses saved data only and sends nothing.",

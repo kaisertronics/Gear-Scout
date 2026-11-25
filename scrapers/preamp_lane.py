@@ -46,12 +46,18 @@ def pick(rows: list, value_of: Callable, supported: Callable) -> list:
         value = value_of(r.get("title")) if cost else None
         if not cost or not value or value < MIN_VALUE or not supported(r.get("title")):
             continue
-        pct = round((1 - cost / value) * 100)
+        try:  # a pair / set ad is compared per piece (used value is for ONE unit)
+            from scrapers.pair_guard import per_piece_cost
+            unit, qty = per_piece_cost(r.get("title"), r.get("description"), cost)
+        except Exception:
+            unit, qty = cost, 1
+        pct = round((1 - unit / value) * 100)
         if pct < MIN_UNDER_PCT or pct > MAX_UNDER_PCT:
             continue
         seen.add(r.get("url"))
+        ask = f"${cost:,.0f} ask" if qty < 2 else f"${unit:,.0f} each (${cost:,.0f} for {qty})"
         out.append(dict(r, lane={"value": round(value), "cost": round(cost), "pct": pct}, finder_note=(
-            f"Used value ~${value:,.0f} vs ${cost:,.0f} ask ({pct}% under). Check the exact model and what's included.")))
+            f"Used value ~${value:,.0f} vs {ask} ({pct}% under). Check the exact model and what's included.")))
     out.sort(key=lambda r: -r["lane"]["pct"])
     return out[:LIMIT]
 

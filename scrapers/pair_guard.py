@@ -35,6 +35,23 @@ def total_under_pct(title, price, shipping, used, description=None) -> Optional[
         return None
 
 
+def per_piece_cost(title, description, cost) -> tuple:
+    """(cost per piece, pieces) for Home lanes that compare an ask to ONE unit's
+    used value. A pair / set-of-2 ad priced for all pieces is divided by its
+    piece count; anything else (single, 'each', unsure) comes back as (cost, 1).
+    Never raises."""
+    try:
+        from scrapers.enrich import price_basis
+        if not cost or cost <= 0:
+            return cost, 1
+        basis, qty, _unit = price_basis(title, description, cost)
+        if basis == "set" and qty >= 2:
+            return cost / qty, qty
+    except Exception:
+        pass
+    return cost, 1
+
+
 def near_market(title, price, shipping, used, description=None) -> bool:
     """True when this is a pair/set ad whose total is under MIN_UNDER_PCT below used value."""
     pct = total_under_pct(title, price, shipping, used, description)

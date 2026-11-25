@@ -1,4 +1,12 @@
-# Owner patterns (Nov 24)
+# Owner patterns (Nov 25 block)
+
+1. 49 starred ads, mostly mics, preamps and interfaces (Reverb 17); none starred in the last 7 days.
+2. 1,299 hidden ads but only 6 with a reason (not_studio 4, too_pricey 1, bad_seller 1): hides are silent.
+3. About 13,500 new ads a week against only 28 opens ever: the owner lives on alerts, not browsing.
+4. Reverb and Facebook Mid-Atlantic dominate both stars and hides; only 2 saved tags (preamp, want-it).
+5. Takeaway: fewer, better alerts matter most; proposals added: push-usefulness loop (BIG), one-glance Now page, dry-spell explainer.
+
+## Nov 24
 
 1. **Starred ads** (49 total): Pro audio interfaces and signal-chain gear from Reverb (17) and eBay Pro Audio (6); top picks are Universal Audio Apollo variants, studio condensers (sE Electronics Voodoo, Vanguard), and tube preamps—values deal-tier professional gear.
 2. **Aggressive filtering** (1,298 hidden): Blocks expensive boutique mics (SSL Sigma, Serrano, Lauten, Mojave, BAE 1073), consumer "audio" brands, and zone processors that aren't studio production tools.
