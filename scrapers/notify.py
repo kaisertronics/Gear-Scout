@@ -28,6 +28,14 @@ def send_push(cfg: dict, title: str, message: str, url: Optional[str] = None,
         return False
     server = (ncfg.get("ntfy_server") or DEFAULT_SERVER).strip().rstrip("/")
     payload = {"topic": topic, "title": title[:250], "message": message[:3500]}
+    row_id = None
+    try:  # log the push; links into the dashboard get ?gspush=<id> so opens can be matched
+        from scrapers import push_log
+        row_id = push_log.log_sent(title)
+        if url and row_id and push_log.is_dashboard_url(url, (cfg.get("email") or {}).get("dashboard_url")):
+            url = push_log.tag_url(url, row_id)
+    except Exception:
+        pass
     if url:
         payload["click"] = url
     if tags:
@@ -42,8 +50,18 @@ def send_push(cfg: dict, title: str, message: str, url: Optional[str] = None,
         resp = requests.post(server, json=payload, timeout=15)
         if resp.status_code >= 300:
             logger.warning("ntfy push failed (HTTP %s): %s", resp.status_code, resp.text[:200])
+            _forget(row_id)
             return False
         return True
     except Exception as e:
         logger.warning("ntfy push failed: %s", e)
+        _forget(row_id)
         return False
+
+
+def _forget(row_id) -> None:
+    try:  # the push never went out: drop its log row
+        from scrapers import push_log
+        push_log.forget(row_id)
+    except Exception:
+        pass

@@ -1,0 +1,126 @@
+"""
+Push-usefulness log: what kind of phone pushes were sent, and which ones the
+owner opened. Opens can only be seen for pushes whose link goes to the
+dashboard (the link carries ?gspush=<id>). Every function here swallows its
+own errors so logging can never break sending or page loads.
+"""
+import logging
+from datetime import datetime, timedelta, timezone
+from typing import Optional
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
+
+logger = logging.getLogger(__name__)
+
+# First match wins; checked against the lower-cased title.
+_RULES = [
+    (("price cut", "price drop"), "Price drop"),
+    (("mic focus", "\U0001F3A4"), "Mic"),
+    (("auction",), "Auction"),
+    (("sellers you watch", "listed:"), "Seller watch"),
+    (("still thinking",), "Star nudge"),
+    (("wanted", "new:"), "Wanted"),
+    (("facebook", "paused", "test"), "System"),
+]
+
+
+def push_type(title: Optional[str]) -> str:
+    t = (title or "").lower()
+    for words, label in _RULES:
+        if any(w in t for w in words):
+            return label
+    return "Other"
+
+
+def _ensure(conn) -> None:
+    conn.execute("""CREATE TABLE IF NOT EXISTS push_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        sent_at TEXT, type TEXT, title TEXT, opened_at TEXT)""")
+
+
+def _conn():
+    from scrapers.store import _conn as c
+    return c()
+
+
+def log_sent(title: str) -> Optional[int]:
+    """Record a push; returns its row id (or None if logging failed)."""
+    try:
+        conn = _conn()
+        try:
+            _ensure(conn)
+            cur = conn.execute("INSERT INTO push_log (sent_at, type, title) VALUES (?,?,?)",
+                               (datetime.now(timezone.utc).isoformat(), push_type(title), (title or "")[:120]))
+            conn.commit()
+            return cur.lastrowid
+        finally:
+            conn.close()
+    except Exception as e:
+        logger.debug("push log failed: %s", e)
+        return None
+
+
+def forget(row_id: Optional[int]) -> None:
+    """Remove a row for a push that turned out not to send."""
+    if not row_id:
+        return
+    try:
+        conn = _conn()
+        try:
+            conn.execute("DELETE FROM push_log WHERE id=?", (row_id,))
+            conn.commit()
+        finally:
+            conn.close()
+    except Exception:
+        pass
+
+
+def is_dashboard_url(url: Optional[str], dashboard_url: Optional[str]) -> bool:
+    try:
+        a, b = urlparse(url or ""), urlparse(dashboard_url or "")
+        return bool(a.hostname and b.hostname and a.hostname.lower() == b.hostname.lower())
+    except Exception:
+        return False
+
+
+def tag_url(url: str, row_id: int) -> str:
+    try:
+        p = urlparse(url)
+        q = [(k, v) for k, v in parse_qsl(p.query, keep_blank_values=True) if k != "gspush"]
+        q.append(("gspush", str(row_id)))
+        return urlunparse(p._replace(query=urlencode(q)))
+    except Exception:
+        return url
+
+
+def mark_opened(row_id) -> None:
+    try:
+        rid = int(row_id)
+        conn = _conn()
+        try:
+            _ensure(conn)
+            conn.execute("UPDATE push_log SET opened_at=? WHERE id=? AND opened_at IS NULL",
+                         (datetime.now(timezone.utc).isoformat(), rid))
+            conn.commit()
+        finally:
+            conn.close()
+    except Exception:
+        pass
+
+
+def summary(days: int = 14) -> list:
+    """[{type, sent, opened}] for the last `days` days, most-sent first."""
+    try:
+        since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+        conn = _conn()
+        try:
+            _ensure(conn)
+            rows = conn.execute(
+                "SELECT type, COUNT(*), SUM(CASE WHEN opened_at IS NOT NULL THEN 1 ELSE 0 END) "
+                "FROM push_log WHERE sent_at >= ? GROUP BY type", (since,)).fetchall()
+        finally:
+            conn.close()
+        out = [{"type": t or "Other", "sent": n, "opened": o or 0} for t, n, o in rows]
+        out.sort(key=lambda r: (-r["sent"], r["type"]))
+        return out
+    except Exception:
+        return []

@@ -225,4 +225,17 @@
       <p class="muted">Working on it; refresh in a moment.</p>
     {% endif %}
   </section>
+
+  <section class="panel" id="push-opens">
+    <h2>📲 Which pushes you open <span class="muted">— last 14 days</span></h2>
+    {% if push_rows %}
+      <table>
+        <thead><tr><th>Kind of push</th><th>Sent</th><th>Opened (dashboard links only)</th></tr></thead>
+        <tbody>{% for r in push_rows %}<tr><td>{{ r.type }}</td><td>{{ r.sent }}</td><td>{{ r.opened }}</td></tr>{% endfor %}</tbody>
+      </table>
+      <p class="muted">Most pushes link straight to the ad on its own site, and Gear Scout can't see those taps. Only pushes that open your dashboard are counted as opened.</p>
+    {% else %}
+      <p class="muted">No pushes recorded yet; this fills in as new pushes go out.</p>
+    {% endif %}
+  </section>
 {% endblock %}
