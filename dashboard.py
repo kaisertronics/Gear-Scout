@@ -2435,6 +2435,16 @@ def deals():
         except Exception:
             logging.exception("Deals: most-price-cuts sort failed, using best order")
             order["cuts"] = _best
+    if sort == "offer":  # 'price unchanged 14+ days' ads first; ties keep the "best" order (show-time only)
+        try:
+            from scrapers import same_price as _sp
+            from scrapers.store import price_history_for as _phf_offer
+            _gids = [l.get("global_id") for l in d["trusted"] + d["rough"] if l.get("global_id")]
+            _hist = _phf_offer(_gids) or {}
+            order["offer"] = lambda l: (0 if _sp.label(_hist.get(l.get("global_id"), []), l.get("first_seen")) else 1, *_best(l))
+        except Exception:
+            logging.exception("Deals: room-to-offer sort failed, using best order")
+            order["offer"] = _best
     sort = sort if sort in order else "best"
     trusted.sort(key=order[sort])
     rough.sort(key=order[sort])

@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-24",
+    "title": "Room to offer first on Deals",
+    "items": [
+      "The Deals page has a new \"Room to offer first\" sort: ads whose price hasn't moved in 14+ days come first, since those sellers are most likely to take a lower offer. Uses saved data only and sends nothing."
+    ]
+  },
+  {
+    "date": "2026-11-24",
     "title": "Home opens fast more often",
     "items": [
       "The Home page is now rebuilt in the background every few minutes and kept ready, so opening it no longer waits about 2 seconds every time the last copy has expired."
