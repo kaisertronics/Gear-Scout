@@ -4398,7 +4398,10 @@ def _page_write(name: str, html: str) -> None:
 def _page_save(name: str, path: str, render) -> None:
     """Renders a page in the background (X-Warm: not a visit) and saves it."""
     with app.test_request_context(path, headers={"X-Warm": "1"}):
-        _page_write(name, render())
+        html = render()
+        _page_write(name, html)
+    if name == "mics":  # the front page: the next visit reuses this build instead of waiting ~2 s for its own
+        _html_ttl_cache["mics"] = (time.time(), html, WARM_HTML_TTL)
     _page_warm[name].set()
 
 
@@ -4418,6 +4421,7 @@ def _page_saved(name: str) -> Optional[str]:
 
 _html_ttl_cache: dict = {}
 HTML_TTL = 90  # seconds a built Home/Mic Focus page is reused (show-time only)
+WARM_HTML_TTL = 330  # a page the background warm-up just built (it rebuilds every ~5 minutes) stays ready that long
 
 
 @app.after_request
@@ -4434,7 +4438,7 @@ def _ttl_html(name: str, render, ttl: float = HTML_TTL) -> str:
     (about 1 s of per-ad checks) is the same for everyone within that window; the ad
     filters themselves are untouched, they just run once per window."""
     ent = _html_ttl_cache.get(name)
-    if ent and time.time() - ent[0] < ttl:
+    if ent and time.time() - ent[0] < (ent[2] if len(ent) > 2 else ttl):
         return ent[1]
     html = render()
     _html_ttl_cache[name] = (time.time(), html)
