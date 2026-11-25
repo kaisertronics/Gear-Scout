@@ -431,3 +431,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly (Nov 24 12:30): no Tracebacks. Built item 267 (Deals 'Room to offer first' sort; test_deals_offer_267.py). Stale: 0 of 86. Pages: / 200 2.0s (cold), /mics 200 0.008s. Deployed: dashboard (see below).
 - Hourly (Nov 25): no Tracebacks. Queue fully done; built nothing this run (kept lean), added items 268-269. Stale: 0 of 82. Pages: / 200 2.0s (cold), /mics 200 0.006s. Deployed: no.
 - Hourly (Nov 25 later): no Tracebacks. Marked 268 done (/steals redirects to Deals, sort exists), built 269 (Home Best deals shows 'N of these have not moved in 14+ days'; test_home_same_count_269.py). Stale: 0 of 84. Pages: / 200 0.03s, /mics 200 0.006s, /login 200. Deployed: dashboard.
+- Hourly (Nov 25 evening): no Tracebacks. Queue was fully done; built nothing (kept lean), added items 270-271. Stale: 0 of 84. Pages: / 200 2.0s (cold), /mics 200 0.008s. Deployed: no.
