@@ -233,6 +233,10 @@
     <ul style="margin:4px 0 4px 18px;padding:0">{% for it in pcl['items'] %}<li>{{ it }}</li>{% endfor %}</ul>
     <div class="muted">{{ pcl['public'] }}</div></details>{% endif %}
 
+  {% if l.no_photo_tag and l.no_photo_ask %}<details class="listing-each photo-ask" style="font-size:.85em;margin:4px 8px"><summary>📷 Ask for photos</summary>
+    <div class="muted">{{ l.no_photo_ask }}</div>
+    <button type="button" class="btn btn-sm" data-msg="{{ l.no_photo_ask }}" onclick="event.preventDefault(); event.stopPropagation(); navigator.clipboard&&navigator.clipboard.writeText(this.dataset.msg); this.textContent='Copied'">Copy message</button></details>{% endif %}
+
   {% set tq = l|tube_question %}
   {% if tq %}<details class="listing-each tube-question" style="font-size:.85em;margin:4px 8px"><summary>💡 Ask about the tube</summary>
     <div class="muted">{{ tq }}</div>

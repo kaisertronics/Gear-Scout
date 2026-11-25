@@ -25,6 +25,20 @@ def missing(listing) -> bool:
         return False
 
 
+def ask_draft(listing):
+    """A friendly draft message asking the seller for photos, or None when the ad has a photo.
+    Draft only: nothing is ever sent."""
+    try:
+        if not missing(listing):
+            return None
+        title = " ".join(str(listing.get("title") or "").split()).strip()
+        what = title[:90] if title else "this listing"
+        return ("Hi! I'm interested in your " + what + ". "
+                "Could you send a few clear photos (front, back and any wear) before I come take a look? Thanks!")
+    except Exception:
+        return None
+
+
 def tag(listing):
     """The tag text, or None when the listing has a photo."""
     return LABEL if missing(listing) else None
