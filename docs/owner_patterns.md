@@ -1,12 +1,21 @@
-# Owner Gear Patterns
-**As of 2026-11-24**
+# Owner patterns (Nov 24)
 
-## Summary (5 Key Patterns)
+1. **Starred ads** (49 total): Pro audio interfaces and signal-chain gear from Reverb (17) and eBay Pro Audio (6); top picks are Universal Audio Apollo variants, studio condensers (sE Electronics Voodoo, Vanguard), and tube preamps—values deal-tier professional gear.
+2. **Aggressive filtering** (1,298 hidden): Blocks expensive boutique mics (SSL Sigma, Serrano, Lauten, Mojave, BAE 1073), consumer "audio" brands, and zone processors that aren't studio production tools.
+3. **Source loyalty**: Reverb (31K ads, 17 starred) and eBay Pro Audio (26K ads, 6 starred) account for 23 of 49 starred; local/ship-friendly Facebook regions pull 11 starred; avoids Gear Flip and ShopGoodwill despite traffic.
+4. **Fresh-first behavior**: No opens yet on starred items (28 ads opened ever, 0 starred)—alert-driven discovery dominates; likely browsing phone alerts not feed.
+5. **Broad search + tight curation**: Monitors 100+ regional Craigslist, 7+ FB regions, Reverb, eBay, and secondary sources; stars only 0.1% of Reverb and 0.023% of eBay traffic—highly selective on gear identity and seller trust.
+
+## Earlier
+
+### Earlier summary (previous tracking)
 1. **Starred ads** (49 total): Pro audio interfaces and signal-chain gear, median $775, primarily from Reverb (17) and eBay (6); frequently Apollo Twin X, AKG, universal audio interfaces; price range $50–$13,000.
 2. **Heavily filters**: 1,296 hidden ads mostly expensive boutique microphone brands (Lauten 107x, Peluso 57x, AKG 106x) and consumer-grade "audio" products that aren't studio-focused.
 3. **Primary sources**: Reverb Used (30K ads seen, 17 starred), eBay Pro Audio (25K seen, 6 starred), plus regional Facebook Marketplace searches across all US regions.
 4. **Sweet spot**: $500–$1,500 range; favors mixing/mastering signal chain (summing amps, compressors, interfaces, condensers) over boutique niche gear.
 5. **Browsing strategy**: Keeps feed fresh by focusing on early-posted ads (last few days), prefers local sellers (ships well, lowest prices), rarely clicks opened ads (all 1-open), suggests alert-driven discovery rather than browsing.
+
+---
 
 ## Starred Brands/Keywords
 - Apollo Twin X (audio interface variants: 6+ listings)

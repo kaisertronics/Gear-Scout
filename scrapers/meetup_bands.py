@@ -56,3 +56,18 @@ def group(listings, home_zip: str, dist: Optional[Callable] = None) -> list:
         if rows:
             out.append({"key": key, "label": label, "items": rows})
     return out
+
+
+def sort_cheapest_delivered(bands, delivered) -> list:
+    """New bands, same groups; inside each band the cheapest delivered ad (price plus listed
+    shipping) comes first. delivered(ad) -> number or None; no-price ads go last, ties keep order."""
+    out = []
+    for b in bands or []:
+        def key(l):
+            try:
+                v = delivered(l)
+            except Exception:
+                v = None
+            return (v is None, v if v is not None else 0)
+        out.append(dict(b, items=sorted(b.get("items") or [], key=key)))
+    return out

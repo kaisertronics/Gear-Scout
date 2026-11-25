@@ -2289,6 +2289,13 @@ def _lowest_total(l: dict) -> float:
     return (d if d is not None else 1e12) * (1 + WA_TAX)
 
 
+def _sort_arg() -> str:
+    try:
+        return request.args.get("sort") or ""
+    except RuntimeError:  # no request (background render)
+        return ""
+
+
 def _sort_is_lowest() -> bool:
     try:
         return request.args.get("sort") == "lowest"
@@ -3653,7 +3660,9 @@ def _meetup_rows(cfg) -> list:
 @app.route("/meetup")
 def meetup_page():
     """Meet-up bands: fresh local ads grouped by distance from home (read-only, no new site visits)."""
-    return _meetup_render() if _sort_is_lowest() else _page_fast("meetup", _meetup_render)
+    if _sort_is_lowest() or request.args.get("sort") == "delivered":
+        return _meetup_render()
+    return _page_fast("meetup", _meetup_render)
 
 
 def _meetup_render():
@@ -3664,7 +3673,13 @@ def _meetup_render():
     rows = _finder_cards("meetup", _meetup_rows, cfg, 120)
     rows = collapse_reposts(_sf(rows, "local"))
     bands = meetup_bands.group(rows, zip_code)
-    return render_template("meetup.html", bands=bands, zip=zip_code, total=sum(len(b["items"]) for b in bands))
+    sort_delivered = _sort_arg() == "delivered"
+    if sort_delivered:  # show-time reorder only: cheapest price + listed shipping first inside each band
+        try:
+            bands = meetup_bands.sort_cheapest_delivered(bands, lambda l: _delivered_unit(l)[0])
+        except Exception:
+            app.logger.exception("meetup cheapest delivered")
+    return render_template("meetup.html", bands=bands, zip=zip_code, sort_delivered=sort_delivered,total=sum(len(b["items"]) for b in bands))
 
 
 def _ua_reverb_pulse() -> list:

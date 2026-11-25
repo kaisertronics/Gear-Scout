@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-24",
+    "title": "Cheapest delivered on Meet-up bands",
+    "items": [
+      "The Meet-up bands page has a new \"Cheapest delivered first\" link: inside each distance band, ads are ordered by price plus listed shipping, and ads with no price go last. Uses saved data only and sends nothing."
+    ]
+  },
+  {
+    "date": "2026-11-24",
     "title": "Pair price each",
     "items": [
       "Ads for a pair or set of 2 now always show \"for all 2 · ~$400 each\" under the price, even when there's no used-value comparison."

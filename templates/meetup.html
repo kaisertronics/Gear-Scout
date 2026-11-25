@@ -7,6 +7,9 @@
     <h2>🧭 Meet-up bands <span class="muted">— {{ total }} fresh local ad{{ '' if total == 1 else 's' }}, grouped by how far the seller is from {{ zip }}</span></h2>
     <p class="muted">Facebook Marketplace, Craigslist and other pickup sites. Only ads posted in the last 3 days and seen for sale in the last day.
       Distance is a straight line from the seller's town, so driving is a bit longer. <a href="{{ url_for('index') }}#local">Back to Home</a></p>
+    {% if bands %}
+    <p class="muted">{% if sort_delivered %}Showing cheapest delivered first inside each band (price plus listed shipping). <a href="{{ url_for('meetup_page') }}">Default order</a>{% else %}<a href="{{ url_for('meetup_page', sort='delivered') }}">Cheapest delivered first</a>{% endif %}</p>
+    {% endif %}
     {% if not bands %}
       <p class="muted">No fresh local ads right now.</p>
     {% endif %}
