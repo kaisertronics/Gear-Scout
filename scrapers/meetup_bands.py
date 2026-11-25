@@ -71,3 +71,17 @@ def sort_cheapest_delivered(bands, delivered) -> list:
             return (v is None, v if v is not None else 0)
         out.append(dict(b, items=sorted(b.get("items") or [], key=key)))
     return out
+
+
+def sort_most_cuts(bands, cuts) -> list:
+    """New bands, same groups; inside each band the ad with the most price cuts comes first.
+    cuts(ad) -> number of cuts; stable, so ties (and errors, counted as 0) keep their order."""
+    out = []
+    for b in bands or []:
+        def key(l):
+            try:
+                return -(cuts(l) or 0)
+            except Exception:
+                return 0
+        out.append(dict(b, items=sorted(b.get("items") or [], key=key)))
+    return out
