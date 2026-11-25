@@ -5009,6 +5009,13 @@ def _home_page(ctx_only=False):
     ctx.update(new_stacks=new_stacks, new_cables=new_cables,new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
                quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
                mods=mods, preamp_lane=preamp_lane, gem_lane=gem_lane, parts_radar=parts_radar, windows=windows, buy_sheet=buy_sheet)
+    try:  # show-time tag on Smokin' hot cards whose stored photo is empty (no filtering)
+        from scrapers.no_photo_tag import tag as _nophoto282
+        for _l in list(ctx.get("hot") or []) + [y for s in ctx.get("hot_stacks") or [] for y in s.get("rows") or []]:
+            if isinstance(_l, dict):
+                _l["no_photo_tag"] = _nophoto282(_l)
+    except Exception:
+        logging.exception("Home: no-photo tag failed")
     ctx = _drop_monitor_strips(_fresh_lists(ctx))
     for _k in ("new_stacks", "local_stacks", "hot_stacks"):
         ctx[_k] = [s for s in ctx.get(_k) or [] if s.get("rows")]  # a fold whose ads all went stale disappears
@@ -6241,8 +6248,16 @@ def _favorites_render():
     except Exception:
         app.logger.exception("saved cut count")
         cut_count = 0
+    try:
+        from scrapers import pickup_cash as _PC
+        from scrapers import freshness as _FR2
+        pickup_cash_line = _PC.line(_FR2.keep_browsable(all_favs))  # live ads only, even on ?stale=1
+    except Exception:
+        app.logger.exception("pickup cash")
+        pickup_cash_line = ""
     return render_template(
         "favorites.html",
+        pickup_cash_line=pickup_cash_line,
         same_count=same_count,
         cut_count=cut_count,
         pair_ups=pair_ups,

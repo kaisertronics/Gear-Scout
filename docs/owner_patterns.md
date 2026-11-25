@@ -1,10 +1,10 @@
-# Owner patterns (Nov 25 block)
+# Owner patterns (Nov 25, 2026)
 
-1. 49 starred ads, mostly mics, preamps and interfaces (Reverb 17); none starred in the last 7 days.
-2. 1,299 hidden ads but only 6 with a reason (not_studio 4, too_pricey 1, bad_seller 1): hides are silent.
-3. About 13,500 new ads a week against only 28 opens ever: the owner lives on alerts, not browsing.
-4. Reverb and Facebook Mid-Atlantic dominate both stars and hides; only 2 saved tags (preamp, want-it).
-5. Takeaway: fewer, better alerts matter most; proposals added: push-usefulness loop (BIG), one-glance Now page, dry-spell explainer.
+1. 49 starred ads, mostly tube preamps, compressors, equalizers, and interfaces from Reverb (17), Facebook regions (15), and Craigslist (10); none starred in the last 7 days.
+2. 1,299 hidden ads but only 6 with stated reason (not_studio 4, too_pricey 1, bad_seller 1): hides are mostly silent, with Reverb (468) and eBay Pro Audio (204) driving 65% of filtered ads.
+3. Alert-first discovery: 28 items ever opened, zero from starred list—owner doesn't browse to build stars, relies entirely on scrapers and alerts to surface candidates.
+4. Reverb (31K seen, 17 starred) and eBay Pro Audio (26K seen, 6 starred) dominate discovery and filtering; Facebook regions provide secondary supply; never stars Gear Flip or B-stock resellers.
+5. Sweet spot $1,000–$2,000; avoids consumer "audio" branding and expensive boutique mics; prefers shipping-friendly sellers; silent filtering dominates over tag adoption.
 
 ## Nov 24
 

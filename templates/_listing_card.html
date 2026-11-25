@@ -149,7 +149,7 @@
       {% if l.sale and not l.sale.fast %}
         <div class="listing-typical" title="Median price of {{ l.sale.n }} listings of this model Gear Scout watched sell">went for ~{{ l.sale.price }} ({{ l.sale.n }} sold)</div>
       {% endif %}
-      {% if l.ship_status or l.ship_warn or l.watched_auction or l.bundle or l.lot or l.resale or l.no_acc or l.mic_case or l.serial_note or l.serial_repeat or l.sold_before or l.cond_grade or l.missing_parts or l.serviced or l.needs_repair or (l.price_ctx and l.price_ctx.deal) or l.previous_price or l.sold or l.pending or (l.sale and l.sale.fast) or l.stale or l.offers_ok or l.motivated or l.closeout or (l.seller_other and l.seller_other >= 2) %}
+      {% if l.no_photo_tag or l.ship_status or l.ship_warn or l.watched_auction or l.bundle or l.lot or l.resale or l.no_acc or l.mic_case or l.serial_note or l.serial_repeat or l.sold_before or l.cond_grade or l.missing_parts or l.serviced or l.needs_repair or (l.price_ctx and l.price_ctx.deal) or l.previous_price or l.sold or l.pending or (l.sale and l.sale.fast) or l.stale or l.offers_ok or l.motivated or l.closeout or (l.seller_other and l.seller_other >= 2) %}
         <div class="listing-flags">
           {% if l.ship_status == 'ships' %}<span class="flag flag-deal" title="The ad says the seller will ship (from its wording, not verified)">Ships</span>{% elif l.ship_status == 'pickup' %}<span class="flag flag-stale" title="The ad says local pickup only (from its wording, not verified)">Pickup only</span>{% endif %}
           {% if l.watched_auction %}<span class="flag flag-deal" title="An auction from a seller you watch is ending soon">⏱ Watched seller auction · <span class="gs-countdown{% if l.watched_auction.urgent %} gs-urgent{% endif %}" data-end-ts="{{ l.watched_auction.ts }}">{{ l.watched_auction.label }}</span></span>{% endif %}
@@ -158,6 +158,7 @@
           {% if l.stale %}<span class="flag flag-stale" title="Listed {{ l.stale.days }} days ago — sellers often take an offer after a few weeks">Listed {{ l.stale.days }}d · try {{ l.stale.offer }}</span>{% endif %}
           {% if l.motivated %}<span class="flag flag-deal" title="The ad says why the seller wants it gone ({{ l.motivated }}) — likely to take a lower offer">Motivated seller · {{ l.motivated }}</span>{% endif %}
           {% if l.closeout %}<span class="flag flag-deal" title="The ad reads like a studio closeout, estate or liquidation ({{ l.closeout }}) — often priced to clear">Closeout · {{ l.closeout }}</span>{% endif %}
+          {% if l.no_photo_tag %}<span class="flag flag-stale" title="This ad has no photo saved. Ask the seller for one before you go.">{{ l.no_photo_tag }}</span>{% endif %}
           {% if l.haggle %}<span class="flag" title="The ad says it's open to offers">Room to haggle</span>{% endif %}
           {% if l.offers_ok %}<span class="flag" title="The seller accepts offers on Reverb (Make an Offer button)">Offers OK</span>{% endif %}
           {% if l.lot %}<span class="flag flag-deal" title="{{ l.lot['title'] }}">{{ l.lot['text'] }}</span>{% endif %}
