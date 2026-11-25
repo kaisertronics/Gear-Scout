@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-24",
+    "title": "Faster Meet-up sorts",
+    "items": [
+      "The \"Most price cuts first\" and \"Cheapest delivered first\" links on Meet-up now open in a fraction of a second after the first look, instead of taking up to 40 seconds."
+    ]
+  },
+  {
+    "date": "2026-11-24",
     "title": "Most price cuts first on Meet-up",
     "items": [
       "The Meet-up page has a new \"Most price cuts first\" link: inside each distance band, ads whose sellers have cut the price the most times come first. Uses saved data only and sends nothing."
