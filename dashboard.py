@@ -6118,9 +6118,15 @@ def favorites():
     except Exception:
         app.logger.exception("saved same count")
         same_count = 0
+    try:
+        cut_count = _deals_cut_count(listings)
+    except Exception:
+        app.logger.exception("saved cut count")
+        cut_count = 0
     return render_template(
         "favorites.html",
         same_count=same_count,
+        cut_count=cut_count,
         pair_ups=pair_ups,
         star_drops=star_drops,
         seller_activity=seller_activity,
