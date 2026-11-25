@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-25",
+    "title": "Quick-hide report",
+    "items": [
+      "The Health page has a new small section listing ads you hid within an hour of a phone alert about them, by maker and price band, for the last 30 days. It only reads saved data, changes no alerts and sends nothing."
+    ]
+  },
+  {
+    "date": "2026-11-25",
     "title": "Dry-spell explainer",
     "items": [
       "If you have not starred anything for a week or more, the Health page now says so in one line, and whether fresh ads, typical prices or hides changed compared with the week before. It only reads saved data and sends nothing.",

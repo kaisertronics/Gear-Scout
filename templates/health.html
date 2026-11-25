@@ -239,4 +239,21 @@
       <p class="muted">No pushes recorded yet; this fills in as new pushes go out.</p>
     {% endif %}
   </section>
+
+  <section class="panel" id="quick-hides">
+    <h2>🙈 Pushed, then hidden fast <span class="muted">— last 30 days</span></h2>
+    <p class="muted">Ads you hid within an hour of getting a phone alert about them. Just a report from saved data; no alert was changed.</p>
+    {% if quick_hide and quick_hide.total %}
+      <p><b>{{ quick_hide.total }}</b> quick hide{{ '' if quick_hide.total == 1 else 's' }}:
+        {% for b in quick_hide.bands %}{{ b.band }} {{ b.count }}{{ ', ' if not loop.last }}{% endfor %}.</p>
+      <table>
+        <thead><tr><th>Maker</th><th>Hidden</th><th>Price bands</th></tr></thead>
+        <tbody>{% for r in quick_hide.brands %}<tr><td>{{ r.brand }}</td><td>{{ r.count }}</td><td>{% for k, v in r.bands.items() %}{{ k }} {{ v }}{{ ', ' if not loop.last }}{% endfor %}</td></tr>{% endfor %}</tbody>
+      </table>
+    {% elif quick_hide and quick_hide.pushes %}
+      <p class="muted">No quick hides in the last 30 days.</p>
+    {% else %}
+      <p class="muted">Not enough data yet. Pushes are only saved by title (not linked to the ad), so this fills in as new pushes go out and you hide ads.</p>
+    {% endif %}
+  </section>
 {% endblock %}
