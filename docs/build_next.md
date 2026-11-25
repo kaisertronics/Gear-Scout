@@ -302,3 +302,6 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 264. ✓ (Nov 24: tag already showed on Meet-up cards; added the sort) **Same-price tag on Local cards**: make sure the "price unchanged, room to offer" tag (scrapers/same_price.py) shows on Local (/meetup) cards and add a "room to offer first" sort there. Show-time only; sends nothing; add a test.
 266. ✓ (Nov 24 hourly, _page_save seeds the page cache for 330 s, test_warm_home_266.py) **Warm Home on first load**: Home took about 2 s on a cold hit (was 0.02 s cached). Pre-build the Home page cache in the background right after each scrape so the first visit is fast. Show-time only; sends nothing; add a test.
 267. ✓ **Same-price first on Deals**: add a "room to offer first" sort link on Deals using scrapers/same_price.py, same pattern as the Deals cuts sort. Show-time only; sends nothing; add a test.
+
+268. **Same-price first on Steals**: add a "room to offer first" sort link on Steals using scrapers/same_price.py, same pattern as the Deals sort (item 267). Show-time only; sends nothing; add a test.
+269. **Same-price count on Home**: next to the Best deals heading on Home, show "N of these have not moved in 14+ days" using scrapers/same_price.py. Show-time only; sends nothing; add a test.
