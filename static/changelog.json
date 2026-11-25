@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-24",
+    "title": "Pair price each",
+    "items": [
+      "Ads for a pair or set of 2 now always show \"for all 2 · ~$400 each\" under the price, even when there's no used-value comparison."
+    ]
+  },
+  {
+    "date": "2026-11-24",
     "title": "Email: room to offer",
     "items": [
       "In the 8 AM deals email, an ad whose price hasn't moved in 14+ days now says \"price unchanged, room to offer\"."

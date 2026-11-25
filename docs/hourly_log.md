@@ -420,3 +420,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly (Nov 24 2:30): no Tracebacks. Built item 259 (Saved 'Room to offer first' sort; test_saved_same_259.py). Stale: 0 of 78. Pages: / 200 0.02s, /mics 200 0.01s, /login 200. Deployed: dashboard.
 - Hourly (Nov 24 3:30): no Tracebacks. Built item 260 (8 AM email 'price unchanged, room to offer' tag; test_email_same_price_260.py). Skipped the self-audit sample this run. Stale: 0 of 82. Pages: / 200 0.02s, /mics 200 0.01s, /login 200. Deployed: both.
 - Hourly (Nov 24 4:30): no Tracebacks. Queue empty; sampled Home and Mics text, nothing wrong found. Added items 261-262 to build_next. Nothing built or deployed. Stale: 0 of 84. Pages: / 200 2.0s, /mics 200 2.0s.
+- Hourly (Nov 24 5:30): no Tracebacks. Built item 261 (every pair card shows 'for all 2 · ~$X each'; test_pair_each_261.py). Stale: 0 of 84. Pages: / 200 2.0s, /mics 200 2.0s. Deployed: dashboard.

@@ -1605,6 +1605,29 @@ def _qty_each(l):
         return None
 
 
+@app.template_filter("pair_each")
+def _pair_each(l):
+    """"for all 2 · ~$400 each" for pair / set-of-2 ads (show-time only), else None."""
+    try:
+        from scrapers import enrich
+        title = l["title"] or ""
+        try:
+            desc = l["description"] or ""
+        except Exception:
+            desc = ""
+        price = float(l["price"] or 0)
+        if price <= 0:
+            return None
+        qty = enrich.quantity(title, desc)
+        if qty < 2:
+            return None
+        if enrich._EACH_RE.search(title) or enrich._EACH_RE.search(desc):
+            return None
+        return "for all {} · ~{} each".format(qty, enrich.format_price(price / qty))
+    except Exception:
+        return None
+
+
 @app.template_filter("addon_part")
 def _addon_part(l):
     """True for an option/expansion card or lone connector part (tag only, see scrapers/addon_part.py)."""
