@@ -445,3 +445,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Nov 25 (10:58AM) runner note: the hourly run left unfinished code (dashboard.py static/changelog.json templates/base.html); set aside as git stash "left by the hourly run 2026-11-25 10:58" so later runs aren't blocked.
 - Hourly (Nov 25 12:00): no Tracebacks. Finished item 279 (/now page, earlier unfinished run re-applied; it now reuses Home's hot list so it isn't slow; test_now_page_279.py, proposal 7cf15f0d built). Stale: 0 of 78. Pages: / 200 2.0s, /mics 200 0.01s. Deployed: no (owner was using the site, two refusals; committed, next run deploys; /now not live yet).
 - Hourly: Nov 25 (12:08PM) runner note: the code-review run (exit 0) left no log line; 2 commit(s); nothing to deploy.
+- Hourly (Nov 25 1:00PM): no Tracebacks. Built item 280 (Health dry-spell line: stars/fresh ads/prices/hides vs prior week; test_dry_spell_280.py). Stale: 0 of 77. Deployed: see next line.

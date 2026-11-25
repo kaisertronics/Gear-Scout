@@ -217,6 +217,7 @@
   <section class="panel" id="star-habit">
     <h2>⭐ When you usually star gear</h2>
     <p class="muted">Just a report from saved data; nothing was changed.</p>
+    {% if dry_spell %}<p><b>{{ dry_spell }}</b></p>{% endif %}
     {% if star_habit and star_habit.ok %}
       <ul>{% for s in star_habit.summary %}<li>{{ s }}</li>{% endfor %}</ul>
     {% elif star_habit %}

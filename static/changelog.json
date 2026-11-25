@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-25",
+    "title": "Dry-spell explainer",
+    "items": [
+      "If you have not starred anything for a week or more, the Health page now says so in one line, and whether fresh ads, typical prices or hides changed compared with the week before. It only reads saved data and sends nothing."
+    ]
+  },
+  {
+    "date": "2026-11-25",
     "title": "Code review",
     "items": [
       "The new Now page showed every price as $0; it now shows the real price. It also now skips ads that Home would have hidden as sold or not seen lately.",
