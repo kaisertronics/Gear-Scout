@@ -3179,6 +3179,13 @@ def settings_ai():
 
 @app.route("/learning")
 def learning_page():
+    # Rebuilding it recomputes the taste profile, source scoreboard and seller speeds from the
+    # whole listings table (many seconds). A build is reused for HTML_TTL seconds (the warm-up
+    # keeps one ready); any change you make is a POST, which clears it at once.
+    return _ttl_html("learning", _learning_render)
+
+
+def _learning_render():
     from scrapers import learning as L
     cfg = load_config_raw()
     t = L.taste(max_age_seconds=0)
@@ -7229,6 +7236,12 @@ def _keep_caches_warm():
                 _html_ttl_cache["favorites?"] = (time.time(), _fav_html, WARM_HTML_TTL)
             except Exception:
                 logging.exception("Cache warm-up: favorites failed")
+            try:  # "What it's learned" page: built ahead too (it was ~100 s cold)
+                with app.test_request_context("/learning", headers={"X-Warm": "1"}):
+                    _learn_html = _learning_render()
+                _html_ttl_cache["learning"] = (time.time(), _learn_html, WARM_HTML_TTL)
+            except Exception:
+                logging.exception("Cache warm-up: learning page failed")
             time.sleep(2)  # let page requests have the interpreter between big steps
             try:
                 from scrapers import market_pulse as _MP
