@@ -3663,7 +3663,25 @@ def _mics_render():
     except Exception:
         app.logger.exception("deals same-price count")
         final["deals_same_count"] = 0
+    try:
+        final["deals_cut_count"] = _deals_cut_count(final.get("deals"))
+    except Exception:
+        app.logger.exception("deals cut count")
+        final["deals_cut_count"] = 0
     return render_template("mics.html", **final)
+
+
+def _deals_cut_count(deals) -> int:
+    """Show-time, read-only: how many of the Best deals ads were price-cut twice or more."""
+    from scrapers import cut_streak
+    from scrapers.store import price_history_for
+    rows = [l for l in (deals or []) if isinstance(l, dict)]
+    gids = [l.get("global_id") for l in rows if l.get("global_id")]
+    if not gids:
+        return 0
+    hist = price_history_for(gids)
+    return sum(1 for l in rows
+               if cut_streak.count_cuts(hist.get(l.get("global_id"), [])) >= 2)
 
 
 def _deals_same_count(deals) -> int:

@@ -305,5 +305,5 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 
 268. ✓ (Nov 25: /steals now redirects to Deals, which already has the sort from 267) **Same-price first on Steals**: add a "room to offer first" sort link on Steals using scrapers/same_price.py, same pattern as the Deals sort (item 267). Show-time only; sends nothing; add a test.
 269. ✓ (Nov 25 hourly, test_home_same_count_269.py) **Same-price count on Home**: next to the Best deals heading on Home, show "N of these have not moved in 14+ days" using scrapers/same_price.py. Show-time only; sends nothing; add a test.
-270. **Cut-count on Home Best deals**: next to the Best deals heading, show "N of these were price-cut twice or more" using scrapers/cut_streak.py, same pattern as item 269. Show-time only; sends nothing; add a test.
+270. ✓ (Nov 25, dashboard._deals_cut_count, test_home_cut_count_270.py) **Cut-count on Home Best deals**: next to the Best deals heading, show "N of these were price-cut twice or more" using scrapers/cut_streak.py, same pattern as item 269. Show-time only; sends nothing; add a test.
 271. **Same-price tag on Saved header**: at the top of Saved, show how many starred ads have not moved in 14+ days (scrapers/same_price.py) with a link to the existing room-to-offer sort. Show-time only; sends nothing; add a test.
