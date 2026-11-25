@@ -23,7 +23,7 @@
   </section>
 
   <section class="panel" id="deals">
-    <h2>🔥 Best deals <span class="muted">— everything on your Telex List posted in the last 150 days, 50%+ under its used value, biggest discount first</span></h2>
+    <h2>🔥 Best deals <span class="muted">— everything on your Telex List posted in the last 150 days, 50%+ under its used value, biggest discount first</span>{% if deals_same_count %} <span class="muted" style="font-size:.8em">· {{ deals_same_count }} of these {{ 'has' if deals_same_count == 1 else 'have' }} not moved in 14+ days</span>{% endif %}</h2>
     <p class="muted">Used value = the middle of what single, used, US listings of that exact model asked over the last year
       (3+ listings needed; pairs, bundles, new-in-box ads and parts left out). More than 75% under usually means a scam or a
       mix-up, so those aren't shown. Sorted by a deal score: the discount, plus a little for a fresh ad, a price cut or

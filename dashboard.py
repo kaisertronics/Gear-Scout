@@ -3657,7 +3657,26 @@ def _mics_render():
     except Exception:
         app.logger.exception("UA Reverb pulse panel")
         ctx["ua_pulse"] = []
-    return render_template("mics.html", **_drop_monitor_strips(_fresh_lists(ctx)))
+    final = _drop_monitor_strips(_fresh_lists(ctx))
+    try:
+        final["deals_same_count"] = _deals_same_count(final.get("deals"))
+    except Exception:
+        app.logger.exception("deals same-price count")
+        final["deals_same_count"] = 0
+    return render_template("mics.html", **final)
+
+
+def _deals_same_count(deals) -> int:
+    """Show-time, read-only: how many of the Best deals ads have not moved in 14+ days."""
+    from scrapers import same_price
+    from scrapers.store import price_history_for
+    rows = [l for l in (deals or []) if isinstance(l, dict)]
+    gids = [l.get("global_id") for l in rows if l.get("global_id")]
+    if not gids:
+        return 0
+    hist = price_history_for(gids)
+    return sum(1 for l in rows
+               if same_price.label(hist.get(l.get("global_id"), []), l.get("first_seen")))
 
 
 def _meetup_rows(cfg) -> list:

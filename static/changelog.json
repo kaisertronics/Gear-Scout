@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-11-25",
+    "title": "Hourly improvements",
+    "items": [
+      "Home's Best deals heading now says how many of those ads have not changed price in 14+ days (sellers most likely to take a lower offer). Uses saved data only and sends nothing."
+    ]
+  },
+  {
     "date": "2026-11-24",
     "title": "Room to offer first on Deals",
     "items": [
