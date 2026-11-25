@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-11-25",
+    "title": "Nightly check",
+    "items": [
+      "Quiet night: no crashes or errors in the last 24 hours, and both Gear Scout parts are running.",
+      "New ads are reaching you fast: about half within 30 minutes of being posted, and 31 of 34 within 6 hours. 180 of your top 200 Feed ads were re-checked for 'still for sale' in the last 6 hours.",
+      "One to watch: the Neutrik NE8FDP search found nothing in its last 6 tries. It may just be a rare part, but Health is flagging it.",
+      "New idea on Home for you to Build or Skip: 'Cheapest-live-copy board'."
+    ]
+  },
+  {
+    "date": "2026-11-25",
     "title": "Hourly improvements",
     "items": [
       "Health now has a small \"Which pushes you open\" table: for each kind of phone push (price drop, Wanted, mic, auction and so on) how many were sent in the last 14 days and how many you opened. Only pushes that open your dashboard can be counted. Nothing new is sent.",
