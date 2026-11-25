@@ -3660,7 +3660,7 @@ def _meetup_rows(cfg) -> list:
 @app.route("/meetup")
 def meetup_page():
     """Meet-up bands: fresh local ads grouped by distance from home (read-only, no new site visits)."""
-    if _sort_is_lowest() or request.args.get("sort") in ("delivered", "cuts"):  # bands cached in _meetup_render
+    if _sort_is_lowest() or request.args.get("sort") in ("delivered", "cuts", "offer"):  # bands cached in _meetup_render
         return _meetup_render()
     return _page_fast("meetup", _meetup_render)
 
@@ -3691,7 +3691,17 @@ def _meetup_render():
             bands = meetup_bands.sort_most_cuts(bands, lambda l: _cc(_h.get(l.get("global_id"))))
         except Exception:
             app.logger.exception("meetup most cuts")
-    return render_template("meetup.html", bands=bands, zip=zip_code, sort_delivered=sort_delivered, sort_cuts=sort_cuts, total=sum(len(b["items"]) for b in bands))
+    sort_offer = _sort_arg() == "offer"
+    if sort_offer:  # show-time reorder only: ads with an unchanged price for 14+ days first inside each band
+        try:
+            from scrapers import same_price as _sp
+            from scrapers.store import price_history_for as _phf_o
+            _ho = _phf_o([l.get("global_id") for b in bands for l in b["items"]])
+            bands = meetup_bands.sort_room_to_offer(
+                bands, lambda l: _sp.label(_ho.get(l.get("global_id"), []), l.get("first_seen")))
+        except Exception:
+            app.logger.exception("meetup room to offer")
+    return render_template("meetup.html", bands=bands, zip=zip_code, sort_delivered=sort_delivered, sort_cuts=sort_cuts, sort_offer=sort_offer, total=sum(len(b["items"]) for b in bands))
 
 
 def _ua_reverb_pulse() -> list:

@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-24",
+    "title": "Room to offer first on Meet-up",
+    "items": [
+      "Meet-up has a new \"Room to offer first\" link that puts ads whose price hasn't moved in 14+ days at the top of each distance group, since those sellers may take a lower offer."
+    ]
+  },
+  {
+    "date": "2026-11-24",
     "title": "Faster Meet-up sorts",
     "items": [
       "The \"Most price cuts first\" and \"Cheapest delivered first\" links on Meet-up now open in a fraction of a second after the first look, instead of taking up to 40 seconds."

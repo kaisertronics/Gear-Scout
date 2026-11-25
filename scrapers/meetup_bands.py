@@ -112,3 +112,17 @@ def sort_most_cuts(bands, cuts) -> list:
                 return 0
         out.append(dict(b, items=sorted(b.get("items") or [], key=key)))
     return out
+
+
+def sort_room_to_offer(bands, flag) -> list:
+    """New bands, same groups; inside each band ads where flag(ad) is truthy come first.
+    Stable, so order is otherwise kept; errors count as False."""
+    out = []
+    for b in bands or []:
+        def key(l):
+            try:
+                return 0 if flag(l) else 1
+            except Exception:
+                return 1
+        out.append(dict(b, items=sorted(b.get("items") or [], key=key)))
+    return out
