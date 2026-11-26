@@ -3195,6 +3195,23 @@ def ai_verdict():
         return jsonify({"ok": False, "message": "Something went wrong talking to Gemini — try again."})
 
 
+@app.route("/pickup", methods=["GET", "POST"])
+def pickup_page():
+    """Pickup-day photo check: read only, the photo is never saved (scrapers/pickup_photo.py)."""
+    from scrapers import pickup_photo
+    key = ((load_config_raw().get("ai") or {}).get("gemini_api_key") or "").strip()
+    ctx = {"has_key": bool(key), "error": None, "result": None, "ad_text": ""}
+    if request.method == "POST":
+        ad_text = (request.form.get("ad") or "")[:500]
+        ctx["ad_text"] = ad_text
+        f = request.files.get("photo")
+        data = f.read(pickup_photo.MAX_BYTES + 1) if f else b""
+        res = pickup_photo.analyze(key, data, ad_text)
+        ctx["error"] = res.get("error")
+        ctx["result"] = None if res.get("error") else res
+    return render_template("pickup.html", **ctx)
+
+
 @app.route("/ask/alerts/remove", methods=["POST"])
 def ask_alert_remove():
     from scrapers.assistant import remove_alert

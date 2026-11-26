@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Gear Scout — Pickup photo check{% endblock %}
+{% block content %}
+  <section class="panel">
+    <h2>📸 Pickup photo check</h2>
+    <p class="muted">
+      Standing at the seller's place? Take one photo of the gear. Gemini will say what it looks like
+      (brand, model, serial number if it can read one), and Gear Scout shows what that gear usually sells for used.
+      Nothing is saved or sent anywhere — the photo is looked at once and thrown away.
+    </p>
+    {% if not has_key %}
+      <p><strong>This needs your free Gemini key first.</strong> Add it in <a href="{{ url_for('settings') }}#ai">Settings → AI</a>, then come back.</p>
+    {% else %}
+      <form method="post" action="{{ url_for('pickup_page') }}" enctype="multipart/form-data" class="search-form" style="display:block;">
+        <p><input type="file" name="photo" accept="image/*" capture="environment" required></p>
+        <p><input type="text" name="ad" class="search-input" placeholder="Optional: paste the ad title or link" value="{{ ad_text or '' }}"></p>
+        <p><button type="submit">Check this photo</button></p>
+      </form>
+    {% endif %}
+  </section>
+
+  {% if error %}
+  <section class="panel"><p>⚠️ {{ error }}</p></section>
+  {% endif %}
+
+  {% if result %}
+  {% set i = result.ident %}{% set m = result.market %}{% set a = result.ad %}
+  <section class="panel">
+    <h2>What the photo shows</h2>
+    {% if i.make or i.model %}
+      <p><strong>{{ i.make }} {{ i.model }}</strong>
+        <span class="muted">— {{ 'fairly sure' if i.confidence == 'high' else ('somewhat sure' if i.confidence == 'medium' else 'not very sure') }}</span></p>
+    {% else %}
+      <p>I couldn't tell what this is from the photo. Try a clearer shot of the front panel or the label.</p>
+    {% endif %}
+    <p>Serial number: {% if i.serial %}<strong>{{ i.serial }}</strong>{% else %}<span class="muted">none visible — take a close-up of the serial plate</span>{% endif %}</p>
+    {% if i.notes %}<p class="muted">{{ i.notes }}</p>{% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>What it's worth used</h2>
+    {% if m.used %}
+      <p><strong>About ${{ '{:,.0f}'.format(m.used) }}</strong> <span class="muted">(from {{ m.n }} ads/sales Gear Scout has seen)</span></p>
+      {% if m.range %}<p class="muted">Usual range: {{ m.range }}</p>{% endif %}
+    {% else %}
+      <p class="muted">Gear Scout doesn't have enough listings of this to give a used value.</p>
+    {% endif %}
+  </section>
+
+  {% if a %}
+  <section class="panel">
+    <h2>What the ad said</h2>
+    {% if a.found %}
+      <p><strong>{{ a.title }}</strong>{% if a.price %} — ${{ '{:,.0f}'.format(a.price) }}{% endif %}</p>
+      {% if a.description %}<p class="muted">{{ a.description }}</p>{% endif %}
+      <p class="muted">Compare this with the photo: same model? Same condition? Anything missing?</p>
+    {% else %}
+      <p class="muted">That link isn't one Gear Scout has seen, so I can't show the ad's claims. Paste the ad title instead.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+  {% endif %}
+{% endblock %}

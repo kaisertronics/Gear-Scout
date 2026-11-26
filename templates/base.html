@@ -58,6 +58,7 @@
         <a href="{{ url_for('sweetwater') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('sweetwater') else '' }}">🎸 Sweetwater</a>
         <a href="{{ url_for('fb_posts_page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('fb_posts') else '' }}">FB Posts</a>
         <a href="{{ url_for('ask_page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('ask') else '' }}">Ask AI</a>
+        <a href="{{ url_for('pickup_page') }}" class="{{ 'active' if request.endpoint == 'pickup_page' else '' }}">📸 Pickup</a>
         <a href="{{ url_for('learning_page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('learning') else '' }}">Learning</a>
         <a href="{{ url_for('whats_new') }}" class="{{ 'active' if request.endpoint == 'whats_new' else '' }}">What's new</a>
         <a href="{{ url_for('sources') }}" class="{{ 'active' if request.endpoint in ('sources','add_source') else '' }}">Sources</a>

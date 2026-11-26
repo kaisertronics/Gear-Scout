@@ -3,6 +3,7 @@
     "date": "2026-11-26",
     "title": "Hourly improvements",
     "items": [
+      "New Pickup page (next to Ask AI): at a seller's place, take one photo of the gear and Gemini names the brand/model and any serial number it can read, next to the used value and, if you paste the ad, what the ad claimed. Nothing is saved or sent.",
       "Low-priority phone alerts (seller watches, star nudges) now wait overnight and arrive as one 7 AM summary; mic deals and price drops still come right away.",
       "Untested ads of $300 or more now show a suggested opening offer (15% under the ask), since you can't check that it works."
     ]
