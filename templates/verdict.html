@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Gear Scout — Deal verdict{% endblock %}
+{% block content %}
+<style>
+  .vd{max-width:720px;margin:0 auto}
+  .vd h3{margin:1em 0 .3em}
+  .vd img{max-width:100%;max-height:260px;border-radius:6px}
+  .vd ul{padding-left:1.2em}
+  .vd li{margin:.25em 0}
+  .vd .open-ad{display:block;text-align:center;font-size:1.25em;font-weight:700;padding:.9em 1em;margin:1em 0;border-radius:8px;background:#2e7d32;color:#fff;text-decoration:none}
+  .vd textarea{width:100%;box-sizing:border-box;min-height:5em;font:inherit}
+  .vd .ok{color:#2e7d32}
+  .vd .bad{color:#c62828}
+</style>
+<section class="panel vd">
+  {% if not vd %}
+    <h2>Deal verdict</h2>
+    <p>That ad isn't in Gear Scout's records. It may be an old link.</p>
+    <p><a href="/">Back to Home</a></p>
+  {% else %}
+    <h2>{{ vd.title }}</h2>
+    {% if vd.image_url %}<p><img src="{{ vd.image_url|img }}" alt=""></p>{% endif %}
+    <p><strong>Asking price: {{ vd.price_text }}</strong>
+      {% if vd.source %}<span class="muted"> on {{ vd.source }}</span>{% endif %}
+      {% if vd.seller %}<span class="muted"> from {{ vd.seller }}</span>{% endif %}</p>
+    {% if vd.url %}<a class="open-ad" href="{{ vd.url }}" target="_blank" rel="noopener">Open ad</a>{% endif %}
+
+    <h3>What it usually sells for used</h3>
+    {% if vd.used_text %}
+      <p>About {{ vd.used_text }}{% if vd.pct_text %} &mdash; this ad is {{ vd.pct_text }} that{% endif %}. <span class="muted">A rough guide from similar ads.</span></p>
+    {% else %}
+      <p class="muted">Not enough similar ads to say.</p>
+    {% endif %}
+
+    <h3>Scam signs</h3>
+    {% if vd.scam_flags %}
+      <ul>{% for f in vd.scam_flags %}<li class="bad">{{ f }}</li>{% endfor %}</ul>
+    {% else %}
+      <p class="ok">None spotted in the ad text.</p>
+    {% endif %}
+
+    <h3>Photo check</h3>
+    {% if vd.photo %}
+      <p class="{{ 'ok' if vd.photo.matches == 'yes' else 'bad' if vd.photo.matches == 'no' else '' }}">{{ vd.photo.text }}{% if vd.photo.stock %} (looks like a catalogue photo){% endif %}</p>
+      {% if vd.photo.note %}<p class="muted">{{ vd.photo.note }}</p>{% endif %}
+      {% if vd.photo.cond %}<p>Visible problem: {{ vd.photo.cond }}</p>{% endif %}
+      {% if vd.photo.extra %}<p>Also in the photo: {{ vd.photo.extra }}</p>{% endif %}
+    {% else %}
+      <p class="muted">This photo hasn't been checked yet.</p>
+    {% endif %}
+
+    {% if vd.offer %}
+      <h3>Suggested offer: ${{ '{:,}'.format(vd.offer.amount) }}</h3>
+      <p class="muted">{{ vd.offer.why|capitalize }}.{% if vd.offer.walk %} Walk-away price about ${{ '{:,}'.format(vd.offer.walk|int) }}.{% endif %}</p>
+      <textarea id="offermsg" readonly>{{ vd.offer.msg }}</textarea>
+      <p><button type="button" onclick="var t=document.getElementById('offermsg');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):document.execCommand('copy'));this.textContent='Copied'">Copy message</button></p>
+    {% endif %}
+
+    <p class="muted"><a href="/">Back to Home</a></p>
+    <p class="muted">Nothing is sent or saved from this page.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -6502,6 +6502,19 @@ def packet():
     return render_template("packet.html", pk=pk)
 
 
+@app.route("/verdict")
+def verdict_page():
+    """Read-only verdict on one stored ad (any ad, not just saved). Stored data only."""
+    gid = (request.args.get("id") or "").strip()
+    vd = None
+    try:
+        from scrapers import verdict_page as _vp
+        vd = _vp.build(_vp.load_listing(gid)) or None
+    except Exception:
+        app.logger.exception("verdict page")
+    return render_template("verdict.html", vd=vd)
+
+
 @app.route("/triage")
 def triage():
     """Quick look: one newest fresh ad at a time (stored data only). Skipped ids live in the link."""
