@@ -146,11 +146,15 @@ _PA_INSTALL = re.compile(
     r"|art\s+sla\s?-?\d*|behringer\s+ep\s?-?\d{3,4}|(?:power\s+amp(?:lifier)?s?))(?![a-z0-9])", re.I)
 
 
-_PA_DSP = re.compile(r"(?<![a-z0-9])(?:soundweb|blu[\s-]?link|blu[\s-]?\d{2,3})(?![a-z0-9])", re.I)
+_PA_DSP = re.compile(
+    r"(?<![a-z0-9])(?:soundweb|blu[\s-]?link|blu[\s-]?\d{2,3}"
+    r"|biamp|tesira|nexia|audia"
+    r"|symetrix\s+(?:jupiter|radius|edge|symnet|composer)|symnet"
+    r"|zone[\s-]?pro|drive[\s-]?core)(?![a-z0-9])", re.I)
 
 
 def is_pa_dsp(l):
-    """BSS Soundweb / BLU-link install DSP: a brand-only Telex term ("link audio") must not rescue it."""
+    """Install-sound DSP (BSS Soundweb/BLU-link, Biamp, Symetrix Jupiter/Radius/Edge/SymNet, dbx ZonePRO, Crown DriveCore): a brand-only Telex term must not rescue it. Bare "Symetrix" (528E) is studio gear and not matched."""
     return bool(_PA_DSP.search(l.get("title") or ""))
 
 
