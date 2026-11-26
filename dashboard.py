@@ -4621,6 +4621,25 @@ def _drop_monitor_strips(ctx: dict) -> dict:
         return ctx
 
 
+_stale_cache: dict = {}
+STALE_CACHE_SECS = 240  # item 289: reuse the freshness verdict for 4 minutes (same ads, same order)
+
+
+def _stale_urls_cached(urls: list):
+    """Show-time cache around freshness.stale_urls (the filter itself is untouched): the
+    Telex List matching inside it was the slowest step of /deals. Keyed by the exact ad
+    list and the data version, so a hide/scrape change is picked up at once."""
+    from scrapers import freshness
+    key = (tuple(urls), _data_version[0])
+    hit = _stale_cache.get("v")
+    now = time.time()
+    if hit and hit[0] == key and now - hit[1] < STALE_CACHE_SECS:
+        return hit[2]
+    bad = freshness.stale_urls(urls)
+    _stale_cache["v"] = (key, now, bad)
+    return bad
+
+
 def _fresh_lists(ctx: dict) -> dict:
     """Every list of ads in a page's context, minus ads that fail the shared freshness
     rule (scrapers/freshness.py): old, relisted, sold or not seen live in 24 hours.
@@ -4641,7 +4660,7 @@ def _fresh_lists(ctx: dict) -> dict:
                 if isinstance(vv, list):
                     urls += [y.get("url") for y in vv if isinstance(y, dict) and y.get("url") and y.get("title")]
     try:
-        bad = freshness.stale_urls(urls)
+        bad = _stale_urls_cached(urls)
     except Exception:
         logging.exception("Freshness filter failed")
         return ctx
