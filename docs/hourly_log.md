@@ -470,3 +470,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly (Nov 26 ~7AM): no Tracebacks. Built item 299 (New is cheaper right now tag from saved new prices; scrapers/new_cheaper.py, test_new_cheaper.py). Note: stored new price for AKG D 8000 S looks wrong ($49). Stale: 0 of 72. Pages: / 200 (first hit right after restart refused, then 0.02s), /mics 200 0.01s. Deployed dashboard.
 - Hourly (Nov 26 ~8AM): no Tracebacks. Built item 300 (ad links in pushes go via /pl/<id> so opens are counted; stored http(s) links only; push_log.py, notify.py, dashboard.py, test_push_link_300.py). Stale: 0 of 72. Pages: / 200 2.0s, /mics 200 0.01s. Deployed dashboard+scout.
 - Hourly (Nov 26 ~9AM): no Tracebacks. Queue empty; fixed 'New is cheaper' tag ignoring saved new prices under $150 (bad reads like AKG D 8000 S $49; scrapers/new_cheaper.py). Stale: 0 of 71. Deployed dashboard.
+  Pages after deploy: /login 200, /mics 200 0.02s, / 200 0.03s.
