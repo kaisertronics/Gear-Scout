@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-11-26",
+    "title": "Nightly check",
+    "items": [
+      "Checked everything overnight: both Gear Scout programs are running with no errors, your Wanted terms were searched within the last half hour, and 181 of the top 200 ads on Home were re-checked as still for sale in the last 6 hours.",
+      "Half of new ads reach you within about an hour of being posted.",
+      "Two quiet searches to be aware of: Neutrik NE8FDP and 'vanguard microphone' on Facebook have found nothing lately. That may just mean nobody is selling them.",
+      "Cleaned up the idea list: the push-link counting and overnight alert-hold ideas are marked as built, and one new idea was added for you to look at: pointing out when one seller has several ads you want so you can ask for a bundle price."
+    ]
+  },
+  {
+    "date": "2026-11-26",
     "title": "Phone push links and the 'New is cheaper' tag",
     "items": [
       "A water/AC pump ad slipped onto Home and into a phone alert because its model number matched one of your list terms; pumps are now treated as non-audio and kept out.",
