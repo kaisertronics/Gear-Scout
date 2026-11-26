@@ -477,3 +477,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Nov 26 (10:11AM) runner note: the nightly run (exit 0) left no log line; 1 commit(s); runner deployed dashboard.
 - Hourly (Nov 26 ~12PM): no Tracebacks; queue still empty; built nothing this run (lean). Stale: 0 of 75. Pages: / 200 2.0s, /mics 200 2.1s. No deploy.
 - Hourly (Nov 26 ~1PM): no Tracebacks; queue empty; built nothing (no self-audit or card sampling this run). Stale: 0 of 75. Pages: / 200 2.0s, /mics 200 0.01s. No deploy.
+- Hourly: Nov 26 (11:35AM) runner note: the code-review run (exit 0) left no log line; 1 commit(s); runner deployed both.
