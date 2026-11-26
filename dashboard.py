@@ -893,6 +893,11 @@ def _decorate(listings: list[dict]) -> list[dict]:
                                  if usable_seller(l.get("seller")) else 0)
         except Exception:
             l["seller_other"] = 0
+        try:
+            from scrapers.new_cheaper import load_table as _nc_table, new_cheaper as _new_cheaper
+            l["new_cheaper"] = _new_cheaper(l.get("title"), parse_price(l.get("price")), _nc_table())
+        except Exception:
+            l["new_cheaper"] = None
         l["stale"] = None
         try:
             since = datetime.fromisoformat(l.get("posted_at") or l.get("first_seen"))
