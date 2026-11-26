@@ -790,6 +790,15 @@ def run_best_deals_email():
         logger.exception("Best deals email failed")
 
 
+def run_push_hold_flush():
+    """7:05 AM Pacific: send the overnight-held low-priority pushes as one summary."""
+    try:
+        from scrapers import push_hold
+        push_hold.flush(load_config())
+    except Exception:
+        logger.exception("Push hold flush failed")
+
+
 def run_weekly_report():
     """Sunday 8:30 AM email: the week's buyer's report."""
     try:
@@ -905,6 +914,8 @@ def run_schedule():
                       name="gear_scout_routine_watch", max_instances=1, coalesce=True, misfire_grace_time=1800)
     scheduler.add_job(run_best_deals_email, CronTrigger(hour=8, minute=0, timezone=tz_name),
                       name="gear_scout_best_deals_email", misfire_grace_time=3600)
+    scheduler.add_job(run_push_hold_flush, CronTrigger(hour=7, minute=5, timezone="America/Los_Angeles"),
+                      name="gear_scout_push_hold_flush", misfire_grace_time=3600)
     scheduler.add_job(run_weekly_report, CronTrigger(day_of_week="sun", hour=8, minute=30, timezone=tz_name),
                       name="gear_scout_weekly_report", misfire_grace_time=3600)
     # AI emails (only when a Gemini key is set): daily briefing and weekly notes.

@@ -21,11 +21,19 @@ def push_enabled(cfg: dict) -> bool:
 
 def send_push(cfg: dict, title: str, message: str, url: Optional[str] = None,
               tags: Optional[list[str]] = None, image: Optional[str] = None,
-              actions: Optional[list] = None) -> bool:
+              actions: Optional[list] = None, bypass_hold: bool = False) -> bool:
     ncfg = cfg.get("notifications") or {}
     topic = (ncfg.get("ntfy_topic") or "").strip()
     if not topic:
         return False
+    if not bypass_hold:
+        try:  # overnight, low-priority pushes wait for the 7 AM summary
+            from scrapers import push_hold
+            if push_hold.in_hold_hours(cfg) and push_hold.is_holdable(title):
+                if push_hold.hold(title, message, url):
+                    return True
+        except Exception:
+            pass
     server = (ncfg.get("ntfy_server") or DEFAULT_SERVER).strip().rstrip("/")
     payload = {"topic": topic, "title": title[:250], "message": message[:3500]}
     row_id = None
