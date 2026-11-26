@@ -3,6 +3,7 @@
     "date": "2026-11-26",
     "title": "Phone push links and the 'New is cheaper' tag",
     "items": [
+      "A water/AC pump ad slipped onto Home and into a phone alert because its model number matched one of your list terms; pumps are now treated as non-audio and kept out.",
       "Tapping an ad in a phone push now opens it through Gear Scout first (it forwards you straight to the ad), so the Health page can count which pushes you actually open.",
       "The 'New is cheaper right now' tag no longer appears when the saved new price looks implausibly low."
     ]

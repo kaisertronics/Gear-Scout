@@ -169,6 +169,7 @@ def is_pa_install_gear(l):
 # Matches tool phrases, or a bare "15 Amp ... lb" tool pattern. Real audio titles never match.
 _POWER_TOOL = re.compile(
     r"(?<![a-z0-9])(?:breaker\s+hammers?|jack\s?hammers?|demolition(?:\s+hammers?)?|hex\s+lower[\s-]?wall"
+    r"|(?:ac|water|sump|well|fuel|oil|transfer|magnetic[\s-]drive)\s+pumps?|magnetic[\s-]drive"
     r"|\d{1,2}(?:\.\d)?\s?-?\s?amps?\b[^,;|]{0,40}?\d+\s?-?\s?lbs?)(?![a-z0-9])", re.I)
 
 
