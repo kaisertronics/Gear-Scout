@@ -5030,12 +5030,16 @@ def _home_page(ctx_only=False):
                mods=mods, preamp_lane=preamp_lane, gem_lane=gem_lane, parts_radar=parts_radar, windows=windows, buy_sheet=buy_sheet)
     try:  # show-time tag on Smokin' hot cards whose stored photo is empty (no filtering)
         from scrapers.no_photo_tag import tag as _nophoto282, ask_draft as _nophotoask283
-        from scrapers.untested_tag import tag as _untested287
+        from scrapers.untested_tag import tag as _untested287, offer_hint as _untested_offer292
         for _l in list(ctx.get("hot") or []) + [y for s in ctx.get("hot_stacks") or [] for y in s.get("rows") or []]:
             if isinstance(_l, dict):
                 _l["no_photo_tag"] = _nophoto282(_l)
                 _l["no_photo_ask"] = _nophotoask283(_l)
                 _l["untested_tag"] = _untested287(_l)
+                try:
+                    _l["untested_offer"] = _untested_offer292(_l)
+                except Exception:
+                    _l["untested_offer"] = None
     except Exception:
         logging.exception("Home: no-photo tag failed")
     ctx = _drop_monitor_strips(_fresh_lists(ctx))

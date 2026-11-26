@@ -34,6 +34,24 @@ def untested(listing) -> bool:
         return False
 
 
+def offer_hint(listing):
+    """Suggested opening offer (15% under ask) for untested ads priced $300+, else None."""
+    try:
+        if not tag(listing):
+            return None
+        p = listing.get("price")
+        if isinstance(p, bool) or not isinstance(p, (int, float, str)):
+            return None
+        p = float(str(p).replace("$", "").replace(",", "").strip()) if isinstance(p, str) else float(p)
+        if p != p or p < 300:
+            return None
+        x = max(0, int((p * 0.85) // 5 * 5))
+        return (f"Untested: a fair opening offer is about ${x:,} (15% under the ask), "
+                "since you can't check it works.")
+    except Exception:
+        return None
+
+
 def tag(listing):
     """The tag text, or None when the ad does not say it is untested."""
     return LABEL if untested(listing) else None
