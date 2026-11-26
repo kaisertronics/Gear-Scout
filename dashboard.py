@@ -5830,7 +5830,12 @@ def health():
         push_rows = push_log.summary(14)
     except Exception:
         push_rows = []
-    return render_template("health.html", push_rows=push_rows, gone=gone, gone_recent=gone_recent, star_habit=star_habit, dry_spell=dry_spell, quick_hide=quick_hide, dead_gear=dead_gear, maker_sources=maker_sources,peek=peek, near=near, stale=stale, learned=learned, acc_terms=acc_terms, nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, fb_round_days=fb_round_days, lag=lag, checks=checks,
+    try:  # open rate of the last 50 pushes (build_next 302); cheap read-only query
+        from scrapers import push_open_rate
+        open_rate_rows = push_open_rate.open_rates(50)
+    except Exception:
+        open_rate_rows = []
+    return render_template("health.html", open_rate_rows=open_rate_rows, push_rows=push_rows,gone=gone, gone_recent=gone_recent, star_habit=star_habit, dry_spell=dry_spell, quick_hide=quick_hide, dead_gear=dead_gear, maker_sources=maker_sources,peek=peek, near=near, stale=stale, learned=learned, acc_terms=acc_terms, nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, fb_round_days=fb_round_days, lag=lag, checks=checks,
                            gemini=gemini_pause.calls_today(), gemini_paused=gemini_pause.paused(), sweep=sweep, refresh=refresh, email=email, silent=silent, noisy=noisy,
                            fast_every=FAST_EVERY_MIN, ebay_every=EBAY_EVERY_MIN,
                            page_speed=_page_speed_line())

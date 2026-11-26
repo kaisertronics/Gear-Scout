@@ -240,6 +240,19 @@
     {% endif %}
   </section>
 
+  <section class="panel" id="push-open-rate">
+    <h2>📬 Open rate <span class="muted">— last 50 pushes</span></h2>
+    {% if open_rate_rows %}
+      <table>
+        <thead><tr><th>Kind</th><th>Sent</th><th>Opened</th><th>Percent</th></tr></thead>
+        <tbody>{% for r in open_rate_rows %}<tr><td>{{ r.kind }}</td><td>{{ r.sent }}</td><td>{{ r.opened }}</td><td>{{ r.percent }}%</td></tr>{% endfor %}</tbody>
+      </table>
+      <p class="muted">Only taps on pushes that open your dashboard can be seen, so the real rate is a bit higher.</p>
+    {% else %}
+      <p class="muted">No pushes tracked yet</p>
+    {% endif %}
+  </section>
+
   <section class="panel" id="quick-hides">
     <h2>🙈 Pushed, then hidden fast <span class="muted">— last 30 days</span></h2>
     <p class="muted">Ads you hid within an hour of getting a phone alert about them. Just a report from saved data; no alert was changed.</p>
