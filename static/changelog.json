@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-26",
+    "title": "Hourly improvements",
+    "items": [
+      "When an ad on Home or Mics sells, goes pending or gets hidden, it now disappears from the page right away instead of lingering until the next refresh."
+    ]
+  },
+  {
+    "date": "2026-11-26",
     "title": "Code review",
     "items": [
       "The Pickup page would have crashed as soon as you pasted a link to an ad Gear Scout knew (it couldn't read a price like \"$313.03\"); it now shows the price.",
