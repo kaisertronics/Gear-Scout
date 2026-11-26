@@ -3,7 +3,10 @@
     "date": "2026-11-26",
     "title": "Hourly improvements",
     "items": [
-      "When an ad on Home or Mics sells, goes pending or gets hidden, it now disappears from the page right away instead of lingering until the next refresh."
+      "When an ad on Home or Mics sells, goes pending or gets hidden, it now disappears from the page right away instead of lingering until the next refresh.",
+      "The Health page now shows how many of your last 50 phone alerts you actually opened, split by deal, star nudge and digest.",
+      "Ads from a seller who has other fresh ads of different gear now carry a small note, 'Seller has N more ads, ask for a bundle price'.",
+      "A pool pump and a MIDI keyboard that sneaked onto Home because of model-number matches are now kept off."
     ]
   },
   {

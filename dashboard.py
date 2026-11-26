@@ -1649,6 +1649,16 @@ def _repeat_lister(l):
         return None
 
 
+@app.template_filter("seller_bundle")
+def _seller_bundle(l):
+    """'Seller has N more ads, ask for a bundle price' or None (see scrapers/seller_bundle.py)."""
+    try:
+        from scrapers import seller_bundle
+        return seller_bundle.bundle_note(l)
+    except Exception:
+        return None
+
+
 @app.template_filter("mixed_lot")
 def _mixed_lot(l):
     """True for a mixed lot or a title with no model named (tag only, see scrapers/mixed_lot.py)."""

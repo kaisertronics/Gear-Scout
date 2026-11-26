@@ -1,12 +1,12 @@
-# Owner patterns (Nov 25, 2026)
+# Owner patterns (Nov 26, 2026)
 
-1. 49 starred ads, mostly tube preamps, compressors, equalizers, and interfaces from Reverb (17), Facebook regions (15), and Craigslist (10); none starred in the last 7 days.
-2. 1,299 hidden ads but only 6 with stated reason (not_studio 4, too_pricey 1, bad_seller 1): hides are mostly silent, with Reverb (468) and eBay Pro Audio (204) driving 65% of filtered ads.
-3. Alert-first discovery: 28 items ever opened, zero from starred list—owner doesn't browse to build stars, relies entirely on scrapers and alerts to surface candidates.
-4. Reverb (31K seen, 17 starred) and eBay Pro Audio (26K seen, 6 starred) dominate discovery and filtering; Facebook regions provide secondary supply; never stars Gear Flip or B-stock resellers.
-5. Sweet spot $1,000–$2,000; avoids consumer "audio" branding and expensive boutique mics; prefers shipping-friendly sellers; silent filtering dominates over tag adoption.
+1. 29 learned favorited terms (not starred column—moved to learned_terms): Apollo Twin X (searched 2x), Turner Model 87 (searched 2x), Universal Audio (x8p, x16, x16d), Advanced Audio mics (cm12, cm49le, cm269t), tube preamps (Sebatron VMP-4000E, Avalon 737sp), specialty condensers (ATC SCM25A, HEDD 20).
+2. 1,303 hidden ads (99.5% silent: only 6 with stated reason—4 "not_studio", 1 "too_pricey", 1 "bad_seller"); Reverb (468) and eBay Pro Audio (204) drive 51% of hidden volume; aggressive silent filtering on all sources.
+3. Alert-first behavior confirmed: 95 pushes sent (56 Wanted, 31 Other, 4 Price drop, 3 Mic, 1 Auction); 0% open rate on push notifications; only 28 unique ads ever opened in dashboard (mostly Reverb 5, FB Texas 4, eBay 3).
+4. Scale: 124,774 listings monitored across 2,046 sources; 3,740 sales confirmed; price tracking active (69K+ history records); Reverb (31.7K) and eBay Pro Audio (26.5K) provide 44% of all inventory; FB regions provide 25K+.
+5. Discovery model: Learned favorites suggest focus on signal-chain mastering gear (summing amps, interfaces, studio condensers) and tube preamps in $1K–$2K range; silent hides indicate rejection of boutique-brand inflation and consumer "audio" products; push system handles alerts, dashboard for browsing secondary.
 
-## Nov 26
+## Nov 25
 
 1. 49 stars, none in the last 14 days; 17 of them (35%) have since sold, so good ads go fast.
 2. Stars lean AudioScape (EQP-A, LA-2A, G-Buss), Apollo x8p/Twin X, AKG C414, Serrano/Advanced Audio tube mics; Reverb 17, eBay 6, Facebook regions ~15.
@@ -64,10 +64,13 @@
 - **Implicit patterns**: Hides 95%+ of expensive mic/cable brands, single-item high-priced listings, unfamiliar sellers
 - **Freshness enforcement**: Prefers ads posted in last 3–5 days (live_only flag likely active on scrapers)
 
-## Gaps & Opportunities
-- No starred items from eBay Auctions, Gear Flip, or B-stock resellers (ShopGoodwill, Alto Music) despite traffic
-- Craigslist starred items rare despite 100+ regional searches—may indicate poor deal volume or higher seller friction
-- Price drops/deals: board history suggests price-watch engagement, but no "drop_alerted" activity logged (alerts possibly via email/app)
+## Unmet Needs (3 observations)
+
+1. **Craigslist opportunity gap**: 100+ regional Craigslist searches monitored but only 2–11 dashboard opens across all regions in history. Volume appears (100K+ regional listings indexed) but conversion to clicks is near-zero. Either Craigslist deal quality is poor, listing UX doesn't surface the right gear, or seller friction is high. Consider: targeted Craigslist alerts for owner's favorite terms (Apollo Twin X, Turner 87, etc.) with price floors.
+
+2. **Secondary institutional sources dormant**: ShopGoodwill (1.6K seen), Alto Music B-Stock (677 seen), and Long & McQuade Used (551 seen) show steady inventory but zero learned favorites, zero dashboard opens, and minimal hides. These are structured sellers with known stock. Opportunity: inventory curation—proactively alert if Apollo Twin X or Universal interfaces hit these platforms at good prices (they inventory used gear regularly but owner never browsed there).
+
+3. **Price-drop tool unused**: 4 price-drop pushes sent, 0% open. Owner has price boards and board history (2.5K snapshots) showing interest in tracking, but price-drop alerts don't convert. Consider: flip to "deal alerts"—when favorite brands/models are spotted under target price (e.g., "Apollo Twin X under $3K", "Advanced Audio mics under $1K"), or offer reverse search ("notify me if this URL/model restocks anywhere").
 
 ## Visit Patterns
 - Ad opens (clicks to listing): All items show 1 open max—indicates alert-first, light browsing behavior

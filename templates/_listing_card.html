@@ -227,6 +227,8 @@
   {% if mlk %}<div class="muted" style="font-size:.85em;margin:4px 8px"><a href="{{ mlk }}">📖 Model page</a></div>{% endif %}
   {% set rpt = l|repeat_lister %}
   {% if rpt %}<div class="muted repeat-lister" style="font-size:.85em;margin:4px 8px">{{ rpt['text'] }}</div>{% endif %}
+  {% set sbn = l|seller_bundle %}
+  {% if sbn and not rpt %}<div class="muted seller-bundle" style="font-size:.85em;margin:4px 8px">📦 {{ sbn['text'] }}</div>{% endif %}
   {% if l|shop_ad %}<div class="muted shop-ad-tag" style="font-size:.85em;margin:4px 8px">🏪 Looks like a shop ad</div>{% endif %}
   {% if l|clone_kit %}<div class="muted clone-kit-tag" style="font-size:.85em;margin:4px 8px">🔧 Clone or kit, not the original</div>{% endif %}
 
