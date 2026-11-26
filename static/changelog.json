@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-25",
+    "title": "Untested tag",
+    "items": [
+      "Smokin' hot cards whose ad says \"untested\" or \"not tested\" now carry a small tag reminding you to ask whether it powers on. It only adds a tag; nothing is hidden or sent."
+    ]
+  },
+  {
+    "date": "2026-11-25",
     "title": "Dead-gear count",
     "items": [
       "The Health page now shows how many parts-only / not-working ads were kept off Home this week, by site, with a few examples. It only reads saved data and sends nothing."

@@ -322,4 +322,4 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 284. ✓ (Nov 25, scrapers/quick_hide.py, test_quick_hide_284.py; matches pushes to hides by title because push_log has no ad link) **Quick-hide report, slice 1** (16f0605a, BIG): on Health, list ads hidden within an hour of a push, grouped by maker and price band, with counts for the last 30 days. Stored data only; changes no alert rules; sends nothing; add a test.
 285. ✓ (Nov 25 hourly, is_dead_title in scrapers/home_new_filter.py, test_parts_only_home_285.py) **Dead-gear filter**: drop parts-only / not-working titles from Home strips.
 286. ✓ (Nov 25 hourly, scrapers/dead_gear.py, test_dead_gear_286.py) **Dead-gear count on Health**: show how many parts-only ads were kept off Home this week. Stored data only; sends nothing; add a test.
-287. **Untested-ad tag**: tag "untested" Best deals cards "untested, ask if it powers on". Show-time only; sends nothing; add a test.
+287. ✓ (Nov 25 hourly, scrapers/untested_tag.py, test_untested_287.py) **Untested-ad tag**: tag "untested" Best deals cards "untested, ask if it powers on". Show-time only; sends nothing; add a test.
