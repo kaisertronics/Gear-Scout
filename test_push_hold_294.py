@@ -39,7 +39,9 @@ def count():
 # holdable types
 assert push_hold.is_holdable("Still thinking about this?")
 assert push_hold.is_holdable("Sellers you watch: new ad")
-assert push_hold.is_holdable("Something unclassified")
+assert not push_hold.is_holdable("Something unclassified")
+assert not push_hold.is_holdable("Your price: 2 listings at or under your limit")
+assert not push_hold.is_holdable("New lowest price: neve 1073")
 for t in ("\U0001F3A4 Mic focus: deal", "Price drop: Neve", "Auction ending", "Wanted: LA-2A", "Facebook paused"):
     assert not push_hold.is_holdable(t), t
 assert not push_hold.is_holdable("Still thinking test")

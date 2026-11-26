@@ -14,7 +14,7 @@ from typing import Optional
 logger = logging.getLogger(__name__)
 
 DEFAULT_HOURS = (23, 7)
-HOLDABLE_TYPES = {"Star nudge", "Seller watch", "Other"}
+HOLDABLE_TYPES = {"Star nudge", "Seller watch"}  # not "Other": that also holds "Your price" / new-lowest / sold / routine-stalled alarms
 
 
 def hold_hours(cfg: Optional[dict]):

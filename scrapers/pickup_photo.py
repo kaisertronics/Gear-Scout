@@ -104,7 +104,8 @@ def ad_claim(text: str) -> dict:
                     "SELECT title, price, description FROM seen WHERE url = ? OR url = ? LIMIT 1",
                     (url, url.rstrip("/"))).fetchone()
             if row:
-                return {"found": True, "title": row[0], "price": row[1],
+                from scrapers.enrich import parse_price  # stored prices are text like "$1,313.03"
+                return {"found": True, "title": row[0], "price": parse_price(row[1]),
                         "description": (row[2] or "")[:600]}
         except Exception:
             logger.info("Pickup ad lookup skipped", exc_info=True)

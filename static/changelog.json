@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-11-26",
+    "title": "Code review",
+    "items": [
+      "The Pickup page would have crashed as soon as you pasted a link to an ad Gear Scout knew (it couldn't read a price like \"$313.03\"); it now shows the price.",
+      "The 'Cash to bring' line on Saved never appeared (it was looking in the wrong place for the site name); it now shows the total for your saved Facebook and Craigslist ads.",
+      "The overnight alert hold was catching too much: 'Your price', 'New lowest price', 'Sold: a starred listing' and 'Back in stock' alerts would have waited until 7 AM. Only the 'Still thinking about it?' nudges and watched-seller alerts wait now."
+    ]
+  },
+  {
+    "date": "2026-11-26",
     "title": "Nightly check",
     "items": [
       "Checked everything overnight: both Gear Scout programs are running with no errors, your Wanted terms were searched within the last half hour, and 181 of the top 200 ads on Home were re-checked as still for sale in the last 6 hours.",

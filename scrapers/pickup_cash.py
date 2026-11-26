@@ -26,7 +26,7 @@ def cash_total(live_listings) -> int:
     total = 0.0
     for l in live_listings or []:
         try:
-            if _is_local(l.get("source")):
+            if _is_local(l.get("source") or l.get("source_name")):  # saved ads carry source_name
                 total += _price(l.get("price"))
         except Exception:
             continue
