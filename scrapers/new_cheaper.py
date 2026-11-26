@@ -17,7 +17,8 @@ import time
 
 _MAX_WORDS = 6        # longest model name we try to match in a title
 _MAX_RATIO = 3.0      # ad asking 3x new is almost surely a bundle/other item
-_TTL = 300            # re-read the saved file at most every 5 minutes
+_MIN_NEW = 150.0      # a saved "new" price under this is almost surely an accessory or a bad read
+_TTL = 300           # re-read the saved file at most every 5 minutes
 _MULTI = re.compile(r"(?:\b(?:pair|lot|bundle|kit|set|pack|packs|vintage|qty|stands?|cables?|with|and|plus|two|three|four)\b"
                     r"|\b\d+\s*[x-]\s*pack\b|\b\d+\s*x\b|\bx\s*\d+\b|\(\d+\)|[&+]|\bw/)", re.I)
 _state = {"at": 0.0, "table": {}}
@@ -34,7 +35,7 @@ def build_table(cache: dict) -> dict:
         try:
             p = hit["p"]
             new = p.get("new")
-            if not new or new <= 0 or "(rough)" in (p.get("new_basis") or ""):
+            if not new or new < _MIN_NEW or "(rough)" in (p.get("new_basis") or ""):
                 continue
             words = tuple(_tokens(key.split(":", 1)[1] if ":" in key else key))
             # Need a clear model: 2+ words, or a single word with a digit.
