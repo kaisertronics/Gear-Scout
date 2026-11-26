@@ -146,6 +146,14 @@ _PA_INSTALL = re.compile(
     r"|art\s+sla\s?-?\d*|behringer\s+ep\s?-?\d{3,4}|(?:power\s+amp(?:lifier)?s?))(?![a-z0-9])", re.I)
 
 
+_PA_DSP = re.compile(r"(?<![a-z0-9])(?:soundweb|blu[\s-]?link|blu[\s-]?\d{2,3})(?![a-z0-9])", re.I)
+
+
+def is_pa_dsp(l):
+    """BSS Soundweb / BLU-link install DSP: a brand-only Telex term ("link audio") must not rescue it."""
+    return bool(_PA_DSP.search(l.get("title") or ""))
+
+
 def is_pa_install_gear(l):
     t = l.get("title") or ""
     if not t:
@@ -399,6 +407,8 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
                 or is_conference_mic(l) or is_mic_shell(l) or is_handheld_vocal_mic(l) or is_guitar_amp_gear(l) or is_pa_install_gear(l) or is_power_tool(l) or is_camera_aviation_gear(l) or is_mic_accessory(l) or (console_modules and is_console_module(l))
             # A Telex term (e.g. "Pm1000") must not rescue a console part / channel-strip pair (item 180).
             if console_modules and is_console_module(l) and not (l.get("favorite") or l.get("mic")):
+                continue
+            if is_pa_dsp(l) and not (l.get("favorite") or l.get("mic")):
                 continue
             if l.get("favorite") or l.get("mic") or not odd or (wanted and wanted(l)):
                 out.append(l)

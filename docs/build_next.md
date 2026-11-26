@@ -323,3 +323,6 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 285. ✓ (Nov 25 hourly, is_dead_title in scrapers/home_new_filter.py, test_parts_only_home_285.py) **Dead-gear filter**: drop parts-only / not-working titles from Home strips.
 286. ✓ (Nov 25 hourly, scrapers/dead_gear.py, test_dead_gear_286.py) **Dead-gear count on Health**: show how many parts-only ads were kept off Home this week. Stored data only; sends nothing; add a test.
 287. ✓ (Nov 25 hourly, scrapers/untested_tag.py, test_untested_287.py) **Untested-ad tag**: tag "untested" Best deals cards "untested, ask if it powers on". Show-time only; sends nothing; add a test.
+288. ✓ (Nov 25 hourly, odd_gear.is_pa_dsp, test_pa_dsp_288.py) **Install DSP stays off Home**: BSS Soundweb BLU-100 showed in New via the "link audio" term; brand-only Telex terms no longer rescue Soundweb/BLU-link boxes.
+289. **Deals page speed**: /deals took 3.9s on Nov 25 (limit 3s). Find the slowest step and cache it for a few minutes; show-time only, same ads and order; add a test.
+290. **Other install-sound DSP**: check Home New for Biamp, Symetrix, Dbx ZonePRO, Crown DriveCore and similar install boxes rescued by brand-only Telex terms; extend odd_gear.is_pa_dsp. Show-time only; add a test.
