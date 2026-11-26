@@ -393,6 +393,38 @@ def is_hobby_junk(l):
     return bool(_HOBBY.search(l.get("title") or ""))
 
 
+# Pumps / HVAC / plumbing / motors (item 304): "Koolair AC Pump PM1000-115 Magnetic Drive" matched the
+# Yamaha-style "PM1000" Telex term. A bare "compressor" is studio gear, so it only counts next to
+# air / refrigerant words. Only a Telex term that itself names a pump keeps these.
+_PUMP_HVAC = re.compile(
+    r"(?<![a-z0-9])(?:(?:ac|water|sump|well|pool|spa|fuel|oil|transfer|circulating|booster|centrifugal"
+    r"|magnetic[\s-]drive)\s+pumps?|pumps?\s+motors?|magnetic[\s-]drive|centrifugal|pool\s+pumps?|hvac"
+    r"|refrigerants?|(?:air|ac|a/c|refrigeration|scroll|piston)\s+compressors?)(?![a-z0-9])", re.I)
+
+
+def is_pump_hvac(l):
+    return bool(_PUMP_HVAC.search(l.get("title") or ""))
+
+
+def _wanted_names_pump(l):
+    return any(_PUMP_HVAC.search(str(t or "")) for t in l.get("wanted") or [])
+
+
+# MIDI keyboard controllers / keyboards (item 304): "M-Audio Keystation 88 es". Not outboard studio
+# gear; only a Telex term that itself names a keyboard keeps them.
+_KEYBOARD = re.compile(
+    r"(?<![a-z0-9])(?:keystation|midi\s+keyboards?|(?:keyboard|keys)\s+controllers?|controller\s+keyboards?"
+    r"|(?:61|76|88)[\s-]?keys?|weighted\s+keys|(?:semi[\s-]?)?weighted\s+keyboard)(?![a-z0-9])", re.I)
+
+
+def is_midi_keyboard(l):
+    return bool(_KEYBOARD.search(l.get("title") or ""))
+
+
+def _wanted_names_keyboard(l):
+    return any(_KEYBOARD.search(str(t or "")) for t in l.get("wanted") or [])
+
+
 def drop_odd_gear(items, wanted=None, console_modules=False):
     """Returns items without synth/modular/CV-only boxes (and, when `console_modules`, console
     module / parts ads). Kept: starred, mic-focus hits (a "mic" key), and anything `wanted(item)`
@@ -404,6 +436,12 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
                     and not _wanted_names_control(l):
                 continue
             if is_hobby_junk(l) and not l.get("favorite") and not l.get("mic"):
+                continue
+            if is_pump_hvac(l) and not l.get("favorite") and not l.get("mic") \
+                    and not _wanted_names_pump(l):
+                continue
+            if is_midi_keyboard(l) and not l.get("favorite") and not l.get("mic") \
+                    and not _wanted_names_keyboard(l):
                 continue
             if is_guitar_body(l) and not l.get("favorite") and not l.get("mic") \
                     and not _wanted_names_guitar(l):
