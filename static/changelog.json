@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-25",
+    "title": "Dead gear off Home",
+    "items": [
+      "Ads whose title says \"parts only\", \"for parts\", \"not working\" or \"broken\" no longer show on Home, Deals or the digests (starred ads and the fixer-upper pages still show them). Nothing is deleted."
+    ]
+  },
+  {
+    "date": "2026-11-25",
     "title": "Quick-hide report",
     "items": [
       "The Health page has a new small section listing ads you hid within an hour of a phone alert about them, by maker and price band, for the last 30 days. It only reads saved data, changes no alerts and sends nothing."

@@ -219,6 +219,26 @@ HOME_STRIPS = {
 }
 
 
+_DEAD_TITLE_RE = None
+
+
+def is_dead_title(title):
+    """True when the TITLE plainly says the unit is dead / for parts ("parts only", "for parts",
+    "parts or repair", "not working", "doesn't work", "broken", "dead"). "Untested", "as-is" or
+    "needs tubes" alone are NOT enough."""
+    global _DEAD_TITLE_RE
+    import re
+    if _DEAD_TITLE_RE is None:
+        _DEAD_TITLE_RE = re.compile(
+            r"\bparts[\s,/-]*only\b|\bfor[\s-]+(?:parts|repair\s+or\s+parts)\b|\bparts[\s,/-]*(?:or|/|and|&)[\s,/-]*repair\b"
+            r"|\brepair[\s,/-]*or[\s,/-]*parts\b|\bnot[\s-]+working\b|\bnon[\s-]*(?:working|functional)\b"
+            r"|\b(?:doesn'?t|does\s+not|won'?t|will\s+not)\s+(?:work|power|turn\s+on)\b"
+            r"|\bbroken\b(?![\s-]*in\b)|\bdead\b(?![\s-]*(?:mint|quiet|silent|nuts|on|center|centre|flat)\b)",
+            re.I)
+    t = (title or "").replace("’", "'")
+    return bool(_DEAD_TITLE_RE.search(t))
+
+
 def _telex_named(l):
     """True when a Telex term matched this ad's main gear (same rule as the dashboard's)."""
     if not l.get("wanted"):
@@ -315,6 +335,11 @@ def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names
             items = drop_live_mixers(items)
         except Exception:
             logging.exception("Home strip %s: live-mixer filter failed", strip)
+    if strip not in ("fixers", "parts_radar", "mods"):
+        try:  # ads whose title says dead / for parts stay off (starred ones stay). Show-time only.
+            items = [l for l in items if l.get("favorite") or not is_dead_title(l.get("title"))]
+        except Exception:
+            logging.exception("Home strip %s: dead-for-parts filter failed", strip)
     if strip != "preamp_lane":
         try:  # full-size consoles live ONLY in the "Preamps & consoles" strip (Home routes them there)
             from scrapers.odd_gear import split_big_consoles
