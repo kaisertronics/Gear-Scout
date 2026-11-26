@@ -479,3 +479,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly (Nov 26 ~1PM): no Tracebacks; queue empty; built nothing (no self-audit or card sampling this run). Stale: 0 of 75. Pages: / 200 2.0s, /mics 200 0.01s. No deploy.
 - Hourly: Nov 26 (11:35AM) runner note: the code-review run (exit 0) left no log line; 1 commit(s); runner deployed both.
 - Hourly (Nov 26 ~1:30PM): no Tracebacks; queue empty; built nothing (lean). Stale: 3 of 77 (2 sold, 1 aged out), all flagged within the last 4 minutes, so just refresh lag on the cached Home page, not a filter bug. Pages: / 200 2.0s, /mics 200 0.01s, /login 200. No deploy.
+- Hourly (Nov 26 ~2PM): no Tracebacks; queue empty; built nothing (lean); added items 301-302 to build_next. Stale: 2 of 76 (2 sold or pending, cache refresh lag). Pages: / 200 2.0s, /mics 200 0.01s. No deploy.
