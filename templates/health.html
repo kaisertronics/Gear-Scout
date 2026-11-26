@@ -256,4 +256,16 @@
       <p class="muted">Not enough data yet. Pushes are only saved by title (not linked to the ad), so this fills in as new pushes go out and you hide ads.</p>
     {% endif %}
   </section>
+
+  {% if dead_gear %}
+  <section class="panel" id="dead-gear">
+    <h2>🪦 Parts-only / not-working ads <span class="muted">— last {{ dead_gear.days }} days</span></h2>
+    <p><b>Parts-only / not-working ads kept off Home this week: {{ dead_gear.total }}</b></p>
+    {% if dead_gear.total %}
+      <p class="muted">By site: {% for s in dead_gear.sources %}{{ s.source }} {{ s.count }}{{ ', ' if not loop.last }}{% endfor %}.</p>
+      <ul>{% for e in dead_gear.examples %}<li>{{ e.title }} <span class="muted">({{ e.source }}{{ ', ' ~ e.price if e.price }})</span></li>{% endfor %}</ul>
+    {% endif %}
+    <p class="muted">Just a count from saved data. Nothing was changed or sent. Ads you starred still show.</p>
+  </section>
+  {% endif %}
 {% endblock %}

@@ -452,3 +452,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly (Nov 25 2:00PM): no Tracebacks. Built item 283 (Ask-for-photos draft on no-photo Best deals cards; test_photo_ask_283.py). Stale: 0 of 83. Pages: /login 200, / 200 0.03s, /mics 200. Deployed dashboard yes.
 - Hourly (Nov 26 ~3:00): no Tracebacks. Built item 284 (Health 'Pushed, then hidden fast' report, scrapers/quick_hide.py, test_quick_hide_284.py). Self-audit skipped. Stale: 0 of 79. Pages: / 200 2.0s, /mics 200 0.01s, /health 200 1.3s. Deployed dashboard yes.
 - Hourly: Nov 25 (4:30PM) runner note: the hourly run (exit 0) left no log line; 1 commit(s); runner deployed scout.
+- Hourly (Nov 25 ~5:30PM): no Tracebacks. Built item 286 (Health dead-gear count, scrapers/dead_gear.py, test_dead_gear_286.py). Self-audit skipped. Stale: 0 of 77. Pages before deploy: / 200 2.0s, /mics 200 0.01s. Deployed dashboard: see next line.

@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-25",
+    "title": "Dead-gear count",
+    "items": [
+      "The Health page now shows how many parts-only / not-working ads were kept off Home this week, by site, with a few examples. It only reads saved data and sends nothing."
+    ]
+  },
+  {
+    "date": "2026-11-25",
     "title": "Dead gear off Home",
     "items": [
       "Ads whose title says \"parts only\", \"for parts\", \"not working\" or \"broken\" no longer show on Home, Deals or the digests (starred ads and the fixer-upper pages still show them). Nothing is deleted."

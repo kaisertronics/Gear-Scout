@@ -5694,6 +5694,11 @@ def health():
         quick_hide = bg_cache.get("quick_hide", _QH.find, 600, None)
     except Exception:
         quick_hide = None
+    try:  # dead-gear count (build_next 286): parts-only / not-working ads kept off Home this week
+        from scrapers import bg_cache, dead_gear as _DG
+        dead_gear = bg_cache.get("dead_gear", _DG.find, 600, None)
+    except Exception:
+        dead_gear = None
     from scrapers import gemini_pause
     try:
         from scrapers.store import gone_report, recent_gone
@@ -5706,7 +5711,7 @@ def health():
         push_rows = push_log.summary(14)
     except Exception:
         push_rows = []
-    return render_template("health.html", push_rows=push_rows, gone=gone, gone_recent=gone_recent, star_habit=star_habit, dry_spell=dry_spell, quick_hide=quick_hide, maker_sources=maker_sources,peek=peek, near=near, stale=stale, learned=learned, acc_terms=acc_terms, nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, fb_round_days=fb_round_days, lag=lag, checks=checks,
+    return render_template("health.html", push_rows=push_rows, gone=gone, gone_recent=gone_recent, star_habit=star_habit, dry_spell=dry_spell, quick_hide=quick_hide, dead_gear=dead_gear, maker_sources=maker_sources,peek=peek, near=near, stale=stale, learned=learned, acc_terms=acc_terms, nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, fb_round_days=fb_round_days, lag=lag, checks=checks,
                            gemini=gemini_pause.calls_today(), gemini_paused=gemini_pause.paused(), sweep=sweep, refresh=refresh, email=email, silent=silent, noisy=noisy,
                            fast_every=FAST_EVERY_MIN, ebay_every=EBAY_EVERY_MIN,
                            page_speed=_page_speed_line())
