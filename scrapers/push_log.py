@@ -35,6 +35,10 @@ def _ensure(conn) -> None:
     conn.execute("""CREATE TABLE IF NOT EXISTS push_log (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         sent_at TEXT, type TEXT, title TEXT, opened_at TEXT)""")
+    try:  # older tables lack the ad link (kept server-side for the /pl/<id> redirect)
+        conn.execute("ALTER TABLE push_log ADD COLUMN link TEXT")
+    except Exception:
+        pass
 
 
 def _conn():
@@ -42,14 +46,15 @@ def _conn():
     return c()
 
 
-def log_sent(title: str) -> Optional[int]:
+def log_sent(title: str, link: Optional[str] = None) -> Optional[int]:
     """Record a push; returns its row id (or None if logging failed)."""
     try:
         conn = _conn()
         try:
             _ensure(conn)
-            cur = conn.execute("INSERT INTO push_log (sent_at, type, title) VALUES (?,?,?)",
-                               (datetime.now(timezone.utc).isoformat(), push_type(title), (title or "")[:120]))
+            cur = conn.execute("INSERT INTO push_log (sent_at, type, title, link) VALUES (?,?,?,?)",
+                               (datetime.now(timezone.utc).isoformat(), push_type(title), (title or "")[:120],
+                                link[:1000] if link else None))
             conn.commit()
             return cur.lastrowid
         finally:
@@ -90,6 +95,21 @@ def tag_url(url: str, row_id: int) -> str:
         return urlunparse(p._replace(query=urlencode(q)))
     except Exception:
         return url
+
+
+def link_for(row_id) -> Optional[str]:
+    """The ad link stored for a push row, only if it is a plain http(s) URL."""
+    try:
+        conn = _conn()
+        try:
+            _ensure(conn)
+            r = conn.execute("SELECT link FROM push_log WHERE id=?", (int(row_id),)).fetchone()
+        finally:
+            conn.close()
+        link = (r[0] or "").strip() if r else ""
+        return link if link.lower().startswith(("http://", "https://")) else None
+    except Exception:
+        return None
 
 
 def mark_opened(row_id) -> None:

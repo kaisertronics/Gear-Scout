@@ -621,11 +621,23 @@ def require_login():
     # route and template are left intact — delete this early return to
     # re-enable the gate.
     return None
-    if request.endpoint in ("login", "static"):
+    if request.endpoint in ("login", "static", "push_link"):
         return None
     if not session.get("authenticated"):
         return redirect(url_for("login", next=request.full_path.rstrip("?")))
     return None
+
+
+@app.route("/pl/<int:row_id>")
+def push_link(row_id):
+    """Phone push tap: note the push was opened, then go to the ad link kept server-side
+    for that push (never a URL from the request). Unknown or non-http link: home page."""
+    from scrapers import push_log
+    link = push_log.link_for(row_id)
+    if not link:
+        return redirect("/")
+    push_log.mark_opened(row_id)
+    return redirect(link, 302)
 
 
 def _ensure_login_password():

@@ -39,9 +39,13 @@ def send_push(cfg: dict, title: str, message: str, url: Optional[str] = None,
     row_id = None
     try:  # log the push; links into the dashboard get ?gspush=<id> so opens can be matched
         from scrapers import push_log
-        row_id = push_log.log_sent(title)
-        if url and row_id and push_log.is_dashboard_url(url, (cfg.get("email") or {}).get("dashboard_url")):
+        dash = (cfg.get("email") or {}).get("dashboard_url")
+        ext = bool(url and url.lower().startswith(("http://", "https://")) and not push_log.is_dashboard_url(url, dash))
+        row_id = push_log.log_sent(title, url if ext else None)
+        if url and row_id and push_log.is_dashboard_url(url, dash):
             url = push_log.tag_url(url, row_id)
+        elif ext and row_id and dash and dash.lower().startswith(("http://", "https://")):
+            url = dash.rstrip("/") + "/pl/%d" % row_id  # tap opens the ad via the dashboard so the open is seen
     except Exception:
         pass
     if url:
