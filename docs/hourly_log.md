@@ -472,3 +472,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly (Nov 26 ~9AM): no Tracebacks. Queue empty; fixed 'New is cheaper' tag ignoring saved new prices under $150 (bad reads like AKG D 8000 S $49; scrapers/new_cheaper.py). Stale: 0 of 71. Deployed dashboard.
   Pages after deploy: /login 200, /mics 200 0.02s, / 200 0.03s.
 - Hourly (Nov 26 ~10AM): no Tracebacks; queue empty; built nothing. Stale: 1 of 73 (1 sold or pending: Soyuz 1973 Reverb ad in the saved Home list, but a fresh Home render no longer shows it, so it's a snapshot lag, not a live problem). Pages: / 200 2.0s, /mics 200 0.01s. No deploy.
+- Hourly (Nov 26 ~11AM): no Tracebacks; queue empty (no unmarked items); built nothing this run, no self-audit or card sampling done. Stale: 0 of 74. Pages: / 200 2.0s, /mics 200 0.01s. No deploy.
