@@ -102,6 +102,8 @@ def skip_listing(title: str) -> bool:
 
 def index(max_age: float = 1800) -> dict:
     """{model key: (value, n)} — rebuilt at most every 30 minutes."""
+    if _cache["idx"] is None:
+        _load_saved()  # first use since a restart: last saved copy (served as stale, rebuilt behind it)
     if _cache["idx"] is not None and time.time() - _cache["at"] < max_age:
         return _cache["idx"]
     # One thread rebuilds; the rest serve the old index (or wait on first build)
@@ -127,6 +129,30 @@ def index(max_age: float = 1800) -> dict:
         return _build_index()
     finally:
         _build_lock.release()
+
+
+_SAVED_KEYS = ("idx", "sold", "tiers", "pairs", "sold_newest", "samples")
+
+
+def _load_saved() -> None:
+    """Reload the index saved by the last build (under /data/cache) so the first page after a
+    restart doesn't wait ~30 s for a rebuild. Loaded as already-stale: index() rebuilds it behind."""
+    try:
+        from scrapers import diskcache
+        got = diskcache.load("market_value_index", max_age=24 * 3600)
+        if got and _cache["idx"] is None and isinstance(got[0], dict) and got[0].get("idx") is not None:
+            _cache.update(got[0])
+            _cache["at"] = got[1]
+    except Exception:
+        logger.exception("market value index: saved copy unreadable")
+
+
+def _save_index() -> None:
+    try:
+        from scrapers import diskcache
+        diskcache.save("market_value_index", {k: _cache.get(k) for k in _SAVED_KEYS})
+    except Exception:
+        logger.debug("market value index: couldn't save", exc_info=True)
 
 
 def _build_index() -> dict:
@@ -214,6 +240,7 @@ def _build_index() -> dict:
     _cache.update(at=time.time(), idx=idx, tiers=tiers, pairs=pairs,
                   samples={"sold": {k: sorted(vs) for k, vs in sold.items()},
                            "asks": {k: sorted(vs) for k, vs in asks.items()}})
+    _save_index()
     return idx
 
 

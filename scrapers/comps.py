@@ -147,8 +147,36 @@ def similar_index():
     """Word -> listings index over every priced listing Gear Scout has ever
     stored (all sites, including ones that sold), for "similar listings"
     comps. Rebuilt every 10 minutes."""
-    if _similar_cache["data"] is not None and time.time() - _similar_cache["at"] < 600:
+    if _similar_cache["data"] is None:  # first use since a restart: the saved copy (rebuilt behind it below)
+        try:
+            from scrapers import diskcache
+            got = diskcache.load("similar_index", max_age=24 * 3600)
+            if got and _similar_cache["data"] is None:
+                _similar_cache.update(data=got[0], at=got[1])
+        except Exception:
+            pass
+    if _similar_cache["data"] is not None:
+        if time.time() - _similar_cache["at"] >= 600 and _similar_lock.acquire(blocking=False):
+            def _refresh():
+                try:
+                    _build_similar()
+                except Exception:
+                    import logging
+                    logging.getLogger(__name__).exception("similar index rebuild failed")
+                finally:
+                    _similar_lock.release()
+            threading.Thread(target=_refresh, name="similar-index", daemon=True).start()
         return _similar_cache["data"]
+    with _similar_lock:  # nothing saved: callers arriving together wait for one build
+        if _similar_cache["data"] is not None:
+            return _similar_cache["data"]
+        return _build_similar()
+
+
+_similar_lock = threading.Lock()
+
+
+def _build_similar():
     from scrapers.enrich import is_bundle, is_not_audio, is_partial, parse_price, quantity
     from scrapers.store import _conn
     prices, urls, words = [], [], {}
@@ -166,6 +194,11 @@ def similar_index():
             words.setdefault(w, set()).add(i)
     data = {"prices": prices, "urls": urls, "words": words}
     _similar_cache.update(at=time.time(), data=data)
+    try:
+        from scrapers import diskcache
+        diskcache.save("similar_index", data)
+    except Exception:
+        pass
     return data
 
 

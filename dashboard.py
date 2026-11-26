@@ -7350,6 +7350,18 @@ def facebook_login_cancel():
     return redirect(url_for("sources"))
 
 
+def _deals_prewarm():
+    """Builds what /deals needs ahead of the first visit: the deals data (real rebuild, not the
+    saved copy) and then one throw-away render of the page, which also warms the market-value
+    and similar-listings indexes the cards use. Never raises."""
+    try:
+        with app.test_request_context("/deals", headers={"X-Warm": "1"}):
+            _all_deals(background=True)
+            deals()
+    except Exception:
+        logging.exception("Cache warm-up: deals page failed")
+
+
 def _keep_caches_warm():
     """Pre-computes the slow parts of page loads (price history, taste,
     sale speeds, market values) at start-up and every 4 minutes, so pages
@@ -7373,6 +7385,7 @@ def _keep_caches_warm():
             # them (fresh, not the saved copy) in about a minute; the heavy panels below come after.
             _feed_items(load_config_raw())  # the Feed (home page) first
             _page_save("home", "/", _home_page)  # these two also end the saved-copy note after a restart
+            _deals_prewarm()  # Deals is opened first too: its data and page code paths, built ahead
             _page_save("mics", "/mics", _mics_render)
             try:
                 _page_save("meetup", "/meetup", _meetup_render)
@@ -7463,8 +7476,7 @@ def _keep_caches_warm():
             _mismatched_count(load_config_raw().get("keywords") or [])
             with app.test_request_context("/telex", headers={"X-Warm": "1"}):
                 telex()  # fills the Telex cache
-            with app.test_request_context("/deals"):
-                _all_deals(background=True)
+            _deals_prewarm()
             _verify_top_listings()
         except Exception:
             logging.exception("Cache warm-up failed")
