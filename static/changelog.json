@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-11-26",
+    "title": "Phone push links and the 'New is cheaper' tag",
+    "items": [
+      "Tapping an ad in a phone push now opens it through Gear Scout first (it forwards you straight to the ad), so the Health page can count which pushes you actually open.",
+      "The 'New is cheaper right now' tag no longer appears when the saved new price looks implausibly low."
+    ]
+  },
+  {
+    "date": "2026-11-26",
     "title": "Hourly improvements",
     "items": [
       "Ads asking more than the brand-new price Gear Scout has saved for that model now show a \"New is cheaper right now\" tag. It only reads saved prices and sends nothing.",
