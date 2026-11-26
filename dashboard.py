@@ -6144,7 +6144,14 @@ def _starred_new_context() -> dict:
     except Exception:
         app.logger.exception("cheaper sibling")
         cheaper = []
-    return dict(brands=res["brands"], stars=res["stars"], rhythm=rhythm, weekdays=weekdays, cheaper=cheaper,
+    sold_live = []
+    try:  # stored data only; a failure just hides the box
+        from scrapers import sold_star_live as _SSL
+        sold_live = _SSL.lines(lambda items: _sf(items, "feed"))
+    except Exception:
+        app.logger.exception("sold star live")
+        sold_live = []
+    return dict(brands=res["brands"], stars=res["stars"], rhythm=rhythm, weekdays=weekdays, cheaper=cheaper, sold_live=sold_live,
                 unsearched=unsearched, thin_comps=thin_comps, dated_comps=dated_comps,grouped_listings=listings, result_count=sum(len(i) for _, i in listings))
 
 

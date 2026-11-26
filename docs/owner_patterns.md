@@ -6,6 +6,14 @@
 4. Reverb (31K seen, 17 starred) and eBay Pro Audio (26K seen, 6 starred) dominate discovery and filtering; Facebook regions provide secondary supply; never stars Gear Flip or B-stock resellers.
 5. Sweet spot $1,000–$2,000; avoids consumer "audio" branding and expensive boutique mics; prefers shipping-friendly sellers; silent filtering dominates over tag adoption.
 
+## Nov 26
+
+1. 49 stars, none in the last 14 days; 17 of them (35%) have since sold, so good ads go fast.
+2. Stars lean AudioScape (EQP-A, LA-2A, G-Buss), Apollo x8p/Twin X, AKG C414, Serrano/Advanced Audio tube mics; Reverb 17, eBay 6, Facebook regions ~15.
+3. Only 6 hides carry a reason (not_studio 4, too_pricey 1, bad_seller 1); the rest are silent.
+4. 28 ads ever opened in the dashboard (1 open each); 0 of 55 recent pushes (Wanted 35, Other 17, Price drop 2, Mic 1) show as opened, since push links go straight to the ad site.
+5. Wanted-term pushes dominate volume, so the owner mostly reacts from the phone rather than browsing.
+
 ## Nov 24
 
 1. **Starred ads** (49 total): Pro audio interfaces and signal-chain gear from Reverb (17) and eBay Pro Audio (6); top picks are Universal Audio Apollo variants, studio condensers (sE Electronics Voodoo, Vanguard), and tube preamps—values deal-tier professional gear.

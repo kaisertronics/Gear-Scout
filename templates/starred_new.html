@@ -35,6 +35,15 @@
   </section>
   {% endif %}
 
+  {% if sold_live %}
+  <section class="panel">
+    <h2>Starred ones that sold — same model live now</h2>
+    {% for s in sold_live %}
+    <p class="muted"><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title }}</a> — ${{ '{:,.0f}'.format(s.price) }} on {{ s.source }}{% if s.pct_under is not none and s.pct_under > 0 %}, {{ s.pct_under }}% under used value{% elif s.pct_under is not none %}, about used value{% endif %}</p>
+    {% endfor %}
+  </section>
+  {% endif %}
+
   {% if unsearched %}
   <section class="panel">
     <h2>Words you star that Gear Scout isn't searching for</h2>
