@@ -41,7 +41,11 @@
     <h2>What it's worth used</h2>
     {% if m.used %}
       <p><strong>About ${{ '{:,.0f}'.format(m.used) }}</strong> <span class="muted">(from {{ m.n }} ads/sales Gear Scout has seen)</span></p>
-      {% if m.range %}<p class="muted">Usual range: {{ m.range }}</p>{% endif %}
+      {% if m.range and (m.range_n or 0) >= 3 %}
+        <p class="muted">Low–high: {{ m.range }}, typical about ${{ '{:,.0f}'.format(m.used) }} (based on {{ m.range_n }} ads)</p>
+      {% else %}
+        <p class="muted">Not enough data for a range yet</p>
+      {% endif %}
     {% else %}
       <p class="muted">Gear Scout doesn't have enough listings of this to give a used value.</p>
     {% endif %}
