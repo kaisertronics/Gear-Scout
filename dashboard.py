@@ -4551,7 +4551,61 @@ def _page_save(name: str, path: str, render) -> None:
         _page_write(name, html)
     if name == "mics":  # the front page: the next visit reuses this build instead of waiting ~2 s for its own
         _html_ttl_cache["mics"] = (time.time(), html, WARM_HTML_TTL)
+        _page_note_built(html)
     _page_warm[name].set()
+
+
+_HREF_RE = re.compile(r'href="(https?://[^"]+)"')
+_gone_check: dict = {}  # page key -> (when checked, answer): each page is checked at most every 10 s
+_gone_baseline: dict = {}  # page key -> ads on it that were already sold/pending/hidden when it was built
+
+
+def _page_key(html: str):
+    return (len(html), hash(html[:2000]), hash(html[-2000:]))
+
+
+def _page_gone_urls(html: str) -> frozenset:
+    """Ads linked from this page that are now marked sold, pending or hidden. One indexed
+    lookup (seen.url) on a read-only connection; any trouble means none. Never changes data."""
+    import html as _h
+    import sqlite3
+    from scrapers.store import DB_PATH
+    urls = list(dict.fromkeys(_h.unescape(u) for u in _HREF_RE.findall(html)))[:400]
+    out = set()
+    if urls:
+        try:
+            conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True, timeout=1)
+            try:
+                for i in range(0, len(urls), 200):
+                    chunk = urls[i:i + 200]
+                    q = ",".join("?" * len(chunk))
+                    out.update(r[0] for r in conn.execute(
+                        f"SELECT url FROM seen WHERE url IN ({q}) AND (sold = 1 OR pending = 1 OR hidden = 1)", chunk))
+            finally:
+                conn.close()
+        except Exception:
+            return frozenset()
+    return frozenset(out)
+
+
+def _page_note_built(html: str) -> None:
+    """Remember which ads were already gone when this page was built (so only ads that go
+    after that trigger a rebuild)."""
+    if len(_gone_baseline) > 50:
+        _gone_baseline.clear()
+        _gone_check.clear()
+    _gone_baseline[_page_key(html)] = _page_gone_urls(html)
+
+
+def _page_has_gone_ads(html: str) -> bool:
+    """True if an ad on this page went sold/pending/hidden after the page was built."""
+    key = _page_key(html)
+    hit = _gone_check.get(key)
+    if hit and time.time() - hit[0] < 10:
+        return hit[1]
+    gone = bool(_page_gone_urls(html) - _gone_baseline.get(key, frozenset()))
+    _gone_check[key] = (time.time(), gone)
+    return gone
 
 
 def _page_saved(name: str) -> Optional[str]:
@@ -4564,6 +4618,8 @@ def _page_saved(name: str) -> Optional[str]:
         return None
     if time.time() - mtime > PAGE_SAVED_MAX_AGE:
         return None  # too old: ads on it may have sold or gone stale since, so wait for a fresh page
+    if _page_has_gone_ads(html):
+        return None  # an ad on it sold/went pending/was hidden since it was saved: build a fresh one instead
     note = f'<p class="muted">Showing this page from {_ago(saved)} while it updates. Reload in a minute for the latest.</p>\n'
     return html.replace('<section class="panel"', note + '<section class="panel"', 1)
 
@@ -4589,9 +4645,13 @@ def _ttl_html(name: str, render, ttl: float = HTML_TTL) -> str:
     filters themselves are untouched, they just run once per window."""
     ent = _html_ttl_cache.get(name)
     if ent and time.time() - ent[0] < (ent[2] if len(ent) > 2 else ttl):
-        return ent[1]
+        if not (name == "mics" and _page_has_gone_ads(ent[1])):  # an ad on it sold since: rebuild now
+            return ent[1]
+        _html_ttl_cache.pop(name, None)
     html = render()
     _html_ttl_cache[name] = (time.time(), html)
+    if name == "mics":  # a just-built page is current: don't re-check (and rebuild) it for the same ads
+        _page_note_built(html)
     return html
 
 
