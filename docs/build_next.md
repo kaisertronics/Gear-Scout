@@ -343,4 +343,4 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 305. ✓ (slice 1, Nov 26 hourly, scrapers/cl_region_payoff.py; regions are not saved per ad yet so the table mostly says "can't tell"; follow-up: save region name in html_scraper) **Craigslist region payoff table** (1a550fc8): on /health, per Craigslist region the count of stars, opens and fresh in-budget ads in the last 30 days, flagging regions with none. Read-only, suggests only; add a test.
 
 306. ✓ (Nov 26 hourly, cl_region column, test_cl_region_306.py) **Save Craigslist region per ad**: in scrapers/html_scraper.py store the region name (a new nullable column) on each new Craigslist ad so the /health region table can fill in instead of saying "can't tell". Stored data only; sends nothing; add a test.
-307. **Verdict link from cards**: add a small "Verdict" link on Best deals cards that opens the /verdict page for that ad. Show-time only; sends nothing; add a test.
+307. ✓ (Nov 26) **Verdict link from cards**: add a small "Verdict" link on Best deals cards that opens the /verdict page for that ad. Show-time only; sends nothing; add a test.

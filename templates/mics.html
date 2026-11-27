@@ -30,7 +30,7 @@
       pickup within 150 miles. The AI looks at each deal's photo, and ads that sat 3+ weeks or cut their price get a
       suggested offer you can copy.</p>
     {% if deals %}
-      <div class="listing-grid">{% for l in deals[:24] %}{{ listing_card(l) }}{% endfor %}</div>
+      <div class="listing-grid">{% for l in deals[:24] %}{{ listing_card(l, verdict_link=True) }}{% endfor %}</div>
       {% if deals|length > 24 %}
         <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(deals[24:])) }}">
           <summary>Show all {{ deals|length }}</summary><div class="listing-grid"></div>

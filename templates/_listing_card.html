@@ -1,4 +1,4 @@
-{% macro listing_card(l, show_term=False) %}
+{% macro listing_card(l, show_term=False, verdict_link=False) %}
 <div data-ship="{{ card_ship(l) }}"{% if l.price_dim %} title="{{ "Dimmed: you've hidden this model several times" if l.hide_dim else 'Dimmed: outside your usual price range' }}"{% endif %} class="listing-card{{ ' price-dim' if l.price_dim else '' }}{{ ' card-dim' if (not l.price_dim and l|brand_dim) else '' }}{{ ' sold-words-dim' if l|says_sold else '' }}{{ ' is-deal' if l.is_deal else '' }}{{ ' is-lowest' if l.lowest_for else (' is-model-lowest' if l.model_lowest else '') }}">
   {% set card_body %}
     {% if l.image_url %}
@@ -225,6 +225,7 @@
   {% if dka %}<div class="muted dealer-ask" style="font-size:.85em;margin:4px 8px" title="{{ dka['n'] }} shop ads of this model, ${{ '%.0f'|format(dka['low']) }} to ${{ '%.0f'|format(dka['high']) }}">🏪 {{ dka['text'] }} ({{ dka['n'] }} shop ads)</div>{% endif %}
   {% set mlk = l|model_link %}
   {% if mlk %}<div class="muted" style="font-size:.85em;margin:4px 8px"><a href="{{ mlk }}">📖 Model page</a></div>{% endif %}
+  {% if verdict_link and l.global_id %}<div class="muted verdict-link" style="font-size:.85em;margin:4px 8px"><a href="{{ url_for('verdict_page', id=l.global_id) }}">Verdict</a></div>{% endif %}
   {% set rpt = l|repeat_lister %}
   {% if rpt %}<div class="muted repeat-lister" style="font-size:.85em;margin:4px 8px">{{ rpt['text'] }}</div>{% endif %}
   {% set sbn = l|seller_bundle %}
