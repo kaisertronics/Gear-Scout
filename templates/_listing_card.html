@@ -250,6 +250,9 @@
 
   {% if l.untested_offer %}<div class="listing-each muted" style="font-size:.85em;margin:4px 8px">{{ l.untested_offer }}</div>{% endif %}
 
+  {% set ual = l|ua_licence %}
+  {% if ual %}<div class="listing-each muted" style="font-size:.85em;margin:4px 8px">{{ ual }}</div>{% endif %}
+
   {% set tq = l|tube_question %}
   {% if tq %}<details class="listing-each tube-question" style="font-size:.85em;margin:4px 8px"><summary>💡 Ask about the tube</summary>
     <div class="muted">{{ tq }}</div>

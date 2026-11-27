@@ -1649,6 +1649,18 @@ def _tube_question(l):
         return None
 
 
+@app.template_filter("ua_licence")
+def _ua_licence(l):
+    """One-line 'UA plug-in licences usually stay with the seller' note, or None (see scrapers/ua_licence.py). Sends nothing."""
+    try:
+        if not hasattr(l, "get"):
+            return None
+        from scrapers import ua_licence
+        return ua_licence.note(l)
+    except Exception:
+        return None
+
+
 @app.template_filter("dealer_ask")
 def _dealer_ask(l):
     """'Dealers ask ~$X' when 2+ shop ads of the same model exist, or None (see scrapers/dealer_ceiling.py)."""
