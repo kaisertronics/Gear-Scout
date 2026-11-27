@@ -4,9 +4,24 @@ from datetime import datetime
 
 REASONS = {
     "too_pricey": "Too pricey",
+    "bad_comp": "Used value looks wrong",
+    "sold_gone": "Already sold / removed",
+    "old_ad": "Old ad / seen it before",
+    "duplicate": "Duplicate",
+    "wrong_item": "Not what I search for",
     "wrong_brand": "Wrong brand",
+    "wrong_model": "Right brand, wrong model",
+    "clone": "Clone / cheap copy",
+    "accessory": "Only a part or accessory",
+    "broken": "Broken / needs repair",
+    "condition": "Poor condition",
     "not_studio": "Not studio gear",
+    "too_far": "Too far / pickup only",
     "bad_seller": "Bad seller",
+    "scam": "Looks like a scam",
+    "own_it": "I already have one",
+    "not_interested": "Just not interested",
+    "other": "Other",
 }
 
 
@@ -15,9 +30,11 @@ def _ensure(conn):
         "CREATE TABLE IF NOT EXISTS hide_reasons ("
         "global_id TEXT, reason TEXT, title TEXT, source TEXT, created TEXT)"
     )
+    if "note" not in [c[1] for c in conn.execute("PRAGMA table_info(hide_reasons)")]:
+        conn.execute("ALTER TABLE hide_reasons ADD COLUMN note TEXT")
 
 
-def record_hide_reason(gid, reason):
+def record_hide_reason(gid, reason, note=""):
     """Saves one reason row. Returns False for an unknown reason or empty id."""
     gid = str(gid or "").strip()
     if reason not in REASONS or not gid:
@@ -31,8 +48,8 @@ def record_hide_reason(gid, reason):
         title = str(row[0] or "") if row else ""
         source = str(row[1] or "") if row else ""
         conn.execute(
-            "INSERT INTO hide_reasons (global_id, reason, title, source, created) VALUES (?,?,?,?,?)",
-            (gid, reason, title, source, datetime.now().isoformat(timespec="seconds")),
+            "INSERT INTO hide_reasons (global_id, reason, title, source, created, note) VALUES (?,?,?,?,?,?)",
+            (gid, reason, title, source, datetime.now().isoformat(timespec="seconds"), str(note or "")[:300]),
         )
         conn.commit()
     return True

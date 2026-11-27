@@ -7078,17 +7078,14 @@ def settings_fb_posts():
     return redirect(url_for("settings", saved="fbposts"))
 
 
-@app.route("/listing/hide", methods=["POST"])
-def listing_hide():
-    _patch_cached(request.form.get("global_id", ""), hidden=request.form.get("hidden", "1") == "1")
-    # Hiding something Gear Scout called a deal / worth it = its comp was
-    # probably wrong; Gear Scout re-checks comps you dispute.
+def _note_disputed_comp(gid: str) -> None:
+    """Hiding something Gear Scout called a deal / worth it = its comp was probably wrong;
+    Gear Scout re-checks comps you dispute. Slow, so it runs after the page has its answer."""
     try:
-        gid = request.form.get("global_id", "")
         from scrapers.store import _conn
         with _conn() as conn:
             row = conn.execute("SELECT title, price, description FROM seen WHERE global_id = ?", (gid,)).fetchone()
-        if row and request.form.get("hidden", "1") == "1":
+        if row:
             from scrapers.enrich import model_key, price_context, value_key
             from scrapers.learning import record_comp_hide
             from scrapers.market import load_market
@@ -7098,9 +7095,20 @@ def listing_hide():
                 record_comp_hide(key)
     except Exception:
         logging.exception("Couldn't record disputed comp")
+
+
+@app.route("/listing/hide", methods=["POST"])
+def listing_hide():
     global_id = request.form.get("global_id", "")
+    hidden = request.form.get("hidden", "1") == "1"
+    _patch_cached(global_id, hidden=hidden)
     if global_id:
-        set_hidden(global_id, request.form.get("hidden", "1") == "1")
+        set_hidden(global_id, hidden)
+        if hidden:
+            threading.Thread(target=_note_disputed_comp, args=(global_id,), daemon=True).start()
+    # In-page ✕: no redirect, or the browser would load a whole page before showing anything.
+    if request.headers.get("X-Requested-With") == "fetch":
+        return ("", 204)
     return redirect(request.form.get("next") or url_for("index"))
 
 
@@ -7157,10 +7165,11 @@ def listing_hide_reason():
     from scrapers.hide_reasons import REASONS, record_hide_reason
     gid = request.form.get("global_id", "").strip()
     reason = request.form.get("reason", "").strip()
+    note = request.form.get("note", "").strip()[:300]
     if reason not in REASONS or not gid:
         return jsonify(ok=False, error="bad reason"), 400
     try:
-        record_hide_reason(gid, reason)
+        record_hide_reason(gid, reason, note)
     except Exception:
         logging.exception("Couldn't save hide reason")
         return jsonify(ok=False, error="couldn't save"), 500

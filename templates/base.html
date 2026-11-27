@@ -154,14 +154,16 @@
       if (form.classList.contains('listing-hide-form')) {
         e.preventDefault();
         const card = form.closest('.listing-card');
+        const body = new FormData(form);
+        const gid = form.querySelector('input[name="global_id"]').value;
         card.style.opacity = '0.3';
+        gsHideMore(gid);  // the "why" box opens at once; saving happens behind it
         try {
-          const resp = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+          const resp = await fetch(form.action, { method: 'POST', body, headers: { 'X-Requested-With': 'fetch' } });
           if (!resp.ok) throw new Error('bad status');
           // On the inbox the card sits in a box with its ✓ Done button: take the whole box.
           const box = card.closest('.inbox-item');
           if (box && window.gsInboxDrop) window.gsInboxDrop(box); else card.remove();
-          gsHideMore(form.querySelector('input[name="global_id"]').value);
         } catch (err) {
           card.style.opacity = '';
           form.submit();
@@ -264,45 +266,66 @@
     } catch (err) {}
   }, true);
 
-  // After a ✕ hide: "Hide more like this?" with up to 3 buttons. Nothing happens unless tapped.
-  async function gsHideMore(gid) {
-    try {
-      const o = await (await fetch('/listing/hide_options?global_id=' + encodeURIComponent(gid))).json();
-      const opts = [];
+  // After a ✕ hide: "Why did you hide it?" opens at once; the seller / word buttons are added
+  // when the server has counted them. Nothing else happens unless tapped.
+  function gsHideMore(gid) {
+    let box = document.getElementById('gs-hidemore');
+    if (!box) { box = document.createElement('div'); box.id = 'gs-hidemore'; box.className = 'gs-hidemore'; document.body.appendChild(box); }
+    box.innerHTML = '';
+    box.dataset.gid = gid;
+    const close = () => box.classList.remove('show');
+    const stay = (ms) => { clearTimeout(box._timer); box._timer = setTimeout(close, ms); };
+    const add = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text) el.textContent = text; box.appendChild(el); return el; };
+    const send = async (url, data, done) => {
+      close();
+      try {
+        const r = await fetch(url, { method: 'POST', headers: { 'X-Requested-With': 'fetch' }, body: new URLSearchParams(data) });
+        gsToast(r.ok ? done : 'Couldn’t do that — try again.');
+      } catch (err) { gsToast('Couldn’t do that — try again.'); }
+    };
+    const button = (parent, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.addEventListener('click', fn); parent.appendChild(b); return b; };
+    add('strong', 'gs-hm-title', 'Why did you hide it?');
+    const x = button(box, '✕', close); x.className = 'gs-hm-close'; x.setAttribute('aria-label', 'Close');
+    const groups = [
+      ['Price', [['too_pricey', 'Too pricey'], ['bad_comp', 'Used value looks wrong']]],
+      ['The ad', [['sold_gone', 'Already sold / removed'], ['old_ad', 'Old ad / seen it'], ['duplicate', 'Duplicate'], ['scam', 'Looks like a scam']]],
+      ['The gear', [['wrong_item', 'Not what I search for'], ['wrong_brand', 'Wrong brand'], ['wrong_model', 'Wrong model'],
+        ['clone', 'Clone / cheap copy'], ['accessory', 'Only a part / accessory'], ['broken', 'Broken'], ['condition', 'Poor condition'], ['not_studio', 'Not studio gear']]],
+      ['Me', [['too_far', 'Too far / pickup only'], ['bad_seller', 'Bad seller'], ['own_it', 'Already have one'], ['not_interested', 'Not interested']]]];
+    groups.forEach(([name, list]) => {
+      const row = add('div', 'gs-hm-row'); const h = document.createElement('span'); h.textContent = name; row.appendChild(h);
+      list.forEach(([key, label]) => button(row, label, () => {
+        // "Already sold" also marks the ad sold, so it leaves every page.
+        if (key === 'sold_gone') fetch('/listing/gone', { method: 'POST', body: new URLSearchParams({ global_id: gid }) }).catch(() => {});
+        send('/listing/hide_reason', { global_id: gid, reason: key }, 'Thanks, noted');
+      }));
+    });
+    const other = add('form', 'gs-hm-other');
+    const input = document.createElement('input'); input.type = 'text'; input.maxLength = 300; input.placeholder = 'Something else? Type it here';
+    input.setAttribute('aria-label', 'Other reason'); other.appendChild(input);
+    const save = document.createElement('button'); save.type = 'submit'; save.textContent = 'Send'; other.appendChild(save);
+    input.addEventListener('focus', () => clearTimeout(box._timer));
+    other.addEventListener('submit', (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
+      const note = input.value.trim();
+      if (note) send('/listing/hide_reason', { global_id: gid, reason: 'other', note }, 'Thanks, noted');
+    });
+    const more = add('div', 'gs-hm-row');
+    more.hidden = true;
+    box.onpointerdown = () => stay(30000);
+    requestAnimationFrame(() => box.classList.add('show'));
+    stay(20000);
+    fetch('/listing/hide_options?global_id=' + encodeURIComponent(gid)).then((r) => r.json()).then((o) => {
+      if (box.dataset.gid !== gid) return;
       const cnt = (c) => (c && c.total > 0)
         ? ' (' + c.total + ' in 30 days' + (c.starred > 0 ? ', ' + c.starred + ' starred' : '') + ')' : '';
-      if (o.seller && o.source) opts.push({ label: 'Hide this seller' + cnt(o.seller_count), url: '/sellers/hide',
-        data: { source: o.source, seller: o.seller }, done: 'Seller hidden' });
-      (o.words || []).slice(0, 2).forEach((w) => opts.push({ label: 'Hide ads with ‘' + w + '’' + cnt((o.word_counts || {})[w]),
-        url: '/listing/hide_word', data: { word: w }, done: 'Will hide ads with ‘' + w + '’' }));
-      const reasons = [['too_pricey', 'Too pricey'], ['wrong_brand', 'Wrong brand'],
-        ['not_studio', 'Not studio gear'], ['bad_seller', 'Bad seller']];
-      reasons.forEach((r) => opts.push({ label: r[1], url: '/listing/hide_reason',
-        data: { global_id: gid, reason: r[0] }, done: 'Thanks, noted', reason: true }));
-      let box = document.getElementById('gs-hidemore');
-      if (!box) { box = document.createElement('div'); box.id = 'gs-hidemore'; box.className = 'gs-hidemore'; document.body.appendChild(box); }
-      box.innerHTML = '';
-      const q = document.createElement('span'); q.textContent = 'Hide more like this?'; box.appendChild(q);
-      let sawReason = false;
-      opts.forEach((op) => {
-        if (op.reason && !sawReason) {
-          sawReason = true;
-          const q2 = document.createElement('span'); q2.textContent = (opts.length > 4 ? 'Why?' : 'Why did you hide it?'); box.appendChild(q2);
-        }
-        const b = document.createElement('button'); b.type = 'button'; b.textContent = op.label;
-        b.addEventListener('click', async () => {
-          box.classList.remove('show');
-          try {
-            const r = await fetch(op.url, { method: 'POST', headers: { 'X-Requested-With': 'fetch' }, body: new URLSearchParams(op.data) });
-            gsToast(r.ok ? op.done : 'Couldn’t do that — try again.');
-          } catch (err) { gsToast('Couldn’t do that — try again.'); }
-        });
-        box.appendChild(b);
-      });
-      requestAnimationFrame(() => box.classList.add('show'));
-      clearTimeout(box._timer);
-      box._timer = setTimeout(() => box.classList.remove('show'), 10000);
-    } catch (err) { /* prompt is optional */ }
+      const h = document.createElement('span'); h.textContent = 'Hide more like it'; more.appendChild(h);
+      if (o.seller && o.source) button(more, 'Hide this seller' + cnt(o.seller_count),
+        () => send('/sellers/hide', { source: o.source, seller: o.seller }, 'Seller hidden'));
+      (o.words || []).slice(0, 2).forEach((w) => button(more, 'Hide ads with ‘' + w + '’' + cnt((o.word_counts || {})[w]),
+        () => send('/listing/hide_word', { word: w }, 'Will hide ads with ‘' + w + '’')));
+      more.hidden = more.children.length < 2;
+    }).catch(() => {});
   }
 
   function gsToast(text, ms, after) {

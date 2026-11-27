@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-11-27",
+    "title": "Hiding an ad: the 'why' box opens instantly, with many more reasons",
+    "items": [
+      "The box now opens the moment you tap ✕ instead of after the page finishes saving.",
+      "Reasons are grouped (price, the ad, the gear, you): used value looks wrong, already sold, duplicate, scam, clone, accessory only, broken, too far, already have one and more, plus a line to type your own.",
+      "'Already sold / removed' also takes the ad off every page. The box has a close button and stays up longer."
+    ]
+  },
+  {
     "date": "2026-11-26",
     "title": "Sold ads leave Home and Mics right away",
     "items": [
