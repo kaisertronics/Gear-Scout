@@ -173,7 +173,30 @@ def is_gear_with_cable(title: str) -> bool:
     return bool(_UNIT_WORD.search(head) or _STRONG_WITH.match(m.group(0)))
 
 
+_MATCH_TTL = 300
+_MATCH_MAX = 60000
+_match_cache: dict = {"ms": None, "at": 0.0, "d": {}}
+
+
 def match(title: Optional[str], price: Optional[str], ms, source: Optional[str] = None) -> list[str]:
+    """Same answer as _match_uncached, remembered for ~5 minutes per (Telex matcher list, title,
+    price, source). A new matcher list (Telex List or settings changed) starts a fresh memory."""
+    import time
+    c = _match_cache
+    now = time.time()
+    if c["ms"] is not ms or now - c["at"] > _MATCH_TTL or len(c["d"]) > _MATCH_MAX:
+        c.update(ms=ms, at=now, d={})  # holding ms keeps its identity from being reused
+    key = (title, price, source)
+    try:
+        hit = c["d"].get(key)
+    except TypeError:
+        return _match_uncached(title, price, ms, source)
+    if hit is None:
+        hit = c["d"][key] = tuple(_match_uncached(title, price, ms, source))
+    return list(hit)
+
+
+def _match_uncached(title: Optional[str], price: Optional[str], ms, source: Optional[str] = None) -> list[str]:
     """Wanted terms a listing title matches (empty = not wanted). Parts,
     accessories, and pedal/plugin versions (unless the term asks) never
     match; broad terms need a real price."""
