@@ -3,6 +3,7 @@
     "date": "2026-11-26",
     "title": "Hourly improvements",
     "items": [
+      "Ad cards for models you've starred now show a small 'Sold as low as $X (Reverb)' line when that model has really sold on Reverb, so you know a fair floor before you offer. Nothing is sent and it hides itself when there is no confirmed sale.",
       "The 'New from your starred brands' page has a new 'Quiet-shop bargains' panel: up to 8 fresh ads from Alto Music, Long & McQuade and ShopGoodwill, priced $500 to $2,000 and at least 25% under the usual used price. It hides itself when there is nothing to show.",
       "The 'New from your starred brands' page has a new short panel: for each model you've starred (sold ones too), the cheapest copy for sale right now and how far under its usual used value it is. It only shows fresh ads and hides itself when there is nothing to show.",
       "Each Best deals card on the Mics page now has a small 'Verdict' link that opens the one-page deal verdict for that ad.",

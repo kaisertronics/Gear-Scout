@@ -1562,6 +1562,16 @@ def _relisted_cheaper(l):
     return relisted_cheaper.chip(l.get("url")) if hasattr(l, "get") else None
 
 
+@app.template_filter("sold_low")
+def _sold_low(l):
+    """Lowest confirmed sold price for a starred model, or None (see scrapers/sold_low.py)."""
+    try:
+        from scrapers import sold_low
+        return sold_low.for_title(l.get("title")) if hasattr(l, "get") else None
+    except Exception:
+        return None
+
+
 @app.template_filter("open_to_trades")
 def _open_to_trades(l):
     """True when the ad text says the seller would consider a trade (computed on the fly)."""
