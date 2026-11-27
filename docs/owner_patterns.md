@@ -6,6 +6,14 @@
 4. Scale: 124,774 listings monitored across 2,046 sources; 3,740 sales confirmed; price tracking active (69K+ history records); Reverb (31.7K) and eBay Pro Audio (26.5K) provide 44% of all inventory; FB regions provide 25K+.
 5. Discovery model: Learned favorites suggest focus on signal-chain mastering gear (summing amps, interfaces, studio condensers) and tube preamps in $1K–$2K range; silent hides indicate rejection of boutique-brand inflation and consumer "audio" products; push system handles alerts, dashboard for browsing secondary.
 
+## Nov 26 (night)
+
+1. Still 49 stars and none in the last 14 days; 17 have since sold (35%), so the stars are a shopping list of models, not live ads.
+2. Stars: Reverb 17, eBay Pro Audio 6, Facebook regions 11 (Southwest 4, Mid-Atlantic 3, Texas 2, Southeast 2).
+3. 1,304 hidden ads, only 6 with a reason (not_studio 4, too_pricey 1, bad_seller 1).
+4. 30 opens ever, led by Reverb 5, eBay Auctions 4, Facebook Texas 4, eBay Pro Audio 3: the owner reacts to phone alerts more than browsing.
+5. Takeaway: a short "best live copy of each model I star" board fits how they shop better than another browse page.
+
 ## Nov 25
 
 1. 49 stars, none in the last 14 days; 17 of them (35%) have since sold, so good ads go fast.

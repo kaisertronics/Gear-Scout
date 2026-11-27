@@ -44,6 +44,17 @@
   </section>
   {% endif %}
 
+  {% if cheapest %}
+  <section class="panel">
+    <h2>Cheapest copy for sale now — your starred models</h2>
+    <ul>
+      {% for c in cheapest %}
+      <li><strong>{{ c.model }}</strong>: <a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.title }}</a> — ${{ '{:,.0f}'.format(c.price) }} on {{ c.source }}{% if c.age %}, {{ c.age }}{% endif %}{% if c.pct_under is not none and c.pct_under > 0 %}, <span class="muted">{{ c.pct_under }}% under used value</span>{% elif c.pct_under is not none %}, <span class="muted">about used value or above</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
   {% if unsearched %}
   <section class="panel">
     <h2>Words you star that Gear Scout isn't searching for</h2>

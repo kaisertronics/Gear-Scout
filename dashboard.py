@@ -6248,7 +6248,14 @@ def _starred_new_context() -> dict:
     except Exception:
         app.logger.exception("sold star live")
         sold_live = []
-    return dict(brands=res["brands"], stars=res["stars"], rhythm=rhythm, weekdays=weekdays, cheaper=cheaper, sold_live=sold_live,
+    cheapest = []
+    try:  # stored data only; a failure just hides the panel
+        from scrapers import cheapest_copy as _CC
+        cheapest = _CC.lines(lambda items: _sf(items, "feed"))
+    except Exception:
+        app.logger.exception("cheapest copy")
+        cheapest = []
+    return dict(brands=res["brands"], stars=res["stars"], rhythm=rhythm, weekdays=weekdays, cheaper=cheaper, sold_live=sold_live, cheapest=cheapest,
                 unsearched=unsearched, thin_comps=thin_comps, dated_comps=dated_comps,grouped_listings=listings, result_count=sum(len(i) for _, i in listings))
 
 
