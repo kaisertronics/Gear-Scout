@@ -3,6 +3,7 @@
     "date": "2026-11-26",
     "title": "Hourly improvements",
     "items": [
+      "The Health page has a new table for the three big Craigslist searches (US West, Central, East): over 30 days, how many ads you starred and opened and how many fresh ads in your budget they found. If a region has produced nothing for you it says 'consider trimming'; it only suggests and never changes your settings. Ads from these searches aren't labelled with their region yet, so most show on a 'Not recorded' line for now.",
       "When an ad on Home or Mics sells, goes pending or gets hidden, it now disappears from the page right away instead of lingering until the next refresh.",
       "The Health page now shows how many of your last 50 phone alerts you actually opened, split by deal, star nudge and digest.",
       "Ads from a seller who has other fresh ads of different gear now carry a small note, 'Seller has N more ads, ask for a bundle price'.",
