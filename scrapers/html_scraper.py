@@ -613,6 +613,15 @@ def scrape_craigslist_region(source: dict, keywords: list[str]) -> ScrapeResult:
             )
         return _cl_error(name, url, error, start)
 
+    # Remember which region search found each ad (stored once, on first save).
+    region_label = next((r for r, _s, _p in _CRAIGSLIST_REGIONS if r.lower() in name.lower()), None)
+    if region_label:
+        for l in listings:
+            try:
+                l.cl_region = region_label
+            except Exception:
+                pass
+
     return ScrapeResult(
         source_name=name, source_url=url, success=True,
         listings=listings, duration_seconds=time.time() - start,

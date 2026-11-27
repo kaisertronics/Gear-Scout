@@ -50,7 +50,7 @@ def _rows(conn, since_iso):
     if not cols:
         raise LookupError("no seen table")
     want = ["url", "title", "source_name", "seller", "location", "first_seen", "posted_at", "last_seen",
-            "confirmed_live_at", "starred_at", "price", "duplicate", "live_only"]
+            "confirmed_live_at", "starred_at", "price", "duplicate", "live_only", "cl_region"]
     has_opens = bool(conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='ad_opens'").fetchone())
     sel = ", ".join("s." + c if c in cols else "NULL AS " + c for c in want) + (
         ", s.global_id" if "global_id" in cols else ", NULL AS global_id")
@@ -88,7 +88,9 @@ def region_payoff(conn=None, days: int = DAYS, budget=BUDGET, now=None, regions=
             if url in seen_urls or r.get("duplicate") or r.get("live_only"):
                 continue
             seen_urls.add(url)
-            reg = region_of(url, regions)
+            stored = (r.get("cl_region") or "").strip()
+            # Prefer the region saved when the ad was first found; older ads fall back to the link.
+            reg = stored if stored in out else region_of(url, regions)
             row = out.setdefault(reg, {"region": reg, "ads": 0, "starred": 0, "opened": 0, "fresh": 0})
             if (r.get("first_seen") or "") >= since:
                 row["ads"] += 1
