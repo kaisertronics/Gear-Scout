@@ -187,6 +187,26 @@ def summary(items: Optional[list[dict]] = None) -> dict:
             "recent": sorted(items, key=lambda o: o["at"], reverse=True)}
 
 
+def tuned_pct(source: Optional[str]) -> Optional[float]:
+    """Average percent-under-asking of ACCEPTED offers for this source, once 5+ offers
+    with outcomes exist (falls back to all sources). Clamped 5..30. Never raises."""
+    try:
+        m = PATH.stat().st_mtime
+        if _cache["mtime"] != m or _cache["path"] != str(PATH):
+            _cache.update(mtime=m, path=str(PATH), items=load())
+        done = [o for o in _cache["items"] if o.get("reply") in ("accepted", "countered", "declined")]
+        src = str(source or "").split(" — ")[0].strip()
+        mine = [o for o in done if src and o.get("source") == src]
+        pool = mine if len(mine) >= 5 else (done if len(done) >= 5 else [])
+        acc = [o for o in pool if o["reply"] == "accepted"]
+        if len(acc) < 2:
+            return None
+        avg = sum(discount(o) for o in acc) / len(acc)
+        return round(min(30.0, max(5.0, avg)), 1)
+    except Exception:
+        return None
+
+
 def hint() -> Optional[str]:
     """One line for the offer helper, once enough accepted offers exist. Never raises."""
     try:

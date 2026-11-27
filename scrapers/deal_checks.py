@@ -177,6 +177,15 @@ def offer(r: dict, unit: float, used: Optional[float]) -> Optional[dict]:
         floor = max(25, int(round(unit * 0.70 / 25.0)) * 25)
         if max(deeper, floor) < amt:
             amt, why = max(deeper, floor), f"the seller says: {why_m.lower()}"
+    try:  # your own logged offers: if they worked deeper than this, open at that depth
+        from scrapers.offer_log import tuned_pct
+        pct = tuned_pct(r.get("source"))
+        if pct:
+            tuned = max(25, int(round(unit * (1 - pct / 100) / 25.0)) * 25)
+            if tuned < amt and tuned >= unit * 0.70:
+                amt, why = tuned, f"offers on {str(r.get('source') or '').split(' — ')[0]} that worked averaged {pct:g}% under asking"
+    except Exception:
+        pass
     walk = max(25, int(round(unit * 0.95 / 25.0)) * 25)
     if used and used > 0:
         cap = used * 0.6
