@@ -55,6 +55,21 @@
   </section>
   {% endif %}
 
+  {% if road_trips %}
+  <section class="panel">
+    <h2>Weekend pickup trips <span class="muted">— starred models for sale in the same town</span></h2>
+    {% for t in road_trips %}
+    <p><strong>{{ t.area }}</strong> <span class="muted">— {{ t.count }} pieces, ${{ '{:,.0f}'.format(t.total) }} all together</span></p>
+    <ul>
+      {% for a in t.ads %}
+      <li><a href="{{ a.url }}" target="_blank" rel="noopener">{{ a.title }}</a> — ${{ '{:,.0f}'.format(a.price) }} on {{ a.source }}{% if a.age %}, {{ a.age }}{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+    <p class="muted">Fresh local ads, $500 to $2,000. Message the sellers first to check they are still available.</p>
+  </section>
+  {% endif %}
+
   {% if dormant %}
   <section class="panel">
     <h2>Quiet-shop bargains <span class="muted">— Alto Music, Long &amp; McQuade, ShopGoodwill</span></h2>
