@@ -6173,7 +6173,24 @@ def _starred_new_rebuild() -> bool:
         with app.test_request_context("/starred-new"):
             ctx = _starred_new_context()
         _starred_new_cache.update(at=time.time(), ctx=ctx)
+    _snapshot_save("starred_new", {"at": time.time(), "ctx": ctx})  # survives a restart
     return True
+
+
+def _starred_new_restore() -> bool:
+    """Right after a restart the memory copy is empty (a cold build takes 20-70s): reuse the
+    copy saved on disk by the last build, if it is within the same 30-minute limit."""
+    if _starred_new_cache["ctx"] is not None:
+        return True
+    snap = _snapshot_load("starred_new", STARRED_NEW_MAX_STALE)
+    try:
+        if snap and snap.get("ctx") is not None and time.time() - snap["at"] < STARRED_NEW_MAX_STALE:
+            if _starred_new_cache["ctx"] is None:
+                _starred_new_cache.update(at=snap["at"], ctx=snap["ctx"])
+            return True
+    except Exception:
+        logging.exception("starred-new snapshot restore")
+    return False
 
 
 def _starred_new_prewarm() -> bool:
@@ -6208,6 +6225,8 @@ def starred_new():
     if not _starred_new_cache["thread"]:
         _starred_new_cache["thread"] = True
         threading.Thread(target=_starred_new_keeper, name="starred-new-keeper", daemon=True).start()
+    if _starred_new_cache["ctx"] is None:
+        _starred_new_restore()
     ctx = _starred_new_cache["ctx"]
     age = time.time() - _starred_new_cache["at"]
     if ctx is not None and age < STARRED_NEW_MAX_STALE:
@@ -6219,6 +6238,7 @@ def starred_new():
         if ctx is None or time.time() - _starred_new_cache["at"] >= STARRED_NEW_MAX_STALE:
             ctx = _starred_new_context()
             _starred_new_cache.update(at=time.time(), ctx=ctx)
+            _snapshot_save("starred_new", {"at": time.time(), "ctx": ctx})
     return render_template("starred_new.html", **ctx)
 
 
