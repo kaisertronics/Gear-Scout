@@ -120,6 +120,7 @@ run_main() {
   if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
     echo "$(date '+%Y-%m-%d %H:%M:%S') $r skipped: uncommitted changes in the tree (no AI used): $(git status --porcelain --untracked-files=no | awk '{print $2}' | tr '\n' ' ')" >> "$LOGDIR/accounts_runs.log"
     note_status "$r" "skipped: unfinished edits in the project folder"
+    "$DIR/auto_push.sh" >/dev/null 2>&1
     stall_alarm "uncommitted changes block every run ($(git status --porcelain --untracked-files=no | awk '{print $2}' | tr '\n' ' '))"
     exit 0
   fi
@@ -148,6 +149,7 @@ run_main() {
   [ "$code" -ne 75 ] && post_run "$r" "$before" "$code"
   [ "$code" -eq 0 ] && note_status "$r" "finished OK" || note_status "$r" "ended with exit $code (143 = hit its time limit)"
   [ "$code" -eq 0 ] && [ "$r" != hourly ] && touch "$LOGDIR/plan2_heartbeat_$r"
+  "$DIR/auto_push.sh" >/dev/null 2>&1  # push new commits to GitHub (safety-checked, never forced)
   exit "$code"
 }
 
