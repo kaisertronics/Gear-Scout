@@ -1661,6 +1661,18 @@ def _ua_licence(l):
         return None
 
 
+@app.template_filter("ship_insurance")
+def _ship_insurance(l):
+    """One-line 'ask about insured shipping' note for shipped ads $800+, or None (see scrapers/ship_insurance.py). Sends nothing."""
+    try:
+        if not hasattr(l, "get"):
+            return None
+        from scrapers import ship_insurance
+        return ship_insurance.note(l)
+    except Exception:
+        return None
+
+
 @app.template_filter("dealer_ask")
 def _dealer_ask(l):
     """'Dealers ask ~$X' when 2+ shop ads of the same model exist, or None (see scrapers/dealer_ceiling.py)."""

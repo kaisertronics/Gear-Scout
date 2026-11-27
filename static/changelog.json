@@ -10,6 +10,7 @@
     "date": "2026-11-27",
     "title": "Hourly improvements",
     "items": [
+      "Shipped ads priced $800 or more (eBay, Reverb, and Facebook or Craigslist ads that say they ship) now carry a one-line reminder to ask the seller about insured shipping. Nothing is sent.",
       "The Health page has a new 'Ads you grabbed late' panel: ads you starred or opened 12+ hours after Gear Scout first found them, grouped by site, so slow sources stand out. Nothing is sent.",
       "The 'New from your starred brands' page has a new 'Weekend pickup trips' panel: when two or more fresh local ads (Facebook, Craigslist...) for models you starred, priced $500 to $2,000, are in the same town, they are listed together so one drive can collect them. It hides itself when there are none. Nothing is sent.",
       "The offer helper now learns from your own logged offers: once 5 or more have a reply, it opens at the percent under asking that actually got accepted for that site. Nothing is sent.",
