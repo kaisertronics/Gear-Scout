@@ -1541,6 +1541,13 @@ def _ribbon_note(l):
         return None
 
 
+@app.template_filter("unnamed_outboard")
+def _unnamed_outboard(l):
+    """'Might be ...' guesses for a generic-titled preamp/compressor/EQ, or None (see scrapers/unnamed_outboard.py)."""
+    from scrapers import unnamed_outboard
+    return unnamed_outboard.identify(l.get("title"), l.get("description")) if hasattr(l, "get") else None
+
+
 @app.template_filter("unnamed_mic")
 def _unnamed_mic(l):
     """'Might be ...' guesses for a generic-titled mic, or None (see scrapers/unnamed_mic.py)."""

@@ -28,6 +28,8 @@
       {% if l|brand_fit %}<span class="age-tag" title="You star this brand more than you hide it">Good fit</span>{% endif %}
       {% set unm = l|unnamed_mic %}
       {% if unm %}<div class="listing-each muted" title="Unnamed mic; a guess from clues in the ad ({{ unm.reason }})">🔎 Might be: {{ unm.guesses|join(' · ') }}</div>{% endif %}
+      {% set uno = l|unnamed_outboard %}
+      {% if uno %}<div class="listing-each muted" title="Unnamed rack gear; only a guess from clues in the ad ({{ uno.reason }})">🔎 Might be: {{ uno.guesses|join(' · ') }}</div>{% endif %}
       {% set rlc = l|relisted_cheaper %}
       {% if rlc %}<span class="age-tag" title="This seller had it up for more on another link, so they may take a lower offer">Relisted cheaper: was ${{ '{:,}'.format(rlc.was) }}{% if rlc.date %} on {{ rlc.date }}{% endif %}</span>{% endif %}
       {% if l|open_to_trades %}<span class="age-tag" title="The ad says the seller would consider a trade">Open to trades</span>
