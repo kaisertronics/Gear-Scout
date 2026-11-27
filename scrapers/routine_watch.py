@@ -7,7 +7,7 @@ frozen run blocks the next day's. That cost 23 hours on Oct 28 and 4 days in
 Oct 20–23, found only when the owner noticed nothing was changing. Each
 routine writes its log file when it finishes (docs/quality_log.md, docs/
 code_review_log.md, visible here through the /config mount of the project
-folder), so a log older than 30 hours means the routine hasn't finished.
+folder), so a log older than 36 hours means the routine hasn't finished.
 This pushes and emails once a day per routine until it has.
 """
 import json

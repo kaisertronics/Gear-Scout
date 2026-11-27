@@ -12,6 +12,7 @@ import json
 import logging
 import re
 import sqlite3
+import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Optional
@@ -176,6 +177,7 @@ def is_gear_with_cable(title: str) -> bool:
 _MATCH_TTL = 300
 _MATCH_MAX = 60000
 _match_cache: dict = {"ms": None, "at": 0.0, "d": {}}
+_match_lock = threading.Lock()
 
 
 def match(title: Optional[str], price: Optional[str], ms, source: Optional[str] = None) -> list[str]:
@@ -184,15 +186,17 @@ def match(title: Optional[str], price: Optional[str], ms, source: Optional[str] 
     import time
     c = _match_cache
     now = time.time()
-    if c["ms"] is not ms or now - c["at"] > _MATCH_TTL or len(c["d"]) > _MATCH_MAX:
-        c.update(ms=ms, at=now, d={})  # holding ms keeps its identity from being reused
+    with _match_lock:  # check and take the memory in one step: another thread's matcher list
+        if c["ms"] is not ms or now - c["at"] > _MATCH_TTL or len(c["d"]) > _MATCH_MAX:  # (Price Board's one term, the alerts' full list)
+            c.update(ms=ms, at=now, d={})  # must never write its answers into this list's memory
+        d = c["d"]  # holding ms keeps its identity from being reused
     key = (title, price, source)
     try:
-        hit = c["d"].get(key)
+        hit = d.get(key)
     except TypeError:
         return _match_uncached(title, price, ms, source)
     if hit is None:
-        hit = c["d"][key] = tuple(_match_uncached(title, price, ms, source))
+        hit = d[key] = tuple(_match_uncached(title, price, ms, source))
     return list(hit)
 
 
