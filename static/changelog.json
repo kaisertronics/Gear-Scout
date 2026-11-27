@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-11-26",
+    "title": "Sold ads leave Home and Mics right away",
+    "items": [
+      "When Gear Scout learns an ad has sold, Home and Mics now drop it at once instead of waiting for the next page refresh."
+    ]
+  },
+  {
     "date": "2026-11-27",
     "title": "Hourly improvements",
     "items": [
