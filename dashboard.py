@@ -6301,14 +6301,7 @@ def _starred_new_context() -> dict:
     except Exception:
         app.logger.exception("dormant shelf")
         dormant = []
-    road_trips = []
-    try:  # stored data only; a failure just hides the panel
-        from scrapers import road_trip as _RT
-        road_trips = _RT.lines(lambda items: _sf(items, "feed"))
-    except Exception:
-        app.logger.exception("road trip")
-        road_trips = []
-    return dict(brands=res["brands"], stars=res["stars"], rhythm=rhythm, weekdays=weekdays, cheaper=cheaper, sold_live=sold_live, cheapest=cheapest, dormant=dormant, road_trips=road_trips,
+    return dict(brands=res["brands"], stars=res["stars"], rhythm=rhythm, weekdays=weekdays, cheaper=cheaper, sold_live=sold_live, cheapest=cheapest, dormant=dormant,
                 unsearched=unsearched, thin_comps=thin_comps, dated_comps=dated_comps,grouped_listings=listings, result_count=sum(len(i) for _, i in listings))
 
 
