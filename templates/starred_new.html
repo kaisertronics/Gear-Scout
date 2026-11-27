@@ -55,6 +55,18 @@
   </section>
   {% endif %}
 
+  {% if dormant %}
+  <section class="panel">
+    <h2>Quiet-shop bargains <span class="muted">— Alto Music, Long &amp; McQuade, ShopGoodwill</span></h2>
+    <ul>
+      {% for d in dormant %}
+      <li><a href="{{ d.url }}" target="_blank" rel="noopener">{{ d.title }}</a> — ${{ '{:,.0f}'.format(d.price) }} on {{ d.source }}{% if d.age %}, {{ d.age }}{% endif %}, <span class="muted">{{ d.pct_under }}% under used value</span></li>
+      {% endfor %}
+    </ul>
+    <p class="muted">Fresh ads from these shops, $500 to $2,000, at least 25% under the usual used price.</p>
+  </section>
+  {% endif %}
+
   {% if unsearched %}
   <section class="panel">
     <h2>Words you star that Gear Scout isn't searching for</h2>

@@ -344,3 +344,7 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 
 306. ✓ (Nov 26 hourly, cl_region column, test_cl_region_306.py) **Save Craigslist region per ad**: in scrapers/html_scraper.py store the region name (a new nullable column) on each new Craigslist ad so the /health region table can fill in instead of saying "can't tell". Stored data only; sends nothing; add a test.
 307. ✓ (Nov 26) **Verdict link from cards**: add a small "Verdict" link on Best deals cards that opens the /verdict page for that ad. Show-time only; sends nothing; add a test.
+308. ✓ (Nov 26 block, scrapers/cheapest_copy.py, test_cheapest_copy_308.py) **Cheapest-live-copy board** (01730e23): panel on /starred-new with the cheapest fresh copy of each starred model and % under used value.
+309. ✓ (Nov 26 block, scrapers/dormant_shelf.py, test_dormant_shelf_309.py) **Dormant-source bargain shelf** (7b68088b): a panel on an existing page listing fresh, in-budget ads 25%+ under used value from Alto B-Stock, Long & McQuade and ShopGoodwill, stored data only, through scrapers/freshness.py; sends nothing; add a test.
+310. **Sold-as-low-as line on cards** (8f9e68c0): on cards for starred models show the lowest confirmed sold price from confirmed_sales/market_value; show-time only; sends nothing; add a test.
+311. **Unnamed-gear identifier for racks and preamps, slice 1** (75df924d, BIG): reuse the unnamed-mic identifier approach (free Gemini key) on vague outboard titles; show a guess tag on the card only, never replace the title; sends nothing; add a test.

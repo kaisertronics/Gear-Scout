@@ -6255,7 +6255,14 @@ def _starred_new_context() -> dict:
     except Exception:
         app.logger.exception("cheapest copy")
         cheapest = []
-    return dict(brands=res["brands"], stars=res["stars"], rhythm=rhythm, weekdays=weekdays, cheaper=cheaper, sold_live=sold_live, cheapest=cheapest,
+    dormant = []
+    try:  # stored data only; a failure just hides the panel
+        from scrapers import dormant_shelf as _DS
+        dormant = _DS.lines(lambda items: _sf(items, "feed"))
+    except Exception:
+        app.logger.exception("dormant shelf")
+        dormant = []
+    return dict(brands=res["brands"], stars=res["stars"], rhythm=rhythm, weekdays=weekdays, cheaper=cheaper, sold_live=sold_live, cheapest=cheapest, dormant=dormant,
                 unsearched=unsearched, thin_comps=thin_comps, dated_comps=dated_comps,grouped_listings=listings, result_count=sum(len(i) for _, i in listings))
 
 
