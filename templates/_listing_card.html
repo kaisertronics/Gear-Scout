@@ -21,6 +21,8 @@
       {% elif l.model_lowest %}<div class="lowest-tag lowest-tag-model" title="The cheapest working one of this model for sale anywhere Gear Scout searches">💲 Lowest {{ l.model_lowest_label }}</div>{% endif %}
       {% set sl = l|sold_low %}
       {% if sl %}<div class="listing-each muted" title="The lowest price a model you starred has really sold for ({{ sl.n }} confirmed sale{{ '' if sl.n == 1 else 's' }})">Sold as low as ${{ '{:,.0f}'.format(sl.price) }} ({{ sl.site }})</div>{% endif %}
+      {% set srep = l|seller_rep %}
+      {% if srep %}<div class="listing-each muted" title="The seller's rating and number of sales, as eBay or Reverb reports them">{{ srep }}</div>{% endif %}
       {% if l.repost_count and l.repost_count >= 2 %}<span class="age-tag" title="The seller re-listed this same ad (same title and price) {{ l.repost_count }} times; showing one card">reposted {{ l.repost_count }}×</span>{% endif %}
       {% if l.other_links %}<div class="also-on" style="font-size:.8em;opacity:.8">Also on {% for o in l.other_links %}<a href="{{ o.url }}" target="_blank" rel="noopener">{{ o.site|capitalize if o.site != 'ebay' else 'eBay' }}{% if o.price %} {{ o.price }}{% endif %}</a>{% if not loop.last %} · {% endif %}{% endfor %}</div>{% endif %}
       {% set rare = l|rare_find %}

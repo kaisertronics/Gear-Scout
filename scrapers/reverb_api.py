@@ -90,6 +90,9 @@ def shipping_of(item: dict):
     return None
 
 
+from scrapers import seller_rep as _seller_rep
+
+
 def _to_listing(item: dict, name: str) -> Listing:
     price = item.get("price") or {}
     photos = item.get("photos") or []
@@ -119,6 +122,7 @@ def _to_listing(item: dict, name: str) -> Listing:
         country=country_of(item),
         seller=(item.get("shop_name") or (item.get("shop") or {}).get("name") or None),
         offers_ok=bool(item["offers_enabled"]) if item.get("offers_enabled") is not None else None,
+        seller_rep=_seller_rep.from_reverb(item),
     )
 
 

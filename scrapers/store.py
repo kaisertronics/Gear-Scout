@@ -80,6 +80,7 @@ def _conn() -> sqlite3.Connection:
         ("offers_ok", "INTEGER"),  # 1 = the listing accepts offers (Reverb); 0 = no; NULL = not known
         ("starred_at", "TEXT"),  # when the owner starred it (UTC ISO); kept even if un-starred
         ("cl_region", "TEXT"),  # Craigslist region search that first found it ("US West"...); NULL = not known
+        ("seller_rep", "TEXT"),  # "99.8|1200" seller rating % | sales count (eBay, Reverb); NULL = not known
         ("edited_title", "TEXT"),  # a different title a re-scrape saw (saved title is kept); NULL = unchanged
     ):
         if col not in existing_cols:
@@ -317,6 +318,8 @@ def mark_seen(listing, live_only: bool = False) -> str:
                 conn.execute("UPDATE seen SET country = ? WHERE global_id = ?", (listing.country, listing.global_id))
             if getattr(listing, "seller", None):
                 conn.execute("UPDATE seen SET seller = ? WHERE global_id = ?", (listing.seller, listing.global_id))
+            if getattr(listing, "seller_rep", None):
+                conn.execute("UPDATE seen SET seller_rep = ? WHERE global_id = ?", (listing.seller_rep, listing.global_id))
             if getattr(listing, "shipping", None) is not None:
                 conn.execute("UPDATE seen SET shipping = ? WHERE global_id = ?", (listing.shipping, listing.global_id))
             if getattr(listing, "offers_ok", None) is not None:
@@ -365,8 +368,8 @@ def mark_seen(listing, live_only: bool = False) -> str:
             """INSERT INTO seen
                (global_id, source_name, title, url, price, image_url,
                 description, posted_at, first_seen, live_only, dup_key, duplicate,
-                location, last_seen, shipping, country, hidden, seller, offers_ok, cl_region)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                location, last_seen, shipping, country, hidden, seller, offers_ok, cl_region, seller_rep)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 listing.global_id,
                 listing.source_name,
@@ -388,6 +391,7 @@ def mark_seen(listing, live_only: bool = False) -> str:
                 getattr(listing, "seller", None),
                 None if getattr(listing, "offers_ok", None) is None else int(listing.offers_ok),
                 getattr(listing, "cl_region", None),
+                getattr(listing, "seller_rep", None),
             ),
         )
         _record_price(conn, listing.global_id, listing.price, now)

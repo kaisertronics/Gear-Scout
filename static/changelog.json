@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-11-27",
+    "title": "Hourly improvements",
+    "items": [
+      "eBay ad cards now show a small seller line like 'Seller 99.8% · 1,200 sales' (the seller's rating and number of sales, taken from what eBay already sends). It appears on ads found from now on and hides itself when eBay gives no rating. Reverb shows it only if Reverb includes it."
+    ]
+  },
+  {
     "date": "2026-11-26",
     "title": "Hourly improvements",
     "items": [

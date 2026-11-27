@@ -6,6 +6,14 @@
 4. Scale: 124,774 listings monitored across 2,046 sources; 3,740 sales confirmed; price tracking active (69K+ history records); Reverb (31.7K) and eBay Pro Audio (26.5K) provide 44% of all inventory; FB regions provide 25K+.
 5. Discovery model: Learned favorites suggest focus on signal-chain mastering gear (summing amps, interfaces, studio condensers) and tube preamps in $1K–$2K range; silent hides indicate rejection of boutique-brand inflation and consumer "audio" products; push system handles alerts, dashboard for browsing secondary.
 
+## Nov 27 (block)
+
+1. Stars are mostly microphones (22 of 49), then Universal Audio (6), compressors and EQs; average starred price $1,473.
+2. Stars come from Reverb (17), eBay Pro Audio (6) and Facebook Southwest (4); hides come from Reverb, Facebook Mid-Atlantic and Southeast.
+3. Hidden ads average $928, so the owner passes on cheap or doubtful ads more than on pricey ones.
+4. Sellers hidden over and over: GearNuts (27 ads), Front End Audio (22), ZenPro Audio (13); only 6 hides ever carry a reason.
+5. 31 ads ever opened (1 click each, most Microphones, then Universal Audio); the 0% push-open figure is not trustworthy because push links go straight to the ad site, so the open tracker (item 300) needs time to fill in.
+
 ## Nov 26 (night)
 
 1. Still 49 stars and none in the last 14 days; 17 have since sold (35%), so the stars are a shopping list of models, not live ads.

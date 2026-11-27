@@ -52,6 +52,7 @@ class Listing:
     seller: Optional[str] = None      # seller / shop name where the site gives one (Reverb, eBay)
     country: Optional[str] = None     # where it's sold from ("US", "CA", "GB", "JPY"…); None = not known
     offers_ok: Optional[bool] = None  # the listing accepts offers (Reverb's offers_enabled); None = not known
+    seller_rep: Optional[str] = None  # "99.8|1200" seller rating % | sales count (eBay, Reverb); None = not known
     cl_region: Optional[str] = None   # Craigslist region search that found it ("US West"...); None = not known
 
     def __post_init__(self):

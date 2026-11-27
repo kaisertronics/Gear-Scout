@@ -1569,6 +1569,16 @@ def _relisted_cheaper(l):
     return relisted_cheaper.chip(l.get("url")) if hasattr(l, "get") else None
 
 
+@app.template_filter("seller_rep")
+def _seller_rep_filter(l):
+    """Badge text like 'Seller 99.8% · 1,200 sales' for eBay/Reverb ads, or None."""
+    try:
+        from scrapers import seller_rep
+        return seller_rep.label(l.get("seller_rep")) if hasattr(l, "get") else None
+    except Exception:
+        return None
+
+
 @app.template_filter("sold_low")
 def _sold_low(l):
     """Lowest confirmed sold price for a starred model, or None (see scrapers/sold_low.py)."""

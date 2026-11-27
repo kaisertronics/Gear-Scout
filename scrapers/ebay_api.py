@@ -19,6 +19,7 @@ import requests
 
 from .base import Listing, ScrapeResult, keyword_match, truncate
 from .cable_family import in_description
+from . import seller_rep
 
 logger = logging.getLogger(__name__)
 
@@ -385,6 +386,7 @@ def scrape_ebay_api(source: dict, keywords: list[str], api_cfg: dict, newest: in
             auction.shipping = shipping_of(item)
             auction.country = country_of(item)
             auction.seller = (item.get("seller") or {}).get("username")
+            auction.seller_rep = seller_rep.from_ebay(item)
             listings.append(auction)
             continue
         condition = item.get("condition")
@@ -404,6 +406,7 @@ def scrape_ebay_api(source: dict, keywords: list[str], api_cfg: dict, newest: in
             country=country_of(item),
             seller=(item.get("seller") or {}).get("username"),
             offers_ok=best_offer_of(item),
+            seller_rep=seller_rep.from_ebay(item),
         ))
 
     return ScrapeResult(
