@@ -17,7 +17,10 @@ excellent great good condition like very free shipping ship shipped obo offer of
 only w w/ no not is it as this that you your pair set lot one two item sale sold
 pro audio studio gear black white silver red blue rack inch free local pickup
 works working tested original box case power cable cables used. brand vintage
-rare nice clean great shape stock open look looks excellent. just""".split())
+rare nice clean great shape stock open look looks excellent. just listed
+compressor compressors limiter equalizer preamp preamps pre-amp microphone microphones condenser
+dynamic ribbon speaker speakers monitor monitors interface mixer console amplifier amp module
+channel channels series stereo mono tube vintage recording""".split())
 
 _lock = threading.Lock()
 _cache: dict = {"at": 0.0, "data": {"words": [], "sellers": []}}
