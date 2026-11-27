@@ -18,6 +18,19 @@
     {% endif %}
   </section>
 
+  {% if gone_copies %}
+  <section class="panel">
+    <h2>Sold or removed <span class="muted">(your saved copy)</span></h2>
+    {% for g in gone_copies %}
+      <p class="muted" style="display:flex;gap:10px;align-items:center;">
+        {% if g.image_url %}<img src="{{ g.image_url }}" alt="" loading="lazy" style="width:56px;height:56px;object-fit:cover;border-radius:6px;">{% endif %}
+        <span><strong>{{ g.title[:80] }}</strong>{% if g.price %} — {{ g.price }}{% endif %}{% if g.source %} · {{ g.source }}{% endif %} · <em>{{ g.label }}</em><br>
+        {% if g.url %}<a href="{{ g.url }}" target="_blank" rel="noopener">Original ad</a>{% endif %}{% if g.url and g.global_id %} · {% endif %}{% if g.global_id %}<a href="/verdict?id={{ g.global_id|urlencode }}">Verdict</a>{% endif %}</span>
+      </p>
+    {% endfor %}
+  </section>
+  {% endif %}
+
   {% if saved_changes %}
   <section class="panel">
     <h2>What changed on your saved ads</h2>

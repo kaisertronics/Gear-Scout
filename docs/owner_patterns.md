@@ -91,3 +91,11 @@
 ## Visit Patterns
 - Ad opens (clicks to listing): All items show 1 open max—indicates alert-first, light browsing behavior
 - Mobile-first: Uses phone for alerts + occasional spot-checks (confirmed by ngrok link in deployment)
+
+## Nov 27 (second block)
+
+1. 49 stars, still mostly mics (AudioScape, Advanced Audio, AKG C414, Serrano) and Universal Audio Apollo interfaces, $500 to $2,300.
+2. Stars come from Reverb (17), eBay Pro Audio (6) and Facebook regions (14).
+3. Only 6 hides ever carry a reason (not_studio 4, too_pricey 1, bad_seller 1).
+4. 31 ads ever opened, one click each, mostly Reverb, eBay and Facebook Texas; the logged pushes show 0 opened because links go straight to the sites.
+5. Takeaway: the owner shops by model and by Apollo/mic families, so plan-a-trip and offer-learning help more than new browse pages.

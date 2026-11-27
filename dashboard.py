@@ -6354,6 +6354,7 @@ def _favorites_render():
         from scrapers import freshness as _FR
         shown = _FR.keep_browsable(listings)
         hidden_n, listings = len(listings) - len(shown), shown
+    listings_kept_316 = list(listings)
     try:
         from scrapers.store import price_history_for as _phf
         _hist = _phf([l.get("global_id") for l in listings])
@@ -6453,8 +6454,16 @@ def _favorites_render():
     except Exception:
         app.logger.exception("pickup cash")
         pickup_cash_line = ""
+    gone_copies = []
+    if request.args.get("stale") != "1":
+        try:
+            from scrapers import sold_snapshots as _SS316
+            gone_copies = _SS316.build(all_favs, listings_kept_316)
+        except Exception:
+            app.logger.exception("sold snapshots")
     return render_template(
         "favorites.html",
+        gone_copies=gone_copies,
         pickup_cash_line=pickup_cash_line,
         same_count=same_count,
         cut_count=cut_count,

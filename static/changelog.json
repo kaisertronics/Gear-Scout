@@ -3,6 +3,7 @@
     "date": "2026-11-27",
     "title": "Hourly improvements",
     "items": [
+      "The Starred page now has a small 'Sold or removed (your saved copy)' panel: when a starred ad sells or disappears, you still see its title, price, photo, a link to the original and a verdict link, instead of it just vanishing. It hides itself when there is nothing to show.",
       "eBay ad cards now show a small seller line like 'Seller 99.8% · 1,200 sales' (the seller's rating and number of sales, taken from what eBay already sends). It appears on ads found from now on and hides itself when eBay gives no rating. Reverb shows it only if Reverb includes it."
     ]
   },
