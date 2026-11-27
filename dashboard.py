@@ -6555,7 +6555,11 @@ def verdict_page():
     vd = None
     try:
         from scrapers import verdict_page as _vp
-        vd = _vp.build(_vp.load_listing(gid)) or None
+        _row = _vp.load_listing(gid)
+        if not _row:  # item 313: ad gone from listings, use the copy saved when starred
+            from scrapers import star_snapshot as _SS
+            _row = _SS.get_snapshot_listing(gid)
+        vd = _vp.build(_row) or None
     except Exception:
         app.logger.exception("verdict page")
     return render_template("verdict.html", vd=vd)

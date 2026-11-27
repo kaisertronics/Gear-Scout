@@ -771,6 +771,17 @@ def favorite_listings(limit: int = 300) -> list[dict]:
 def set_favorite(global_id: str, favorite: bool):
     with _conn() as conn:
         if favorite:
+            try:  # item 313: keep a copy of the ad as it looks now; never blocks starring
+                from scrapers import star_snapshot
+                conn.row_factory = sqlite3.Row
+                _row = conn.execute("SELECT * FROM seen WHERE global_id = ?", (global_id,)).fetchone()
+                conn.row_factory = None
+                if _row is not None:
+                    _d = dict(_row)
+                    _d["starred_at"] = datetime.now(timezone.utc).isoformat()
+                    star_snapshot.save_snapshot(conn, _d)
+            except Exception:
+                pass
             conn.execute(
                 "UPDATE seen SET starred_at = ? WHERE global_id = ? AND COALESCE(favorite, 0) = 0",
                 (datetime.now(timezone.utc).isoformat(), global_id),
