@@ -5889,7 +5889,12 @@ def health():
         cl_region_rows = cl_region_payoff.region_payoff()
     except Exception:
         cl_region_rows = []
-    return render_template("health.html", cl_region_rows=cl_region_rows, open_rate_rows=open_rate_rows,push_rows=push_rows,gone=gone, gone_recent=gone_recent, star_habit=star_habit, dry_spell=dry_spell, quick_hide=quick_hide, dead_gear=dead_gear, maker_sources=maker_sources,peek=peek, near=near, stale=stale, learned=learned, acc_terms=acc_terms, nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, fb_round_days=fb_round_days, lag=lag, checks=checks,
+    try:  # missed-ad audit (build_next 322): slow sites by ads you starred/opened 12+ h after we found them
+        from scrapers import bg_cache, missed_ad_audit as _MAA
+        missed_audit = bg_cache.get("missed_ad_audit", _MAA.find, 1800, None)
+    except Exception:
+        missed_audit = None
+    return render_template("health.html", missed_audit=missed_audit, cl_region_rows=cl_region_rows,open_rate_rows=open_rate_rows,push_rows=push_rows,gone=gone, gone_recent=gone_recent, star_habit=star_habit, dry_spell=dry_spell, quick_hide=quick_hide, dead_gear=dead_gear, maker_sources=maker_sources,peek=peek, near=near, stale=stale, learned=learned, acc_terms=acc_terms, nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, fb_round_days=fb_round_days, lag=lag, checks=checks,
                            gemini=gemini_pause.calls_today(), gemini_paused=gemini_pause.paused(), sweep=sweep, refresh=refresh, email=email, silent=silent, noisy=noisy,
                            fast_every=FAST_EVERY_MIN, ebay_every=EBAY_EVERY_MIN,
                            page_speed=_page_speed_line())

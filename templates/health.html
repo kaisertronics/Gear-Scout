@@ -227,6 +227,21 @@
     {% endif %}
   </section>
 
+  <section class="panel" id="missed-ads">
+    <h2>Ads you grabbed late</h2>
+    <p class="muted">Ads you starred or opened at least 12 hours after Gear Scout first found them (last 30 days), by site. A site that shows up a lot may be slow to hand us its newest ads. Just a report; nothing was sent or changed.</p>
+    {% if missed_audit and missed_audit.ok %}
+      <ul>{% for s in missed_audit.sources %}
+        <li><b>{{ s.name }}</b>: {{ s.count }} ad{{ '' if s.count == 1 else 's' }}, typically {{ s.median_text }} after we found them
+          <ul>{% for e in s.examples %}<li>{% if e.url %}<a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.title }}</a>{% else %}{{ e.title }}{% endif %} <span class="muted">({{ e.hours|round|int }} h)</span></li>{% endfor %}</ul>
+        </li>{% endfor %}</ul>
+    {% elif missed_audit %}
+      <p class="muted">{{ missed_audit.note }}</p>
+    {% else %}
+      <p class="muted">Working on it; refresh in a moment.</p>
+    {% endif %}
+  </section>
+
   <section class="panel" id="push-opens">
     <h2>📲 Which pushes you open <span class="muted">— last 14 days</span></h2>
     {% if push_rows %}
