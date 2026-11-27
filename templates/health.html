@@ -242,6 +242,21 @@
     {% endif %}
   </section>
 
+  <section class="panel" id="gone-fast">
+    <h2>Gear that sells fast</h2>
+    <p class="muted">Ads you starred or opened that later sold or disappeared (last 30 days), by site, with how long they lasted after Gear Scout first found them. Quick sites are worth checking more often and acting on sooner. Just a report; nothing was sent or changed.</p>
+    {% if gone_fast and gone_fast.ok %}
+      <ul>{% for s in gone_fast.sources %}
+        <li><b>{{ s.name }}</b>: {{ s.count }} ad{{ '' if s.count == 1 else 's' }}, typically gone in {{ s.median_text }}
+          <ul>{% for e in s.examples %}<li>{% if e.url %}<a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.title }}</a>{% else %}{{ e.title }}{% endif %} <span class="muted">({{ e.hours|round|int }} h)</span></li>{% endfor %}</ul>
+        </li>{% endfor %}</ul>
+    {% elif gone_fast %}
+      <p class="muted">{{ gone_fast.note }}</p>
+    {% else %}
+      <p class="muted">Working on it; refresh in a moment.</p>
+    {% endif %}
+  </section>
+
   <section class="panel" id="push-opens">
     <h2>📲 Which pushes you open <span class="muted">— last 14 days</span></h2>
     {% if push_rows %}

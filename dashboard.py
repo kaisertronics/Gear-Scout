@@ -5906,7 +5906,12 @@ def health():
         missed_audit = bg_cache.get("missed_ad_audit", _MAA.find, 1800, None)
     except Exception:
         missed_audit = None
-    return render_template("health.html", missed_audit=missed_audit, cl_region_rows=cl_region_rows,open_rate_rows=open_rate_rows,push_rows=push_rows,gone=gone, gone_recent=gone_recent, star_habit=star_habit, dry_spell=dry_spell, quick_hide=quick_hide, dead_gear=dead_gear, maker_sources=maker_sources,peek=peek, near=near, stale=stale, learned=learned, acc_terms=acc_terms, nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, fb_round_days=fb_round_days, lag=lag, checks=checks,
+    try:  # gone-fast report (build_next 326): which sites' starred/opened gear sells fastest
+        from scrapers import bg_cache, gone_fast as _GF
+        gone_fast = bg_cache.get("gone_fast", _GF.find, 1800, None)
+    except Exception:
+        gone_fast = None
+    return render_template("health.html", missed_audit=missed_audit, gone_fast=gone_fast,cl_region_rows=cl_region_rows,open_rate_rows=open_rate_rows,push_rows=push_rows,gone=gone, gone_recent=gone_recent, star_habit=star_habit, dry_spell=dry_spell, quick_hide=quick_hide, dead_gear=dead_gear, maker_sources=maker_sources,peek=peek, near=near, stale=stale, learned=learned, acc_terms=acc_terms, nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, fb_round_days=fb_round_days, lag=lag, checks=checks,
                            gemini=gemini_pause.calls_today(), gemini_paused=gemini_pause.paused(), sweep=sweep, refresh=refresh, email=email, silent=silent, noisy=noisy,
                            fast_every=FAST_EVERY_MIN, ebay_every=EBAY_EVERY_MIN,
                            page_speed=_page_speed_line())
