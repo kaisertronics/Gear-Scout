@@ -498,3 +498,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly (Nov 27 2:30): built nothing (queue fully ✓, no Tracebacks, all 3 containers up). Stale: Stale ads on Home: 0 of 66. Pages: / 200 2.0s, /mics 200 0.01s. Deployed: no (nothing new).
 - Hourly (Nov 27 3:30): built nothing (queue fully ✓, no Tracebacks, all 3 containers up). Stale: Stale ads on Home: 0 of 66. Pages: / 200 2.0s, /mics 200 0.01s. Deployed: no (nothing new).
 - Hourly (Nov 27 4:30): built nothing (queue fully ✓, no Tracebacks, all 3 containers up); added queue items 315-316. Stale: Stale ads on Home: 0 of 67. Pages: / 200 2.4s, /mics 200 0.01s. Deployed: no (nothing new).
+- Hourly (Nov 27 5:30): alert-email inbox reader slice 2 (scrapers/alert_email_inbox.py, off by default, read-only, not wired in yet). Stale: Stale ads on Home: 0 of 68. Pages: / 200 2.0s, /mics 200 0.01s. Deployed: no (unwired module, no page change).
