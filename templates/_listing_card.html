@@ -133,6 +133,7 @@
       {% set cs = l|cut_streak %}{% if cs %}<div class="muted cut-streak-tag" style="font-size:.8em" title="The seller has lowered this ad's price more than once (saved price history only)">✂️ {{ cs }}</div>{% else %}{% set sp = l|same_price %}{% if sp %}<div class="muted same-price-tag" style="font-size:.8em" title="This ad has been up 14+ days at the same price (saved data only), so the seller may take an offer">🕰️ {{ sp }}</div>{% endif %}{% endif %}
       {% if l|you_own %}<div class="muted you-own-tag" style="font-size:.8em" title="A gear item you marked bought in the flips tracker has the same model">🏠 You own one of these</div>{% endif %}
       {% if l|box_papers %}<div class="muted box-papers-tag" style="font-size:.8em" title="The seller mentions the original box, receipt or papers">📦 Box + papers</div>{% endif %}
+      {% set _far = l|far_pickup %}{% if _far %}<div class="muted far-pickup-tag" style="font-size:.8em" title="Over 1,500 miles away and the ad doesn't say the seller ships">📍 Pickup only, far away (~{{ '{:,}'.format(_far) }} mi)</div>{% endif %}
       {% if l|needs_converter %}<div class="muted voltage-tag" style="font-size:.8em" title="The ad mentions 220/230/240V, 100V (Japan) or an export model, so it may not run on US 120V power without a converter">⚡ May need a US voltage converter</div>{% endif %}
       {% if not mxl and l.price_ctx and l.price_ctx.typical and not l.comp %}
         <div class="listing-typical" title="{{ l.price_ctx.label_title }}">{{ l.price_ctx.label }}{% if l.price_ctx.qty > 1 %} each{% endif %}</div>

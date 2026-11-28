@@ -1615,6 +1615,16 @@ def _sold_low(l):
         return None
 
 
+@app.template_filter("far_pickup")
+def _far_pickup(l):
+    """Miles away when a Facebook ad is over 1,500 mi and doesn't say it ships, else None."""
+    try:
+        from scrapers.far_pickup import far_tag
+        return far_tag(l.get("distance"), l.get("source_name"), l.get("title"), l.get("description"))
+    except Exception:
+        return None
+
+
 @app.template_filter("sold_vs_listing")
 def _sold_vs_listing(l):
     """Small 'vs sold ~$X: only N% under' tag when recent sold prices make the deal much
