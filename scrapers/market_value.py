@@ -97,7 +97,10 @@ def _key(title: str) -> Optional[str]:
 
 def skip_listing(title: str) -> bool:
     """Parts, and ads selling several at one price — judged neither way."""
-    return bool(_PART_WORDS.search(title) or _SEVERAL.search(title))
+    if _PART_WORDS.search(title) or _SEVERAL.search(title):
+        return True
+    from scrapers.stuffed_title import is_stuffed  # keyword-stuffed Neumann/AKG titles (item 350)
+    return is_stuffed(title)
 
 
 def index(max_age: float = 1800) -> dict:

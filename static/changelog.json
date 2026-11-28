@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-28",
+    "title": "Stuffed titles flagged",
+    "items": [
+      "Ads that cram 3 or more different Neumann/AKG model numbers into one title (\"U47 U48 U67 U87\") now carry a \"several models in one title\" tag and are left out of used-value prices and the Buying windows strip."
+    ]
+  },
+  {
+    "date": "2026-11-28",
     "title": "Greyed-out ads now say why",
     "items": [
       "Every faded card has a line at the top: the ad text says sold or pending, you've hidden that model several times, it's outside your usual price range, it's SSL / Shure / ATC without a big discount, or no link was saved."

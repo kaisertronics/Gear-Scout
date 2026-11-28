@@ -1035,6 +1035,11 @@ def _decorate(listings: list[dict]) -> list[dict]:
         from scrapers.condition_grade import missing_parts as _missing_parts
         l["missing_parts"] = _missing_parts(l.get("title")) and l["cond_grade"] != "For parts / repair"
         try:
+            from scrapers.stuffed_title import tag as _stuffed350
+            l["stuffed_title"] = _stuffed350(l.get("title"))
+        except Exception:
+            l["stuffed_title"] = None
+        try:
             from scrapers.service_record import service_record as _service_record
             l["serviced"] = None if l.get("sold") else _dcache(
                 "svc", _tk, lambda: _service_record(l.get("title"), l.get("description")))
