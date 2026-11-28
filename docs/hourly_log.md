@@ -538,3 +538,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Nov 28 (10:13AM) runner note: the nightly run (exit 0) left no log line; 1 commit(s); runner deployed dashboard.
 - Hourly (Nov 28 ~8PM): item 346 shipped: /health 'Possible wrong comps' panel (scrapers/comp_sanity_check.py, test_comp_sanity_346.py passes; live report empty). No Tracebacks. Stale: Stale ads on Home: 0 of 52. Pages: / 200 2.5s, /mics 200 2.3s. Deployed: dashboard.
 - Hourly (Nov 28 ~9PM): item 347 already covered by the card's 'was X' tag (previous_price); marked done, no code change. No Tracebacks. Stale: Stale ads on Home: 0 of 52. Pages: / 200 2.2s, /mics 200 1.1s. Deployed: no.
+- Hourly: Nov 28 (11:45AM) runner note: the code-review run (exit 0) left no log line; 2 commit(s); runner deployed scout.
