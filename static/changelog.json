@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-11-28",
+    "title": "Hourly improvements",
+    "items": [
+      "Big lots (like 'Huge Lot Of 27 fader modules') no longer show up as a single ad in the Local strip on Home. They still appear in the Lots section."
+    ]
+  },
+  {
     "date": "2026-11-27",
     "title": "Deals opens right away after an update",
     "items": [

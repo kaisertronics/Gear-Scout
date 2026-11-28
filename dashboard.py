@@ -5090,6 +5090,11 @@ def _home_page(ctx_only=False):
             big_moved += _moved
         except Exception:
             logging.exception("Home: big-console split (local) failed")
+        try:  # multi-item lots ("Huge Lot Of 27 ...") are not single-item cards; they stay in the Lots strip
+            from scrapers.mixed_lot import multi_item_lot
+            local = [l for l in local if l.get("favorite") or not multi_item_lot(l.get("title"))]
+        except Exception:
+            logging.exception("Home: local lot filter failed")
         local = collapse_reposts(_sf(local, "local"))
         from scrapers.ship_tag import ship_status
         local = [dict(l, ship_status=ship_status(l.get("title"), l.get("description"), l.get("source_name"))) for l in local]

@@ -170,3 +170,23 @@ def lot_of_several(title):
         if r.isalpha() and r.lower() not in _NOT_ITEM and len(rt) > 1 and _model_like(rt[1]):
             return True
     return False
+
+
+_BIG_LOT = re.compile(
+    r"\b(?:(?:huge|big|large|job)\s+)?lots?\s+of\s+(\d{1,3})\b"
+    r"|\b(\d{1,3})\s+(?:units|pieces|pcs|modules|items)\b"
+    r"|\b(?:huge|big|large)\s+lot\b", re.I)
+
+
+def multi_item_lot(title):
+    """True when the title says it is a lot of 3+ items ("Huge Lot Of 27 ... Modules",
+    "12 units", "huge lot", "4 Earthworks DM20"). Used to keep lots out of single-item strips."""
+    t = (title or "").strip()
+    if not t:
+        return False
+    for m in _BIG_LOT.finditer(t):
+        g = next((x for x in m.groups() if x), None)
+        if g is None or int(g) >= 3:
+            return True
+    n = quantity_count(t)
+    return bool(n and n >= 3)
