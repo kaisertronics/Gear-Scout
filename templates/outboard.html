@@ -11,6 +11,26 @@
       comparable listings have no used value, so they don't appear. Over 75% off is more often a mix-up or a scam than a bargain.
     </p>
   </section>
+  {% if ladders %}
+  <section class="panel">
+    <h2>🪜 Original vs reissue vs clone <span class="muted">— what each step costs right now</span></h2>
+    <p class="muted">Live ads for the 1176, LA-2A and Fairchild sorted into the real vintage unit, the current-maker reissue and
+      the budget clones, cheapest first. Tiers are judged from the ad's own wording, so "not stated" means the seller didn't say.</p>
+    {% for lad in ladders %}
+      <h3 style="margin:12px 0 4px;">{{ lad.model }} <span class="muted">— {{ lad.total }} live ad{{ '' if lad.total == 1 else 's' }}</span></h3>
+      {% for t in lad.tiers %}
+        <div style="margin:6px 0 2px;"><strong>{{ t.label }}</strong>
+          <span class="muted">· {{ t.count }} ad{{ '' if t.count == 1 else 's' }}, from ${{ '{:,.0f}'.format(t.low) }}, middle ${{ '{:,.0f}'.format(t.median) }}{% if t.used %}, used value about ${{ '{:,.0f}'.format(t.used) }}{% endif %}</span></div>
+        <ul style="margin:0 0 6px 18px;">
+          {% for a in t.ads %}
+            <li><a href="{{ a.url }}" target="_blank" rel="noopener">{{ a.title[:90] }}</a> — ${{ '{:,.0f}'.format(a.price) }}{% if a.source %} <span class="muted">({{ a.source }})</span>{% endif %}{% if a.vs_used is not none and a.vs_used >= 5 %} <span class="muted">· {{ a.vs_used }}% under used value</span>{% endif %}</li>
+          {% endfor %}
+          {% if t.count > t.ads|length %}<li class="muted">and {{ t.count - t.ads|length }} more</li>{% endif %}
+        </ul>
+      {% endfor %}
+    {% endfor %}
+  </section>
+  {% endif %}
   <section class="panel">
     {% if rows %}
       <div class="listing-grid">

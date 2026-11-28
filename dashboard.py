@@ -2844,7 +2844,14 @@ def outboard_page():
             l["outboard"] = l.get("outboard") or ""
     except Exception:
         app.logger.exception("outboard fresh list")
-    return render_template("outboard.html", rows=rows, fresh=fresh, min_pct=outboard.MIN_PCT, days=outboard.DAYS)
+    ladders = []
+    try:  # clone-vs-original ladder from the same (already freshness-filtered) ads; stored data only
+        from scrapers import market_value as _MV, outboard_ladder
+        ladders = outboard_ladder.build(list(rows) + list(fresh), _MV.value, limit=300)
+    except Exception:
+        app.logger.exception("outboard ladder")
+    return render_template("outboard.html", rows=rows, fresh=fresh, ladders=ladders,
+                           min_pct=outboard.MIN_PCT, days=outboard.DAYS)
 
 
 def _fresh_unlisted(cfg) -> list:

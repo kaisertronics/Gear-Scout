@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-28",
+    "title": "Original vs reissue vs clone",
+    "items": [
+      "The Outboard page now has a ladder for the 1176, LA-2A and Fairchild: live ads sorted into the vintage original, the current reissue and the budget clones, cheapest first, with each tier's lowest and middle price and used value, so you can see what each step down costs."
+    ]
+  },
+  {
+    "date": "2026-11-28",
     "title": "Code review",
     "items": [
       "Home's New and Local lists no longer drop a single ad just because it comes with spares, like 'preamp with a set of new knobs' or 'mic with a pair of headphones'. Real multi-item bundles are still kept out.",
