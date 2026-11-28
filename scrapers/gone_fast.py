@@ -20,7 +20,8 @@ def _parse(s) -> Optional[datetime]:
 
 def _hours_text(h: float) -> str:
     if h < 48:
-        return "about %d hours" % max(1, round(h))
+        n = max(1, round(h))
+        return "about %d hour%s" % (n, "" if n == 1 else "s")
     return "about %.1f days" % (h / 24)
 
 

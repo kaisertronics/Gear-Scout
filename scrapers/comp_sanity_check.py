@@ -34,8 +34,9 @@ def _comp_name(title):
 
 
 def _price(r):
-    try:
-        return float(r.get("price") or 0)
+    try:  # stored prices are text like "$1,313.03"
+        from scrapers.price_num import parse_price
+        return float(parse_price(r.get("price")) or 0)
     except Exception:
         return 0.0
 

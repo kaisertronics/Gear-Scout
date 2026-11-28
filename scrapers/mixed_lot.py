@@ -179,7 +179,13 @@ _BIG_LOT = re.compile(
 
 
 # "Amp with a pair of monitors", "Amp + pair of monitors": a joiner then a pair/set, mid-title.
-_MID_PAIR = re.compile(r"\S.*(?:\b(?:with|w/|plus|and)|&|\+)\s+(?:a\s+|an\s+)?(?:pair|set)\s+of\b", re.I)
+# A pair/set of cables, knobs, tubes, headphones... is an extra with ONE item, not a second item.
+_MID_PAIR = re.compile(
+    r"\S.*(?:\b(?:with|w/|plus|and)|&|\+)\s+(?:a\s+|an\s+)?(?:pair|set)\s+of\b"
+    r"(?!\s+(?:(?:new|nos|original|matched|spare|extra|replacement|brand\s+new)\s+)?"
+    r"(?:cables?|cords?|leads?|knobs?|tubes?|valves?|headphones?|cards?|rack\s*ears?|ears?|rails?|"
+    r"mounts?|stands?|feet|fuses?|batter(?:y|ies)|caps?|capacitors?|pads?|covers?|bags?|cases?|"
+    r"handles?|screws?|bolts?|strings?|wheels?)\b)", re.I)
 
 # "Monitor Pair + CLA-200 Amp": a pair/set, a + or &, then a model-ish token (letters+digits)
 # or a gear word within the next 3 words. Accessory tails (case, stands, cables, box) don't match.
