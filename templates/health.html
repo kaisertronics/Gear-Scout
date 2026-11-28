@@ -12,6 +12,8 @@
         {% if lag.n %}half within {{ lag.median }} h of being posted · {{ lag.within_1h }} of {{ lag.n }} within an hour · {{ lag.within_6h }} within 6 h{% else %}no data yet{% endif %}.</li>
       <li><strong>Still for sale?</strong> {{ checks.fresh }} of the top {{ checks.total }} Feed listings re-checked in the last 6 hours.</li>
       {% if silent %}<li><strong>⚠️ Gone quiet:</strong> {{ silent[:5]|join(', ') }}{% if silent|length > 5 %} and {{ silent|length - 5 }} more{% endif %} used to find ads but found none in the last 6 searches, so the search may be broken.</li>{% endif %}
+      {% if strip_drops %}<li><strong>⚠️ Home sections that emptied out:</strong>
+        {% for d in strip_drops %}Home &lsquo;{{ d.strip|replace('_', ' ')|title }}&rsquo; lost {{ d.lost_pct }}% of its ads since yesterday ({{ d.prev }} &rarr; {{ d.now }}){% if not loop.last %}; {% endif %}{% endfor %}. Just a report; nothing was changed.</li>{% endif %}
       {% if sharper_brands %}<li><strong>Sharper Telex ideas:</strong> {% for s in sharper_brands %}<span title="from your starred ad: {{ s.title }}">{{ s.broad }} &rarr; {{ s.term }}</span>{% if not loop.last %}; {% endif %}{% endfor %}. These Telex words are just a maker name, so they catch every ad from that maker; a specific model from your starred ads would be sharper. Just a suggestion; your list was not changed.</li>{% endif %}
       <li><strong>Words and sellers you keep hiding:</strong>
         {% if hide_sugg.words or hide_sugg.sellers %}

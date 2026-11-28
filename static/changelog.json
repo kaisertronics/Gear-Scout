@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-28",
+    "title": "Hourly improvements",
+    "items": [
+      "Health page now warns if a Home section suddenly loses most of its ads since yesterday."
+    ]
+  },
+  {
+    "date": "2026-11-28",
     "title": "Stuffed titles flagged",
     "items": [
       "Ads that cram 3 or more different Neumann/AKG model numbers into one title (\"U47 U48 U67 U87\") now carry a \"several models in one title\" tag and are left out of used-value prices and the Buying windows strip."
