@@ -161,6 +161,7 @@ def is_guitar_amp_gear(l):
 _PA_INSTALL = re.compile(
     r"(?<![a-z0-9])(?:soundweb|blu[\s-]?link|blu[\s-]?\d{2,3}|drive?[\s-]?rack|driver[\s-]?rack|line\s+arrays?|speaker\s+processors?"
     r"|(?:crown|qsc|behringer|art)\b[^,;]{0,40}?(?:power\s+)?amp(?:lifier)?s?"
+    r"|vocal\s?master|pa\b[^,;]{0,40}?speaker\s+cab(?:inet)?s?|speaker\s+cab(?:inet)?s?\b[^,;]{0,40}?\bpa"
     r"|art\s+sla\s?-?\d*|behringer\s+ep\s?-?\d{3,4}|(?:power\s+amp(?:lifier)?s?))(?![a-z0-9])", re.I)
 
 
