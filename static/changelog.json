@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-11-27",
+    "title": "Smarter hide suggestions",
+    "items": [
+      "When you hide an ad, the suggested words to hide no longer include filler like 'listed' or whole gear types like 'compressor' or 'microphone', so one tap can't hide a whole category by mistake."
+    ]
+  },
+  {
     "date": "2026-11-28",
     "title": "Hourly improvements",
     "items": [
