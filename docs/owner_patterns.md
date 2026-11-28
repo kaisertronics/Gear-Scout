@@ -99,3 +99,11 @@
 3. Only 6 hides ever carry a reason (not_studio 4, too_pricey 1, bad_seller 1).
 4. 31 ads ever opened, one click each, mostly Reverb, eBay and Facebook Texas; the logged pushes show 0 opened because links go straight to the sites.
 5. Takeaway: the owner shops by model and by Apollo/mic families, so plan-a-trip and offer-learning help more than new browse pages.
+
+## Nov 28 (evening block)
+
+1. 49 stars: half Reverb (16) and eBay Pro Audio (6), the rest Facebook regions; middle star price $750, top quarter above $1,350.
+2. Star words are tube, condenser, ribbon, AudioScape, Apollo, LA-2A, VR2/Voodoo/Vanguard, i.e. boutique mics and classic outboard.
+3. 2,371 hides, mostly generic condenser and large-diaphragm mics, Lauten, Peluso, Shure and cables; only 10 carry a reason (not_studio 7).
+4. Opens are spread over Facebook regions (Texas most), Reverb and eBay auctions; Craigslist almost none.
+5. Pushes logged: 118 Wanted, 62 Other, 5 price-drop, 5 mic, 2 auction; none show opened (links skip our tracker).

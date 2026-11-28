@@ -28,6 +28,7 @@
     "date": "2026-11-28",
     "title": "Hourly improvements",
     "items": [
+      "Home no longer shows wireless-mic replacement heads (like the Telefunken M80-WH capsule) or look-fake ads that call a condenser Neumann TLM 103 a 'dynamic microphone' at $220.",
       "Ads that only matched because a search name is also a person's name (Ward-Beck, Beck, Lang) are now kept off Home unless the title mentions audio gear.",
       "Sports and trading cards (Topps, NFL card lots and the like) that were sneaking onto Home because their player names matched 'Ward-Beck' are now kept off.",
       "Facebook ads more than 1,500 miles away that don't say the seller ships now get a small '📍 Pickup only, far away' tag, so you can skim past them.",

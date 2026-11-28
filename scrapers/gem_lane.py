@@ -72,5 +72,7 @@ def find(cfg: dict, now: Optional[datetime] = None) -> list:
     terms = ["%mic%", "%microphone%", "%condenser%", "%ribbon%", "%pre%amp%", "%preamp%", "%channel strip%",
              "%1073%", "%610%", "%312%"]
     rows = FR.clean(FR.recent_rows(DAYS, terms, now, limit=3000, priced=True), cfg)
-    rows = [r for r in rows if not needs_repair(r["title"], r.get("description"))]
+    from scrapers.odd_gear import is_contradictory_dynamic
+    rows = [r for r in rows if not needs_repair(r["title"], r.get("description"))
+            and not is_contradictory_dynamic(r)]
     return pick(rows, lambda t: mv.value(t)[0], lambda t: not mv.value_support(t)["thin"])

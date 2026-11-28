@@ -366,6 +366,15 @@ def is_accessory_only(title: Optional[str]) -> bool:
     if re.search(r"\becm[\s-]?(?:vg|xm|xyst|gz|hgz|cg|cs|b|ms|mm|w)\w*\d\w*\b|\brode\s+video\s?mic(?:ro|ro\w*|\s?(?:pro|go|me|ntg))?\b|\bvideo\s?mic(?:ro)?\b", t, re.I) \
             and not re.search(r"\bwith\b.*\b(?:neumann|u87|c414|sm7b)\b", t, re.I):
         return True
+    # Wireless / handheld mic capsule heads ("Telefunken M80-WH Microphone Capsule"): a part for a
+    # stage mic, not a studio mic. Studio capsules (K47, CK12, M7) don't match; a full wireless
+    # system / transmitter / receiver ad stays.
+    if (re.search(r"\bm80[\s-]?wh\b|\bwireless\s+(?:mic\w*\s+)?(?:capsule|head)s?\b", t, re.I)
+            or (re.search(r"\b(?:capsule\s+head|replacement\s+capsule|capsule)\b", t, re.I)
+                and re.search(r"\b(?:wireless|handheld|hand[\s-]held)\b", t, re.I))) \
+            and re.search(r"\bcapsules?\b|\bheads?\b|\bm80[\s-]?wh\b", t, re.I) \
+            and not re.search(r"\b(?:system|transmitter|receiver|kit|bodypack|body pack)\b|\bwith\b|\bw/", t, re.I):
+        return True
     # Camcorder XLR adapter kits ("Sony XLR-K2M Adapter Kit with Shotgun Microphone and Soft Case"):
     # Sony XLR-K<digit>[M] adapters, or a camcorder/camera shotgun kit. Not studio mics.
     if re.search(r"\bxlr[\s-]?k\d\w*\b|\bxlr[\s-]?k\s+adapter|\b(?:camcorder|camera)\s+(?:shotgun\s+)?(?:mic\w*\s+)?kit\b|\bshotgun\s+(?:mic\w*\s+)?kit\b.*\b(?:camcorder|camera)\b", t, re.I):

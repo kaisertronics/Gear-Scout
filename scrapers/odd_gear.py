@@ -106,6 +106,24 @@ _HANDHELD_NOT = re.compile(
     r"|md\s?-?4[0-9]{2}\w?|pr\s?-?40|pr\s?-?30|m\s?-?160\w*|m\s?-?500\w*|r\s?-?121|r\s?-?88)(?![a-z0-9])", re.I)
 
 
+# A title that calls a condenser-only model a "dynamic" mic contradicts itself (a mislabeled or
+# fake ad): "Neumann XLR Professional Dynamic Microphone - TLM 103 MT". Narrow on purpose.
+_CONDENSER_ONLY = re.compile(
+    r"(?<![a-z0-9])(?:tlm\s?-?\d{2,3}\w{0,2}|u\s?-?(?:87|47|67|89|86)\w{0,2}|km\s?-?\d{2,3}\w{0,2}"
+    r"|c\s?-?(?:414|12|24|451|452|480|214|314)\w{0,3}|ck\s?-?12|nt\s?-?(?:1|2|5)a?)(?![a-z0-9])", re.I)
+_CONDENSER_BRAND = re.compile(r"(?<![a-z0-9])(?:neumann|akg|rode|røde|schoeps|telefunken)(?![a-z0-9])", re.I)
+_SAYS_DYNAMIC = re.compile(r"(?<![a-z0-9])dynamic(?![a-z0-9])", re.I)
+_DYN_OK = re.compile(r"(?<![a-z0-9])(?:condensers?|large[\s-]diaphragm|fet|tube|switchable)(?![a-z0-9])", re.I)
+
+
+def is_contradictory_dynamic(l):
+    """True when the title has a known condenser-only model (with a condenser brand) AND the word
+    "dynamic", and nothing like "condenser" to explain it. Likely fake / mislabeled."""
+    t = l.get("title") or ""
+    return bool(t and _SAYS_DYNAMIC.search(t) and _CONDENSER_ONLY.search(t)
+                and _CONDENSER_BRAND.search(t) and not _DYN_OK.search(t))
+
+
 def is_handheld_vocal_mic(l):
     t = l.get("title") or ""
     if not t or _HANDHELD_NOT.search(t):
@@ -469,6 +487,8 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
             if is_sports_card(l) and not l.get("favorite"):
                 continue
             if is_lookalike_name(l) and not l.get("favorite") and not l.get("mic"):
+                continue
+            if is_contradictory_dynamic(l) and not l.get("favorite"):
                 continue
             if is_pump_hvac(l) and not l.get("favorite") and not l.get("mic") \
                     and not _wanted_names_pump(l):
