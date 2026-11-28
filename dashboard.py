@@ -4984,6 +4984,11 @@ def _home_page(ctx_only=False):
         except Exception:
             logging.exception("Home: big-console split (new) failed")
         new = _sf(new, "new")  # shared junk filter: cables, store-new, synth/CV boxes, off-topic
+        try:  # multi-item lots are not single-item cards in the New strip
+            from scrapers.mixed_lot import multi_item_lot
+            new = [l for l in new if l.get("favorite") or not multi_item_lot(l.get("title"))]
+        except Exception:
+            logging.exception("Home: new lot filter failed")
         new.sort(key=listed, reverse=True)
         new = collapse_reposts(new)
         try:

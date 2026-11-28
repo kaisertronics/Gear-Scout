@@ -178,6 +178,10 @@ _BIG_LOT = re.compile(
     r"|\b(?:huge|big|large)\s+lot\b", re.I)
 
 
+# "Amp with a pair of monitors", "Amp + pair of monitors": a joiner then a pair/set, mid-title.
+_MID_PAIR = re.compile(r"\S.*(?:\b(?:with|w/|plus|and)|&|\+)\s+(?:a\s+|an\s+)?(?:pair|set)\s+of\b", re.I)
+
+
 def multi_item_lot(title):
     """True when the title says it is a lot of 3+ items ("Huge Lot Of 27 ... Modules",
     "12 units", "huge lot", "4 Earthworks DM20"). Used to keep lots out of single-item strips."""
@@ -188,5 +192,7 @@ def multi_item_lot(title):
         g = next((x for x in m.groups() if x), None)
         if g is None or int(g) >= 3:
             return True
+    if _MID_PAIR.search(t):
+        return True
     n = quantity_count(t)
     return bool(n and n >= 3)
