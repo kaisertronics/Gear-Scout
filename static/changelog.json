@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-27",
+    "title": "Offers page: how fast each seller usually replies",
+    "items": [
+      "Next to each seller on the Offers page you now see a note like 'usually replies within a day', worked out from how long they took to answer your past offers. Nothing is shown if there is no reply time saved for that seller."
+    ]
+  },
+  {
+    "date": "2026-11-27",
     "title": "Hiding an ad: the 'why' box opens instantly, with many more reasons",
     "items": [
       "The box now opens the moment you tap ✕ instead of after the page finishes saving.",

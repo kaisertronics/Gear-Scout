@@ -1623,6 +1623,16 @@ def _seller_reply(l):
     return seller_reply.reply_chip(l.get("source_name"), l.get("seller")) if hasattr(l, "get") else None
 
 
+@app.template_filter("reply_speed")
+def _reply_speed(o):
+    """'usually replies within a day' for an offer-log row's seller, or None (see scrapers/seller_reply_speed.py)."""
+    try:
+        from scrapers import seller_reply, seller_reply_speed
+        return seller_reply_speed.speed_tag(seller_reply._items(), o.get("seller"), o.get("source"))
+    except Exception:
+        return None
+
+
 @app.template_filter("pickup_checks")
 def _pickup_checks(l):
     """'Test in person' checklist for local-pickup or starred gear ads, or None (see scrapers/pickup_checks.py)."""
