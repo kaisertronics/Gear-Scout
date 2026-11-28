@@ -3,6 +3,7 @@
     "date": "2026-11-28",
     "title": "Hourly improvements",
     "items": [
+      "Ads that only matched because a search name is also a person's name (Ward-Beck, Beck, Lang) are now kept off Home unless the title mentions audio gear.",
       "Sports and trading cards (Topps, NFL card lots and the like) that were sneaking onto Home because their player names matched 'Ward-Beck' are now kept off.",
       "Facebook ads more than 1,500 miles away that don't say the seller ships now get a small '📍 Pickup only, far away' tag, so you can skim past them.",
       "Ad cards now show a small reality check when recent SOLD prices say a deal is smaller than the other listings suggest, like 'vs sold ~$1,326: only 8% under'. It only appears when the gap is big (15+ points).",

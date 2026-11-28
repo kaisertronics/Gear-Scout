@@ -436,6 +436,24 @@ def is_sports_card(l):
     return bool(_SPORTS_CARD.search(l.get("title") or ""))
 
 
+# Look-alike names (item 343): searches that are also person names ("Ward-Beck", "Beck", "Lang") only
+# count when the title also has an audio word. Show-time only.
+_LOOKALIKE_NAMES = {"ward beck", "beck", "lang", "ward"}
+_AUDIO_WORD = re.compile(
+    r"(?<![a-z0-9])(?:mics?|microphones?|pre|preamps?|pres|compressors?|comp|limiters?|consoles?|mixers?|mixing|eq|equali[sz]ers?"
+    r"|channel\s+strips?|strips?|modules?|racks?|500|api|lunchbox(?:es)?|amps?|amplifiers?|monitors?|speakers?|interfaces?"
+    r"|audio|studio|analog|analogue|vintage|neve|ssl|tube|ribbon|outboard|fader|faders|input|inputs|channels?)(?![a-z0-9])", re.I)
+
+
+def is_lookalike_name(l):
+    """True when every matched search name is a look-alike person name and the title has no audio word."""
+    names = [re.sub(r"[\s_-]+", " ", str(t or "")).strip().lower() for t in l.get("wanted") or []]
+    names = [n for n in names if n]
+    if not names or not all(n in _LOOKALIKE_NAMES for n in names):
+        return False
+    return not _AUDIO_WORD.search(l.get("title") or "")
+
+
 def drop_odd_gear(items, wanted=None, console_modules=False):
     """Returns items without synth/modular/CV-only boxes (and, when `console_modules`, console
     module / parts ads). Kept: starred, mic-focus hits (a "mic" key), and anything `wanted(item)`
@@ -449,6 +467,8 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
             if is_hobby_junk(l) and not l.get("favorite") and not l.get("mic"):
                 continue
             if is_sports_card(l) and not l.get("favorite"):
+                continue
+            if is_lookalike_name(l) and not l.get("favorite") and not l.get("mic"):
                 continue
             if is_pump_hvac(l) and not l.get("favorite") and not l.get("mic") \
                     and not _wanted_names_pump(l):
