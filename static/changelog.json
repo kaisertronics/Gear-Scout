@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-27",
+    "title": "Card note: lowest ask we've seen",
+    "items": [
+      "A card now says 'lowest ask we've seen for this model' when its price is at or below every other ad of that same model Gear Scout has saved (at least 4 others, single units over $100). It only looks at saved ads, so it adds no waiting."
+    ]
+  },
+  {
+    "date": "2026-11-27",
     "title": "Home page opens faster",
     "items": [
       "The Home page no longer re-counts every seller's ads over and over while it builds, so it loads noticeably quicker. What it shows is unchanged."

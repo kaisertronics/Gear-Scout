@@ -1065,6 +1065,11 @@ def _decorate(listings: list[dict]) -> list[dict]:
             continue
         out.append(l)
     _attach_sparklines(out)
+    try:  # "lowest ask we've seen for this model" (stored asks only, one lookup per card)
+        from scrapers import ask_floor
+        ask_floor.attach(out)
+    except Exception:
+        pass
     try:  # serial read from the photo (cache only; the scout reads in the background)
         from scrapers import serial_plate
         _sn = serial_plate.notes(out)
