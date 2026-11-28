@@ -535,3 +535,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly (Nov 28 ~5PM): item 343 shipped: look-alike name guard (odd_gear.is_lookalike_name, test_lookalike_343.py passes). No Tracebacks. Stale: Stale ads on Home: 0 of 64. Pages before deploy: / 200 2.0s, /mics 200 0.01s.
 - Hourly (Nov 28 ~7PM): nothing built. Item 345 (Reverb Price Guide) skipped: page and API both 403 (bot wall). Queue now empty, so appended items 346-347. Budget tool unavailable (headless). No Tracebacks. Stale: Stale ads on Home: 0 of 56. Pages: / 200 2.0s, /mics 200 0.01s. Deployed: no (docs only).
 - Hourly (Nov 28 ~6PM): item 344 shipped: /health panel listing Home-style ads with junk words (scrapers/home_junk_check.py, test_home_junk_344.py passes). No Tracebacks. Stale: Stale ads on Home: 0 of 61.
+- Hourly: Nov 28 (10:13AM) runner note: the nightly run (exit 0) left no log line; 1 commit(s); runner deployed dashboard.
