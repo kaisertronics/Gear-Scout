@@ -20,7 +20,15 @@ def area(cfg: dict) -> dict:
         radius = int(cfg.get("local_radius_miles") or DEFAULT_RADIUS)
     except (TypeError, ValueError):
         radius = DEFAULT_RADIUS
-    return {"zip": str(cfg.get("local_zip") or DEFAULT_ZIP), "radius": radius}
+    zip_code = str(cfg.get("local_zip") or DEFAULT_ZIP)
+    try:
+        from scrapers import travel_mode
+        trip = travel_mode.get()
+        if trip:  # "I'm away until <date>": same radius, different centre
+            zip_code = trip["zip"]
+    except Exception:
+        pass
+    return {"zip": zip_code, "radius": radius}
 
 
 def _when(value) -> Optional[datetime]:

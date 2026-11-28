@@ -17,6 +17,26 @@
     {% endif %}
   </section>
 
+  <section class="panel" id="travel">
+    <h2>✈️ Traveling?</h2>
+    {% if trip %}
+      <p><strong>Showing ads near {{ trip.zip }} until {{ trip.until }}.</strong> After that, Local goes back to {{ home_zip }} by itself.</p>
+    {% else %}
+      <p class="muted">Local is centered on your home area ({{ home_zip }}).</p>
+    {% endif %}
+    {% if travel_msg == 'bad' %}<p>That did not work. Please enter a 5-digit ZIP code and a date that is today or later.</p>{% endif %}
+    <form method="post" action="{{ url_for('local_travel') }}" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <label>I'm in ZIP <input type="text" name="zip" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" required style="width:6em"></label>
+      <label>until <input type="date" name="until" required></label>
+      <button type="submit" name="action" value="set">Show ads there</button>
+    </form>
+    {% if trip %}
+    <form method="post" action="{{ url_for('local_travel') }}" style="margin-top:8px">
+      <button type="submit" name="action" value="clear">Back home</button>
+    </form>
+    {% endif %}
+  </section>
+
   {% for b in bands %}
   <section class="panel" id="band-{{ b.key }}">
     <h2>{{ b.label }} <span class="muted">— {{ b['items']|length }} ad{{ '' if b['items']|length == 1 else 's' }}</span></h2>

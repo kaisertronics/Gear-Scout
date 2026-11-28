@@ -3988,7 +3988,9 @@ def _meetup_render():
                 bands, lambda l: _sp.label(_ho.get(l.get("global_id"), []), l.get("first_seen")))
         except Exception:
             app.logger.exception("meetup room to offer")
-    return render_template("meetup.html", bands=bands, zip=zip_code, sort_delivered=sort_delivered, sort_cuts=sort_cuts, sort_offer=sort_offer, total=sum(len(b["items"]) for b in bands))
+    from scrapers import travel_mode
+    return render_template("meetup.html", bands=bands, zip=zip_code, trip=travel_mode.get(),
+                           travel_msg=request.args.get("travel"), home_zip=str(cfg.get("local_zip") or local_deals.DEFAULT_ZIP), sort_delivered=sort_delivered, sort_cuts=sort_cuts, sort_offer=sort_offer, total=sum(len(b["items"]) for b in bands))
 
 
 def _ua_reverb_pulse() -> list:
@@ -7324,6 +7326,22 @@ def settings_location():
     save_config_raw(cfg)
     _finder_cache.pop("local", None)  # show the new area on the next Home load
     return redirect(url_for("settings", saved="location"))
+
+
+@app.route("/local/travel", methods=["POST"])
+def local_travel():
+    """Set or clear travel mode. Writes only /data/travel.json, never config.yaml."""
+    from scrapers import travel_mode
+    if request.form.get("action") == "clear":
+        travel_mode.clear()
+        msg = "home"
+    elif travel_mode.set(request.form.get("zip", ""), request.form.get("until", "")):
+        msg = "set"
+    else:
+        msg = "bad"
+    _finder_cache.pop("local", None)
+    _finder_cache.pop("meetup", None)
+    return redirect(url_for("meetup_page", travel=msg))
 
 
 @app.route("/settings/unhide", methods=["POST"])
