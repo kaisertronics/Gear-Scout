@@ -2555,8 +2555,49 @@ def _only_ships(listings):
 DEALS_BUDGET_CEILING = 5000  # Deals: ads priced above this go to the "Above your budget" fold
 
 
+DEALS_LOADING_HTML = (
+    '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    '<meta http-equiv="refresh" content="8"><title>Deals - loading</title></head>'
+    '<body style="font-family:-apple-system,system-ui,sans-serif;padding:2rem;max-width:32rem;margin:auto">'
+    '<h2>Deals is still loading</h2><p>Gear Scout just restarted and is rebuilding the Deals list. '
+    'This page reloads by itself every few seconds.</p><p><a href="/">Back to Home</a></p></body></html>')
+_deals_boot = {"thread": None}
+
+
+def _deals_boot_start():
+    """Starts (once) the background build of the Deals data and saved page. Never raises."""
+    t = _deals_boot["thread"]
+    if t is not None and t.is_alive():
+        return
+    t = threading.Thread(target=_deals_boot_build, name="deals-boot", daemon=True)
+    _deals_boot["thread"] = t
+    t.start()
+
+
+def _deals_boot_build():
+    try:
+        _deals_prewarm()
+    except Exception:
+        logging.exception("Deals start-up build failed")
+
+
 @app.route("/deals")
 def deals():
+    """Right after a restart: the saved copy of the page (or a short 'still loading' page when
+    there is none) while the list rebuilds in the background. Filtered views and the
+    background warm-up render for real."""
+    if (not request.args and not request.headers.get("X-Warm") and not _page_warm["deals"].is_set()
+            and time.time() - _started_at < PAGE_SNAPSHOT_WINDOW):
+        saved = _page_saved("deals")
+        if saved:
+            _deals_boot_start()
+            return saved
+        _deals_boot_start()
+        return DEALS_LOADING_HTML
+    return _deals_render()
+
+
+def _deals_render():
     # Opens on every deal, newest post first (the filters narrow it down).
     # It used to open on "last 3 days, $500–$2,000", which was often empty.
     age = request.args.get("age") or "all"
@@ -4626,7 +4667,7 @@ PAGE_SNAPSHOT_WINDOW = 900  # seconds after a start; a warm-up that fails can't 
 PAGE_SAVED_MAX_AGE = 20 * 60  # a saved copy older than this isn't shown
 PAGE_WAIT = 2.0             # seconds to wait for a fresh render before showing the saved copy
 _started_at = time.time()
-_page_warm = {"home": threading.Event(), "mics": threading.Event(), "meetup": threading.Event()}
+_page_warm = {"home": threading.Event(), "mics": threading.Event(), "meetup": threading.Event(), "deals": threading.Event()}
 _page_jobs: dict = {}
 _page_jobs_lock = threading.Lock()
 
@@ -7655,7 +7696,7 @@ def _deals_prewarm():
     try:
         with app.test_request_context("/deals", headers={"X-Warm": "1"}):
             _all_deals(background=True)
-            deals()
+        _page_save("deals", "/deals", _deals_render)  # also marks Deals ready for visitors
     except Exception:
         logging.exception("Cache warm-up: deals page failed")
 
@@ -7819,6 +7860,7 @@ if __name__ == "__main__":
     from scrapers import logfile as _logfile
     _logfile.setup("dashboard")
     threading.Thread(target=_keep_caches_warm, name="cache-warm", daemon=True).start()
+    _deals_boot_start()  # Deals builds right away instead of waiting its turn in the warm-up
     # A live search's progress lives only in this process's background
     # thread — if the container restarts mid-search (a rebuild, a crash),
     # the thread is gone but the status file was last written mid-run, so
