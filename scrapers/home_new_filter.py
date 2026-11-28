@@ -340,6 +340,12 @@ def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names
             items = [l for l in items if l.get("favorite") or not is_dead_title(l.get("title"))]
         except Exception:
             logging.exception("Home strip %s: dead-for-parts filter failed", strip)
+    if strip == "preamp_lane":
+        try:  # "needs to be serviced" etc. belongs in Fixer-uppers (starred ones stay). Show-time only.
+            from scrapers.enrich import needs_repair
+            items = [l for l in items if l.get("favorite") or not needs_repair(l.get("title"), l.get("description"))]
+        except Exception:
+            logging.exception("Home strip preamp_lane: needs-repair filter failed")
     if strip != "preamp_lane":
         try:  # full-size consoles live ONLY in the "Preamps & consoles" strip (Home routes them there)
             from scrapers.odd_gear import split_big_consoles

@@ -17,6 +17,8 @@ _REPAIR_PATTERNS = [
     r"parts only", r"as[\s-]is", r"broken", r"untested", r"no power",
     r"won'?t (?:power|turn) on", r"faulty", r"repair project", r"project (?:mic|amp|unit)",
     r"dead (?:unit|channel)", r"not functional",
+    r"needs? (?:to be )?(?:serviced|servicing|recapped)", r"needs? (?:an? )?(?:service|servicing|recapping)",
+    r"in need of (?:a )?(?:service|servicing|repairs?|recap|work)",
 ]
 _REPAIR_RE = re.compile(r"\b(?:" + "|".join(_REPAIR_PATTERNS) + r")\b", re.I)
 

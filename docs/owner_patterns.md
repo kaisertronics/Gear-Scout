@@ -1,10 +1,10 @@
-# Owner patterns (Nov 26, 2026)
+# Owner patterns (Nov 28)
 
-1. 29 learned favorited terms (not starred column—moved to learned_terms): Apollo Twin X (searched 2x), Turner Model 87 (searched 2x), Universal Audio (x8p, x16, x16d), Advanced Audio mics (cm12, cm49le, cm269t), tube preamps (Sebatron VMP-4000E, Avalon 737sp), specialty condensers (ATC SCM25A, HEDD 20).
-2. 1,303 hidden ads (99.5% silent: only 6 with stated reason—4 "not_studio", 1 "too_pricey", 1 "bad_seller"); Reverb (468) and eBay Pro Audio (204) drive 51% of hidden volume; aggressive silent filtering on all sources.
-3. Alert-first behavior confirmed: 95 pushes sent (56 Wanted, 31 Other, 4 Price drop, 3 Mic, 1 Auction); 0% open rate on push notifications; only 28 unique ads ever opened in dashboard (mostly Reverb 5, FB Texas 4, eBay 3).
-4. Scale: 124,774 listings monitored across 2,046 sources; 3,740 sales confirmed; price tracking active (69K+ history records); Reverb (31.7K) and eBay Pro Audio (26.5K) provide 44% of all inventory; FB regions provide 25K+.
-5. Discovery model: Learned favorites suggest focus on signal-chain mastering gear (summing amps, interfaces, studio condensers) and tube preamps in $1K–$2K range; silent hides indicate rejection of boutique-brand inflation and consumer "audio" products; push system handles alerts, dashboard for browsing secondary.
+1. 49 starred items average $1,473 (range $50–$13,000): Universal Audio (6 starred) and SSL (2) are top brands, with significant interest in boutique tube gear (AudioScape, Advanced Audio, Serrano mics); no starred items posted in last 14 days, indicating shopping-list curation over live-ad hunting.
+2. Stars concentrated in Reverb (17 of 49, 0.1% of 32,135 seen) and eBay Pro Audio (6 of 49, 0.02% of 27,110 seen); hidden volume heavily skews same sources: Reverb hides 468, eBay hides 204, plus 76 from Facebook Mid-Atlantic and 63 from Southeast.
+3. Hidden items dominated by microphones (63 mentions), audio interfaces (15), and Apollo duplicates (12) in top-word analysis; hides indicate aggressive duplicate suppression—same gear models re-listed constantly, so owner silently filters repeats rather than starring.
+4. Only 15 items ever opened (1 click each): Universal Audio Apollo Twin X appears 5 times across different listings and regions, plus cheap vintage tape gear (Ampex, Yamaha PM1000, ART mixer under $200)—suggests opportunistic bargain hunting triggered by specific finds rather than casual browsing.
+5. Extreme selectivity: 49 stars from ~100,000 listings seen (0.05% star rate); targets signal-chain mastering gear (interfaces, summing amps, studio condensers, tube preamps) in $1K–$2K range; aggressive silent filtering on duplicates and brands outside core focus; push-driven rather than dashboard-driven discovery.
 
 ## Nov 27 (block)
 
