@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-11-28",
+    "title": "Code review",
+    "items": [
+      "Home's New and Local lists no longer drop a single ad just because it comes with spares, like 'preamp with a set of new knobs' or 'mic with a pair of headphones'. Real multi-item bundles are still kept out.",
+      "On the Health page, the 'comparison gear looks unrelated' check now looks at your priciest new ads first, and 'Gear that sells fast' says '1 hour' instead of '1 hours'."
+    ]
+  },
+  {
+    "date": "2026-11-28",
     "title": "Nightly check",
     "items": [
       "Everything is being searched on schedule: new ads reach you in about an hour, and your Wanted terms were searched within the last half hour.",
