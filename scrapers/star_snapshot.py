@@ -6,6 +6,8 @@ import logging
 import sqlite3
 from datetime import datetime, timezone
 
+from scrapers.price_num import parse_price
+
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS star_snapshots (
     url TEXT PRIMARY KEY,
@@ -33,6 +35,13 @@ def _open(conn_or_store=None):
 
 def _ensure(conn):
     conn.execute(_SCHEMA)
+    # Clean number beside the price text (sorting, ranges, price-band learning).
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(star_snapshots)")}
+    if "price_num" not in cols:
+        try:
+            conn.execute("ALTER TABLE star_snapshots ADD COLUMN price_num REAL")
+        except sqlite3.OperationalError:
+            pass  # another process added it first
 
 
 def _first_photo(v):
@@ -64,13 +73,14 @@ def save_snapshot(conn_or_store, listing_row) -> bool:
         _ensure(conn)
         cur = conn.execute(
             "INSERT OR IGNORE INTO star_snapshots "
-            "(url, global_id, title, price, source, description, image_url, starred_at) "
-            "VALUES (?,?,?,?,?,?,?,?)",
+            "(url, global_id, title, price, source, description, image_url, starred_at, price_num) "
+            "VALUES (?,?,?,?,?,?,?,?,?)",
             (str(url), _get(listing_row, "global_id"), _get(listing_row, "title"),
              None if _get(listing_row, "price") is None else str(_get(listing_row, "price")),
              _get(listing_row, "source_name", "source"), _get(listing_row, "description"),
              _first_photo(_get(listing_row, "image_url")),
-             _get(listing_row, "starred_at") or datetime.now(timezone.utc).isoformat()))
+             _get(listing_row, "starred_at") or datetime.now(timezone.utc).isoformat(),
+             parse_price(_get(listing_row, "price"))))
         conn.commit()
         return cur.rowcount > 0
     except Exception:
@@ -101,6 +111,12 @@ def _backfill(conn):
             "CASE WHEN image_url IS NULL THEN NULL ELSE trim(substr(image_url || '|', 1, instr(image_url || '|', '|') - 1)) END, "
             "COALESCE(starred_at, first_seen) "
             "FROM seen WHERE favorite = 1 AND url IS NOT NULL AND url != ''")
+        # fill the clean number for older snapshots (one pass per process)
+        for url, price in conn.execute(
+                "SELECT url, price FROM star_snapshots WHERE price_num IS NULL AND price IS NOT NULL").fetchall():
+            n = parse_price(price)
+            if n is not None:
+                conn.execute("UPDATE star_snapshots SET price_num = ? WHERE url = ?", (n, url))
         conn.commit()
         _backfilled.add(path)
     except Exception:
@@ -142,4 +158,4 @@ def get_snapshot_listing(global_id, conn_or_store=None):
         return None
     return {"global_id": s["global_id"], "title": s["title"], "price": s["price"],
             "url": s["url"], "source_name": s["source"], "description": s["description"],
-            "image_url": s["image_url"], "starred_at": s["starred_at"], "favorite": 1}
+            "price_num": s.get("price_num"), "image_url": s["image_url"], "starred_at": s["starred_at"], "favorite": 1}
