@@ -25,6 +25,8 @@
       {% if non_audio %}<li><strong>Telex words that catch non-audio ads (last 24 hours):</strong>
         {% for g in non_audio %}<span title="{{ g.reasons|join(', ') }}"><strong>{{ g.term }}</strong> ({{ g.count }}; e.g. {% for e in g.examples %}&ldquo;{{ e }}&rdquo;{% if not loop.last %}, {% endif %}{% endfor %})</span>{% if not loop.last %}; {% endif %}{% endfor %}.
         These ads matched a Telex word but look like tools, hobby gear or other non-studio items, so Home leaves them out. A word that is just a maker name tends to show up here. Just a report; your Telex List was not changed.</li>{% endif %}
+      <li><strong>Home cards with words that don't belong on studio gear:</strong>
+        {% if home_junk %}{% for g in home_junk %}<span><strong>{{ g.word }}</strong> ({{ g.count }}; e.g. {% for e in g.examples %}&ldquo;{{ e }}&rdquo;{% if not loop.last %}, {% endif %}{% endfor %})</span>{% if not loop.last %}; {% endif %}{% endfor %}. Just a report; nothing was hidden or changed.{% else %}none right now{% endif %}</li>
       {% if noisy %}<li><strong>Noisy terms:</strong> {{ noisy[:5]|join(', ') }}{% if noisy|length > 5 %} and {{ noisy|length - 5 }} more{% endif %} matched plenty of ads in the last 30 days but almost none were starred or alerted (starred or alerted of matched). Just a report; nothing was changed.</li>{% endif %}
       {% if email %}<li><strong>Emails</strong> (digest, alerts):
         {% if email.failing_ago %}⚠️ not going out — failing since {{ email.failing_ago }} ({{ email.why }}){% if email.ok_ago %}; last one sent {{ email.ok_ago }}{% endif %}. Phone alerts still work.
