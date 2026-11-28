@@ -3,6 +3,7 @@
     "date": "2026-11-28",
     "title": "Hourly improvements",
     "items": [
+      "Ad cards now show a small reality check when recent SOLD prices say a deal is smaller than the other listings suggest, like 'vs sold ~$1,326: only 8% under'. It only appears when the gap is big (15+ points).",
       "Bundles written like 'monitor pair + amp' no longer show up on Home as if they were a single piece of gear.",
       "Travel mode for Local: on the Local (Meet-up bands) page, type the ZIP you'll be in and the date you leave, and Local shows ads near there. It switches back home on its own after that date, or tap 'Back home'. Your saved settings aren't changed.",
       "New Home strip, 'Mastering-chain bargains': fresh analog summing mixers, stereo bus compressors and EQs (SSL bus comp, Smart C2, Manley Massive Passive, API 2500 and the like) and tube preamps, $1,000-$2,000 and under their used value. It stays hidden when nothing qualifies.",

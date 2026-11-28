@@ -73,6 +73,36 @@ def sold_map() -> dict:
         return m
 
 
+MIN_GAP = 15  # sold-based discount must be this many points smaller than the comp one
+
+
+def vs_sold(title: Optional[str], price, comp_pct, sold: Optional[tuple] = None) -> Optional[dict]:
+    """{"sold", "pct", "text"} when recent confirmed sales of this model (median, 3+ sales,
+    from market_value's already-built cache) make the ad's discount at least MIN_GAP points
+    smaller than the listing-comp discount comp_pct. Else None. No queries, no network.
+    sold: optional (median, n) override for tests."""
+    try:
+        if not title or not isinstance(price, (int, float)) or price <= 0 or not isinstance(comp_pct, (int, float)):
+            return None
+        from scrapers import market_value as mv
+        if sold is None:
+            k = mv._key(title)
+            if not k or mv.skip_listing(title):
+                return None
+            mv.index()
+            sold = (mv._cache.get("sold") or {}).get(k)
+        if not sold or sold[1] < mv.MIN_N or not sold[0] or sold[0] <= 0:
+            return None
+        pct = round((1 - price / sold[0]) * 100)
+        if comp_pct - pct < MIN_GAP:
+            return None
+        ref = f"${sold[0]:,.0f}"
+        text = f"vs sold ~{ref}: " + (f"only {pct}% under" if pct > 0 else "no discount")
+        return {"sold": sold[0], "n": sold[1], "pct": pct, "text": text}
+    except Exception:
+        return None
+
+
 def for_title(title: Optional[str], m: Optional[dict] = None) -> Optional[dict]:
     """{"price", "n", "site", "text"} when a starred model matching this title has a confirmed
     sale, else None."""

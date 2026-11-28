@@ -1615,6 +1615,23 @@ def _sold_low(l):
         return None
 
 
+@app.template_filter("sold_vs_listing")
+def _sold_vs_listing(l):
+    """Small 'vs sold ~$X: only N% under' tag when recent sold prices make the deal much
+    smaller than the other-listings comp says (see sold_low.vs_sold). Show-time only."""
+    try:
+        from scrapers import sold_low
+        from scrapers.enrich import parse_price
+        comp = l.get("comp") if hasattr(l, "get") else None
+        if not comp or comp.get("est") or not isinstance(comp.get("pct"), (int, float)):
+            return None
+        if (l.get("price_ctx") or {}).get("qty", 1) > 1:
+            return None
+        return sold_low.vs_sold(l.get("title"), parse_price(l.get("price")), comp["pct"])
+    except Exception:
+        return None
+
+
 @app.template_filter("open_to_trades")
 def _open_to_trades(l):
     """True when the ad text says the seller would consider a trade (computed on the fly)."""
