@@ -813,6 +813,40 @@ def _dcache(kind: str, key, compute, copy_dict: bool = False):
     return dict(val) if copy_dict and val is not None else val
 
 
+_seller_counts_cache: dict = {"at": 0.0, "data": {}}
+SELLER_COUNTS_TTL = 300  # item 329: Home calls _decorate ~19 times a render; the 90-day count query ran each time
+
+
+def _seller_counts_compute(now) -> dict:
+    counts = {}
+    try:
+        from scrapers.store import _conn
+        _c = _conn()
+        try:
+            _cut = (now - timedelta(days=90)).isoformat()
+            for _src, _sel, _n in _c.execute(
+                    "SELECT source_name, seller, COUNT(*) FROM seen WHERE seller IS NOT NULL "
+                    "AND hidden = 0 AND duplicate = 0 AND first_seen >= ? GROUP BY source_name, seller", (_cut,)):
+                counts[(_src, _sel)] = _n
+        finally:
+            _c.close()
+    except Exception:
+        logging.exception("Couldn't load seller counts")
+    return counts
+
+
+def _seller_counts_cached(now) -> dict:
+    """Ads per seller (per site, 90 days), remembered for 5 minutes (a display-only
+    count, 'seller has N other ads'). Not remembered when the query failed."""
+    c = _seller_counts_cache
+    if c["data"] and time.time() - c["at"] < SELLER_COUNTS_TTL:
+        return c["data"]
+    data = _seller_counts_compute(now)
+    if data:
+        c["at"], c["data"] = time.time(), data
+    return data
+
+
 def _decorate(listings: list[dict]) -> list[dict]:
     """Drops listings matching the user's exclude words and adds display
     flags: needs_repair, typical price / deal, and 'was' price after a drop."""
@@ -855,20 +889,7 @@ def _decorate(listings: list[dict]) -> list[dict]:
     except Exception:
         _mhd, _hide_keys = None, frozenset()
     # How many ads each seller has (per site) in the last 90 days: one query.
-    seller_counts = {}
-    try:
-        from scrapers.store import _conn
-        _c = _conn()
-        try:
-            _cut = (now - timedelta(days=90)).isoformat()
-            for _src, _sel, _n in _c.execute(
-                    "SELECT source_name, seller, COUNT(*) FROM seen WHERE seller IS NOT NULL "
-                    "AND hidden = 0 AND duplicate = 0 AND first_seen >= ? GROUP BY source_name, seller", (_cut,)):
-                seller_counts[(_src, _sel)] = _n
-        finally:
-            _c.close()
-    except Exception:
-        logging.exception("Couldn't load seller counts")
+    seller_counts = _seller_counts_cached(now)
     try:
         from scrapers import hidden_sellers as _hs
         hidden_sel = _hs.hidden_set()  # display filter only; empty (free) when none hidden

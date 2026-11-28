@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-27",
+    "title": "Home page opens faster",
+    "items": [
+      "The Home page no longer re-counts every seller's ads over and over while it builds, so it loads noticeably quicker. What it shows is unchanged."
+    ]
+  },
+  {
+    "date": "2026-11-27",
     "title": "Offers page: how fast each seller usually replies",
     "items": [
       "Next to each seller on the Offers page you now see a note like 'usually replies within a day', worked out from how long they took to answer your past offers. Nothing is shown if there is no reply time saved for that seller."
