@@ -4028,14 +4028,17 @@ def _older_ads() -> list:
 def offers_page():
     """Offer log: what you offered, what sellers said, which discounts worked."""
     from scrapers import offer_log
+    from scrapers import bg_cache
     coach = []
-    try:
+    try:  # heavy price lookups run in the background; empty until ready
         from scrapers import market_value
-        coach = offer_log.counter_coach(value_fn=lambda t: market_value.value(t)[0])
+        coach = bg_cache.get("offers-coach", lambda: offer_log.counter_coach(
+            value_fn=lambda t: market_value.value(t)[0]), 300, [])
     except Exception:
         app.logger.exception("counter-offer coach")
+    older = bg_cache.get("offers-older", _older_ads, 300, [])
     return render_template("offers.html", s=offer_log.summary(), labels=offer_log.LABELS,
-                           followups=offer_log.followups(), coach=coach, older=_older_ads())
+                           followups=offer_log.followups(), coach=coach, older=older)
 
 
 @app.route("/funding")
