@@ -263,6 +263,8 @@ _NOT_AUDIO = re.compile(
     r"bike rack|bicycle rack|wine rack|roof rack|hitch rack|shoe rack|gun rack|drying rack|spice rack|"
     r"kitchen cabinet|bathroom cabinet|filing cabinet|file cabinet|china cabinet|curio|medicine cabinet|"
     r"inner tube|tube top|"
+    r"topps|panini|pok[eé]mon|(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)[\s-]?cards?[\s-]+lots?|"
+    r"cards?\s+lots?|refractors?|nfl|nba|mlb|nhl|rookie\s+cards?|trading\s+cards?|sports\s+cards?|"
     r"(?:car|truck|boat|marine|rv) (?:amp|amplifier|stereo|subwoofer)|car audio)\b",
     re.I)
 

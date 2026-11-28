@@ -425,6 +425,17 @@ def _wanted_names_keyboard(l):
     return any(_KEYBOARD.search(str(t or "")) for t in l.get("wanted") or [])
 
 
+# Sports / trading cards (item 342): "Topps 2026 NFL Topps Chrome ... 4-Card Lot Beck Ward" matched the
+# "Ward-Beck" search. Sound/DSP/Dante/PCIe/expansion cards and card readers are not matched.
+_SPORTS_CARD = re.compile(
+    r"(?<![a-z0-9])(?:topps|panini|pokemon|pok[eé]mon|(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)[\s-]?cards?[\s-]+lots?"
+    r"|cards?\s+lots?|refractors?|nfl|nba|mlb|nhl|rookie\s+cards?|trading\s+cards?|sports\s+cards?)(?![a-z0-9])", re.I)
+
+
+def is_sports_card(l):
+    return bool(_SPORTS_CARD.search(l.get("title") or ""))
+
+
 def drop_odd_gear(items, wanted=None, console_modules=False):
     """Returns items without synth/modular/CV-only boxes (and, when `console_modules`, console
     module / parts ads). Kept: starred, mic-focus hits (a "mic" key), and anything `wanted(item)`
@@ -436,6 +447,8 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
                     and not _wanted_names_control(l):
                 continue
             if is_hobby_junk(l) and not l.get("favorite") and not l.get("mic"):
+                continue
+            if is_sports_card(l) and not l.get("favorite"):
                 continue
             if is_pump_hvac(l) and not l.get("favorite") and not l.get("mic") \
                     and not _wanted_names_pump(l):
