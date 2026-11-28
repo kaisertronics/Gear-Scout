@@ -6,6 +6,7 @@ so a search for the number can't find it. A Hosa DT_-8xx term also looks for
 the brand plus the connectors ("hosa db25 trs") and keeps a listing whose title
 names that brand + cable type (and no *other* model number)."""
 import re
+from functools import lru_cache
 from typing import Optional
 
 # Hosa DB25 snakes: DTP = TRS, DTM = XLR male, DTF = XLR female.
@@ -26,6 +27,7 @@ SNAKE_NUMBERS = {"stx": ("803f", "805f", "807f", "805m", "807m"), "css": ("802",
                  "cpp": ("802", "803", "805"), "dtp": ("802", "803", "805"), "xlr": ("803", "805", "807")}
 
 
+@lru_cache(maxsize=2048)  # same term -> same regexes; was rebuilt for every title (Deals page rebuild: ~2.7M times)
 def _snake_family(term: str) -> Optional[dict]:
     m = _SNAKE.search(term or "")
     if not m:
@@ -38,6 +40,7 @@ def _snake_family(term: str) -> Optional[dict]:
     return {"query": _SNAKE_QUERY[kind], "pattern": pattern, "model": model, "own": own}
 
 
+@lru_cache(maxsize=2048)
 def family(term: str) -> Optional[dict]:
     """{"query", "pattern", "model"} for a term naming a Hosa snake, else None."""
     snake = _snake_family(term)
@@ -56,6 +59,9 @@ def title_matches(term: str, title: Optional[str]) -> bool:
     term, with no different model number of its own."""
     fam = family(term)
     if not fam or not title:
+        return False
+    # Quick no: every way to match needs the word "hosa" in the title, except a snake's own model number.
+    if "hosa" not in title.lower() and not (fam.get("own") and fam["own"].search(title)):
         return False
     other = {re.sub(r"\W", "", x).lower() for x in _OTHER_MODEL.findall(title)}
     if fam.get("own"):  # a snake: the sibling-model check ignores the F/M suffix
