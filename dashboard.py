@@ -5147,6 +5147,13 @@ def _home_page(ctx_only=False):
                 preamp_lane.append(l)
     except Exception:
         logging.exception("Home: routing big consoles to the preamp lane failed")
+    mastering_chain = []
+    try:  # fresh summing mixers / bus comps / mastering EQs / tube pres, $1,000-$2,000, under used value
+        from scrapers import mastering_chain as _MC
+        mastering_chain = [l for l in _finder_cards("mastering_chain", _MC.find, cfg)
+                           if (l.get("age_days") if l.get("age_days") is not None else 999) <= FEED_RECENT_DAYS][:_MC.LIMIT]
+    except Exception:
+        logging.exception("Home: mastering chain strip failed")
     gem_lane = []
     try:  # fresh mics / preamps under $500 and 30%+ under their used value
         from scrapers import gem_lane as _GL
@@ -5179,6 +5186,7 @@ def _home_page(ctx_only=False):
         fixers = _sf(fixers, "fixers")
         mods = _sf(mods, "mods")
         preamp_lane = _sf(preamp_lane, "preamp_lane")
+        mastering_chain = _sf(mastering_chain, "mastering_chain")
         gem_lane = _sf(gem_lane, "gem_lane")
         parts_radar = _sf(parts_radar, "parts_radar")
         windows = _sf(windows, "windows")
@@ -5205,6 +5213,7 @@ def _home_page(ctx_only=False):
         shown_ads = {dup_key(l.get("title"), l.get("price")) or "u|" + str(l.get("url")) for l in new[:24]}
         clones = one_card_per_ad(clones, shown_ads)
         preamp_lane = one_card_per_ad(preamp_lane, shown_ads)
+        mastering_chain = one_card_per_ad(mastering_chain, shown_ads | {dup_key(l.get("title"), l.get("price")) or "u|" + str(l.get("url")) for l in preamp_lane})
         gem_lane = one_card_per_ad(gem_lane, shown_ads | {dup_key(l.get("title"), l.get("price")) or "u|" + str(l.get("url")) for l in preamp_lane})
         windows = one_card_per_ad(windows, shown_ads)
         motivated = one_card_per_ad(motivated, shown_ads)
@@ -5260,19 +5269,20 @@ def _home_page(ctx_only=False):
         _res183 = one_card_per_model(
             [("new", new, new_stacks), ("hot", hot, hot_stacks), ("local", local, local_stacks),
              ("motivated", motivated, None), ("clones", clones, None), ("preamp_lane", preamp_lane, None),
-             ("gem_lane", gem_lane, None), ("windows", windows, None), ("mislabeled", mislabeled, None)],
+             ("mastering_chain", mastering_chain, None), ("gem_lane", gem_lane, None), ("windows", windows, None), ("mislabeled", mislabeled, None)],
             _mk183, lambda l: _pp183(l.get("price")))
         new, new_stacks = _res183["new"]
         hot, hot_stacks = _res183["hot"]
         local, local_stacks = _res183["local"]
         motivated, clones, preamp_lane = _res183["motivated"][0], _res183["clones"][0], _res183["preamp_lane"][0]
+        mastering_chain = _res183["mastering_chain"][0]
         gem_lane, windows, mislabeled = _res183["gem_lane"][0], _res183["windows"][0], _res183["mislabeled"][0]
     except Exception:
         logging.exception("Home: one-card-per-model failed")
     ctx.update(local_stacks=local_stacks, hot_stacks=hot_stacks)
     ctx.update(new_stacks=new_stacks, new_cables=new_cables,new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
                quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
-               mods=mods, preamp_lane=preamp_lane, gem_lane=gem_lane, parts_radar=parts_radar, windows=windows, buy_sheet=buy_sheet)
+               mods=mods, preamp_lane=preamp_lane, mastering_chain=mastering_chain, gem_lane=gem_lane, parts_radar=parts_radar, windows=windows, buy_sheet=buy_sheet)
     try:  # show-time tag on Smokin' hot cards whose stored photo is empty (no filtering)
         from scrapers.no_photo_tag import tag as _nophoto282, ask_draft as _nophotoask283
         from scrapers.untested_tag import tag as _untested287, offer_hint as _untested_offer292
@@ -5293,7 +5303,7 @@ def _home_page(ctx_only=False):
     try:  # last look: cable cap + freshness shift ads into New's first 24, so strips must skip those too
         from scrapers.reposts import drop_already_shown, collapse_cross_site
         top_new = (ctx.get("new") or [])[:24]
-        for name in ("clones", "preamp_lane", "gem_lane", "windows", "motivated", "hot"):
+        for name in ("clones", "preamp_lane", "mastering_chain", "gem_lane", "windows", "motivated", "hot"):
             ctx[name] = drop_already_shown(ctx.get(name) or [], top_new)
         ctx["gem_lane"] = drop_already_shown(ctx.get("gem_lane") or [], ctx.get("preamp_lane") or [])
         ctx["clones"] = collapse_cross_site(ctx["clones"])  # same mic on eBay + Reverb = one card

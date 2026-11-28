@@ -188,6 +188,13 @@
   </section>
   {% endif %}
 
+  {% if mastering_chain %}
+  <section class="panel" id="mastering-chain">
+    <h2>🎛️ Mastering-chain bargains <span class="muted">— {{ mastering_chain|length }} fresh summing mixer / bus compressor / EQ / tube preamp ad{{ '' if mastering_chain|length == 1 else 's' }}, $1,000-$2,000 and under their used value · best discount first</span></h2>
+    <div class="listing-grid">{% for l in mastering_chain[:6] %}{{ listing_card(l) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+
   {% if gem_lane %}
   <section class="panel" id="gem-lane">
     <h2>💎 Under-$500 gems <span class="muted">— {{ gem_lane|length }} fresh mic / preamp ad{{ '' if gem_lane|length == 1 else 's' }} under $500 and 30%+ under their used value · best discount first</span></h2>

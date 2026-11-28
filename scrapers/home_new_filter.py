@@ -210,6 +210,7 @@ HOME_STRIPS = {
     "clones": {"accessories": True}, "maker_auctions": {"accessories": True}, "local": {"accessories": True},
     "lots": {"accessories": True}, "wanted_ads": {"accessories": True}, "fixers": {"accessories": True},
     "mods": {"accessories": False}, "preamp_lane": {"accessories": True},
+    "mastering_chain": {"accessories": True},
     "gem_lane": {"accessories": True}, "buy_sheet": {"accessories": True},
     "parts_radar": {"accessories": False}, "windows": {"accessories": True},
     # Not Home strips, but the Deals / Steals pages and the Feed use the very same filter.
@@ -340,7 +341,7 @@ def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names
             items = [l for l in items if l.get("favorite") or not is_dead_title(l.get("title"))]
         except Exception:
             logging.exception("Home strip %s: dead-for-parts filter failed", strip)
-    if strip == "preamp_lane":
+    if strip in ("preamp_lane", "mastering_chain"):
         try:  # "needs to be serviced" etc. belongs in Fixer-uppers (starred ones stay). Show-time only.
             from scrapers.enrich import needs_repair
             items = [l for l in items if l.get("favorite") or not needs_repair(l.get("title"), l.get("description"))]
