@@ -5898,7 +5898,7 @@ def health():
         open_rate_rows = []
     try:  # Craigslist region payoff, last 30 days (build_next 305); stored data only
         from scrapers import cl_region_payoff
-        cl_region_rows = cl_region_payoff.region_payoff()
+        cl_region_rows = bg_cache.get("cl_region_payoff", cl_region_payoff.region_payoff, 1800, [])
     except Exception:
         cl_region_rows = []
     try:  # missed-ad audit (build_next 322): slow sites by ads you starred/opened 12+ h after we found them
