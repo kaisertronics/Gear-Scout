@@ -1,5 +1,8 @@
 {% macro listing_card(l, show_term=False, verdict_link=False) %}
 <div data-ship="{{ card_ship(l) }}"{% if l.price_dim %} title="{{ "Dimmed: you've hidden this model several times" if l.hide_dim else 'Dimmed: outside your usual price range' }}"{% endif %} class="listing-card{{ ' price-dim' if l.price_dim else '' }}{{ ' card-dim' if (not l.price_dim and l|brand_dim) else '' }}{{ ' sold-words-dim' if l|says_sold else '' }}{{ ' is-deal' if l.is_deal else '' }}{{ ' is-lowest' if l.lowest_for else (' is-model-lowest' if l.model_lowest else '') }}">
+  {# A visible reason on every greyed card (phones have no hover). Same order as the strongest look. #}
+  {% set why = 'The ad text says sold or pending' if l|says_sold else (("You've hidden this model several times" if l.hide_dim else 'Outside your usual price range') if l.price_dim else ('SSL / Shure / ATC, not 30%+ under used value' if l|brand_dim else ('No link was saved for this ad' if not l.url else ''))) %}
+  {% if why %}<div class="dim-why">Greyed: {{ why }}</div>{% endif %}
   {% set card_body %}
     {% if l.image_url %}
       <img src="{{ l.image_url|img }}" alt="" class="listing-img" loading="lazy"

@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-28",
+    "title": "Greyed-out ads now say why",
+    "items": [
+      "Every faded card has a line at the top: the ad text says sold or pending, you've hidden that model several times, it's outside your usual price range, it's SSL / Shure / ATC without a big discount, or no link was saved."
+    ]
+  },
+  {
+    "date": "2026-11-28",
     "title": "Original vs reissue vs clone",
     "items": [
       "The Outboard page now has a ladder for the 1176, LA-2A and Fairchild: live ads sorted into the vintage original, the current reissue and the budget clones, cheapest first, with each tier's lowest and middle price and used value, so you can see what each step down costs."
