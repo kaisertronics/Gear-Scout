@@ -214,11 +214,12 @@ body {
   color: inherit;
 }
 .listing-card-nolink { opacity: 0.6; cursor: default; }
-/* Greyed cards fade everything except the line that says why. */
-.listing-card.price-dim > :not(.dim-why), .listing-card.sold-words-dim > :not(.dim-why) { opacity: 0.5; }
-.listing-card.card-dim > :not(.dim-why) { opacity: 0.65; }
-.listing-card.price-dim:hover > *, .listing-card.card-dim:hover > *, .listing-card.sold-words-dim:hover > * { opacity: 0.95; }
-.dim-why { font-size: 12px; font-weight: 600; line-height: 1.3; padding: 5px 8px; background: var(--bg, #f1f5f9); color: var(--text, #1e293b); border-bottom: 1px solid var(--border, #cbd5e1); }
+/* Greyed cards fade everything except the line that says why (it sits under the photo, clear of the buttons). */
+.listing-card:is(.price-dim, .sold-words-dim, .card-dim) > :not(.listing-card-link),
+.listing-card:is(.price-dim, .sold-words-dim, .card-dim) .listing-img,
+.listing-card:is(.price-dim, .sold-words-dim, .card-dim) .listing-body > :not(.dim-why) { opacity: 0.5; }
+.listing-card:is(.price-dim, .sold-words-dim, .card-dim):hover * { opacity: 1; }
+.dim-why { font-size: 12px; font-weight: 600; line-height: 1.3; padding: 5px 8px; background: var(--bg, #f1f5f9); color: var(--text, #1e293b); border: 1px solid var(--border, #cbd5e1); border-radius: 6px; }
 .listing-img {
   width: 100%;
   height: 140px;
