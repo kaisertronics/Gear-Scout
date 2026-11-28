@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-27",
+    "title": "Deals page refreshes faster",
+    "items": [
+      "The Deals list now rebuilds in about a third of the time, so the site stays snappier right after a scrape or after you star or hide something. The ads shown are unchanged."
+    ]
+  },
+  {
+    "date": "2026-11-27",
     "title": "Card note: lowest ask we've seen",
     "items": [
       "A card now says 'lowest ask we've seen for this model' when its price is at or below every other ad of that same model Gear Scout has saved (at least 4 others, single units over $100). It only looks at saved ads, so it adds no waiting."
