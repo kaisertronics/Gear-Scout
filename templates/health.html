@@ -31,6 +31,9 @@
         These ads matched a Telex word but look like tools, hobby gear or other non-studio items, so Home leaves them out. A word that is just a maker name tends to show up here. Just a report; your Telex List was not changed.</li>{% endif %}
       <li><strong>Home cards with words that don't belong on studio gear:</strong>
         {% if home_junk %}{% for g in home_junk %}<span><strong>{{ g.word }}</strong> ({{ g.count }}; e.g. {% for e in g.examples %}&ldquo;{{ e }}&rdquo;{% if not loop.last %}, {% endif %}{% endfor %})</span>{% if not loop.last %}; {% endif %}{% endfor %}. Just a report; nothing was hidden or changed.{% else %}none right now{% endif %}</li>
+      <li><strong>Ads that may be a pair or a lot (the price might cover more than one):</strong>
+        {% if pair_lot %}<ul>{% for p in pair_lot %}<li>&ldquo;{{ p.title }}&rdquo; &mdash; {{ p.price or 'no price' }}{% if p.source %} ({{ p.source }}){% endif %}</li>{% endfor %}</ul>
+        <p class="muted">Check these before reading the price as one item. Just a report; nothing was hidden or changed.</p>{% else %}none right now{% endif %}</li>
       <li><strong>Ads whose comparison gear looks unrelated (just a report):</strong>
         {% if comp_sanity %}{% for g in comp_sanity %}<span>&ldquo;{{ g.title }}&rdquo; was compared with <em>{{ g.comp }}</em></span>{% if not loop.last %}; {% endif %}{% endfor %}. Nothing was hidden or changed.{% else %}none right now{% endif %}</li>
       {% if comp_audit %}<li><details><summary>Show the {{ comp_audit|length }} ads checked</summary>
