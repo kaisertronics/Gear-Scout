@@ -3,6 +3,7 @@
     "date": "2026-11-28",
     "title": "Hourly improvements",
     "items": [
+      "The Telex List page now opens instantly after a restart (it shows the last saved copy while a fresh one builds) instead of making you wait up to a minute.",
       "Telex List now shows a small \"lowest seen $X\" note under a wanted item when its saved price history has a lower price than what is asked now.",
       "Health page now warns if a Home section suddenly loses most of its ads since yesterday.",
       "Health page now lists any live-sound gear (PA, speaker cabs, subs, DJ) that slips onto Home.",

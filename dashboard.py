@@ -1899,7 +1899,27 @@ def _ad_edit(l):
 
 _CUT_CACHE: dict = {}
 _CUT_TTL = 600
-_CUT_MAX = 2000
+_CUT_MAX = 6000
+
+
+def _cut_prefetch(listings):
+    """Fills the cut-streak memory for many ads with ONE price-history query, so a page of
+    hundreds of cards doesn't run one query per card (same labels, same cache)."""
+    try:
+        now = time.time()
+        gids = [g for g in dict.fromkeys(l.get("global_id") for l in listings)
+                if g and not ((_CUT_CACHE.get(g) or (0, None))[0] and now - _CUT_CACHE[g][0] < _CUT_TTL)]
+        if not gids:
+            return
+        from scrapers.cut_streak import label
+        from scrapers.store import price_history_for
+        hist = price_history_for(gids)
+        if len(_CUT_CACHE) + len(gids) >= _CUT_MAX:
+            _CUT_CACHE.clear()
+        for g in gids:
+            _CUT_CACHE[g] = (now, label(hist.get(g, [])))
+    except Exception:
+        logging.exception("cut-streak prefetch failed")
 
 
 @app.template_filter("cut_streak")
@@ -3076,6 +3096,15 @@ def sweetwater_mark():
 
 @app.route("/telex")
 def telex():
+    """The Telex List page. Building it (hundreds of cards) takes ~40 s on the first open after a
+    restart, so the plain page shows the last saved copy until a fresh one is ready (same as
+    Meetup); the warm-up keeps a saved copy current. Sorted views (?sort=...) build directly."""
+    if request.args or request.headers.get("X-Warm"):
+        return _telex_render()
+    return _page_fast("telex", _telex_render)
+
+
+def _telex_render():
     """Your Telex List (= Wanted list) term by term. Built from the same
     listings as the Feed — every match at any price, newest post first (or
     cheapest first), deals marked — so the two pages always agree."""
@@ -3112,6 +3141,7 @@ def telex():
                      "new_count": len(new), "newest_label": newest_age_label(its)})
     view.sort(key=lambda v: v["new_count"] == 0)  # stable: keeps your order otherwise
     new_items = sorted(new_all.values(), key=lambda x: age(x[0]))
+    _cut_prefetch([r for v in view for r in v["fresh"] + v["old"]])  # one query, not one per card
     from scrapers.telex import state as telex_state
     from scrapers.telex import groups as telex_groups
     try:
@@ -4713,7 +4743,8 @@ PAGE_SNAPSHOT_WINDOW = 900  # seconds after a start; a warm-up that fails can't 
 PAGE_SAVED_MAX_AGE = 20 * 60  # a saved copy older than this isn't shown
 PAGE_WAIT = 2.0             # seconds to wait for a fresh render before showing the saved copy
 _started_at = time.time()
-_page_warm = {"home": threading.Event(), "mics": threading.Event(), "meetup": threading.Event(), "deals": threading.Event()}
+_page_warm = {"home": threading.Event(), "mics": threading.Event(), "meetup": threading.Event(), "deals": threading.Event(),
+              "telex": threading.Event()}
 _page_jobs: dict = {}
 _page_jobs_lock = threading.Lock()
 
@@ -7864,6 +7895,10 @@ def _keep_caches_warm():
                 _page_save("meetup", "/meetup", _meetup_render)
             except Exception:
                 logging.exception("Cache warm-up: meetup failed")
+            try:  # Telex List: built ahead and saved, so the first open after a restart is instant
+                _page_save("telex", "/telex", _telex_render)
+            except Exception:
+                logging.exception("Cache warm-up: telex failed")
             try:  # Starred ads page: built ahead (the market values are warm by now)
                 with app.test_request_context("/favorites", headers={"X-Warm": "1"}):
                     _fav_html = _favorites_render()
@@ -7947,8 +7982,6 @@ def _keep_caches_warm():
                     else:
                         _index_listings(load_config_raw())
             _mismatched_count(load_config_raw().get("keywords") or [])
-            with app.test_request_context("/telex", headers={"X-Warm": "1"}):
-                telex()  # fills the Telex cache
             _deals_prewarm()
             _verify_top_listings()
         except Exception:
