@@ -32,6 +32,7 @@ from flask_sock import Sock
 from ruamel.yaml import YAML
 
 sys.path.insert(0, str(Path(__file__).parent))
+from scrapers import stall_watch
 from scrapers.dispatch import dispatch_scrape
 from scrapers.facebook_marketplace_regions import FACEBOOK_MARKETPLACE_REGIONS
 from scrapers.store import (
@@ -356,6 +357,13 @@ _render_times = {}
 @app.before_request
 def _start_render_timer():
     request._gs_t0 = time.perf_counter()
+    if not request.path.startswith("/vnc"):  # the login viewer stays open on purpose
+        stall_watch.begin(request.path)
+
+
+@app.teardown_request
+def _end_stall_watch(exc=None):
+    stall_watch.end()
 
 
 @app.after_request
@@ -4721,7 +4729,7 @@ def _outboard_fresh_near(l: dict) -> bool:
 
 
 _finder_cache: dict = {}
-_finder_locks: dict = {}  # one per list, so a slow one never makes a page wait for a different one
+_finder_lock = threading.Lock()  # one list is built at a time, so rebuilds can't pile up on each other
 _finder_refreshing: set = set()
 
 
@@ -4750,7 +4758,7 @@ def _cached_find(name: str, fn, cfg, ttl: float = 300):
     now = time.time()
     if ent and now - ent[0] < ttl:
         return list(ent[1])
-    lock = _finder_locks.setdefault(name, threading.Lock())
+    lock = _finder_lock
     if ent:
         # A click never waits for a refresh: a recent copy shows now and the new one builds behind it
         # (pages still drop anything sold, stale or hidden as they open).
@@ -4796,7 +4804,7 @@ def _page_file(name: str) -> Path:
 
 
 def _page_write(name: str, html: str) -> None:
-    tmp = _page_file(name).with_suffix(".tmp")
+    tmp = _page_file(name).with_suffix(f".{threading.get_ident()}.tmp")  # two builds can save at once
     tmp.write_text(html)
     tmp.replace(_page_file(name))
 
@@ -4882,6 +4890,7 @@ def _page_saved(name: str) -> Optional[str]:
 
 
 _html_ttl_cache: dict = {}
+_ttl_build_locks: dict = {}
 HTML_TTL = 90  # seconds a built Home/Mic Focus page is reused (show-time only)
 WARM_HTML_TTL = 330  # a page the background warm-up just built (it rebuilds every ~5 minutes) stays ready that long
 
@@ -4900,13 +4909,23 @@ def _ttl_html(name: str, render, ttl: float = HTML_TTL) -> str:
     """The page as built in the last `ttl` seconds, else build it. The mic-page build
     (about 1 s of per-ad checks) is the same for everyone within that window; the ad
     filters themselves are untouched, they just run once per window."""
-    ent = _html_ttl_cache.get(name)
-    if ent and time.time() - ent[0] < (ent[2] if len(ent) > 2 else ttl):
-        if not (name == "mics" and _page_has_gone_ads(ent[1])):  # an ad on it sold since: rebuild now
-            return ent[1]
-        _html_ttl_cache.pop(name, None)
-    html = render()
-    _html_ttl_cache[name] = (time.time(), html)
+    def ready():
+        ent = _html_ttl_cache.get(name)
+        if ent and time.time() - ent[0] < (ent[2] if len(ent) > 2 else ttl):
+            if not (name == "mics" and _page_has_gone_ads(ent[1])):  # an ad on it sold since: rebuild now
+                return ent[1]
+            _html_ttl_cache.pop(name, None)
+        return None
+    html = ready()
+    if html is not None:
+        return html
+    # Taps arriving while this page is being built wait for that one build instead of each starting another.
+    with _ttl_build_locks.setdefault(name, threading.Lock()):
+        html = ready()
+        if html is not None:
+            return html
+        html = render()
+        _html_ttl_cache[name] = (time.time(), html)
     if name == "mics":  # a just-built page is current: don't re-check (and rebuild) it for the same ads
         _page_note_built(html)
     return html
@@ -8109,6 +8128,7 @@ _singleflight_builders()
 if __name__ == "__main__":
     from scrapers import logfile as _logfile
     _logfile.setup("dashboard")
+    stall_watch.start()
     threading.Thread(target=_keep_caches_warm, name="cache-warm", daemon=True).start()
     _deals_boot_start()  # Deals builds right away instead of waiting its turn in the warm-up
     # A live search's progress lives only in this process's background
