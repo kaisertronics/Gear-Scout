@@ -144,6 +144,16 @@ run_main() {
   if [ -n "$DRY_RUN" ]; then echo "would run $r with $pf: $(sed -n 3p "$pf" | cut -c1-90)"; exit 0; fi
   before=$(git -C "$PROJECT" rev-parse HEAD)
   "$DIR/claude_job.sh" "$r" "$tmo" "$pf" >/dev/null; code=$?
+  # Signed out of the background account (Nov 29: "OAuth session expired"): every run fails in
+  # seconds and nothing gets built. Say so plainly, with one phone push a day.
+  if [ "$code" -ne 0 ] && grep -qs "Failed to authenticate" "$(ls -t "$LOGDIR"/job-"$r"-*.log 2>/dev/null | head -1)"; then
+    echo "$(date '+%F %T') signed out: the background Claude account (info@kaisertronics.com) needs signing in again" >&2
+    stamp="$LOGDIR/signin_push.day"
+    if [ "$(cat "$stamp" 2>/dev/null)" != "$(date +%F)" ]; then
+      date +%F > "$stamp"
+      /Users/blakekaiser/.docker/bin/docker exec gear-scout python -c "import yaml; from scrapers.notify import send_push; send_push(yaml.safe_load(open('/config/config.yaml')) or {}, 'Gear Scout builder is signed out', 'The background Claude account (info@kaisertronics.com) needs signing in again. Nothing gets built until then.', tags=['warning'])" >/dev/null 2>&1
+    fi
+  fi
   # Every routine, not just hourly and block: the Nov 14 code review left its edits behind and
   # blocked all runs for two days.
   [ "$code" -ne 75 ] && post_run "$r" "$before" "$code"
