@@ -67,6 +67,20 @@
     {% endif %}
   </section>
 
+  {% if swap_meets %}
+  <section class="panel" id="swap-meets">
+    <h2>🗓️ Coming up near you <span class="muted">— swap meets and studio sales within 150 miles</span></h2>
+    <ul style="list-style:none;padding:0;margin:0">
+    {% for m in swap_meets[:5] %}
+      <li style="padding:6px 0;border-top:1px solid rgba(128,128,128,.25)">
+        <strong>{% if m.url %}<a href="{{ m.url }}" target="_blank" rel="noopener">{{ m.name }}</a>{% else %}{{ m.name }}{% endif %}</strong><br>
+        <span class="muted">{{ m.date_label }}{% if m.days_away == 0 %} (today){% elif m.days_away == 1 %} (tomorrow){% else %} (in {{ m.days_away }} days){% endif %} · {{ m.city }} · about {{ m.miles }} miles away{% if m.note %} · {{ m.note }}{% endif %}</span>
+      </li>
+    {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
   {% if local_area %}
   <section class="panel" id="local">
     <h2>📍 Local <span class="muted">— {{ local|length }} ad{{ '' if local|length == 1 else 's' }} within {{ local_area.radius }} miles of {{ local_area.zip }}, $100 to $2,000, posted in the last 3 days and seen for sale in the last day, newest first</span></h2>

@@ -5158,6 +5158,12 @@ def _home_page(ctx_only=False):
         quiet_makers = _QM.find()
     except Exception:
         logging.exception("Home: quiet makers failed")
+    swap_meets = []
+    try:  # swap meets / studio sales from the owner's small list (saved data only)
+        from scrapers import swap_meets as _SM
+        swap_meets = _SM.upcoming(cfg)
+    except Exception:
+        logging.exception("Home: swap meets failed")
     local, local_area = [], {}
     try:  # fresh, in-budget ads close to home, newest post first
         from scrapers import local_deals
@@ -5355,7 +5361,7 @@ def _home_page(ctx_only=False):
         logging.exception("Home: one-card-per-model failed")
     ctx.update(local_stacks=local_stacks, hot_stacks=hot_stacks)
     ctx.update(new_stacks=new_stacks, new_cables=new_cables,new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
-               quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
+               quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, swap_meets=swap_meets, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
                mods=mods, preamp_lane=preamp_lane, mastering_chain=mastering_chain, gem_lane=gem_lane, parts_radar=parts_radar, windows=windows, buy_sheet=buy_sheet)
     try:  # show-time tag on Smokin' hot cards whose stored photo is empty (no filtering)
         from scrapers.no_photo_tag import tag as _nophoto282, ask_draft as _nophotoask283
