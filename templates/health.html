@@ -34,6 +34,11 @@
       <li><strong>Ads that may be a pair or a lot (the price might cover more than one):</strong>
         {% if pair_lot %}<ul>{% for p in pair_lot %}<li>&ldquo;{{ p.title }}&rdquo; &mdash; {{ p.price or 'no price' }}{% if p.source %} ({{ p.source }}){% endif %}</li>{% endfor %}</ul>
         <p class="muted">Check these before reading the price as one item. Just a report; nothing was hidden or changed.</p>{% else %}none right now{% endif %}</li>
+      <li><strong>Home ads not re-checked for &lsquo;still for sale&rsquo; in over 24 hours:</strong>
+        {% if not recheck_age or not recheck_age.total %}no recent Home ads to check right now.
+        {% elif recheck_age.stale == 0 %}none &mdash; all {{ recheck_age.total }} recent Home ads were re-checked within the last day.
+        {% else %}{{ recheck_age.stale }} of {{ recheck_age.total }}{% if recheck_age.never %} ({{ recheck_age.never }} never checked){% endif %}{% if recheck_age.oldest_hours %}; the longest wait is about {{ recheck_age.oldest_hours }} hours{% endif %}. If this number stays high, the &lsquo;still for sale&rsquo; checking may be stuck.{% endif %}
+        Just a report; nothing was changed.</li>
       <li><strong>Ads whose comparison gear looks unrelated (just a report):</strong>
         {% if comp_sanity %}{% for g in comp_sanity %}<span>&ldquo;{{ g.title }}&rdquo; was compared with <em>{{ g.comp }}</em></span>{% if not loop.last %}; {% endif %}{% endfor %}. Nothing was hidden or changed.{% else %}none right now{% endif %}</li>
       {% if comp_audit %}<li><details><summary>Show the {{ comp_audit|length }} ads checked</summary>
