@@ -46,6 +46,15 @@
         {% if blips %}<ul>{% for b in blips %}<li>{{ b.when }} &mdash; about {{ b.minutes }} min, {{ b.recovery|length }} sites couldn&rsquo;t be reached:
           {% for r in b.recovery %}{{ r.name }} {% if r.ok %}read fine again {{ r.when }}{% else %}<strong>not read successfully since</strong>{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}.</li>{% endfor %}</ul>
         {% else %}no blips recorded yet.{% endif %} Just a report; nothing was sent or changed.</li>
+      <li><strong>Fresh-ad arrival times by site (last 14 days):</strong>
+        {% if arrivals %}{% set dnames = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}
+        {% for a in arrivals %}{% set mx = a.grid | map('max') | max %}
+        <div style="margin:.5em 0"><strong>{{ a.source }}</strong> &mdash; {{ a.total }} new ads, busiest: {{ a.peak_label }}
+          <div style="overflow-x:auto;max-width:100%">
+            {% for row in a.grid %}<div style="white-space:nowrap;font-size:0;line-height:0"><span style="display:inline-block;width:2.2em;font-size:10px;line-height:8px">{{ dnames[loop.index0] }}</span>{% for c in row %}<span title="{{ dnames[loop.index0] }} {{ loop.index0 }}:00 &mdash; {{ c }}" style="display:inline-block;width:8px;height:8px;margin-right:1px;background:rgba(46,125,50,{{ (0.08 + 0.92 * c / mx) if c and mx else 0.08 }})"></span>{% endfor %}</div>{% endfor %}
+          </div></div>
+        {% endfor %}<p class="muted">Each row is a weekday; each square is an hour (midnight on the left, Los Angeles time). Darker means more new ads.</p>
+        {% else %}no new ads recorded in the last 14 days yet &mdash; this fills in as Gear Scout finds ads.{% endif %} Just a report; nothing was changed.</li>
       <li><strong>Phone-width page check(pages that may not fit a phone screen):</strong>
         {% if phone_width is none %}not checked yet &mdash; it runs quietly in the background and refreshes about once a day.
         {% else %}{% set bad_pages = phone_width | selectattr('flag') | list %}

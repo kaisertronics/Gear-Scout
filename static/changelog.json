@@ -3,6 +3,7 @@
     "date": "2026-11-29",
     "title": "Hourly improvements",
     "items": [
+      "Health page now shows when new ads usually show up on each site (busiest day and hour, plus a small week grid), from the last 14 days.",
       "Health page now has a 'Network blips' list: times in the last 7 days when several sites couldn't be reached at once (internet dropped), and when each was read fine again.",
       "Health page now checks each main page for phone-screen problems (missing phone-sizing tag or very wide fixed boxes) and lists any it finds, refreshed once a day.",
       "Home can now show a 'Coming up near you' box for swap meets and studio sales you add to a small list (within 150 miles)."
