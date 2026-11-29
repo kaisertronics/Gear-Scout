@@ -57,13 +57,13 @@ def _ensure(conn):
 
 def _ebay_gone(url: str) -> Optional[bool]:
     """eBay through its official API (eBay blocks reading its pages)."""
-    import yaml
+    from scrapers import config_cache
     from scrapers.ebay_api import SEARCH_URL, _check_response, _get_token, ebay_paused_until
     m = re.search(r"/itm/(?:[^/]+/)?(\d{9,})", url)
     if not m or ebay_paused_until():
         return None
     try:
-        api = (yaml.safe_load(open("/config/config.yaml")) or {}).get("ebay_api") or {}
+        api = config_cache.load().get("ebay_api") or {}
     except Exception:
         return None
     if not (api.get("client_id") and api.get("client_secret")):

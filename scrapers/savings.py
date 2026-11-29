@@ -303,10 +303,10 @@ def _scouted(query: str) -> tuple[list[float], list[float]]:
 
 def _ebay_new(query: str) -> list[float]:
     """Buy-it-now prices of eBay listings in "New" condition (whole piece)."""
-    import yaml
+    from scrapers import config_cache
     from scrapers.ebay_api import SEARCH_URL, _check_response, _get_token, ebay_paused_until
     try:
-        api = (yaml.safe_load(open("/config/config.yaml")) or {}).get("ebay_api") or {}
+        api = config_cache.load().get("ebay_api") or {}
     except OSError:
         return []
     if ebay_paused_until() or not (api.get("client_id") and api.get("client_secret")):

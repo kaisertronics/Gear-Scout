@@ -1139,8 +1139,14 @@ def _attach_sparklines(listings: list[dict]) -> None:
         }
 
 
+_scraped_memo: dict = {"at": 0.0, "out": {}}
+
+
 def _last_scraped_by_site() -> dict[str, str]:
-    """{site section name: time of its most recent successful scrape}."""
+    """{site section name: time of its most recent successful scrape}. Counted at most once a
+    minute (it reads every past search run, about a second)."""
+    if time.time() - _scraped_memo["at"] < 60:
+        return dict(_scraped_memo["out"])
     from scrapers.store import _conn
     out: dict[str, str] = {}
     try:
@@ -1154,6 +1160,7 @@ def _last_scraped_by_site() -> dict[str, str]:
         family = {"FB Marketplace": "Facebook Marketplace", "FB": "Facebook groups"}.get(family, family)
         if ran_at and ran_at > out.get(family, ""):
             out[family] = ran_at
+    _scraped_memo.update(at=time.time(), out=dict(out))
     return out
 
 

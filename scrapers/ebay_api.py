@@ -238,8 +238,8 @@ def _headers(token: str) -> dict:
     """Browse API headers, with your zip code so shipping costs are to you."""
     h = {"Authorization": f"Bearer {token}", "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"}
     try:
-        import yaml
-        z = str((yaml.safe_load(open("/config/config.yaml")) or {}).get("home_zip") or "").strip()
+        from scrapers import config_cache
+        z = str(config_cache.load().get("home_zip") or "").strip()
         if z:
             h["X-EBAY-C-ENDUSERCTX"] = f"contextualLocation=country%3DUS%2Czip%3D{z}"
     except Exception:

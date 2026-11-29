@@ -72,9 +72,8 @@ def _on_telex(title: str) -> bool:
     try:
         with _lock:
             if _matchers["ms"] is None or time.time() - _matchers["at"] > 600:
-                import yaml
-                from scrapers import wanted
-                cfg = yaml.safe_load(open("/config/config.yaml")) or {}
+                from scrapers import config_cache, wanted
+                cfg = config_cache.load()
                 _matchers.update(at=time.time(), ms=wanted.matchers(cfg))
             ms = _matchers["ms"]
         from scrapers import wanted

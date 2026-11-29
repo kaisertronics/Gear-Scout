@@ -5,6 +5,7 @@
     "items": [
       "Favorites, Outboard, Fresh and other pages with ad cards no longer make you wait while Gear Scout recalculates in the background: it now remembers what it already worked out about each ad title, and refreshes lists behind the page.",
       "Fresh sends the newest 48 ads first (tap \"Show all\" for the rest), so it loads much quicker on a phone.",
+      "The Dashboard opens faster: the quick \"still for sale?\" check no longer re-reads your settings for every ad.",
       "Fixed the Inbox page showing an error when one of its ads had sold or gone stale."
     ]
   },
