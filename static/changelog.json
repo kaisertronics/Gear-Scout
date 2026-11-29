@@ -3,6 +3,7 @@
     "date": "2026-11-28",
     "title": "Hourly improvements",
     "items": [
+      "Telex List now shows a small \"lowest seen $X\" note under a wanted item when its saved price history has a lower price than what is asked now.",
       "Health page now warns if a Home section suddenly loses most of its ads since yesterday.",
       "Health page now lists any live-sound gear (PA, speaker cabs, subs, DJ) that slips onto Home.",
       "Health page can now show the 20 ads checked for wrong comparison gear, side by side with what each was compared to.",

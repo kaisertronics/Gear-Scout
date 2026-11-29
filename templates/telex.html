@@ -98,6 +98,8 @@
         <input type="hidden" name="term" value="{{ term }}">
         <button type="submit" class="btn btn-sm" title="Search this term on every site including all Facebook regions (about 2–3 minutes)">🔍 Search everywhere</button>
       </form></h2>
+    {% set ls = lowest_seen.get(term) if lowest_seen else None %}
+    {% if ls %}<p class="muted lowest-seen" style="margin:2px 0">lowest seen ${{ '{:,.0f}'.format(ls.lowest) }}{% if ls.now %} (cheapest now ${{ '{:,.0f}'.format(ls.now) }}){% endif %}</p>{% endif %}
     <p class="search-yourself muted">Search it yourself:
       {% for label, url in search_links(term) %}<a href="{{ url }}" target="_blank" rel="noopener">{{ label }}</a>{{ ' · ' if not loop.last }}{% endfor %}</p>
     {% set fresh, old = v.fresh, v.old %}

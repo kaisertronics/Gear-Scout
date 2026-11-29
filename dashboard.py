@@ -3121,7 +3121,9 @@ def telex():
     except Exception:
         logging.exception("Sharper terms failed")
         sharper = []
+    from scrapers.lowest_seen import build as lowest_seen_build
     return render_template("telex.html", sharper=sharper, feed_counts=feed_counts, terms=terms, view=view, new_items=new_items,
+                           lowest_seen=lowest_seen_build(view),
                            sort=sort, total=sum(feed_counts.values()), sweep=telex_state(),
                            model_groups=_telex_group_lists(cfg), has_groups=bool(telex_groups(cfg)))
 
