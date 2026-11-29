@@ -263,8 +263,11 @@ def pair_value(title: str) -> tuple[Optional[float], int]:
 def _fair_bounds(title: str) -> Optional[tuple[int, int, int]]:
     """(lo, hi, n): 25th/75th percentile of sold (else asking) samples; None under 3."""
     k = _key(title or "")
-    if not k:
-        return None
+    return key_bounds(k) if k else None
+
+
+def key_bounds(k: str) -> Optional[tuple[int, int, int]]:
+    """_fair_bounds for a model key ("shure:p10r")."""
     index()
     s = _cache.get("samples") or {}
     for src in ("sold", "asks"):

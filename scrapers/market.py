@@ -40,6 +40,12 @@ HEADERS = {
 }
 CACHE_DAYS = 14
 MIN_SAMPLES = 3
+# A Reverb/eBay value this far above the upper end (75th percentile) of the
+# prices saved for the same model is a mix-up, not a value: a Shure P10R
+# receiver was priced at ~$3,992 (whole systems) against ~$1,200 ads.
+MAX_OVER_OWN_ADS = 1.5
+# "1*p10t+2*p10r": a system listed as a count of each piece.
+_PIECE_COUNT = re.compile(r"\b\d\s?[*×]\s?[a-z]+\d", re.I)
 _SKIP_CONDITIONS = {"brand new", "non functioning"}
 
 
@@ -119,6 +125,7 @@ def _usable(title: str, query: str, value: Optional[float]) -> bool:
     from scrapers.base import keyword_match
     from scrapers.enrich import is_bundle
     return bool(value and value >= 5 and not is_partial(title) and not is_lot(title) and not is_bundle(title)
+                and not _PIECE_COUNT.search(title)
                 and _same_form(title, query)
                 and (keyword_match(title, [query]) or _title_fits(title, query)))
 
@@ -354,7 +361,30 @@ def _load_market_uncached() -> MarketIndex:
         market.sold = {k: v["price"] for k, v in sale_stats().items() if v["n"] >= 3}
     except Exception:
         logger.exception("Couldn't load learned comp signals")
+    try:
+        _drop_mixed_up(market)
+    except Exception:
+        logger.exception("Couldn't check market values against saved ads")
     return market
+
+
+def _drop_mixed_up(market: MarketIndex) -> list[str]:
+    """Removes looked-up values (and their B-stock values) that sharply
+    disagree with saved ads of the same model — no value beats a wrong one,
+    which would flag ordinary prices as deals. Needs 3+ saved ads or sales.
+    Title-word, part and pedal/500-series keys aren't comparable this way."""
+    from scrapers.market_value import key_bounds
+    dropped = []
+    for key in list(market):
+        if key[:2] in ("t:", "p:") or "|" in key:
+            continue
+        bounds = key_bounds(key)
+        if bounds and market[key] > bounds[1] * MAX_OVER_OWN_ADS:
+            del market[key]
+            market.sources.pop(key, None)
+            market.bstock.pop(key, None)
+            dropped.append(key)
+    return dropped
 
 
 def refresh_market_prices(titles: list[str], local_index: dict[str, float],

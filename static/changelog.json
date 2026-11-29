@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-11-29",
+    "title": "No more false deals from mixed-up used values",
+    "items": [
+      "Fixed a false \"70% under\" on Shure P10R wireless receivers: their used value had been built from whole wireless systems.",
+      "When a looked-up used value is far above what ads for that same model actually ask, Gear Scout now ignores it instead of calling ordinary prices deals. This also corrects some other mixers, mics and rack gear."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "title": "Hourly improvements",
     "items": [
       "Health page now shows when new ads usually show up on each site (busiest day and hour, plus a small week grid), from the last 14 days.",
