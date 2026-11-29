@@ -3,6 +3,7 @@
     "date": "2026-11-29",
     "title": "Hourly improvements",
     "items": [
+      "Health page now checks each main page for phone-screen problems (missing phone-sizing tag or very wide fixed boxes) and lists any it finds, refreshed once a day.",
       "Home can now show a 'Coming up near you' box for swap meets and studio sales you add to a small list (within 150 miles)."
     ]
   },

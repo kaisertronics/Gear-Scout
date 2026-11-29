@@ -42,6 +42,12 @@
         {% if dips %}<ul>{% for s in dips %}<li>{{ s.label }} &mdash; dipping since the new one came out: typical ask ${{ s.before }} &rarr; ${{ s.recent }} ({{ s.drop_pct }}% lower; {{ s.before_n }} ads before, {{ s.recent_n }} lately)</li>{% endfor %}</ul>
         {% elif succ_dip %}no old model is dipping right now.{% else %}not enough data yet.{% endif %}
         {% if succ_dip %}<p class="muted">{{ (succ_dip | selectattr('status', 'equalto', 'thin') | list | length) }} of {{ succ_dip | length }} pairs don&rsquo;t have enough ads (3+ in each 30-day stretch) to judge. Just a report; nothing was sent or changed.</p>{% endif %}</li>
+      <li><strong>Phone-width page check (pages that may not fit a phone screen):</strong>
+        {% if phone_width is none %}not checked yet &mdash; it runs quietly in the background and refreshes about once a day.
+        {% else %}{% set bad_pages = phone_width | selectattr('flag') | list %}
+        {% if bad_pages %}<ul>{% for p in bad_pages %}<li>{{ p.page }} &mdash; {% if not p.viewport %}missing the phone-sizing tag{% endif %}{% if not p.viewport and p.wide %}; {% endif %}{% if p.wide %}fixed widths over 400px ({{ p.wide | join(', ') }}){% endif %}</li>{% endfor %}</ul>
+        {% elif phone_width %}all {{ phone_width | length }} main pages look phone-friendly.{% else %}no pages could be checked.{% endif %}
+        <p class="muted">Just a report; nothing was changed.</p>{% endif %}</li>
       <li><strong>Home ads not re-checked for &lsquo;still for sale&rsquo; in over 24 hours:</strong>
         {% if not recheck_age or not recheck_age.total %}no recent Home ads to check right now.
         {% elif recheck_age.stale == 0 %}none &mdash; all {{ recheck_age.total }} recent Home ads were re-checked within the last day.
