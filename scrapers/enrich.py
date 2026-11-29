@@ -79,7 +79,13 @@ def _model_tokens(text: str) -> set[str]:
     return out
 
 
-@functools.lru_cache(maxsize=100_000)
+# Title checks are remembered. The database holds 80,000+ different titles and the big lists walk
+# all of them in order, so a smaller memory than that forgets every answer before it's asked again
+# (it made every click wait while the same titles were re-read, Nov 29).
+TITLE_CACHE = 250_000
+
+
+@functools.lru_cache(maxsize=TITLE_CACHE)
 def is_bundle(title: Optional[str]) -> bool:
     """Several different products sold together ("Avalon VT-737SP + Focusrite
     Scarlett 18i20", "EVH 5150 amp & 2x12 cabinet", "mic, interface and
@@ -167,7 +173,7 @@ def _is_named_part(title: str) -> bool:
     return False
 
 
-@functools.lru_cache(maxsize=100_000)
+@functools.lru_cache(maxsize=TITLE_CACHE)
 def is_partial(title: Optional[str]) -> bool:
     if not title:
         return False
@@ -343,7 +349,7 @@ _FILLER_WORDS = frozenset(
     "audio gear equipment studio misc other".split()) | frozenset("-!.,:;|/&+".split())
 
 
-@functools.lru_cache(maxsize=100_000)
+@functools.lru_cache(maxsize=TITLE_CACHE)
 def is_accessory_only(title: Optional[str]) -> bool:
     t = title or ""
     if _ENTRY_USB.search(t):
@@ -491,7 +497,7 @@ _OFF_TOPIC = re.compile(
     r"(?<![\w-])pex(?![\w-])|hydronic|radiant heat(?:ing)?|boilers?|water heaters?)\b", re.I)
 
 
-@functools.lru_cache(maxsize=100_000)
+@functools.lru_cache(maxsize=TITLE_CACHE)
 def is_not_audio(title: Optional[str]) -> bool:
     """True for listings that only share a word with audio gear (air
     compressors, toys, karaoke machines, ham radio, tapes/records…)."""
@@ -670,7 +676,7 @@ _FORMS = (
 _UA_OWN = {"universal-audio", "teletronix", "urei"}
 
 
-@functools.lru_cache(maxsize=100_000)
+@functools.lru_cache(maxsize=TITLE_CACHE)
 def item_form(title: Optional[str]) -> Optional[str]:
     """'pedal', 'plugin', 'kit', '500' or None (a regular unit)."""
     for name, pattern in _FORMS:
@@ -765,7 +771,7 @@ _BRAND_RE = re.compile(
     + r")(?![a-z0-9])")
 
 
-@functools.lru_cache(maxsize=100_000)
+@functools.lru_cache(maxsize=TITLE_CACHE)
 def canonical_brand(title: Optional[str]) -> Optional[str]:
     """The first known brand/product line in the title, before any "for" /
     "fits" (in "Cable for Neumann U87" the brand is whoever made the cable)."""
@@ -794,6 +800,14 @@ _CLONE_MAKERS = {"stam", "warm-audio", "golden-age", "audioscape", "lindell", "k
                  "wes-audio", "korneff", "aml", "capi", "hairball", "rupert-neve-designs"}
 
 
+@functools.lru_cache(maxsize=1)
+def _alias_model_pattern() -> re.Pattern:
+    """Any brand name, plus the model right after it (built once: it's a very long pattern)."""
+    return re.compile(r"(?i)(?<![a-z0-9])(" + "|".join(re.escape(a) for a in sorted(_ALIAS_TO_BRAND, key=len, reverse=True))
+                      + r")(?![a-z0-9])(?:[\s-]+[a-z]*\d[\w+-]*)?")
+
+
+@functools.lru_cache(maxsize=TITLE_CACHE)
 def strip_clone_reference(title: Optional[str]) -> str:
     """Takes out the gear a clone imitates, so "Warm Audio EQP-WA (Pultec
     EQP-1A clone)" is valued as the EQP-WA and "Clone Neve 1073 Chameleon
@@ -804,8 +818,7 @@ def strip_clone_reference(title: Optional[str]) -> str:
         # Drop every other brand name (and the model right after it).
         def drop(m):
             return "" if _ALIAS_TO_BRAND.get(m.group(1).lower()) not in (None, maker) else m.group(0)
-        text = re.sub(r"(?i)(?<![a-z0-9])(" + "|".join(re.escape(a) for a in sorted(_ALIAS_TO_BRAND, key=len, reverse=True))
-                      + r")(?![a-z0-9])(?:[\s-]+[a-z]*\d[\w+-]*)?", drop, text)
+        text = _alias_model_pattern().sub(drop, text)
     if not re.search(rf"\b{_CLONE_WORD}\b", text, re.I):
         return text
     # "(Pultec EQP-1A Tube Equalizer clone)", "[U47 style]"
@@ -864,7 +877,7 @@ def _headphone_key(title: str) -> Optional[str]:
     return None
 
 
-@functools.lru_cache(maxsize=100_000)
+@functools.lru_cache(maxsize=TITLE_CACHE)
 def model_key(title: Optional[str]) -> Optional[str]:
     """The first model-number-looking token in a title, normalized and
     prefixed with the brand ("neumann:u87ai", "sennheiser:421",
@@ -963,7 +976,7 @@ def _model_variant(title: Optional[str], query: str) -> Optional[str]:
     return v
 
 
-@functools.lru_cache(maxsize=100_000)
+@functools.lru_cache(maxsize=TITLE_CACHE)
 def model_query(title: Optional[str]) -> Optional[str]:
     """The same model as readable search words ("Sennheiser 421",
     "Tascam Portastudio 414", "Universal LA-2A pedal") — used to look the
@@ -1043,7 +1056,7 @@ def _ua_core(text: str, names: str = "solo|duo|quad") -> Optional[str]:
     return m.group(1) if m else None
 
 
-@functools.lru_cache(maxsize=20_000)
+@functools.lru_cache(maxsize=TITLE_CACHE)
 def _ua_match(title: Optional[str]) -> Optional[tuple[str, str]]:
     """(key, search words) for Universal Audio Apollo / Volt / UAD-2
     Satellite interfaces, or None. Only fires when UA is the first brand."""
@@ -1201,7 +1214,7 @@ def _fr_gen(text: str) -> Optional[str]:
     return _FR_ROMAN.get(g, g)
 
 
-@functools.lru_cache(maxsize=20_000)
+@functools.lru_cache(maxsize=TITLE_CACHE)
 def _fr_match(title: Optional[str]) -> Optional[tuple[str, str]]:
     """(key, search words) for Focusrite Scarlett / Saffire / Clarett / RedNet
     interfaces, or None."""
@@ -1456,7 +1469,7 @@ _IX_BRANDS = {
 _IX_MOD = re.compile(r"\bmod(?:s|ded|ified|ification|ifications)?\b")
 
 
-@functools.lru_cache(maxsize=20_000)
+@functools.lru_cache(maxsize=TITLE_CACHE)
 def _ix_match(title: Optional[str]) -> Optional[tuple[str, str]]:
     """(key, search words) for Antelope / RME / Apogee / Dangerous Music /
     Black Lion Audio / Rupert Neve Designs gear, or None."""

@@ -12,6 +12,8 @@ import threading
 import time
 from datetime import datetime, timedelta, timezone
 
+from scrapers import bg_cache
+
 MIN_OTHER = 2
 SHOP_ADS = 20
 CACHE_SECONDS = 600
@@ -75,6 +77,13 @@ def _build() -> dict:
     return _group(rows)
 
 
+def _refresh() -> None:
+    now = time.time()
+    idx = _build()
+    with _lock:
+        _cache.update(at=now, index=idx)
+
+
 def bundle_note(listing) -> dict | None:
     """{'n': 3, 'text': 'Seller has 3 more ads, ask for a bundle price'} or None."""
     try:
@@ -87,13 +96,7 @@ def bundle_note(listing) -> dict | None:
         key = model_key(listing.get("title"))
         if not key or _is_accessory(listing.get("title"), listing.get("price")):
             return None
-        now = time.time()
-        with _lock:
-            stale = now - _cache["at"] > CACHE_SECONDS
-        if stale:
-            idx = _build()
-            with _lock:
-                _cache.update(at=now, index=idx)
+        bg_cache.refresh_if_stale(_cache, CACHE_SECONDS, _refresh)
         with _lock:
             models = _cache["index"].get((source_family(listing.get("url")), seller))
         if not models:

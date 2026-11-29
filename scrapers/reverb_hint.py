@@ -7,6 +7,8 @@ filtered out. Cached 30 minutes like the market value index.
 import time
 from datetime import datetime, timedelta, timezone
 
+from scrapers import bg_cache
+
 MAX_AGE_DAYS = 14
 MIN_GAP_PCT = 15     # only mention Reverb when it's at least this far from the card's price...
 MIN_GAP_USD = 50     # ...and by at least this many dollars
@@ -55,8 +57,11 @@ def hint_text(source_name, key, price, rows, now=None):
 
 def _load_rows():
     """{model key: [(first_seen, price)]} for recent single, working Reverb ads (cached)."""
-    if _cache["at"] and time.time() - _cache["at"] < 1800:
-        return _cache["rows"]
+    bg_cache.refresh_if_stale(_cache, 1800, _rebuild_rows)
+    return _cache["rows"]
+
+
+def _rebuild_rows() -> None:
     from scrapers import market_value as mv
     from scrapers.enrich import is_accessory_only, is_partial, needs_repair, parse_price
     from scrapers.store import _conn
@@ -75,7 +80,6 @@ def _load_rows():
         if k:
             rows.setdefault(k, []).append((ts, v))
     _cache.update(at=time.time(), rows=rows)
-    return rows
 
 
 def reverb_hint(l):

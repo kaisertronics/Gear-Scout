@@ -285,6 +285,10 @@ def filter_context(value, bad: dict, depth: int = 0):
         for x in value:
             if isinstance(x, dict) and x.get("url") in bad and x.get("title"):
                 continue
+            # an (ad, label) pair goes as a whole: half a pair broke the Inbox and Telex pages
+            if (isinstance(x, tuple) and len(x) == 2 and isinstance(x[0], dict) and x[0].get("url") in bad
+                    and x[0].get("title") and not isinstance(x[1], (dict, list, tuple))):
+                continue
             y = filter_context(x, bad, depth + 1) if isinstance(x, (dict, list, tuple)) else x
             # a (site, [ads]) group whose ads all went: drop the empty heading too
             if (isinstance(x, tuple) and len(x) == 2 and isinstance(x[1], list) and x[1] and not y[1]

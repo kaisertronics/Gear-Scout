@@ -4,6 +4,7 @@ Base scraper class and shared utilities.
 import hashlib
 import logging
 import re
+from functools import lru_cache
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Optional
@@ -155,9 +156,17 @@ _BRAND_FIXES = [(re.compile(p), r) for p, r in (
 
 
 def fix_brand_spelling(text_lower: str) -> str:
+    # Titles repeat endlessly across lists and searches, so short ones are remembered.
+    return _fix_spelling_cached(text_lower) if len(text_lower) < 300 else _fix_spelling(text_lower)
+
+
+def _fix_spelling(text_lower: str) -> str:
     for pattern, right in _BRAND_FIXES:
         text_lower = pattern.sub(right, text_lower)
     return text_lower
+
+
+_fix_spelling_cached = lru_cache(maxsize=250_000)(_fix_spelling)
 
 
 # Your Wanted list's own matchers (set by learning.keywords_with_learned):

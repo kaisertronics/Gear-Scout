@@ -9,6 +9,8 @@ import threading
 import time
 from datetime import datetime, timedelta, timezone
 
+from scrapers import bg_cache
+
 MIN_ADS = 3
 MAX_AGE_DAYS = 30
 CACHE_SECONDS = 600
@@ -40,6 +42,13 @@ def _group(rows, model_key) -> dict:
     return {k: len(v) for k, v in groups.items() if len(v) >= MIN_ADS}
 
 
+def _refresh() -> None:
+    now = time.time()
+    idx = _build()
+    with _lock:
+        _cache.update(at=now, index=idx)
+
+
 def repeat_note(listing) -> dict | None:
     """{'n': 3, 'text': 'Same seller, 3 ads of this model'} or None."""
     try:
@@ -52,13 +61,7 @@ def repeat_note(listing) -> dict | None:
         key = model_key(listing.get("title"))
         if not key:
             return None
-        now = time.time()
-        with _lock:
-            stale = now - _cache["at"] > CACHE_SECONDS
-        if stale:
-            idx = _build()
-            with _lock:
-                _cache.update(at=now, index=idx)
+        bg_cache.refresh_if_stale(_cache, CACHE_SECONDS, _refresh)
         with _lock:
             n = _cache["index"].get((seller, key))
         if not n or n < MIN_ADS:

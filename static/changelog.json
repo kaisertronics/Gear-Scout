@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-11-29",
+    "title": "Faster header pages",
+    "items": [
+      "Favorites, Outboard, Fresh and other pages with ad cards no longer make you wait while Gear Scout recalculates in the background: it now remembers what it already worked out about each ad title, and refreshes lists behind the page.",
+      "Fresh sends the newest 48 ads first (tap \"Show all\" for the rest), so it loads much quicker on a phone.",
+      "Fixed the Inbox page showing an error when one of its ads had sold or gone stale."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "title": "No more false deals from mixed-up used values",
     "items": [
       "Fixed a false \"70% under\" on Shure P10R wireless receivers: their used value had been built from whole wireless systems.",

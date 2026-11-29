@@ -10,6 +10,8 @@ import threading
 import time
 from datetime import datetime, timedelta, timezone
 
+from scrapers import bg_cache
+
 RATE_PER_MILE = 0.20
 MAX_AGE_DAYS = 3        # a shipped ad counts if it was seen still listed this recently
 CACHE_SECONDS = 600
@@ -87,6 +89,13 @@ def format_line(distance_miles, best) -> str:
     return line
 
 
+def _refresh() -> None:
+    now = time.time()
+    idx = _build()
+    with _lock:
+        _cache.update(at=now, index=idx)
+
+
 def drive_or_ship(listing, index=None) -> str:
     """The line for a local-pickup listing that has a distance, else ''."""
     try:
@@ -102,13 +111,7 @@ def drive_or_ship(listing, index=None) -> str:
         key = model_key(listing.get("title"))
         if key:
             if index is None:
-                now = time.time()
-                with _lock:
-                    stale = now - _cache["at"] > CACHE_SECONDS
-                if stale:
-                    idx = _build()
-                    with _lock:
-                        _cache.update(at=now, index=idx)
+                bg_cache.refresh_if_stale(_cache, CACHE_SECONDS, _refresh)
                 with _lock:
                     index = _cache["index"]
             best = index.get(key)

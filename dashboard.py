@@ -27,7 +27,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from flask import Flask, copy_current_request_context, g, jsonify, redirect, render_template as _flask_render_template, request, send_from_directory, session, url_for
+from flask import Flask, copy_current_request_context, g, has_request_context, jsonify, redirect, render_template as _flask_render_template, request, send_from_directory, session, url_for
 from flask_sock import Sock
 from ruamel.yaml import YAML
 
@@ -363,6 +363,9 @@ def _record_render_time(resp):
     t0 = getattr(request, "_gs_t0", None)
     if t0 is not None and resp.status_code == 200 and request.path in ("/", "/mics"):
         _render_times[request.path] = (time.perf_counter() - t0, time.time())
+    if t0 is not None and time.perf_counter() - t0 > 5 and not request.headers.get("X-Warm") \
+            and not request.path.startswith("/vnc"):
+        logging.warning("Slow page: %s took %.1f s", request.path, time.perf_counter() - t0)
     return resp
 
 
@@ -2851,7 +2854,8 @@ def outboard_page():
     from scrapers import outboard
     rows = []
     try:
-        found = {r["url"]: r for r in _cached_find("outboard", outboard.find, load_config_raw())}
+        from scrapers import mic_focus
+        found = {r["url"]: r for r in mic_focus.still_showing(_cached_find("outboard", outboard.find, load_config_raw()))}
         for l in _decorate(list(found.values())):
             src = found.get(l.get("url")) or {}
             l["outboard"], l["deal"] = src.get("outboard"), src.get("deal")
@@ -2863,7 +2867,9 @@ def outboard_page():
     fresh = []
     try:  # every fresh ad for the buy list at any price, so nothing priced near market goes unseen
         deal_urls = {r["url"] for r in rows}
-        fresh = [l for l in _decorate(_cached_find("outboard_fresh", outboard.fresh_all, load_config_raw()))
+        from scrapers import mic_focus
+        fresh = [l for l in _decorate(mic_focus.still_showing(
+            _cached_find("outboard_fresh", outboard.fresh_all, load_config_raw())))
                  if l.get("url") not in deal_urls]
         for l in fresh:
             l["outboard"] = l.get("outboard") or ""
@@ -2902,15 +2908,20 @@ def _fresh_unlisted(cfg) -> list:
     return lost[:200]
 
 
+FRESH_FIRST = 48  # cards sent with the page; the rest load when "Show all" is tapped
+
+
 @app.route("/fresh")
 def fresh_page():
     """Fresh, in-budget ads that are close to their usual price: not deals, but not hidden either."""
     items = []
     try:
-        items = _cached_find("fresh_unlisted", _fresh_unlisted, load_config_raw(), ttl=600)
+        from scrapers import freshness, mic_focus
+        items = freshness.keep(mic_focus.still_showing(  # re-checked as the page opens
+            _cached_find("fresh_unlisted", _fresh_unlisted, load_config_raw(), ttl=600)))
     except Exception:
         app.logger.exception("fresh page")
-    return render_template("fresh.html", items=items)
+    return render_template("fresh.html", items=items, first=FRESH_FIRST)
 
 
 _group_cache: dict = {"key": None, "at": 0.0, "data": None, "running": False}
@@ -4703,7 +4714,25 @@ def _outboard_fresh_near(l: dict) -> bool:
 
 
 _finder_cache: dict = {}
-_finder_lock = threading.Lock()
+_finder_locks: dict = {}  # one per list, so a slow one never makes a page wait for a different one
+_finder_refreshing: set = set()
+
+
+def _refresh_find_behind(name: str, fn, cfg, ttl: float) -> None:
+    if name in _finder_refreshing:
+        return
+    _finder_refreshing.add(name)
+    path = request.path
+
+    def work():
+        try:
+            with app.test_request_context(path, headers={"X-Warm": "1"}):
+                _cached_find(name, fn, cfg, ttl)
+        except Exception:
+            logging.exception("%s: background refresh failed", name)
+        finally:
+            _finder_refreshing.discard(name)
+    threading.Thread(target=work, name=f"{name}-find", daemon=True).start()
 
 
 def _cached_find(name: str, fn, cfg, ttl: float = 300):
@@ -4714,11 +4743,17 @@ def _cached_find(name: str, fn, cfg, ttl: float = 300):
     now = time.time()
     if ent and now - ent[0] < ttl:
         return list(ent[1])
+    lock = _finder_locks.setdefault(name, threading.Lock())
     if ent:
-        if not _finder_lock.acquire(blocking=False):
+        # A click never waits for a refresh: a recent copy shows now and the new one builds behind it
+        # (pages still drop anything sold, stale or hidden as they open).
+        if now - ent[0] < ttl * 3 and has_request_context() and not request.headers.get("X-Warm"):
+            _refresh_find_behind(name, fn, cfg, ttl)
+            return list(ent[1])
+        if not lock.acquire(blocking=False):
             return list(ent[1])
     else:
-        _finder_lock.acquire()
+        lock.acquire()
     try:
         ent = _finder_cache.get(name)
         if ent and time.time() - ent[0] < ttl:
@@ -4727,7 +4762,7 @@ def _cached_find(name: str, fn, cfg, ttl: float = 300):
         _finder_cache[name] = (time.time(), res)
         return list(res)
     finally:
-        _finder_lock.release()
+        lock.release()
 
 
 def _finder_cards(name: str, fn, cfg, ttl: float = 300) -> list:
@@ -7942,6 +7977,16 @@ def _keep_caches_warm():
                 _html_ttl_cache["learning"] = (time.time(), _learn_html, WARM_HTML_TTL)
             except Exception:
                 logging.exception("Cache warm-up: learning page failed")
+            try:  # Outboard and Fresh header pages: their lists built ahead, so a click never builds them
+                from scrapers import outboard as _OB
+                _hcfg = load_config_raw()
+                with app.test_request_context("/outboard", headers={"X-Warm": "1"}):
+                    _cached_find("outboard", _OB.find, _hcfg, ttl=240)
+                    _cached_find("outboard_fresh", _OB.fresh_all, _hcfg, ttl=240)
+                with app.test_request_context("/fresh", headers={"X-Warm": "1"}):
+                    _cached_find("fresh_unlisted", _fresh_unlisted, _hcfg, ttl=240)
+            except Exception:
+                logging.exception("Cache warm-up: outboard / fresh failed")
             time.sleep(2)  # let page requests have the interpreter between big steps
             try:
                 from scrapers import market_pulse as _MP

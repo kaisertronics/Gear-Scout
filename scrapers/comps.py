@@ -83,12 +83,14 @@ def price_index(force: bool = False) -> dict:
         import threading
 
         def rebuild():
-            _index_cache["running"] = True
             try:
-                _index_cache.update(index=_build_index_apart(), at=time.time())
-                _save_index()
+                with _cold_lock:  # never beside a forced rebuild
+                    if time.time() - _index_cache["at"] > 900:
+                        _index_cache.update(index=_build_index_apart(), at=time.time())
+                        _save_index()
             finally:
                 _index_cache["running"] = False
+        _index_cache["running"] = True
         threading.Thread(target=rebuild, name="price-index", daemon=True).start()
     return _index_cache["index"]
 

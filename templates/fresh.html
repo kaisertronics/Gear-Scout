@@ -9,7 +9,13 @@
   </section>
   <section class="panel">
     {% if items %}
-      <div class="listing-grid">{% for l in items %}<div>{{ listing_card(l) }}</div>{% endfor %}</div>
+      <div class="listing-grid">{% for l in items[:first] %}<div>{{ listing_card(l) }}</div>{% endfor %}</div>
+      {% if items|length > first %}
+        <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(items[first:])) }}">
+          <summary>Show all {{ items|length }} (newest first)</summary>
+          <div class="listing-grid"></div>
+        </details>
+      {% endif %}
     {% else %}
       <p class="muted">Nothing right now.</p>
     {% endif %}

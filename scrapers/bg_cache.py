@@ -36,6 +36,36 @@ def get(key, compute, secs, default=None):
     return data
 
 
+_first_build = threading.RLock()
+
+
+def refresh_if_stale(cache: dict, secs: float, rebuild) -> None:
+    """For page lookups kept in `cache` (a dict with "at", which `rebuild` updates). The first
+    use builds now. Later, an out-of-date answer keeps being used while ONE background thread
+    rebuilds it, so a click never waits for it."""
+    if not cache.get("at"):
+        with _first_build:  # pages arriving together wait for one build instead of each starting one
+            if not cache.get("at"):
+                rebuild()
+        return
+    with _lock:
+        due = not cache.get("busy") and time.time() - cache["at"] > secs
+        if due:
+            cache["busy"] = True
+    if not due:
+        return
+
+    def work():
+        try:
+            rebuild()
+        except Exception:
+            logging.getLogger(__name__).exception("background lookup refresh failed")
+            cache["at"] = time.time()  # keep the old answer; try again next period
+        finally:
+            cache["busy"] = False
+    threading.Thread(target=work, daemon=True, name="bg-lookup").start()
+
+
 def wait_idle(timeout=60.0):
     """For tests and timing scripts: wait until no refresh is running."""
     end = time.time() + timeout
