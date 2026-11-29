@@ -85,6 +85,8 @@ def record_source_runs(results, kind: str) -> None:
             cutoff = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
             conn.execute("DELETE FROM source_runs WHERE ran_at < ?", (cutoff,))
             conn.commit()
+        from scrapers.network_blips import record_failures
+        record_failures(results)
     except Exception:
         logger.exception("Couldn't record source run stats")
 
