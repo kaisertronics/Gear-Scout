@@ -429,12 +429,21 @@ _MONITOR_KEEP = re.compile(
     r"amplifiers?|di|converters?|outboard|rack|tube|ribbon|condenser)\b", re.I)
 
 
+# Monitor models named without the word "monitor" ("2x Adam Audio T5V", "KRK Rokit 5", "Yamaha HS8")
+_MONITOR_MODEL = re.compile(
+    r"\badam\s+audio\s+(?:[tas]\d+\w*|a\d+\w*)\b|\bkrk\s+(?:rokit|v\d|e\d)\w*|\byamaha\s+hs\s?\d+\w*|"
+    r"\bpresonus\s+eris\b|\bmackie\s+(?:cr|mr|hr)\s?-?\d+\w*|\bjbl\s+(?:lsr|306|305|308)\w*|"
+    r"\bgenelec\s+\d{4}\w*|\bneumann\s+kh\s?\d+\w*|\bfocal\s+(?:alpha|shape|twin)\b|\bkali\s+(?:lp|is)\b", re.I)
+
+
 def is_monitor_only(title: Optional[str]) -> bool:
     """Studio monitors / speakers (e.g. "Avantone CLA-10 Active Studio Monitor Pair"): shown
     folded with the accessories at show time. Anything naming a mic, preamp, outboard box or
     monitor controller is NOT folded."""
     t = title or ""
-    return bool(_MONITOR_WORD.search(t) and not _MONITOR_KEEP.search(t))
+    if _MONITOR_KEEP.search(t):
+        return False
+    return bool(_MONITOR_WORD.search(t) or _MONITOR_MODEL.search(t))
 
 
 _OFF_TOPIC = re.compile(

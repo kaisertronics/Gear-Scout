@@ -312,6 +312,12 @@ def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names
                 items = [l for l in items if l.get("mic") or l.get("favorite") or not is_monitor_only(l.get("title"))]
     except Exception:
         logging.exception("Home strip %s: accessory filter failed", strip)
+    if strip not in ("lots", "parts_radar", "deals", "feed", "digest"):
+        try:  # two-item ";" lots sold as one ad ("EL8 Distressor; Soyuz Lakeside") fold out (item 364)
+            from scrapers.mixed_lot import semicolon_lot
+            items = [l for l in items if l.get("favorite") or not semicolon_lot(l.get("title"))]
+        except Exception:
+            logging.exception("Home strip %s: semicolon-lot filter failed", strip)
     try:
         from scrapers.retail_new import drop_retail_new
         items = drop_retail_new(items)

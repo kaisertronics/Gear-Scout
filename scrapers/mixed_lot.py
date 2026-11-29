@@ -172,6 +172,26 @@ def lot_of_several(title):
     return False
 
 
+def semicolon_lot(title):
+    """True for a two-item lot sold as one ad with a semicolon between the items
+    ("EL8 Distressor; Soyuz Lakeside"). The word before the ";" must look like a model and the
+    word after must be a model or a Capitalised name that is not filler ("works", "Original box")."""
+    t = (title or "").strip()
+    if ";" not in t:
+        return False
+    parts = [p.strip() for p in t.split(";") if p.strip()]
+    for left, right in zip(parts, parts[1:]):
+        lt, rt = left.split(), right.split()
+        if not lt or not rt or not any(_model_like(w) for w in lt[-2:]):
+            continue
+        r = _clean(rt[0])
+        if _model_like(r):
+            return True
+        if len(r) >= 3 and r[0].isupper() and r.isalpha() and r.lower() not in _NOT_ITEM:
+            return True
+    return False
+
+
 _BIG_LOT = re.compile(
     r"\b(?:(?:huge|big|large|job)\s+)?lots?\s+of\s+(\d{1,3})\b"
     r"|\b(\d{1,3})\s+(?:units|pieces|pcs|modules|items)\b"
@@ -205,7 +225,7 @@ def multi_item_lot(title):
         g = next((x for x in m.groups() if x), None)
         if g is None or int(g) >= 3:
             return True
-    if _MID_PAIR.search(t) or _PAIR_PLUS.search(t):
+    if _MID_PAIR.search(t) or _PAIR_PLUS.search(t) or semicolon_lot(t):
         return True
     n = quantity_count(t)
     return bool(n and n >= 3)

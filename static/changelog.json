@@ -3,6 +3,7 @@
     "date": "2026-11-28",
     "title": "Hourly improvements",
     "items": [
+      "Home no longer shows studio monitors named only by model (like Adam T5V) or two-item lots joined with a semicolon (like a Distressor plus a Soyuz).",
       "Health page now lists Telex List search terms that haven't found a fresh ad in 30 days, so dead search terms are easy to spot.",
       "The Telex List page now opens instantly after a restart (it shows the last saved copy while a fresh one builds) instead of making you wait up to a minute.",
       "Telex List now shows a small \"lowest seen $X\" note under a wanted item when its saved price history has a lower price than what is asked now.",
