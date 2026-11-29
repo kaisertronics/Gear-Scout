@@ -3,7 +3,8 @@
     "date": "2026-11-28",
     "title": "Hourly improvements",
     "items": [
-      "Health page now warns if a Home section suddenly loses most of its ads since yesterday."
+      "Health page now warns if a Home section suddenly loses most of its ads since yesterday.",
+      "Health page now lists any live-sound gear (PA, speaker cabs, subs, DJ) that slips onto Home."
     ]
   },
   {

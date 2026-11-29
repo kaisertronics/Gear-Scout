@@ -5400,6 +5400,14 @@ def _strip_drops():
         return []
 
 
+def _live_sound_leftovers():
+    try:
+        from scrapers import live_sound_check as _ls
+        return _ls.leftovers()
+    except Exception:
+        return []
+
+
 @app.route("/now")
 def now_page():
     """The 3 best fresh Smokin' hot deals in big type for a phone. Same hot list and
@@ -6082,6 +6090,7 @@ def health():
                            gemini=gemini_pause.calls_today(), gemini_paused=gemini_pause.paused(), sweep=sweep, refresh=refresh, email=email, silent=silent, noisy=noisy,
                            fast_every=FAST_EVERY_MIN, ebay_every=EBAY_EVERY_MIN,
                            strip_drops=_strip_drops(),
+                           live_sound=_live_sound_leftovers(),
                            page_speed=_page_speed_line())
 
 
