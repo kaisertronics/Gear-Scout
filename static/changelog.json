@@ -4,7 +4,8 @@
     "title": "Hourly improvements",
     "items": [
       "Health page now warns if a Home section suddenly loses most of its ads since yesterday.",
-      "Health page now lists any live-sound gear (PA, speaker cabs, subs, DJ) that slips onto Home."
+      "Health page now lists any live-sound gear (PA, speaker cabs, subs, DJ) that slips onto Home.",
+      "Health page can now show the 20 ads checked for wrong comparison gear, side by side with what each was compared to."
     ]
   },
   {
