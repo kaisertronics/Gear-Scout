@@ -37,6 +37,11 @@
       <li><strong>Telex terms with no fresh ads in 30 days:</strong>
         {% if telex_dead %}<ul>{% for t in telex_dead %}<li>{{ t.term }} &mdash; {% if t.last == 'never' %}never seen an ad{% else %}last ad {{ t.last }}{% endif %}</li>{% endfor %}</ul>
         <p class="muted">These searches may be dead (too specific, misspelled, or just rare gear). Just a report; your Telex List was not changed.</p>{% else %}none &mdash; every Telex term has had a new ad in the last 30 days.{% endif %}</li>
+      <li><strong>Successor dip watch (older models getting cheaper since the new one came out):</strong>
+        {% set dips = (succ_dip or []) | selectattr('status', 'equalto', 'dip') | list %}
+        {% if dips %}<ul>{% for s in dips %}<li>{{ s.label }} &mdash; dipping since the new one came out: typical ask ${{ s.before }} &rarr; ${{ s.recent }} ({{ s.drop_pct }}% lower; {{ s.before_n }} ads before, {{ s.recent_n }} lately)</li>{% endfor %}</ul>
+        {% elif succ_dip %}no old model is dipping right now.{% else %}not enough data yet.{% endif %}
+        {% if succ_dip %}<p class="muted">{{ (succ_dip | selectattr('status', 'equalto', 'thin') | list | length) }} of {{ succ_dip | length }} pairs don&rsquo;t have enough ads (3+ in each 30-day stretch) to judge. Just a report; nothing was sent or changed.</p>{% endif %}</li>
       <li><strong>Home ads not re-checked for &lsquo;still for sale&rsquo; in over 24 hours:</strong>
         {% if not recheck_age or not recheck_age.total %}no recent Home ads to check right now.
         {% elif recheck_age.stale == 0 %}none &mdash; all {{ recheck_age.total }} recent Home ads were re-checked within the last day.
