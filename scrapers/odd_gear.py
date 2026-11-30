@@ -509,6 +509,9 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
                 continue
             if is_pa_dsp(l) and not (l.get("favorite") or l.get("mic")):
                 continue
+            # Shop machines (table saw "PM1000") are never rescued by a Telex term.
+            if is_power_tool(l) and not (l.get("favorite") or l.get("mic")):
+                continue
             if l.get("favorite") or l.get("mic") or not odd or (wanted and wanted(l)):
                 out.append(l)
         except Exception:

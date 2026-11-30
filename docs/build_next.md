@@ -409,3 +409,6 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 
 370. ✓ (Nov 30, scrapers/sold_for_note.py, test_sold_for_note_370.py) **Sold-for note on Local cards** (new): when a Local ad is a model the owner starred, add a line "Last 3 sold ads of this model: $X-$Y" from saved sold data. Saved data only, nothing is sent.
 371. ✓ (Nov 30, scrapers/junk_words.py, weekly_report.py, test_junk_words_371.py) **Junk-word report** (new): list in the weekly report the words that most often got ads auto-hidden as non-audio (saws, pumps, cards), so the owner can see the filters working. Read-only, nothing is sent.
+372. ✓ (Nov 30 2PM, odd_gear.drop_odd_gear: power tools never rescued by a Telex term; test_power_tool_wanted_372.py) **Table saw still on Home**.
+373. **Home junk self-check on Health** (new): list on /health any Home card whose title matches a junk filter (power tool, pump, sports card) so leaks like the Powermatic saw show up on their own. Stored data only; sends nothing; add a test.
+374. **Seller "ships?" tag from description** (new): on Local cards, tag ads whose text says "will ship" / "shipping available" so the owner can tell which local ads can be mailed. Show-time only; sends nothing; add a test.
