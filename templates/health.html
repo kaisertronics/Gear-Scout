@@ -51,7 +51,7 @@
         {% for a in arrivals %}{% set mx = a.grid | map('max') | max %}
         <div style="margin:.5em 0"><strong>{{ a.source }}</strong> &mdash; {{ a.total }} new ads, busiest: {{ a.peak_label }}
           <div style="overflow-x:auto;max-width:100%">
-            {% for row in a.grid %}<div style="white-space:nowrap;font-size:0;line-height:0"><span style="display:inline-block;width:2.2em;font-size:10px;line-height:8px">{{ dnames[loop.index0] }}</span>{% for c in row %}<span title="{{ dnames[loop.index0] }} {{ loop.index0 }}:00 &mdash; {{ c }}" style="display:inline-block;width:8px;height:8px;margin-right:1px;background:rgba(46,125,50,{{ (0.08 + 0.92 * c / mx) if c and mx else 0.08 }})"></span>{% endfor %}</div>{% endfor %}
+            {% for row in a.grid %}{% set dn = dnames[loop.index0] %}<div style="white-space:nowrap;font-size:0;line-height:0"><span style="display:inline-block;width:2.2em;font-size:10px;line-height:8px">{{ dn }}</span>{% for c in row %}<span title="{{ dn }} {{ loop.index0 }}:00 &mdash; {{ c }} new ads" style="display:inline-block;width:8px;height:8px;margin-right:1px;background:rgba(46,125,50,{{ (0.08 + 0.92 * c / mx) if c and mx else 0.08 }})"></span>{% endfor %}</div>{% endfor %}
           </div></div>
         {% endfor %}<p class="muted">Each row is a weekday; each square is an hour (midnight on the left, Los Angeles time). Darker means more new ads.</p>
         {% else %}no new ads recorded in the last 14 days yet &mdash; this fills in as Gear Scout finds ads.{% endif %} Just a report; nothing was changed.</li>
