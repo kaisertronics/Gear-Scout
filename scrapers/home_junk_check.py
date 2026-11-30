@@ -14,7 +14,10 @@ JUNK_WORDS = ("card lot", "trading card", "jersey", "toy", "toys", "guitar pedal
               "table saw", "band saw", "miter saw", "mitre saw", "circular saw", "chop saw",
               "scroll saw", "radial arm saw", "drill press", "jointer", "planer", "wood lathe",
               "lathe", "air compressor", "sump pump", "pressure washer", "chainsaw", "welder",
-              "sports card", "sports cards", "rookie card")
+              "sports card", "sports cards", "rookie card",
+              # PA / live-sound / DJ gear that isn't studio gear (no plain "powered" or "speaker": studio monitors use them)
+              "karaoke", "pa speaker", "pa speakers", "pa system", "dj controller", "dj mixer",
+              "dj speaker", "dj speakers", "line array", "party speaker", "djing")
 _RX = {w: re.compile(r"(?<![a-z0-9])" + re.escape(w) + r"(?![a-z0-9])", re.I) for w in JUNK_WORDS}
 
 _CACHE_SECS = 900
