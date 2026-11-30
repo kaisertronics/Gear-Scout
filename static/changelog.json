@@ -5,6 +5,7 @@
     "items": [
       "Phone pings for rare finds (and the \"new lowest price\" pings on your Telex List) now follow the same freshness rule as every other alert, so a re-listed old ad no longer pings you as if it were new.",
       "After you add or remove something on your Telex List, the Telex page now shows the updated list right away instead of a copy saved a few minutes earlier.",
+      "Home's Desks and modules shelf no longer counts \"Neve style\" clones, new Rupert Neve Designs gear or whole multi-channel racks as vintage modules, so the module totals add up only real single modules.",
       "Health page: the hover text on the arrival-time squares now shows the right weekday."
     ]
   },
