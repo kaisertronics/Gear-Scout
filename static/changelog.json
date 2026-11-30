@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-11-30",
+    "title": "Nightly: Bought it button",
+    "items": [
+      "New: a small \"Bought it\" button under each ad card. One tap saves the ad to your Gear Flip list at its asking price, so Gear Scout knows you own it (no more \"you could buy this\" nudges for gear you have).",
+      "Tapping it twice does nothing extra, and nothing is ever deleted.",
+      "Health check: every site searched on time, no errors overnight. New ads reach you about 0.6 hours after being posted.",
+      "New idea waiting on Home: a Mic-pair matcher for stereo ads. Tap Skip if you don't want it."
+    ]
+  },
+  {
+    "date": "2026-11-30",
     "title": "Hourly improvements",
     "items": [
       "New: under the Desks and modules shelf on Home, matching vintage modules from the same maker (Ward Beck, API, Neve, SSL...) are now added up, e.g. \"3 fresh ads, $2,400 for the set\".",

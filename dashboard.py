@@ -4465,7 +4465,10 @@ def flips_bought():
     """"I bought this" (only writes /data/flips.json)."""
     from scrapers import flips
     f = request.form
-    flips.bought(f.get("url"), f.get("title"), f.get("source"), f.get("paid"), f.get("expected"))
+    rec = flips.bought(f.get("url"), f.get("title"), f.get("source"), f.get("paid"), f.get("expected"))
+    if request.headers.get("X-Requested-With") == "fetch":  # the card's "Bought it" button
+        return jsonify(ok=bool(rec), message=("Added to your Gear Flip list" if rec
+                                              else "Could not add it (no price on the ad)"))
     if f.get("next") == "favorites":  # fixed word only, never a free-form address
         return redirect(url_for("favorites"))
     return redirect(url_for("flips_page") + "#tracker")

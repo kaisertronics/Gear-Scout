@@ -237,6 +237,14 @@
     <button type="submit" class="gone-btn" title="This ad was removed or sold" aria-label="This ad was removed or sold">🚫 Gone</button>
   </form>
 
+  {% if l.url and l.price and not l.price_ask %}
+  <form method="post" action="/flips/bought" class="listing-each listing-bought-form" style="margin:4px 8px" onsubmit="event.preventDefault(); var f=this, m=f.querySelector('.bought-msg'), b=f.querySelector('button'); b.disabled=true; fetch(f.action,{method:'POST',headers:{'X-Requested-With':'fetch'},body:new FormData(f)}).then(function(r){return r.json()}).then(function(j){m.textContent=j.message||''; if(!j.ok){b.disabled=false}}).catch(function(){m.textContent='Not saved, try again'; b.disabled=false})">
+    <input type="hidden" name="url" value="{{ l.url }}"><input type="hidden" name="title" value="{{ l.title }}">
+    <input type="hidden" name="source" value="{{ l.source_name }}"><input type="hidden" name="paid" value="{{ l.price }}">
+    <button type="submit" class="btn btn-sm" title="Record that you bought this at the asking price (adds it to your Gear Flip list)">Bought it</button> <span class="bought-msg muted" style="font-size:.85em"></span>
+  </form>
+  {% endif %}
+
   {% set dka = l|dealer_ask %}
   {% if dka %}<div class="muted dealer-ask" style="font-size:.85em;margin:4px 8px" title="{{ dka['n'] }} shop ads of this model, ${{ '%.0f'|format(dka['low']) }} to ${{ '%.0f'|format(dka['high']) }}">🏪 {{ dka['text'] }} ({{ dka['n'] }} shop ads)</div>{% endif %}
   {% set mlk = l|model_link %}
