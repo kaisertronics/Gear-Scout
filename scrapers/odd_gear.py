@@ -189,6 +189,8 @@ def is_pa_install_gear(l):
 _POWER_TOOL = re.compile(
     r"(?<![a-z0-9])(?:breaker\s+hammers?|jack\s?hammers?|demolition(?:\s+hammers?)?|hex\s+lower[\s-]?wall"
     r"|(?:ac|water|sump|well|fuel|oil|transfer|magnetic[\s-]drive)\s+pumps?|magnetic[\s-]drive"
+    r"|(?:table|band|miter|mitre|radial[\s-]arm|circular|chop|scroll|panel)\s+saws?|wood\s?(?:lathe|planer|shaper)"
+    r"|thickness\s+planer|jointer|drill\s+press|router\s+table"
     r"|\d{1,2}(?:\.\d)?\s?-?\s?amps?\b[^,;|]{0,40}?\d+\s?-?\s?lbs?)(?![a-z0-9])", re.I)
 
 
