@@ -8152,8 +8152,13 @@ def _keep_caches_warm():
             _verify_top_listings()
         except Exception:
             logging.exception("Cache warm-up failed")
+        try:  # the front page again, now that every panel is warm (~0.1 s): its saved copy otherwise
+            # ages out during the long pass + 5-minute sleep, and the next open pays the ~2 s build
+            _page_save("mics", "/mics", _mics_render)
+        except Exception:
+            logging.exception("Cache warm-up: front page refresh failed")
         _load_live_search_status()  # clears a search left 'running' by a crash or restart
-        time.sleep(300)
+        time.sleep(240)
 
 
 def _singleflight_builders():
