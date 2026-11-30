@@ -1,4 +1,12 @@
-# Owner patterns (Nov 28)
+# Owner patterns (Nov 29, latest)
+
+1. 52 stars, median about $775, top quarter above $1,450: classic outboard (AudioScape EQP-A/LA-2A/G-Buss clones), Apollo x8p/x16 interfaces, and tube, ribbon and 87-style mics (Serrano, Advanced Audio, Vanguard, sE VR2, C414).
+2. Newer stars reach into console and studio-build gear: Ward Beck EQ modules, SSL UVEQ and AWS desk, Studer A80 tape machine, patchbay snakes, Avantone/ATC monitors.
+3. Stars come from Reverb (20), Facebook regions (16), eBay Pro Audio (6) and Craigslist (11, all different towns); opens are few and spread across Reverb, eBay auctions and Facebook Texas/Mid-Atlantic.
+4. Hides (about 2,400) are mostly Reverb, eBay and Facebook regions, and silent; the few with a reason are not_studio (8) and too_pricey (4, e.g. Avalon 737SP and sE VR2 hidden again and again), so price is a stronger "no" than brand.
+5. Mostly phone-alert driven (hundreds of Wanted pushes), and many starred models sell fast, so model-based watching beats new browse pages.
+
+## Nov 28
 
 1. 49 starred items average $1,473 (range $50–$13,000): Universal Audio (6 starred) and SSL (2) are top brands, with significant interest in boutique tube gear (AudioScape, Advanced Audio, Serrano mics); no starred items posted in last 14 days, indicating shopping-list curation over live-ad hunting.
 2. Stars concentrated in Reverb (17 of 49, 0.1% of 32,135 seen) and eBay Pro Audio (6 of 49, 0.02% of 27,110 seen); hidden volume heavily skews same sources: Reverb hides 468, eBay hides 204, plus 76 from Facebook Mid-Atlantic and 63 from Southeast.

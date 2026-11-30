@@ -583,3 +583,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Nov 29 (8:27PM) runner note: the hourly run (exit 1) left no log line; 0 commit(s); nothing to deploy.
 - Hourly: Nov 29 (9:27PM) runner note: the hourly run (exit 1) left no log line; 0 commit(s); nothing to deploy.
 - Hourly: Nov 29 (10:27PM) no Traceback in either container, build queue fully done/skipped; built nothing (kept lean, no accuracy sample this run). Stale ads on Home: 0 of 58. Pages: / 200 2.0s, /mics 200 0.01s. Deployed: no.
+- Block: Nov 29 no Traceback; queue was fully done, so no code built this run. Mined owner habits into docs/owner_patterns.md and added proposals 367 (BIG, console-module/vintage desk shelf), 368, 369 to docs/build_next.md. Stale ads on Home: 0 of 58. Pages: / 200 2.0s, /mics 200 0.01s. Deployed: no.
