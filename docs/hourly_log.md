@@ -599,3 +599,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Nov 30 (7:00PM) built item 379 (module set totals under Home desk shelf; test_module_sets_379.py passes, pages 200). No Traceback. Stale ads on Home: 0 of 65. Pages: / 200 2.0s, /mics 200 0.1s. Deployed: yes (dashboard); /login 200, no Traceback.
 - Hourly: Nov 30 (10:14AM) runner note: the nightly run (exit 0) left no log line; 1 commit(s); nothing to deploy.
 - Hourly: Nov 30 (8:00PM) built item 380 (desk part-out value on Home desk shelf; test_part_out_380.py passes). No Traceback. Stale ads on Home: 0 of 65. Pages: / 200 0.07s (first hit during restart empty), /mics 200 0.03s. Deployed: yes (dashboard); /login 200, no Traceback.
+- Hourly: Nov 30 (9:00PM) built item 381 (module price check on Home desk shelf; test_price_check_381.py passes). No Traceback. Stale ads on Home: 0 of 70. Pages: / 200 0.02s, /mics 200 0.01s. Deployed: yes (dashboard); /login 200, no Traceback.
