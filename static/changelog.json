@@ -3,6 +3,7 @@
     "date": "2026-11-30",
     "title": "Hourly improvements",
     "items": [
+      "Cards for a model you starred now say \"Last 3 sold ads of this model: $X-$Y\" when at least 2 past ads of it sold with a price. Saved data only, nothing is sent.",
       "Workshop machines (table saws, band saws, jointers, drill presses) no longer show up in \"New since you last looked\" just because their model number looks like a studio mixer's (a Powermatic table saw matched \"PM1000\").",
       "On the Telex List, a model you are watching now says \"Ads of this model last about N days\" under its name, worked out from how long past ads were up before they sold. It only shows once at least 5 sold ads of that model are saved. Saved data only, nothing is sent."
     ]

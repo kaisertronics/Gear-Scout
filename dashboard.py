@@ -1972,6 +1972,16 @@ def _pricey_comeback(l):
         return ""
 
 
+@app.template_filter("sold_for_note")
+def _sold_for_note(l):
+    """'Last N sold ads of this model: $X-$Y' for starred models (saved data only, remembered 30 min)."""
+    try:
+        from scrapers.sold_for_note import note_for
+        return note_for(l)
+    except Exception:
+        return ""
+
+
 _SAME_CACHE: dict = {}
 
 
