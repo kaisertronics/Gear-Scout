@@ -5024,12 +5024,37 @@ _stale_cache: dict = {}
 STALE_CACHE_SECS = 240  # item 289: reuse the freshness verdict for 4 minutes (same ads, same order)
 
 
+_sold_marker_memo = [0.0, (0, "")]
+
+
+def _sold_marker():
+    """(count, newest time) of ads marked sold. The scout container writes sold flags to the
+    shared database without touching this process's data version, so the freshness cache
+    watches this too and never lags a sold flag. Re-read at most every 5 seconds."""
+    now = time.time()
+    if now - _sold_marker_memo[0] < 5:
+        return _sold_marker_memo[1]
+    try:
+        import sqlite3
+        from scrapers.store import DB_PATH
+        conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True, timeout=1)
+        try:
+            row = conn.execute("SELECT COUNT(*), MAX(sold_at) FROM seen WHERE sold = 1").fetchone()
+        finally:
+            conn.close()
+        _sold_marker_memo[1] = (row[0], row[1] or "")
+    except Exception:
+        pass
+    _sold_marker_memo[0] = now
+    return _sold_marker_memo[1]
+
+
 def _stale_urls_cached(urls: list):
     """Show-time cache around freshness.stale_urls (the filter itself is untouched): the
     Telex List matching inside it was the slowest step of /deals. Keyed by the exact ad
     list and the data version, so a hide/scrape change is picked up at once."""
     from scrapers import freshness
-    key = (tuple(urls), _data_version[0])
+    key = (tuple(urls), _data_version[0], _sold_marker())
     hit = _stale_cache.get("v")
     now = time.time()
     if hit and hit[0] == key and now - hit[1] < STALE_CACHE_SECS:
