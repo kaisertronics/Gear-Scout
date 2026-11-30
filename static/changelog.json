@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-30",
+    "title": "Hourly improvements",
+    "items": [
+      "On the Telex List, a model you are watching now says \"Ads of this model last about N days\" under its name, worked out from how long past ads were up before they sold. It only shows once at least 5 sold ads of that model are saved. Saved data only, nothing is sent."
+    ]
+  },
+  {
+    "date": "2026-11-30",
     "title": "You passed on this one, now it is cheaper",
     "items": [
       "If you hid an ad as \"Too pricey\" and a fresh ad of the same model shows up at least 20% cheaper, its card now says \"You passed at $X, this one is $Y\". It only adds a note: nothing is unhidden and nothing is sent."

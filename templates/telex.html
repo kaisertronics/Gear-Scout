@@ -100,6 +100,8 @@
       </form></h2>
     {% set ls = lowest_seen.get(term) if lowest_seen else None %}
     {% if ls %}<p class="muted lowest-seen" style="margin:2px 0">lowest seen ${{ '{:,.0f}'.format(ls.lowest) }}{% if ls.now %} (cheapest now ${{ '{:,.0f}'.format(ls.now) }}){% endif %}</p>{% endif %}
+    {% set al = ad_life.get(term) if ad_life else None %}
+    {% if al %}<p class="muted ad-life" style="margin:2px 0" title="From the saved first-seen and sold times of ads of this model (saved data only)">⏳ {{ al }}</p>{% endif %}
     <p class="search-yourself muted">Search it yourself:
       {% for label, url in search_links(term) %}<a href="{{ url }}" target="_blank" rel="noopener">{{ label }}</a>{{ ' · ' if not loop.last }}{% endfor %}</p>
     {% set fresh, old = v.fresh, v.old %}
