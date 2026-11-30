@@ -4926,6 +4926,11 @@ def _forget_built_pages(resp):
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         _html_ttl_cache.clear()
         _forget_meetup_bands()
+        if request.path.startswith("/telex"):  # a Telex List edit: don't answer the next /telex with the older saved copy
+            try:
+                _page_file("telex").unlink(missing_ok=True)
+            except OSError:
+                pass
     return resp
 
 

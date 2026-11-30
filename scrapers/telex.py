@@ -539,7 +539,14 @@ def check_telex_lowest(cfg: dict) -> int:
         # gear usually sells for (a new lowest that's still overpriced isn't news).
         c_best = evaluate(r["title"], r["price"], r.get("description"), r["url"], market, index, similar)
         real_deal = bool(c_best and not c_best["est"] and value <= c_best["ref"] * 0.9)
-        if prev and prev["lowest"] and value < prev["lowest"] - 0.5 and r["url"] != prev["url"] and real_deal:
+        pushable = prev and prev["lowest"] and value < prev["lowest"] - 0.5 and r["url"] != prev["url"] and real_deal
+        if pushable:  # a phone alert follows the same freshness rule as every other alert (no re-listed or gone ads)
+            try:
+                from scrapers import freshness
+                pushable = not freshness.stale_urls([r["url"]])
+            except Exception:
+                logger.exception("Telex lowest-price freshness check failed for %r", term)
+        if pushable:
             key = (term, r["url"])
             if key not in alerted or value < (alerted[key] or 1e12) - 0.5:
                 n = quantity(r["title"] or "")
