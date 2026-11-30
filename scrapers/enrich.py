@@ -437,6 +437,7 @@ _MONITOR_KEEP = re.compile(
 
 # Monitor models named without the word "monitor" ("2x Adam Audio T5V", "KRK Rokit 5", "Yamaha HS8")
 _MONITOR_MODEL = re.compile(
+    r"\bavantone\s+(?:pro\s+)?(?:cla-?\d+\w*|mixcubes?|active\s+mixcubes?)\b|"
     r"\badam\s+audio\s+(?:[tas]\d+\w*|a\d+\w*)\b|\bkrk\s+(?:rokit|v\d|e\d)\w*|\byamaha\s+hs\s?\d+\w*|"
     r"\bpresonus\s+eris\b|\bmackie\s+(?:cr|mr|hr)\s?-?\d+\w*|\bjbl\s+(?:lsr|306|305|308)\w*|"
     r"\bgenelec\s+\d{4}\w*|\bneumann\s+kh\s?\d+\w*|\bfocal\s+(?:alpha|shape|twin)\b|\bkali\s+(?:lp|is)\b", re.I)

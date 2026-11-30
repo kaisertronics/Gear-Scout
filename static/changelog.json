@@ -3,6 +3,7 @@
     "date": "2026-11-30",
     "title": "Hourly improvements",
     "items": [
+      "Fixed: studio monitors named by model only (like the Avantone CLA-10) no longer show among the mics on the Mics page.",
       "Fixed: cheap PA-system power mixers (like the Behringer Europower) no longer show on Home as studio gear.",
       "Fixed: a Powermatic table saw was still showing on Home because its model number matched a studio item on your list. Shop machines are now always filtered out (unless you starred one).",
       "The weekly email now lists the words that got ads filtered out as not audio (saws, pumps, cards), so you can see the filters working.",

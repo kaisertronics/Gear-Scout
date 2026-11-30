@@ -1,4 +1,12 @@
-# Owner patterns (Nov 29, latest)
+# Owner patterns (Nov 30, latest)
+
+1. 50 stars, average $1,558 (range $50-$13,000); newest are Ward Beck modules and a 3242 desk, ATC monitors, clone 87-style mics (United UT-T87, Vanguard V4), a sE VR2 ribbon and a vintage Beyer M55: console-era and mic gear.
+2. Stars: Reverb 19, eBay Pro Audio 6, Facebook regions 14, Craigslist 11 (all different towns), so no single site wins; Craigslist stars are mostly far cities (mcallen, Venice, Des Moines), suggesting shipped or road-trip buys.
+3. Hide reasons given are only not_studio (8) and too_pricey (4); most hides are silent, so price is a stronger "no" than brand.
+4. Opens are one per ad, all high-end finds (U47, Ward Beck, ATC, Apollo x16, NS-10M); no model is opened twice.
+5. Last 14 days: 316 pushes (197 Wanted, 99 Other, 10 price-drop, 5 mic, 5 auction) and 0 recorded opens on any of them, so the push text itself must carry the deal verdict (price, comp, age) since taps are not happening.
+
+# (Nov 29)
 
 1. 52 stars, median about $775, top quarter above $1,450: classic outboard (AudioScape EQP-A/LA-2A/G-Buss clones), Apollo x8p/x16 interfaces, and tube, ribbon and 87-style mics (Serrano, Advanced Audio, Vanguard, sE VR2, C414).
 2. Newer stars reach into console and studio-build gear: Ward Beck EQ modules, SSL UVEQ and AWS desk, Studer A80 tape machine, patchbay snakes, Avantone/ATC monitors.
