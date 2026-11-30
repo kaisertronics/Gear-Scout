@@ -131,6 +131,49 @@ def pick(rows, line=CONSOLE_LINE, cap=CAP, now=None) -> list:
     return out[:cap]
 
 
+_MAKERS = (("Ward Beck", r"ward\s?beck"), ("API", r"api"), ("Neve", r"neve"),
+           ("SSL", r"ssl|solid\s+state\s+logic"), ("Helios", r"helios"), ("Trident", r"trident"),
+           ("Studer", r"studer"), ("Amek", r"amek"), ("Harrison", r"harrison"),
+           ("Neotek", r"neotek"), ("Calrec", r"calrec"))
+_MAKER_RX = [(n, re.compile(_B % p, re.I)) for n, p in _MAKERS]
+
+
+def _maker(title) -> Optional[str]:
+    """Studio maker named in a title ('wardbeck' == 'ward beck'), or None."""
+    for name, rx in _MAKER_RX:
+        if rx.search(title or ""):
+            return name
+    return None
+
+
+def module_sets(cards) -> list:
+    """Pure. Groups 'Vintage module' cards by studio maker; only makers with 2+ priced module ads.
+    Returns [{maker, count, total, unpriced, items:[{title,url,price}]}], most ads first. Never raises."""
+    try:
+        groups = {}
+        for c in cards or []:
+            if not hasattr(c, "get") or c.get("desk_kind") != KIND_LABEL["module"]:
+                continue
+            m = _maker(str(c.get("title") or ""))
+            if not m:
+                continue
+            g = groups.setdefault(m, {"maker": m, "count": 0, "total": 0.0, "unpriced": 0, "items": []})
+            g["count"] += 1
+            p = _price(c.get("price"))
+            if p is None:
+                g["unpriced"] += 1
+                continue
+            g["total"] += p
+            g["items"].append({"title": c.get("title"), "url": c.get("url"), "price": p})
+        out = [g for g in groups.values() if len(g["items"]) >= 2]
+        for g in out:
+            g["total"] = round(g["total"], 2)
+        out.sort(key=lambda g: g["count"], reverse=True)
+        return out
+    except Exception:
+        return []
+
+
 # Cheap SQL pre-filter so the query only touches likely ads (the title rules above decide for real).
 _LIKE = ("%console%", "%desk%", "%mixing board%", "%recording board%", "%reel to reel%", "%reel-to-reel%",
          "%tape machine%", "%studer%", "%otari%", "%ampex%", "%ward beck%", "%wardbeck%", "%neve%", "%ssl%",

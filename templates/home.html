@@ -124,6 +124,10 @@
     {% else %}
     <p class="muted">None fresh right now.</p>
     {% endif %}
+    {% for s in (desk_sets or []) %}
+    <p class="muted" style="margin:6px 0 0">{{ s.maker }} modules: {{ s['items']|length }} fresh ads, ${{ '{:,.0f}'.format(s.total) }} for the set{% if s.unpriced %} (plus {{ s.unpriced }} with no price){% endif %} —
+      {% for i in s['items'] %}<a href="{{ i.url }}" target="_blank" rel="noopener">{{ i.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+    {% endfor %}
   </section>
   {% endif %}
 
