@@ -9,7 +9,12 @@ from datetime import datetime, timedelta, timezone
 
 JUNK_WORDS = ("card lot", "trading card", "jersey", "toy", "toys", "guitar pedal case", "funko",
               "baseball", "basketball", "football", "action figure", "nfl", "nba", "mlb", "lego",
-              "pokemon", "hot wheels", "barbie", "comic book")
+              "pokemon", "hot wheels", "barbie", "comic book",
+              # power tools, shop machines, pumps (no plain "pump", "router" or "drill": audio uses them)
+              "table saw", "band saw", "miter saw", "mitre saw", "circular saw", "chop saw",
+              "scroll saw", "radial arm saw", "drill press", "jointer", "planer", "wood lathe",
+              "lathe", "air compressor", "sump pump", "pressure washer", "chainsaw", "welder",
+              "sports card", "sports cards", "rookie card")
 _RX = {w: re.compile(r"(?<![a-z0-9])" + re.escape(w) + r"(?![a-z0-9])", re.I) for w in JUNK_WORDS}
 
 _CACHE_SECS = 900
