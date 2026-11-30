@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-30",
+    "title": "Desk part-out value",
+    "items": [
+      "On Home's Desks and modules shelf, a whole-console card now says what that maker's single modules have actually sold for, added up, e.g. \"Parted out: ~$3,100 from 3 module sales\". It only shows when there are at least 3 saved module sales, and nothing is sent or fetched."
+    ]
+  },
+  {
+    "date": "2026-11-30",
     "title": "Nightly: Bought it button",
     "items": [
       "New: a small \"Bought it\" button under each ad card. One tap saves the ad to your Gear Flip list at its asking price, so Gear Scout knows you own it (no more \"you could buy this\" nudges for gear you have).",

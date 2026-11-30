@@ -174,6 +174,85 @@ def module_sets(cards) -> list:
         return []
 
 
+PART_MIN = 3          # need at least this many priced module sales for a maker
+PART_MAX = 12         # newest this many sales per maker are added up
+PART_DAYS = 365       # only module sales saved as sold within this long
+
+
+def part_out_stats(sold_rows, now=None) -> dict:
+    """Pure. sold_rows: (title, price, sold_at) for ads saved as sold.
+    -> {maker: {"total": float, "count": int}} from single-module sales (newest PART_MAX per maker,
+    one per title) for makers with PART_MIN+ priced sales. Never raises."""
+    try:
+        now = now or datetime.now(timezone.utc)
+        cutoff = now - timedelta(days=PART_DAYS)
+        found = {}
+        for title, price, sold_at in sold_rows or []:
+            d = _ts(sold_at)
+            p = _price(price)
+            if p is None or (d is not None and d < cutoff):
+                continue
+            t = str(title or "")
+            if kind({"title": t, "price": p}) != "module":
+                continue
+            if re.search(r"(?<![a-z0-9])(?:pairs?|sets?|lots?|bundle|\d+\s?x|x\s?\d+|\d+\s+(?:modules|channels))(?![a-z0-9])", t, re.I):
+                continue  # single modules only
+            m = _maker(t)
+            if m:
+                found.setdefault(m, []).append((d or datetime.min.replace(tzinfo=timezone.utc), p, t.strip().lower()))
+        out = {}
+        for m, v in found.items():
+            v.sort(key=lambda x: x[0], reverse=True)
+            seen, picked = set(), []
+            for _, p, t in v:
+                if t in seen:
+                    continue
+                seen.add(t)
+                picked.append(p)
+                if len(picked) >= PART_MAX:
+                    break
+            if len(picked) >= PART_MIN:
+                out[m] = {"total": round(sum(picked), 2), "count": len(picked)}
+        return out
+    except Exception:
+        return {}
+
+
+def part_out_text(card, stats) -> Optional[str]:
+    """Pure. 'Parted out: ~$X from N module sales' for a whole-console card, else None."""
+    try:
+        if not stats or card.get("desk_kind") != KIND_LABEL["desk"]:
+            return None
+        s = stats.get(_maker(str(card.get("title") or "")))
+        if not s:
+            return None
+        return "Parted out: ~${:,.0f} from {} module sales".format(s["total"], s["count"])
+    except Exception:
+        return None
+
+
+def add_part_out(cards, stats) -> list:
+    """Pure. Adds desk_part_out (text or None) to each card copy."""
+    out = []
+    for c in cards or []:
+        c = dict(c)
+        c["desk_part_out"] = part_out_text(c, stats)
+        out.append(c)
+    return out
+
+
+def _sold_rows() -> list:
+    from scrapers.store import _conn
+    conn = _conn()
+    try:
+        return [tuple(r) for r in conn.execute(
+            "SELECT title, price, sold_at FROM seen WHERE sold = 1 AND sold_at IS NOT NULL "
+            "AND price IS NOT NULL AND (title LIKE '%module%' OR title LIKE '%strip%' OR title LIKE '%eq%' "
+            "OR title LIKE '%pre%' OR title LIKE '%fader%') ORDER BY sold_at DESC LIMIT 600").fetchall()]
+    finally:
+        conn.close()
+
+
 # Cheap SQL pre-filter so the query only touches likely ads (the title rules above decide for real).
 _LIKE = ("%console%", "%desk%", "%mixing board%", "%recording board%", "%reel to reel%", "%reel-to-reel%",
          "%tape machine%", "%studer%", "%otari%", "%ampex%", "%ward beck%", "%wardbeck%", "%neve%", "%ssl%",
@@ -200,4 +279,10 @@ def load(cfg=None, now=None) -> list:
         line = float((cfg or {}).get("console_budget") or CONSOLE_LINE)
     except (TypeError, ValueError):
         line = CONSOLE_LINE
-    return pick(fresh, line=line, now=now)
+    cards = pick(fresh, line=line, now=now)
+    try:  # stored sold data only; one small read, and the whole shelf is cached by Home
+        if any(c.get("desk_kind") == KIND_LABEL["desk"] for c in cards):
+            cards = add_part_out(cards, part_out_stats(_sold_rows(), now=now))
+    except Exception:
+        pass
+    return cards
