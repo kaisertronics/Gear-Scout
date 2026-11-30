@@ -34,7 +34,9 @@ _NOT = re.compile(_B % (r"plug-?ins?|software|vst|aax|cases?|flight\s+case|stand
                         r"poster|t-?shirt|toy|miniature|replica|clone|kit|diy|bags?|headphones?|amp(?:lifier)?|"
                         r"speakers?|guitar|bass|pedal|keyboard|synth|wanted|iso|desktop|portico|"
                         r"head\s?stacks?|heads?|preamplifier|parts?|repair|portable|usb|signature|"
-                        r"lots?\s+of|tapes|recording\s+tape|camera|camcorder|cassette|8[\s-]?track\s+tape"), re.I)
+                        r"lots?\s+of|tapes|recording\s+tape|camera|camcorder|cassette|8[\s-]?track\s+tape|"
+                        r"style|type|inspired|designs?|5211"), re.I)  # "Neve STYLE" clones, Rupert Neve Designs (new gear)
+_MULTI_CH_RACK = re.compile(r"(?<![a-z0-9])(?:\d+[\s-]?(?:channels?|ch)|racks?)(?![a-z0-9])", re.I)  # a whole rack of channels is not one module
 MIN_PRICE = 300       # under this it is a toy, a tape reel or a stub, not studio gear
 _HOBBY_BRAND = re.compile(_B % r"behringer|xenyx|mackie|yamaha|alto|peavey|phonic|samson|pyle|akai", re.I)
 _LUNCHBOX = re.compile(r"500\s?-?\s?series|(?<![a-z0-9])500(?![a-z0-9])|lunch\s?box|(?<![a-z0-9])api\s?5\d\d\w?(?![a-z0-9])", re.I)
@@ -61,7 +63,7 @@ def kind(l) -> Optional[str]:
             return None
         parts = odd_gear.is_console_module(l)  # "Pair of Yamaha PM 1000 Modules" and friends
         if _MODULE_WORD.search(t) and _STUDIO_RX.search(t) and not _DESK_WORD.search(t):
-            if parts and not _REAL_STUDIO_PARTS_OK.search(t):
+            if (parts and not _REAL_STUDIO_PARTS_OK.search(t)) or _MULTI_CH_RACK.search(t):
                 return None
             return "module"
         if parts:
