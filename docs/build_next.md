@@ -412,3 +412,6 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 372. ✓ (Nov 30 2PM, odd_gear.drop_odd_gear: power tools never rescued by a Telex term; test_power_tool_wanted_372.py) **Table saw still on Home**.
 373. ✓ (Nov 30, home_junk_check.JUNK_WORDS, test_home_junk_373.py) **Home junk self-check on Health** (new): list on /health any Home card whose title matches a junk filter (power tool, pump, sports card) so leaks like the Powermatic saw show up on their own. Stored data only; sends nothing; add a test.
 374. ✓ (already built, scrapers/ship_tag.py + card badge) **Seller "ships?" tag from description** (new): on Local cards, tag ads whose text says "will ship" / "shipping available" so the owner can tell which local ads can be mailed. Show-time only; sends nothing; add a test.
+375. ✓ (Nov 30 4PM, odd_gear.is_pa_mixer, test_pa_mixer_375.py) **PA power mixers off Home** (Behringer Europower).
+376. **Lot-size check on Home** (new): flag Home cards whose title says "4 Sennheiser 421" or "pair of" / "set of N" so the price is shown as a lot with a per-item price. Show-time only; sends nothing; add a test.
+377. **Home PA/live-sound self-check on Health** (new): list on /health any Home card matching PA/live-sound words (powered, karaoke, DJ, PA speaker) so leaks show up on their own. Stored data only; sends nothing; add a test.

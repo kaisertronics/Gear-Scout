@@ -184,6 +184,19 @@ def is_pa_install_gear(l):
     return bool(_PA_INSTALL.search(t))
 
 
+# Live-sound powered PA mixers / PA heads / karaoke (item 375): Behringer Europower PMP / EPA, Peavey XR
+# heads, "powered mixer", "PA system", "PA speaker". Never rescued by a Telex term. Studio desks
+# (Soundcraft EPM, Yamaha 01V, Mackie / SSL / API, Shure SCM) never match.
+_PA_MIXER = re.compile(
+    r"(?<![a-z0-9])(?:europower|euro\s+power|pmp\s?-?\d{3,4}\w{0,2}|epa\s?-?\d{2,4}\w{0,2}"
+    r"|peavey\s+xr\s?-?\d{3,4}\w{0,2}|powered\s+mixers?|power\s+mixers?|pa\s+(?:systems?|speakers?|heads?|mixers?)"
+    r"|karaoke)(?![a-z0-9])", re.I)
+
+
+def is_pa_mixer(l):
+    return bool(_PA_MIXER.search(l.get("title") or ""))
+
+
 # Power tools (Bauer / Harbor Freight breaker hammers, demolition tools): not audio at all.
 # Matches tool phrases, or a bare "15 Amp ... lb" tool pattern. Real audio titles never match.
 _POWER_TOOL = re.compile(
@@ -511,6 +524,9 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
                 continue
             # Shop machines (table saw "PM1000") are never rescued by a Telex term.
             if is_power_tool(l) and not (l.get("favorite") or l.get("mic")):
+                continue
+            # Live-sound PA mixers / heads are never rescued by a Telex term (item 375).
+            if is_pa_mixer(l) and not (l.get("favorite") or l.get("mic")):
                 continue
             if l.get("favorite") or l.get("mic") or not odd or (wanted and wanted(l)):
                 out.append(l)
