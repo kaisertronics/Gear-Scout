@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-11-30",
+    "title": "You passed on this one, now it is cheaper",
+    "items": [
+      "If you hid an ad as \"Too pricey\" and a fresh ad of the same model shows up at least 20% cheaper, its card now says \"You passed at $X, this one is $Y\". It only adds a note: nothing is unhidden and nothing is sent."
+    ]
+  },
+  {
+    "date": "2026-11-30",
     "title": "Desks and modules shelf",
     "items": [
       "Home now has a small \"Desks and modules\" shelf under Local: fresh ads for whole mixing consoles, tape machines (Studer, Otari) and vintage console modules (Ward Beck, SSL, Neve, API), newest first.",

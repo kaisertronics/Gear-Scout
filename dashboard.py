@@ -1962,6 +1962,16 @@ def _cut_streak(l):
         return None
 
 
+@app.template_filter("pricey_comeback")
+def _pricey_comeback(l):
+    """'You passed at $X, this one is $Y' (note only, remembered 5 min, nothing unhidden or sent)."""
+    try:
+        from scrapers.pricey_comeback import note_for
+        return note_for(l)
+    except Exception:
+        return ""
+
+
 _SAME_CACHE: dict = {}
 
 
