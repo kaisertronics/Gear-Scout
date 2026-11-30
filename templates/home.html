@@ -108,6 +108,25 @@
   </section>
   {% endif %}
 
+  {% if desk_shelf is not none %}
+  <section class="panel" id="desk-shelf">
+    <h2>🎚️ Desks and modules <span class="muted">— whole consoles, tape machines and vintage console modules, fresh and still for sale, newest first</span></h2>
+    {% if desk_shelf %}
+    <ul style="list-style:none;padding:0;margin:0">
+    {% for d in desk_shelf[:8] %}
+      <li style="padding:6px 0;border-top:1px solid rgba(128,128,128,.25)">
+        <strong><a href="{{ d.url }}" target="_blank" rel="noopener">{{ d.title }}</a></strong>
+        {% if d.price %}· {{ d.price if d.price is string else '$' ~ d.price }}{% endif %}<br>
+        <span class="muted">{{ d.desk_kind }}{% if d.source_name %} · {{ d.source_name }}{% endif %}{% if d.location %} · {{ d.location }}{% endif %}{% if d.desk_age is not none %} · {% if d.desk_age == 0 %}today{% else %}{{ d.desk_age }} day{{ '' if d.desk_age == 1 else 's' }} ago{% endif %}{% endif %}{% if d.desk_per_channel %} · {{ d.desk_per_channel }}{% endif %}{% if d.desk_note %} · {{ d.desk_note }}{% endif %}</span>
+      </li>
+    {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">None fresh right now.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
   <section class="panel" id="deals">
     <h2>🔥 Smokin' hot deals <span class="muted">— {{ hot|length }} · Telex List and mics, 50%+ under used value (United and Dachman: in your price range and 20%+ under used), best deal score first</span></h2>
     <p class="muted">Used value = the middle of what single, used, US listings of that exact model asked over the last year

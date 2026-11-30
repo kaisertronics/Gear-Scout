@@ -5248,6 +5248,12 @@ def _home_page(ctx_only=False):
             local = [l for l in local if l["ship_status"] == "ships"]
     except Exception:
         logging.exception("Home: local section failed")
+    desk_shelf = None  # None = still building (shows nothing); [] = none fresh right now
+    try:  # whole consoles, tape machines, vintage console modules (saved data only, built behind the page)
+        from scrapers import bg_cache as _bgc, desk_shelf as _DS
+        desk_shelf = _bgc.get("home-desk-shelf", lambda: _DS.load(cfg), 1800, None)
+    except Exception:
+        logging.exception("Home: desks shelf failed")
     lots = []
     try:  # multi-item ads priced under the sum of their parts
         from scrapers import lot_hunter
@@ -5422,7 +5428,7 @@ def _home_page(ctx_only=False):
         logging.exception("Home: one-card-per-model failed")
     ctx.update(local_stacks=local_stacks, hot_stacks=hot_stacks)
     ctx.update(new_stacks=new_stacks, new_cables=new_cables,new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
-               quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, swap_meets=swap_meets, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
+               quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, swap_meets=swap_meets, desk_shelf=desk_shelf, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
                mods=mods, preamp_lane=preamp_lane, mastering_chain=mastering_chain, gem_lane=gem_lane, parts_radar=parts_radar, windows=windows, buy_sheet=buy_sheet)
     try:  # show-time tag on Smokin' hot cards whose stored photo is empty (no filtering)
         from scrapers.no_photo_tag import tag as _nophoto282, ask_draft as _nophotoask283
