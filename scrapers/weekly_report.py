@@ -143,6 +143,15 @@ def build_report(cfg: dict, now: datetime = None):
                      [(i["title"][:90], i["url"], f"{_money(i['price'])} - {i['source']}") for i in sold[:TOP_LIST]],
                      "Nothing was marked sold this week."))
 
+    try:
+        from scrapers import junk_words
+        sections.append(("Junk the filters kept out",
+                         [(w, "", f"{n} ads dropped as not audio, e.g. {ex[:70]}")
+                          for w, n, ex in junk_words.top_words(junk_words.week_rows(), now=now)],
+                         "Nothing odd was filtered out this week."))
+    except Exception:
+        logger.exception("Weekly report: junk words unavailable")
+
     text = [summary, ""]
     body = f'<p style="font-size:15px;color:#161512">{escape(summary)}</p>'
     if pulse:
@@ -155,6 +164,11 @@ def build_report(cfg: dict, now: datetime = None):
             text.append("  " + empty)
             body += f'<p style="color:#64748b;margin:0">{escape(empty)}</p>'
         for label, url, detail in items:
+            if not url:
+                text.append(f"  - {label}: {detail}")
+                body += (f'<div style="padding:5px 0"><b style="color:#1e3a5f">{escape(label)}</b>'
+                         f'<div style="font-size:12px;color:#64748b">{escape(detail)}</div></div>')
+                continue
             text.append(f"  - {label}: {detail}\n    {url}")
             body += (f'<div style="padding:5px 0"><a href="{escape(url)}" style="color:#1e3a5f;font-weight:700;text-decoration:none">'
                      f'{escape(label)}</a><div style="font-size:12px;color:#64748b">{escape(detail)}</div></div>')
