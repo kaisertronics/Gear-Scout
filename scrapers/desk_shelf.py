@@ -241,6 +241,72 @@ def add_part_out(cards, stats) -> list:
     return out
 
 
+def price_check_stats(sold_rows, now=None) -> dict:
+    """Pure. sold_rows: (title, price, sold_at). -> {maker: {"low","median","high","count"}} from
+    single-module sales (one per title, last PART_DAYS days, newest PART_MAX) for makers with
+    PART_MIN+ priced sales. Never raises."""
+    try:
+        now = now or datetime.now(timezone.utc)
+        cutoff = now - timedelta(days=PART_DAYS)
+        found = {}
+        for title, price, sold_at in sold_rows or []:
+            d = _ts(sold_at)
+            p = _price(price)
+            if p is None or (d is not None and d < cutoff):
+                continue
+            t = str(title or "")
+            if kind({"title": t, "price": p}) != "module":
+                continue
+            if re.search(r"(?<![a-z0-9])(?:pairs?|sets?|lots?|bundle|\d+\s?x|x\s?\d+|\d+\s+(?:modules|channels))(?![a-z0-9])", t, re.I):
+                continue
+            m = _maker(t)
+            if m:
+                found.setdefault(m, []).append((d or datetime.min.replace(tzinfo=timezone.utc), p, t.strip().lower()))
+        out = {}
+        for m, v in found.items():
+            v.sort(key=lambda x: x[0], reverse=True)
+            seen, picked = set(), []
+            for _, p, t in v:
+                if t in seen:
+                    continue
+                seen.add(t)
+                picked.append(p)
+                if len(picked) >= PART_MAX:
+                    break
+            if len(picked) >= PART_MIN:
+                s = sorted(picked)
+                n = len(s)
+                med = s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2
+                out[m] = {"low": s[0], "median": round(med, 2), "high": s[-1], "count": n}
+        return out
+    except Exception:
+        return {}
+
+
+def price_check_text(card, stats) -> Optional[str]:
+    """Pure. 'Singles sold $150-$600, typically ~$300 (5 sales)' for a Vintage module card, else None."""
+    try:
+        if not stats or card.get("desk_kind") != KIND_LABEL["module"]:
+            return None
+        s = stats.get(_maker(str(card.get("title") or "")))
+        if not s:
+            return None
+        return "Singles sold ${:,.0f}–${:,.0f}, typically ~${:,.0f} ({} sales)".format(
+            s["low"], s["high"], s["median"], s["count"])
+    except Exception:
+        return None
+
+
+def add_price_check(cards, stats) -> list:
+    """Pure. Adds desk_price_check (text or None) to each card copy."""
+    out = []
+    for c in cards or []:
+        c = dict(c)
+        c["desk_price_check"] = price_check_text(c, stats)
+        out.append(c)
+    return out
+
+
 def _sold_rows() -> list:
     from scrapers.store import _conn
     conn = _conn()
@@ -281,8 +347,10 @@ def load(cfg=None, now=None) -> list:
         line = CONSOLE_LINE
     cards = pick(fresh, line=line, now=now)
     try:  # stored sold data only; one small read, and the whole shelf is cached by Home
-        if any(c.get("desk_kind") == KIND_LABEL["desk"] for c in cards):
-            cards = add_part_out(cards, part_out_stats(_sold_rows(), now=now))
+        if any(c.get("desk_kind") in (KIND_LABEL["desk"], KIND_LABEL["module"]) for c in cards):
+            sold = _sold_rows()
+            cards = add_part_out(cards, part_out_stats(sold, now=now))
+            cards = add_price_check(cards, price_check_stats(sold, now=now))
     except Exception:
         pass
     return cards
