@@ -295,6 +295,11 @@ def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names
                  or not is_hifi(l.get("title"))]
     except Exception:
         logging.exception("Home strip %s: hi-fi filter failed", strip)
+    try:  # Facebook chatter worded like posts the owner hid (item 399); show-time only
+        from scrapers.fb_chatter import drop_chatter
+        items = drop_chatter(items, telex_named=_telex_named)
+    except Exception:
+        logging.exception("Home strip %s: Facebook chatter filter failed", strip)
     try:
         if HOME_STRIPS[strip]["accessories"]:
             if is_accessory is None:
