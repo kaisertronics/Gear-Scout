@@ -4886,8 +4886,8 @@ def _page_save(name: str, path: str, render) -> None:
     with app.test_request_context(path, headers={"X-Warm": "1"}):
         html = render()
         _page_write(name, html)
-    if name == "mics":  # the front page: the next visit reuses this build instead of waiting ~2 s for its own
-        _html_ttl_cache["mics"] = (time.time(), html, WARM_HTML_TTL)
+    if name in ("mics", "home"):  # the front page: the next visit reuses this build instead of waiting ~2 s for its own
+        _html_ttl_cache[name] = (time.time(), html, WARM_HTML_TTL)
         _page_note_built(html)
     _page_warm[name].set()
 
@@ -4989,7 +4989,7 @@ def _ttl_html(name: str, render, ttl: float = HTML_TTL) -> str:
     def ready():
         ent = _html_ttl_cache.get(name)
         if ent and time.time() - ent[0] < (ent[2] if len(ent) > 2 else ttl):
-            if not (name == "mics" and _page_has_gone_ads(ent[1])):  # an ad on it sold since: rebuild now
+            if not (name in ("mics", "home") and _page_has_gone_ads(ent[1])):  # an ad on it sold since: rebuild now
                 return ent[1]
             _html_ttl_cache.pop(name, None)
         return None
@@ -5003,7 +5003,7 @@ def _ttl_html(name: str, render, ttl: float = HTML_TTL) -> str:
             return html
         html = render()
         _html_ttl_cache[name] = (time.time(), html)
-    if name == "mics":  # a just-built page is current: don't re-check (and rebuild) it for the same ads
+    if name in ("mics", "home"):  # a just-built page is current: don't re-check (and rebuild) it for the same ads
         _page_note_built(html)
     return html
 
@@ -5937,7 +5937,7 @@ def feed():
     if not request.args:
         if (cfg.get("mic_focus") or {}).get("enabled"):
             return mics_page()  # Mic Focus: the mics are the front page (the inbox is at /?inbox=1)
-        return _page_fast("home", _home_page)  # new results + smokin' hot deals; the old inbox is at /?inbox=1
+        return _page_fast("home", lambda: _ttl_html("home", _home_page))  # new results + smokin' hot deals; the old inbox is at /?inbox=1
     terms = wanted.terms(cfg)
     items = _feed_items(cfg)
     if not (request.args.get("term") or request.args.get("show") or request.args.get("sort") or request.args.get("all")):
@@ -8262,6 +8262,10 @@ def _keep_caches_warm():
             _page_save("mics", "/mics", _mics_render)
         except Exception:
             logging.exception("Cache warm-up: front page refresh failed")
+        try:  # Home too: the early build above ran while its strips were still cold; this one is quick
+            _page_save("home", "/", _home_page)
+        except Exception:
+            logging.exception("Cache warm-up: Home refresh failed")
         _load_live_search_status()  # clears a search left 'running' by a crash or restart
         time.sleep(240)
 

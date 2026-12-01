@@ -3,6 +3,7 @@
     "date": "2026-12-01",
     "title": "Hourly improvements",
     "items": [
+      "Home now opens instantly: it reuses the page built in the last few minutes (and still rebuilds right away if an ad on it sells or you hide one) instead of rebuilding it, and waiting about 2 seconds, on every open.",
       "The Dashboard page no longer takes 10+ seconds to open every half hour: the \"Seen at $X before\" and \"Last sold\" card notes are now refreshed in the background ahead of time.",
       "Facebook posts worded like ones you've already hidden (for example \"wanted\" posts) now drop out of Home, Deals and Steals automatically. It only learns words that show up in 3 or more of your hides, never touches starred ads, and deletes nothing.",
       "Home has a new \"Bigger-interface step-up\" strip: fresh, single-item Apollo x8p / x16 / Twin X, RME UFX, Apogee Symphony, Antelope, Focusrite Red, Audient and MOTU interfaces that are 20%+ under what 3 or more confirmed sales say they're worth. It only appears when there is one, and it sends nothing.",
