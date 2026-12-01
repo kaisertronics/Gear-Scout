@@ -225,6 +225,13 @@
   </section>
   {% endif %}
 
+  {% if big_ticket %}
+  <section class="panel" id="big-ticket">
+    <h2>🏛️ Big-ticket bargains <span class="muted">— {{ big_ticket|length }} fresh pro studio ad{{ '' if big_ticket|length == 1 else 's' }}, $2,000-$8,000 and 25%+ under what 3+ confirmed sales say it's worth · best discount first</span></h2>
+    <div class="listing-grid">{% for l in big_ticket[:6] %}{{ listing_card(l) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+
   {% if mastering_chain %}
   <section class="panel" id="mastering-chain">
     <h2>🎛️ Mastering-chain bargains <span class="muted">— {{ mastering_chain|length }} fresh summing mixer / bus compressor / EQ / tube preamp ad{{ '' if mastering_chain|length == 1 else 's' }}, $1,000-$2,000 and under their used value · best discount first</span></h2>

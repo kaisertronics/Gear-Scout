@@ -113,7 +113,7 @@ def drop_already_shown(strip, new_cards):
         return strip
 
 
-HOME_STRIP_ORDER = ["new", "hot", "motivated", "clones", "preamp_lane", "mastering_chain", "gem_lane", "windows",
+HOME_STRIP_ORDER = ["new", "hot", "motivated", "clones", "preamp_lane", "big_ticket", "mastering_chain", "gem_lane", "windows",
                     "local", "lots", "wanted_ads", "maker_auctions", "quiet_makers", "posting"]
 
 
