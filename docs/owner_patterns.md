@@ -123,3 +123,13 @@
 3. 2,371 hides, mostly generic condenser and large-diaphragm mics, Lauten, Peluso, Shure and cables; only 10 carry a reason (not_studio 7).
 4. Opens are spread over Facebook regions (Texas most), Reverb and eBay auctions; Craigslist almost none.
 5. Pushes logged: 118 Wanted, 62 Other, 5 price-drop, 5 mic, 2 auction; none show opened (links skip our tracker).
+
+# Owner patterns (Dec 1)
+
+Data counts: 131,619 listings in the database, 52 starred, 1,343 hidden (14 with a reason), 44 ad opens since Nov 18; there is no separate offers table, only a listing flag.
+
+1. The stars are mostly studio outboard and interfaces: AudioScape Engineering (6 starred), Universal Audio Apollo interfaces (6), Ward Beck (3), Advanced Audio mics (3) and Vanguard mics (3) lead the list.
+2. A typical starred ad costs about $775 (middle half $400 to $1,450), but big-ticket items such as the Studer A80, SSL AWS desk and ATC monitors are starred too, so the $2,000 budget is a guide, not a hard wall.
+3. Starred ads come from Reverb (20 of 52), Facebook Marketplace (15), Craigslist (11, across 11 cities) and eBay Pro Audio (6), while most hides come from Reverb (470) and eBay (227).
+4. Most hides carry no reason, and the recent hidden sample is roughly a third non-gear posts (Facebook group chatter, personal posts); among real gear, microphones are the most common thing hidden.
+5. Of 44 ads opened, 40 were never starred; seven were Apollo Twin X listings that were never starred, while the owner starred the bigger Apollo x8p and x16 models, so the owner prefers the larger interfaces.

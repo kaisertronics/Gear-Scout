@@ -5216,6 +5216,11 @@ def _home_page(ctx_only=False):
             new = [l for l in new if l.get("favorite") or not multi_item_lot(l.get("title"))]
         except Exception:
             logging.exception("Home: new lot filter failed")
+        try:  # $2,000+ ads far above their used value are not "new finds" (show-time only)
+            from scrapers.new_overpriced import drop_far_over_comp
+            new = drop_far_over_comp(new)
+        except Exception:
+            logging.exception("Home: new overpriced filter failed")
         new.sort(key=listed, reverse=True)
         new = collapse_reposts(new)
         try:

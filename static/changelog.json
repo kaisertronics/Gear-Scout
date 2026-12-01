@@ -3,6 +3,7 @@
     "date": "2026-12-01",
     "title": "Hourly improvements",
     "items": [
+      "Home's \"New since you last looked\" no longer shows $2,000+ ads priced 60% or more over what the model goes for used (like a matched pair listed at more than double its value). Starred ads and auctions are never dropped.",
       "eBay auction cards that are ending within 3 days, or sit far under used value, now carry a small grey line: \"auction: bids usually climb toward the comp\" (a current bid isn't a final price).",
       "\"N% under\" on shipped ads now counts the shipping, so a card no longer says it's 12% under used value while its own shipping line says the real price is only 5% under. Deals drops ads that aren't 10% under once shipping is added."
     ]
