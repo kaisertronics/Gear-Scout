@@ -5425,6 +5425,12 @@ def _home_page(ctx_only=False):
         windows = _sf(windows, "windows")
     except Exception:
         logging.exception("Home: shared strip filter failed")
+    try:  # show-time recheck: no comp shown, or ask at/above the comp shown, means it isn't a deal here
+        from scrapers.strip_recheck import filter_strip as _recheck_strip
+        hot = _recheck_strip(hot)
+        preamp_lane = _recheck_strip(preamp_lane)
+    except Exception:
+        logging.exception("Home: strip recheck failed")
     buy_sheet = []
     try:  # buy-sheet matcher: cheapest fresh in-budget ad per remaining item (saved data only, cached)
         from scrapers import buy_sheet as _BS, mic_focus
