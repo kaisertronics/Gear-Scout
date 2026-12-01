@@ -3,6 +3,7 @@
     "date": "2026-11-30",
     "title": "Bundle prices",
     "items": [
+      "Cards for models you've starred now say \"Seen at $X before\" when the same model was listed noticeably cheaper in the last 90 days (parts, lots and junk prices are ignored).",
       "Ads that sell two pieces together (like \"Neumann U87 + Avalon 737sp\") now show what the pieces are worth added up next to the asking price, when both have a known used value."
     ]
   },

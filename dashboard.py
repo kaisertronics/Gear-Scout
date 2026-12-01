@@ -1982,6 +1982,16 @@ def _sold_for_note(l):
         return ""
 
 
+@app.template_filter("seen_cheaper")
+def _seen_cheaper(l):
+    """'Seen at $X before' for starred models (saved data only, remembered 30 min)."""
+    try:
+        from scrapers.seen_cheaper import note_for
+        return note_for(l)
+    except Exception:
+        return ""
+
+
 @app.template_filter("bundle_split")
 def _bundle_split(l):
     """'Bundle: parts are worth about $X together (ask $Y)' or "" (saved values only)."""
