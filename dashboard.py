@@ -1842,6 +1842,23 @@ def _qty_each(l):
         return None
 
 
+@app.template_filter("pair_comp")
+def _pair_comp(l):
+    """{'pct','note'} when a pair ad's card should compare the whole price with 2 x the single value, else None."""
+    try:
+        from scrapers.pair_guard import pair_compare
+        comp = l["comp"]
+        if not comp:
+            return None
+        try:
+            desc = l["description"] or ""
+        except Exception:
+            desc = ""
+        return pair_compare(l["title"], desc, l["price"], comp["ref"])
+    except Exception:
+        return None
+
+
 @app.template_filter("pair_each")
 def _pair_each(l):
     """"for all 2 · ~$400 each" for pair / set-of-2 ads (show-time only), else None."""

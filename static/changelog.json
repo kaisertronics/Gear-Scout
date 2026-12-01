@@ -3,6 +3,7 @@
     "date": "2026-12-01",
     "title": "Hourly improvements",
     "items": [
+      "Pair ads (\"matched pair\", \"stereo pair\") now compare the whole price with two used units, and the card says so (\"pair: compared to 2 x $380\"). Before, a pair could look like a bigger or smaller discount than it really was.",
       "Ads that look 70%+ under their used value now show a small \"⚠ check first — too good to be true\" note unless something else backs them up (a confirmed sold price, a seller tag or a matching photo check). Nothing is hidden or re-priced.",
       "Home now opens instantly: it reuses the page built in the last few minutes (and still rebuilds right away if an ad on it sells or you hide one) instead of rebuilding it, and waiting about 2 seconds, on every open.",
       "The Dashboard page no longer takes 10+ seconds to open every half hour: the \"Seen at $X before\" and \"Last sold\" card notes are now refreshed in the background ahead of time.",

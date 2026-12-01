@@ -58,6 +58,44 @@ def near_market(title, price, shipping, used, description=None) -> bool:
     return pct is not None and pct < MIN_UNDER_PCT
 
 
+_PAIR_TITLE = None
+
+
+def pair_compare(title, description, price, ref) -> Optional[dict]:
+    """Card text for a pair ad ("matched pair", "stereo pair", "pair of ...").
+    `ref` is the SINGLE-unit used value the card compared against. The whole
+    price is compared with 2 x that value (or the typical pair price when 3+
+    pair ads back it). Returns {'pct', 'note'} or None for anything that is
+    not a pair priced for all pieces (singles, "each" ads, no value).
+    Show-time only; never raises."""
+    global _PAIR_TITLE
+    try:
+        import re
+        from scrapers.enrich import parse_price, price_basis
+        if _PAIR_TITLE is None:
+            _PAIR_TITLE = re.compile(r"\b(?:matched pairs?|stereo pairs?|pairs? of|pair)\b", re.I)
+        if not _PAIR_TITLE.search(title or ""):
+            return None
+        value = price if isinstance(price, (int, float)) and not isinstance(price, bool) else parse_price(price)
+        single = ref if isinstance(ref, (int, float)) and not isinstance(ref, bool) else parse_price(ref)
+        if not value or value <= 0 or not single or single <= 0:
+            return None
+        basis, qty, _ = price_basis(title, description, value, single)
+        if basis != "set" or qty < 2:
+            return None
+        total, note = single * qty, "pair: compared to {} x ${:,.0f}".format(qty, single)
+        try:
+            from scrapers import market_value
+            pv, _n = market_value.pair_value(title)
+            if pv and pv > 0:
+                total, note = pv, "pair: compared to typical pair price ${:,.0f}".format(pv)
+        except Exception:
+            pass
+        return {"pct": round((1 - value / total) * 100), "note": note}
+    except Exception:
+        return None
+
+
 def drop_near_market(rows: list) -> list:
     """Best-deals filter: removes pair/set ads that are near market in total.
     Rows are listings carrying r['deal']['used']."""
