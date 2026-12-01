@@ -366,6 +366,20 @@
     {% endif %}
   </section>
 
+  <section class="panel" id="fb-region-payoff">
+    <h2>🗺️ Facebook regions <span class="muted">— what each one gave you, last 30 days</span></h2>
+    {% if fb_region_rows %}
+      <table>
+        <thead><tr><th>Region</th><th>Ads seen</th><th>Fresh, in budget</th><th>Starred</th><th>Opened</th><th>Hidden</th></tr></thead>
+        <tbody>{% for r in fb_region_rows %}<tr><td>{{ r.region }}</td><td>{{ r.ads }}</td><td>{{ r.fresh }}</td><td>{{ r.starred }}</td><td>{{ r.opened }}</td><td>{{ r.hidden }}</td></tr>
+          {% if r.note %}<tr><td colspan="6" class="muted">{% if r.flag %}⚠️ {% endif %}{{ r.region }}: {{ r.note }}</td></tr>{% endif %}{% endfor %}</tbody>
+      </table>
+      <p class="muted">This only suggests; nothing is changed for you. "Fresh, in budget" means $500 to $2,000 and new enough when found.</p>
+    {% else %}
+      <p class="muted">No Facebook Marketplace ads to judge yet</p>
+    {% endif %}
+  </section>
+
   <section class="panel" id="quick-hides">
     <h2>🙈 Pushed, then hidden fast <span class="muted">— last 30 days</span></h2>
     <p class="muted">Ads you hid within an hour of getting a phone alert about them. Just a report from saved data; no alert was changed.</p>
