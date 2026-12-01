@@ -1,3 +1,11 @@
+# Owner patterns (Dec 1 night block)
+
+1. The star list has not moved since Nov 29: still 52 stars, average $1,561, middle star $762; 8 starred ads cost under $300 and 4 cost over $5,000, and 48 of the 52 have never been clicked.
+2. Clicks lean cheap: 20 of the 44 ads ever opened cost under $300 (middle $300), with Tascam (5) and Yamaha (3) showing up in the open list for the first time, so the owner checks bargains beyond the starred shopping list.
+3. Hides are still 1,343 with 14 reasons; of the priced hides, about 58% cost under $500 and most are microphones or accessories, so the filter is "not real studio gear" first and price second.
+4. Saved tags are basically unused: a single ad carries a tag ("preamp, want-it"), so tags cannot yet be counted on as a signal of what the owner wants.
+5. Pushes keep coming (423 in the last 7 days, Wanted 273 and Other 124) with no opens recorded ever, and about 6,000 Midwest and 3,900 Rocky Mountains Facebook ads are seen but never clicked or starred, so the broad regional sweeps are not converting.
+
 # Owner patterns (Dec 1 PM block, latest)
 
 1. 50 stars (average $1,558): the newest are Ward Beck console modules and a 3242 desk, United/Vanguard 87-style clone mics and a sE VR2 ribbon; star words are microphone, tube, condenser, AudioScape, Apollo, Ward Beck.
