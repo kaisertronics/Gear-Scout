@@ -73,6 +73,11 @@ def find(cfg: dict) -> list:
     a = area(cfg)
     rows = finder_rows.clean(finder_rows.recent_rows(DAYS, [], priced=True, local_only=True, limit=8000), cfg)
     found = pick(rows, zip_coords(a["zip"]), a["radius"], place_coords, miles_between, finder_rows.total_cost)
+    try:  # show-time only: cheap non-studio mixers are not what the owner hunts
+        from scrapers.cheap_mixer import keep_rows
+        found = keep_rows(found, finder_rows.total_cost)
+    except Exception:
+        pass
     try:
         with open(SHOWN_FILE, "w") as f:
             f.write("\n".join(r["url"] for r in found))

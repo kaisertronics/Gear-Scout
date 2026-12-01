@@ -75,4 +75,9 @@ def find(cfg: dict, now: Optional[datetime] = None) -> list:
     from scrapers.odd_gear import is_contradictory_dynamic
     rows = [r for r in rows if not needs_repair(r["title"], r.get("description"))
             and not is_contradictory_dynamic(r)]
+    try:  # show-time only: cheap non-studio mixers are not gems
+        from scrapers.cheap_mixer import keep_rows
+        rows = keep_rows(rows, FR.total_cost)
+    except Exception:
+        pass
     return pick(rows, lambda t: mv.value(t)[0], lambda t: not mv.value_support(t)["thin"])
