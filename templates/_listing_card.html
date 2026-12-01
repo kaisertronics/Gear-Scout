@@ -19,7 +19,7 @@
     <div class="listing-body">
       {% if why %}<div class="dim-why">Greyed: {{ why }}</div>{% endif %}
       {% set tag = l.source_name|source_tag %}
-      <span class="source-tag source-tag-{{ tag[1] }}" title="{{ l.source_name }}">{{ tag[0] }}</span>{% if l.is_new %}<span class="new-tag">NEW</span>{% endif %}{% if l.first_seen and l.first_seen|seen_last_hour %}<span class="flag flag-deal" style="font-size:.7em" title="Gear Scout first found this ad within the last hour">Seen in the last hour</span>{% endif %}{% if l.age_days is not none %}{% set d = l.age_days %}<span class="age-tag{{ ' age-old' if d > 7 else (' age-fresh' if d <= 2 else '') }}" title="{{ 'Posted by the seller' if l.age_known else 'Found by Gear Scout (the site doesn’t say when it was posted)' }}">{{ '' if l.age_known else '~' }}{% if d < 1 %}today{% elif d < 60 %}{{ d|int }}d{% else %}{{ (d / 30)|int }}mo{% endif %}</span>{% endif %}
+      <span class="source-tag keep-short source-tag-{{ tag[1] }}" title="{{ l.source_name }}">{{ tag[0] }}</span>{% if l.is_new %}<span class="new-tag keep-short">NEW</span>{% endif %}{% if l.first_seen and l.first_seen|seen_last_hour %}<span class="flag flag-deal" style="font-size:.7em" title="Gear Scout first found this ad within the last hour">Seen in the last hour</span>{% endif %}{% if l.age_days is not none %}{% set d = l.age_days %}<span class="age-tag keep-short{{ ' age-old' if d > 7 else (' age-fresh' if d <= 2 else '') }}" title="{{ 'Posted by the seller' if l.age_known else 'Found by Gear Scout (the site doesn’t say when it was posted)' }}">{{ '' if l.age_known else '~' }}{% if d < 1 %}today{% elif d < 60 %}{{ d|int }}d{% else %}{{ (d / 30)|int }}mo{% endif %}</span>{% endif %}
       {% if l.lowest_for %}<div class="lowest-tag" title="The cheapest working one for sale anywhere Gear Scout searches (Price Board)">💲 Lowest: {{ l.lowest_for|join(', ') }}{% if l.model_lowest_label %} · {{ l.model_lowest_label }}{% endif %}</div>
       {% elif l.model_lowest %}<div class="lowest-tag lowest-tag-model" title="The cheapest working one of this model for sale anywhere Gear Scout searches">💲 Lowest {{ l.model_lowest_label }}</div>{% endif %}
       {% if l.ask_floor and not l.lowest_for and not l.model_lowest %}<span class="age-tag" title="Of {{ l.ask_floor.n }} other ads of this model we have stored, none asked less (next lowest ${{ '{:,.0f}'.format(l.ask_floor.next) }})">lowest ask we've seen for this model</span>{% endif %}
@@ -47,12 +47,12 @@
       {% if srep %}<div class="listing-each{{ '' if srep.good else ' muted' }}" title="{{ srep.title }}">⏱️ {{ srep.text }}</div>{% endif %}
       {% set oodds = l|offer_odds %}
       {% if oodds and l.price %}<div class="listing-each{{ '' if oodds.good else ' muted' }}" title="{{ oodds.title }}">🤝 {{ oodds.text }}</div>{% endif %}
-      <div class="listing-title"{% if l.title|show_title != l.title %} title="{{ l.title }}"{% endif %}>{{ l.title|show_title }}</div>
+      <div class="listing-title keep-short"{% if l.title|show_title != l.title %} title="{{ l.title }}"{% endif %}>{{ l.title|show_title }}</div>
       {% if l.finder_note %}<div class="listing-each" title="Found by a Home finder (lot hunter, wanted-ad sniper or fixer-upper)">{{ l.finder_note }}</div>{% endif %}
       {% if l.finder_msg %}<div class="listing-each"><button type="button" class="btn btn-sm" onclick="event.preventDefault(); event.stopPropagation(); navigator.clipboard && navigator.clipboard.writeText(this.dataset.msg); this.textContent='Copied'" data-msg="{{ l.finder_msg }}">Copy message to seller</button></div>{% endif %}
-      {% if l.price_ask %}<div class="listing-price-row"><span class="listing-price" title="The listed price looks like a placeholder, so ask the seller">{{ l.price_ask }}</span></div>{% endif %}
+      {% if l.price_ask %}<div class="listing-price-row keep-short"><span class="listing-price" title="The listed price looks like a placeholder, so ask the seller">{{ l.price_ask }}</span></div>{% endif %}
       {% if l.price %}
-        <div class="listing-price-row">
+        <div class="listing-price-row keep-short">
           {% set dl = l|delivered %}
           {% if dl %}<span class="listing-price" title="Price + listed shipping">{{ dl }}</span><span class="listing-was" style="text-decoration:none;">delivered</span>
           {% else %}<span class="listing-price" {% if l.price|orig_price %}title="Converted from Canadian dollars"{% endif %}>{{ l.price|usd }}</span>{% endif %}
@@ -148,7 +148,7 @@
         <div class="listing-typical" title="{{ l.price_ctx.label_title }}">{{ l.price_ctx.label }}{% if l.price_ctx.qty > 1 %} each{% endif %}</div>
       {% endif %}
       {% if l.comp and not mxl %}
-        <div class="listing-typical" title="{{ 'An estimate from similar past listings' if l.comp.est else 'Comp used for the Telex List' }}{% set vbn = l|value_basis_note %}{% if vbn %}. {{ vbn }}.{% endif %}">{{ l.comp.label }} ~{{ l.comp.ref }}{% if l.comp.est %} (est.){% endif %} · <strong>{% set _pc = l|pair_comp %}{{ _pc.pct if _pc else l.comp.pct }}% under</strong>{% if l|thin_value %} <span class="flag flag-stale" title="Only a few comparable ads and no confirmed sold price back this value, so it may run high">rough value</span>{% endif %}{% if l|dated_value %} <span class="flag flag-stale" title="The sold prices behind this value are over 3 months old, so it may have moved">value may be dated</span>{% endif %}</div>
+        <div class="listing-typical keep-short" title="{{ 'An estimate from similar past listings' if l.comp.est else 'Comp used for the Telex List' }}{% set vbn = l|value_basis_note %}{% if vbn %}. {{ vbn }}.{% endif %}">{{ l.comp.label }} ~{{ l.comp.ref }}{% if l.comp.est %} (est.){% endif %} · <strong>{% set _pc = l|pair_comp %}{{ _pc.pct if _pc else l.comp.pct }}% under</strong>{% if l|thin_value %} <span class="flag flag-stale" title="Only a few comparable ads and no confirmed sold price back this value, so it may run high">rough value</span>{% endif %}{% if l|dated_value %} <span class="flag flag-stale" title="The sold prices behind this value are over 3 months old, so it may have moved">value may be dated</span>{% endif %}</div>
         {% if _pc %}<div class="listing-each muted" title="This ad is for two pieces, but the used value is for one, so the whole price is compared with two">{{ _pc.note }}</div>{% endif %}
         {% if l|too_good_check %}<div class="muted" style="font-size:.8em;color:#9a2a1a" title="This is 70%+ under its used value, and nothing else backs it up yet (no confirmed sold price, seller tag or matching photo check). Make sure it is real before you pay.">⚠ check first — too good to be true</div>{% endif %}
         {% set svl = l|sold_vs_listing %}
@@ -243,6 +243,9 @@
     <button type="submit" class="gone-btn" title="This ad was removed or sold" aria-label="This ad was removed or sold">🚫 Gone</button>
   </form>
 
+  {# Phones: the Details button opens/closes the extra rows below (show-time only, nothing is sent). Desktop: button hidden, wrapper is invisible to layout. #}
+  <button type="button" class="gs-details-toggle" aria-expanded="false" onclick="var c=this.closest('.listing-card'),o=c.classList.toggle('gs-open');this.setAttribute('aria-expanded',o);this.textContent=o?'Hide details':'Details'">Details</button>
+  <div class="gs-more">
   {% if l.url and l.price and not l.price_ask %}
   <form method="post" action="/flips/bought" class="listing-each listing-bought-form" style="margin:4px 8px" onsubmit="event.preventDefault(); var f=this, m=f.querySelector('.bought-msg'), b=f.querySelector('button'); b.disabled=true; fetch(f.action,{method:'POST',headers:{'X-Requested-With':'fetch'},body:new FormData(f)}).then(function(r){return r.json()}).then(function(j){m.textContent=j.message||''; if(!j.ok){b.disabled=false}}).catch(function(){m.textContent='Not saved, try again'; b.disabled=false})">
     <input type="hidden" name="url" value="{{ l.url }}"><input type="hidden" name="title" value="{{ l.title }}">
@@ -301,6 +304,7 @@
         <button type="submit">Save</button>
       </form>
     </details>
+  </div>
   </div>
 </div>
 {% endmacro %}

@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-01",
+    "title": "Shorter ad cards on your phone",
+    "items": [
+      "On a phone, each ad card now shows just the photo, title, price, how far under its used value it is, and how old the ad is. Tap Details on a card to see everything else (notes, tags, offer helpers). Tap Hide details to fold it back up. The star, hide and link to the ad stay where they were, and the computer view is unchanged."
+    ]
+  },
+  {
+    "date": "2026-12-01",
     "title": "Nightly check",
     "items": [
       "Health check only tonight, no code changes: no errors in either container, and every page I opened (Home, Deals, login) loads.",

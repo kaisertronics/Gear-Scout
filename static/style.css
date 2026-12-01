@@ -1230,3 +1230,16 @@ details.panel > summary { cursor: pointer; }
 @media (max-width: 640px) {
   .listing-card-link > .source-tag, .listing-card-link > .age-tag, .listing-card-link > .new-tag { align-self: flex-start; }
 }
+/* Short cards on phones (item 410): title, price, percent under and age only; a Details button opens the rest.
+   Desktop is untouched: the button is hidden and the wrapper does not affect layout. */
+.gs-more { display: contents; }
+.gs-details-toggle { display: none; }
+@media (max-width: 600px) {
+  .listing-card:not(.gs-open) .listing-body > :not(.keep-short):not(.dim-why) { display: none; }
+  .listing-card:not(.gs-open) .gs-more { display: none; }
+  .gs-details-toggle {
+    display: block; width: calc(100% - 16px); margin: 4px 8px 8px; min-height: 36px;
+    font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    background: transparent; color: inherit; border: 1px solid var(--border); border-radius: 8px;
+  }
+}
