@@ -10,6 +10,21 @@
   .fl-inline input[type=number] { width: 90px; }
 </style>
 
+{% if dyb_rows %}
+<section class="panel" id="did-you-buy">
+  <h2>Did you buy one of these?</h2>
+  <p class="muted">You opened these ads and they have since sold or gone. If you bought one, tap the button so your spending stays right. Nothing is sent to anyone.</p>
+  {% for r in dyb_rows %}
+  <form method="post" action="/flips/bought" style="margin:6px 0" onsubmit="event.preventDefault(); var f=this, m=f.querySelector('.bought-msg'), b=f.querySelector('button'); b.disabled=true; fetch(f.action,{method:'POST',headers:{'X-Requested-With':'fetch'},body:new FormData(f)}).then(function(r){return r.json()}).then(function(j){m.textContent=j.message||''; if(!j.ok){b.disabled=false}}).catch(function(){m.textContent='Not saved, try again'; b.disabled=false})">
+    <a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a> <span class="muted">{{ r.price }} &middot; {{ r.source.split(' — ')[0] }} &middot; {{ r.status }}</span>
+    <input type="hidden" name="url" value="{{ r.url }}"><input type="hidden" name="title" value="{{ r.title }}">
+    <input type="hidden" name="source" value="{{ r.source }}"><input type="hidden" name="paid" value="{{ r.price }}">
+    <button type="submit" class="btn btn-sm">I bought it</button> <span class="bought-msg muted" style="font-size:.85em"></span>
+  </form>
+  {% endfor %}
+</section>
+{% endif %}
+
 <section class="panel" id="tracker">
   <h2>🔁 Flips</h2>
   <p class="muted">Suggestions only: Gear Scout never posts, lists, messages or contacts anyone. These are live listings priced low enough to buy and resell on Reverb for at least ${{ min_profit }} and {{ min_pct }}% profit after fees and shipping, with {{ min_comps }}+ comparable listings behind the resale value. Ads with scam signs are left out.</p>

@@ -3,6 +3,9 @@
     "date": "2026-12-01",
     "title": "Hourly improvements",
     "items": [
+      "The Flips page was taking minutes to open; it now opens at once (the flip ideas fill in a moment after the first visit).",
+      "New \"Did you buy one of these?\" box on the Flips page: ads you opened that have since sold, with a one-tap \"I bought it\" so Gear Scout learns what you really buy.",
+      "Health page now has a Facebook regions table showing which regions ever led to a star or an open, so you can see which ones are worth the effort.",
       "When New, Local or Smokin' hot deals is empty only because every ad was too old or no longer for sale, Home now says how many were hidden instead of just looking empty."
     ]
   },

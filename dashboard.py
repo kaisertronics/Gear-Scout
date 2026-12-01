@@ -4511,7 +4511,10 @@ def flips_page():
     tracker of what you bought and sold. Nothing here posts or contacts anyone."""
     from scrapers import flips
     try:
-        items = flips.find(load_config_raw())
+        from scrapers import bg_cache as _bgc
+        # the suggestion search is slow (minutes on the full database), so it runs in the background;
+        # the first open shows an empty list, later opens show the last answer at once
+        items = [dict(r) for r in (_bgc.get("flip_suggestions", lambda: flips.find(load_config_raw()), 1800, []) or [])]
     except Exception:
         app.logger.exception("flip suggestions")
         items = []
@@ -4519,7 +4522,12 @@ def flips_page():
     for r in items:
         r["draft"] = flips.draft(r)
         r["owned"] = r.get("url") in owned
-    return render_template("flips.html", items=items, t=flips.summary(), min_profit=flips.MIN_PROFIT,
+    try:  # ads you opened that are now sold/gone: one-tap "I bought it" (stored data only)
+        from scrapers import bg_cache, did_you_buy
+        dyb_rows = bg_cache.get("did_you_buy", lambda: did_you_buy.did_you_buy(bought_urls=flips.bought_urls()), 600, [])
+    except Exception:
+        dyb_rows = []
+    return render_template("flips.html", items=items, dyb_rows=dyb_rows, t=flips.summary(), min_profit=flips.MIN_PROFIT,
                            min_pct=flips.MIN_PROFIT_PCT, min_comps=flips.MIN_COMPS)
 
 
