@@ -145,7 +145,7 @@
       {% set _far = l|far_pickup %}{% if _far %}<div class="muted far-pickup-tag" style="font-size:.8em" title="Over 1,500 miles away and the ad doesn't say the seller ships">📍 Pickup only, far away (~{{ '{:,}'.format(_far) }} mi)</div>{% endif %}
       {% if l|needs_converter %}<div class="muted voltage-tag" style="font-size:.8em" title="The ad mentions 220/230/240V, 100V (Japan) or an export model, so it may not run on US 120V power without a converter">⚡ May need a US voltage converter</div>{% endif %}
       {% if not mxl and l.price_ctx and l.price_ctx.typical and not l.comp %}
-        <div class="listing-typical" title="{{ l.price_ctx.label_title }}">{{ l.price_ctx.label }}{% if l.price_ctx.qty > 1 %} each{% endif %}</div>
+        <div class="listing-typical keep-short" title="{{ l.price_ctx.label_title }}">{{ l.price_ctx.label }}{% if l.price_ctx.qty > 1 %} each{% endif %}</div>
       {% endif %}
       {% if l.comp and not mxl %}
         <div class="listing-typical keep-short" title="{{ 'An estimate from similar past listings' if l.comp.est else 'Comp used for the Telex List' }}{% set vbn = l|value_basis_note %}{% if vbn %}. {{ vbn }}.{% endif %}">{{ l.comp.label }} ~{{ l.comp.ref }}{% if l.comp.est %} (est.){% endif %} · <strong>{% set _pc = l|pair_comp %}{{ _pc.pct if _pc else l.comp.pct }}% under</strong>{% if l|thin_value %} <span class="flag flag-stale" title="Only a few comparable ads and no confirmed sold price back this value, so it may run high">rough value</span>{% endif %}{% if l|dated_value %} <span class="flag flag-stale" title="The sold prices behind this value are over 3 months old, so it may have moved">value may be dated</span>{% endif %}</div>

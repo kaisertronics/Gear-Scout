@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-01",
+    "title": "Code review",
+    "items": [
+      "Fixed a hidden slip on Home: the new studio-monitors strip wasn't registered with the shared junk filter, so the filter stopped partway and the Big-ticket, Bigger-interface, Parts and Windows strips could skip their usual junk and sold-ad checks. All strips now get the same checks.",
+      "On a phone, cards that show a typical price instead of a comparison now keep their 'percent under' line too."
+    ]
+  },
+  {
+    "date": "2026-12-01",
     "title": "Shorter ad cards on your phone",
     "items": [
       "On a phone, each ad card now shows just the photo, title, price, how far under its used value it is, and how old the ad is. Tap Details on a card to see everything else (notes, tags, offer helpers). Tap Hide details to fold it back up. The star, hide and link to the ad stay where they were, and the computer view is unchanged."

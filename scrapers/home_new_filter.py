@@ -212,6 +212,7 @@ HOME_STRIPS = {
     "mods": {"accessories": False}, "preamp_lane": {"accessories": True},
     "mastering_chain": {"accessories": True}, "big_ticket": {"accessories": True},
     "interface_stepup": {"accessories": True},
+    "monitor_strip": {"accessories": False},  # speakers ARE this strip: the monitors-fold-out step must not run
     "gem_lane": {"accessories": True}, "buy_sheet": {"accessories": True},
     "parts_radar": {"accessories": False}, "windows": {"accessories": True},
     # Not Home strips, but the Deals / Steals pages and the Feed use the very same filter.
