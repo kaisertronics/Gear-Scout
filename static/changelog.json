@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-01",
+    "title": "Hourly improvements",
+    "items": [
+      "\"N% under\" on shipped ads now counts the shipping, so a card no longer says it's 12% under used value while its own shipping line says the real price is only 5% under. Deals drops ads that aren't 10% under once shipping is added."
+    ]
+  },
+  {
     "date": "2026-11-30",
     "title": "Bundle prices",
     "items": [

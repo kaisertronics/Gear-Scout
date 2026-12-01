@@ -63,3 +63,65 @@ def used_for_total(title, description, price, used_value):
         return used_value * qty
     except Exception:
         return used_value
+
+
+def _num(v):
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return float(v)
+    try:
+        return float(str(v).replace("$", "").replace(",", "").replace("~", "").strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def delivered_pct(ask_pct, ship_per_piece, ref):
+    """Show-time: the '% under' once listed shipping is added. ask_pct is the
+    percent under on the ad price, ref the used value it was measured against
+    (same unit as ship_per_piece). Unusable input comes back unchanged."""
+    try:
+        r, s = _num(ref), _num(ship_per_piece)
+        if ask_pct is None or not r or r <= 0 or not s or s <= 0:
+            return ask_pct
+        return round(ask_pct - s / r * 100)
+    except Exception:
+        return ask_pct
+
+
+def apply_delivered(l) -> bool:
+    """Show-time, in place: when the ad ships with a known cost, the card's
+    '% under' badges (comp and Deal) use ask + shipping, so they agree with the
+    'real price' line. Never raises; nothing stored. True when something changed."""
+    try:
+        if not isinstance(l, dict) or l.get("sold") or l.get("is_auction") \
+                or str(l.get("description") or "").startswith("Auction"):
+            return False
+        ship = l.get("shipping")
+        if isinstance(ship, bool) or not isinstance(ship, (int, float)) or ship <= 0:
+            return False
+        ctx = l.get("price_ctx") or {}
+        qty = max(1, ctx.get("qty") or 1)
+        per = ship / qty
+        changed = False
+        comp = l.get("comp")
+        if isinstance(comp, dict) and comp.get("pct") is not None:
+            base = comp.get("ask_pct", comp["pct"])
+            new = delivered_pct(base, per, comp.get("ref"))
+            if new != comp["pct"] or "ask_pct" not in comp:
+                l["comp"] = dict(comp, pct=new, ask_pct=base)
+                changed = True
+        if ctx.get("deal") or ctx.get("ask_pct_under") is not None:
+            base = ctx.get("ask_pct_under", ctx.get("pct_under"))
+            uv = _num(ctx.get("unit_value"))
+            if base is not None and uv and 0 <= base < 100:
+                typical = uv / (1 - base / 100)
+                new = delivered_pct(base, per, typical)
+                nctx = dict(ctx, pct_under=new, ask_pct_under=base)
+                if new <= 0:
+                    nctx["deal"] = False  # no longer under used value once shipped
+                l["price_ctx"] = nctx
+                changed = True
+        return changed
+    except Exception:
+        return False

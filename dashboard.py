@@ -2804,6 +2804,14 @@ def _deals_render():
             _l["ship_warn"] = _sl(_sc(_p, _l.get("shipping"), _uv)) or _l["ship_warn"]
     except Exception:
         logging.exception("Deals: pair real-price line failed")
+    try:  # "% under" badge and the 10%+ list use ask + listed shipping, like the 'real price' line (show-time only)
+        from scrapers.shipping_check import apply_delivered as _apply_dlv390
+        for _l in trusted + rough:
+            _apply_dlv390(_l)
+        trusted = [l for l in trusted if l.get("favorite") or l["comp"]["pct"] >= 10]
+        rough = [l for l in rough if l.get("favorite") or l["comp"]["pct"] >= 10]
+    except Exception:
+        logging.exception("Deals: delivered-price percent failed")
     trusted_cables = []
     try:  # cables/connectors: 2 cards in the main list, the rest fold into one card (show-time only)
         from scrapers.enrich import is_accessory_only as _is_acc_d
@@ -5523,6 +5531,17 @@ def _home_page(ctx_only=False):
     except Exception:
         logging.exception("Home: no-photo tag failed")
     ctx = _drop_monitor_strips(_fresh_lists(ctx))
+    try:  # badges on shipped ads count ask + listed shipping, matching the 'real price' line (display only)
+        from scrapers.shipping_check import apply_delivered as _apply_dlv390
+        for _v in list(ctx.values()):
+            if isinstance(_v, list):
+                for _l in _v:
+                    if isinstance(_l, dict):
+                        _apply_dlv390(_l)
+                        for _r in _l.get("rows") or []:
+                            _apply_dlv390(_r)
+    except Exception:
+        logging.exception("Home: delivered-price percent failed")
     for _k in ("new_stacks", "local_stacks", "hot_stacks"):
         ctx[_k] = [s for s in ctx.get(_k) or [] if s.get("rows")]  # a fold whose ads all went stale disappears
     try:  # last look: cable cap + freshness shift ads into New's first 24, so strips must skip those too
