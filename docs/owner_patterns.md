@@ -1,4 +1,12 @@
-# Owner patterns (Nov 30, latest)
+# Owner patterns (Dec 1 PM block, latest)
+
+1. 50 stars (average $1,558): the newest are Ward Beck console modules and a 3242 desk, United/Vanguard 87-style clone mics and a sE VR2 ribbon; star words are microphone, tube, condenser, AudioScape, Apollo, Ward Beck.
+2. Stars: Reverb 19, Facebook regions 13, eBay Pro Audio 6; none starred since Nov 29, so the stars act as a model shopping list, not a feed.
+3. Hides (1,343; Reverb 470, eBay 227) rarely carry a reason (14 ever: not_studio 8, too_pricey 4); the recent reasons repeat the same Avalon 737SP and VR2 ads, so price is the real "no".
+4. Latest opens (Dec 1): NS-10M, a LINK preamp, Neumann U47 auction, Ward Beck modules, Apollo x16, RE20 at $150 on Craigslist: cheap vintage studio bargains and console parts, one open each.
+5. Last 7 days: 407 pushes (Wanted 265, Other 121, Price drop 13, Mic 5, Auction 5) with 0 recorded opens, and no ad has been marked bought yet, so the owner buys outside the site and the site never learns the outcome.
+
+# Owner patterns (Nov 30)
 
 1. 50 stars, average $1,558 (range $50-$13,000); newest are Ward Beck modules and a 3242 desk, ATC monitors, clone 87-style mics (United UT-T87, Vanguard V4), a sE VR2 ribbon and a vintage Beyer M55: console-era and mic gear.
 2. Stars: Reverb 19, eBay Pro Audio 6, Facebook regions 14, Craigslist 11 (all different towns), so no single site wins; Craigslist stars are mostly far cities (mcallen, Venice, Des Moines), suggesting shipped or road-trip buys.

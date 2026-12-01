@@ -5483,6 +5483,11 @@ def _home_page(ctx_only=False):
         motivated = _sf(motivated, "motivated")
         maker_auctions = _sf(maker_auctions, "maker_auctions")
         lots = _sf(lots, "lots")
+        try:  # lots that cost more than buying the pieces one by one stay off Home (item 408)
+            from scrapers.lot_overcomp import keep_rows as _lot_overcomp_keep
+            lots = _lot_overcomp_keep(lots)
+        except Exception as _e408:
+            app.logger.warning("lot_overcomp skipped: %s", _e408)
         wanted_ads = _sf(wanted_ads, "wanted_ads")
         fixers = _sf(fixers, "fixers")
         mods = _sf(mods, "mods")

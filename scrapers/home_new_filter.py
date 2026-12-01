@@ -295,6 +295,13 @@ def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names
                  or not is_hifi(l.get("title"))]
     except Exception:
         logging.exception("Home strip %s: hi-fi filter failed", strip)
+    try:  # cheap non-studio mixers (a $100 digital mixer) stay off every strip; starred and mic ads stay (item 407)
+        from scrapers.cheap_mixer import keep_rows
+        from scrapers.finder_rows import total_cost
+        _kept = {id(l) for l in keep_rows([l for l in items if not (l.get("mic") or l.get("favorite"))], total_cost)}
+        items = [l for l in items if l.get("mic") or l.get("favorite") or id(l) in _kept]
+    except Exception:
+        logging.exception("Home strip %s: cheap-mixer filter failed", strip)
     try:  # Facebook chatter worded like posts the owner hid (item 399); show-time only
         from scrapers.fb_chatter import drop_chatter
         items = drop_chatter(items, telex_named=_telex_named)
