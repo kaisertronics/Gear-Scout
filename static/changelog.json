@@ -3,6 +3,7 @@
     "date": "2026-12-01",
     "title": "Hourly improvements",
     "items": [
+      "Ads that look 70%+ under their used value now show a small \"⚠ check first — too good to be true\" note unless something else backs them up (a confirmed sold price, a seller tag or a matching photo check). Nothing is hidden or re-priced.",
       "Home now opens instantly: it reuses the page built in the last few minutes (and still rebuilds right away if an ad on it sells or you hide one) instead of rebuilding it, and waiting about 2 seconds, on every open.",
       "The Dashboard page no longer takes 10+ seconds to open every half hour: the \"Seen at $X before\" and \"Last sold\" card notes are now refreshed in the background ahead of time.",
       "Facebook posts worded like ones you've already hidden (for example \"wanted\" posts) now drop out of Home, Deals and Steals automatically. It only learns words that show up in 3 or more of your hides, never touches starred ads, and deletes nothing.",

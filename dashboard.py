@@ -1420,6 +1420,18 @@ def _thin_value(l) -> bool:
 app.add_template_filter(_thin_value, "thin_value")
 
 
+def _too_good_check(l) -> bool:
+    """True when a 70%+ under hit has no second sign it is real (scrapers/too_good.py). Show-time only."""
+    try:
+        from scrapers import too_good
+        return too_good.needs_check(l)
+    except Exception:
+        return False
+
+
+app.add_template_filter(_too_good_check, "too_good_check")
+
+
 def _dated_value(l) -> bool:
     """True when a card's "Used market" value rests on confirmed sold prices
     whose newest sale is over 90 days old (market_value.value_support)."""

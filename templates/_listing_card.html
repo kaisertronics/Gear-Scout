@@ -149,6 +149,7 @@
       {% endif %}
       {% if l.comp and not mxl %}
         <div class="listing-typical" title="{{ 'An estimate from similar past listings' if l.comp.est else 'Comp used for the Telex List' }}{% set vbn = l|value_basis_note %}{% if vbn %}. {{ vbn }}.{% endif %}">{{ l.comp.label }} ~{{ l.comp.ref }}{% if l.comp.est %} (est.){% endif %} · <strong>{{ l.comp.pct }}% under</strong>{% if l|thin_value %} <span class="flag flag-stale" title="Only a few comparable ads and no confirmed sold price back this value, so it may run high">rough value</span>{% endif %}{% if l|dated_value %} <span class="flag flag-stale" title="The sold prices behind this value are over 3 months old, so it may have moved">value may be dated</span>{% endif %}</div>
+        {% if l|too_good_check %}<div class="muted" style="font-size:.8em;color:#9a2a1a" title="This is 70%+ under its used value, and nothing else backs it up yet (no confirmed sold price, seller tag or matching photo check). Make sure it is real before you pay.">⚠ check first — too good to be true</div>{% endif %}
         {% set svl = l|sold_vs_listing %}
         {% if svl %}<div class="listing-each muted" title="Other listings say this is a bigger discount, but the median of {{ svl.n }} recent confirmed sales for this model is lower">{{ svl.text }}</div>{% endif %}
       {% endif %}
