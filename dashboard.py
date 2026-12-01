@@ -2015,6 +2015,16 @@ def _bundle_split(l):
 _SAME_CACHE: dict = {}
 
 
+@app.template_filter("cl_expiry")
+def _cl_expiry(l):
+    """'likely expires in N days' for 3-7 day old Craigslist ads (tag only)."""
+    try:
+        from scrapers.cl_expiry import expiry_note
+        return expiry_note(l)
+    except Exception:
+        return None
+
+
 @app.template_filter("same_price")
 def _same_price(l):
     """'Price unchanged 14+ days, room to offer' (tag only, cached ~10 min, skipped when a cut-streak tag shows)."""
