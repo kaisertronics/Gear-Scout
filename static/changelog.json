@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-01",
+    "title": "Hourly improvements",
+    "items": [
+      "When New, Local or Smokin' hot deals is empty only because every ad was too old or no longer for sale, Home now says how many were hidden instead of just looking empty."
+    ]
+  },
+  {
+    "date": "2026-12-01",
     "title": "Code review",
     "items": [
       "Fixed a hidden slip on Home: the new studio-monitors strip wasn't registered with the shared junk filter, so the filter stopped partway and the Big-ticket, Bigger-interface, Parts and Windows strips could skip their usual junk and sold-ad checks. All strips now get the same checks.",

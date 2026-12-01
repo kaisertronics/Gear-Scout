@@ -5622,7 +5622,19 @@ def _home_page(ctx_only=False):
     except Exception:
         logging.exception("Home: no-photo tag failed")
     _ms409 = ctx.pop("monitor_strip", None) or []  # the monitor strip is the one place monitors belong
+    def _strip_count(c, k):  # ads in a strip: loose list plus rows inside its stacks
+        return len(c.get(k) or []) + sum(len((s or {}).get("rows") or []) for s in (c.get(k + "_stacks") or []) if isinstance(s, dict))
+    _before_fresh = {}
+    try:
+        _before_fresh = {k: _strip_count(ctx, k) for k in ("new", "local", "hot")}
+    except Exception:
+        logging.exception("Home: emptied-by-freshness count (before) failed")
     ctx = _drop_monitor_strips(_fresh_lists(ctx))
+    try:  # display only: note strips that are empty ONLY because the freshness filter removed every ad
+        ctx["emptied"] = {k: n for k, n in _before_fresh.items() if n > 0 and _strip_count(ctx, k) == 0}
+    except Exception:
+        logging.exception("Home: emptied-by-freshness count (after) failed")
+        ctx["emptied"] = {}
     ctx["monitor_strip"] = _fresh_lists({"monitor_strip": _ms409}).get("monitor_strip", [])  # same freshness rule, no monitor fold
     try:  # badges on shipped ads count ask + listed shipping, matching the 'real price' line (display only)
         from scrapers.shipping_check import apply_delivered as _apply_dlv390

@@ -64,6 +64,7 @@
       {% endif %}
     {% else %}
       <p class="muted">Nothing new since your last visit.</p>
+      {% if emptied and emptied.get('new') %}<p class="muted">{{ emptied.get('new') }} ad{{ '' if emptied.get('new') == 1 else 's' }} {{ 'was' if emptied.get('new') == 1 else 'were' }} hidden because {{ 'it is' if emptied.get('new') == 1 else 'they are' }} older than a few days or no longer seen for sale. Fresh ones show up here as they arrive.</p>{% endif %}
     {% endif %}
   </section>
 
@@ -104,6 +105,7 @@
     {% endfor %}
     {% if not local %}
       <p class="muted">Nothing local in your budget right now.</p>
+      {% if emptied and emptied.get('local') %}<p class="muted">{{ emptied.get('local') }} local ad{{ '' if emptied.get('local') == 1 else 's' }} {{ 'was' if emptied.get('local') == 1 else 'were' }} hidden because {{ 'it is' if emptied.get('local') == 1 else 'they are' }} older than a few days or no longer seen for sale. Fresh ones show up here as they arrive.</p>{% endif %}
     {% endif %}
   </section>
   {% endif %}
@@ -153,6 +155,7 @@
     {% endfor %}
     {% if not hot %}
       <p class="muted">No 50%+ deals right now. Every new one goes to your phone the moment a sweep finds it.</p>
+      {% if emptied and emptied.get('hot') %}<p class="muted">{{ emptied.get('hot') }} deal{{ '' if emptied.get('hot') == 1 else 's' }} {{ 'was' if emptied.get('hot') == 1 else 'were' }} hidden because {{ 'it is' if emptied.get('hot') == 1 else 'they are' }} older than a few days or no longer seen for sale. Fresh ones show up here as they arrive.</p>{% endif %}
     {% endif %}
     {% if deals_warn %}
       <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(deals_warn)) }}">
