@@ -1982,6 +1982,16 @@ def _sold_for_note(l):
         return ""
 
 
+@app.template_filter("bundle_split")
+def _bundle_split(l):
+    """'Bundle: parts are worth about $X together (ask $Y)' or "" (saved values only)."""
+    try:
+        from scrapers.bundle_split import bundle_note
+        return bundle_note(l) or ""
+    except Exception:
+        return ""
+
+
 _SAME_CACHE: dict = {}
 
 
