@@ -5419,6 +5419,13 @@ def _home_page(ctx_only=False):
                       if (l.get("age_days") if l.get("age_days") is not None else 999) <= FEED_RECENT_DAYS][:_BT.LIMIT]
     except Exception:
         logging.exception("Home: big-ticket lane failed")
+    interface_stepup = []
+    try:  # fresh bigger interfaces (Apollo x8p/x16, UFX, Symphony...) 20%+ under a used value (item 398)
+        from scrapers import interface_stepup as _IS
+        interface_stepup = [l for l in _finder_cards("interface_stepup", _IS.find, cfg, ttl=900)
+                            if (l.get("age_days") if l.get("age_days") is not None else 999) <= FEED_RECENT_DAYS][:_IS.LIMIT]
+    except Exception:
+        logging.exception("Home: interface step-up strip failed")
     gem_lane = []
     try:  # fresh mics / preamps under $500 and 30%+ under their used value
         from scrapers import gem_lane as _GL
@@ -5454,6 +5461,7 @@ def _home_page(ctx_only=False):
         mastering_chain = _sf(mastering_chain, "mastering_chain")
         gem_lane = _sf(gem_lane, "gem_lane")
         big_ticket = _sf(big_ticket, "big_ticket")
+        interface_stepup = _sf(interface_stepup, "interface_stepup")
         parts_radar = _sf(parts_radar, "parts_radar")
         windows = _sf(windows, "windows")
     except Exception:
@@ -5554,7 +5562,7 @@ def _home_page(ctx_only=False):
     ctx.update(local_stacks=local_stacks, hot_stacks=hot_stacks)
     ctx.update(new_stacks=new_stacks, new_cables=new_cables,new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
                quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, swap_meets=swap_meets, desk_shelf=desk_shelf, desk_sets=desk_sets, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
-               mods=mods, preamp_lane=preamp_lane, mastering_chain=mastering_chain, big_ticket=big_ticket, gem_lane=gem_lane, parts_radar=parts_radar, windows=windows, buy_sheet=buy_sheet)
+               mods=mods, preamp_lane=preamp_lane, mastering_chain=mastering_chain, big_ticket=big_ticket, interface_stepup=interface_stepup, gem_lane=gem_lane, parts_radar=parts_radar, windows=windows, buy_sheet=buy_sheet)
     try:  # show-time tag on Smokin' hot cards whose stored photo is empty (no filtering)
         from scrapers.no_photo_tag import tag as _nophoto282, ask_draft as _nophotoask283
         from scrapers.untested_tag import tag as _untested287, offer_hint as _untested_offer292
@@ -5586,7 +5594,7 @@ def _home_page(ctx_only=False):
     try:  # last look: cable cap + freshness shift ads into New's first 24, so strips must skip those too
         from scrapers.reposts import drop_already_shown, collapse_cross_site
         top_new = (ctx.get("new") or [])[:24]
-        for name in ("clones", "preamp_lane", "big_ticket", "mastering_chain", "gem_lane", "windows", "motivated", "hot"):
+        for name in ("clones", "preamp_lane", "big_ticket", "interface_stepup", "mastering_chain", "gem_lane", "windows", "motivated", "hot"):
             ctx[name] = drop_already_shown(ctx.get(name) or [], top_new)
         ctx["gem_lane"] = drop_already_shown(ctx.get("gem_lane") or [], ctx.get("preamp_lane") or [])
         ctx["clones"] = collapse_cross_site(ctx["clones"])  # same mic on eBay + Reverb = one card
