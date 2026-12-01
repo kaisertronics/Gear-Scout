@@ -1982,6 +1982,16 @@ def _sold_for_note(l):
         return ""
 
 
+@app.template_filter("auction_note")
+def _auction_note(l):
+    """Grey 'bids usually climb toward the comp' line on eBay auction cards (show-time only)."""
+    try:
+        from scrapers.auction_note import note_for
+        return note_for(l)
+    except Exception:
+        return ""
+
+
 @app.template_filter("seen_cheaper")
 def _seen_cheaper(l):
     """'Seen at $X before' for starred models (saved data only, remembered 30 min)."""
