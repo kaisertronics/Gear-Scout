@@ -68,6 +68,10 @@
         Just a report; nothing was changed.</li>
       <li><strong>Ads whose comparison gear looks unrelated (just a report):</strong>
         {% if comp_sanity %}{% for g in comp_sanity %}<span>&ldquo;{{ g.title }}&rdquo; was compared with <em>{{ g.comp }}</em></span>{% if not loop.last %}; {% endif %}{% endfor %}. Nothing was hidden or changed.{% else %}none right now{% endif %}</li>
+      <li><strong>Model names that may be lumping different gear together (just a report):</strong>
+        {% if coarse_keys %}these model names each cover 5 or more ads, but the cheapest and priciest ad differ by 5 times or more, so the name may be too broad.
+        <ul>{% for k in coarse_keys %}<li><em>{{ k.key }}</em> &mdash; {{ k.count }} ads, from ${{ '%.0f' % k.low }} to ${{ '%.0f' % k.high }}; for example &ldquo;{{ k.example }}&rdquo;</li>{% endfor %}</ul>
+        Nothing was hidden or changed.{% else %}none right now.{% endif %}</li>
       {% if comp_audit %}<li><details><summary>Show the {{ comp_audit|length }} ads checked</summary>
         <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
         <table style="font-size:.85em;border-collapse:collapse;min-width:420px">
