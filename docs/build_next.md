@@ -437,3 +437,4 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 397. **Big-ticket under-value lane, slice 1** (f7d81daa, BIG): Home strip of fresh $2,000-$8,000 pro gear (Studer, SSL, ATC, big Apollo) 25%+ under a 3+ sale comp. Show-time only; sends nothing; add a test.
 398. **Bigger-interface step-up watch** (55b8aa66): small strip of fresh Apollo x8p/x16-class interfaces under used value. Show-time only; sends nothing; add a test.
 399. **Facebook chatter filter from your hides** (b9bf6938): learn wording of hidden non-gear Facebook posts and drop matching posts from pages. Show-time only; sends nothing; add a test.
+400. **Slow /dashboard first load** (new): /dashboard took 45 s cold after a restart and about 5 s warm (Dec 1 block; /favorites also 100 s on a cold test copy). Find the slowest sections and pre-warm or cache them in dashboard._keep_caches_warm. Show-time only; sends nothing; add a timing check.
