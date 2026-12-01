@@ -8139,6 +8139,15 @@ def _keep_caches_warm():
             _mvw.index(max_age=1200)  # refreshed here, before page loads find it stale
             # The pages people open first go right after the cheap caches, so a restart answers
             # them (fresh, not the saved copy) in about a minute; the heavy panels below come after.
+            try:  # the card notes "Seen at $X before" / "Last N sold ads" cost ~5 s each on a cold
+                # cache, paid inside the Dashboard page; refresh them here before they expire (30 min)
+                from scrapers import seen_cheaper as _SC, sold_for_note as _SFN
+                for _m in (_SC, _SFN):
+                    if time.time() - _m._cache["at"] > 15 * 60:
+                        _m._cache["at"] = 0.0
+                    _m._load()
+            except Exception:
+                logging.exception("Cache warm-up: card notes failed")
             _feed_items(load_config_raw())  # the Feed (home page) first
             _page_save("home", "/", _home_page)  # these two also end the saved-copy note after a restart
             _deals_prewarm()  # Deals is opened first too: its data and page code paths, built ahead
