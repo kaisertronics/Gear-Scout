@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-01",
+    "title": "Nightly check",
+    "items": [
+      "Health check only tonight, no code changes: no errors in either container, and every page I opened (Home, Deals, login) loads.",
+      "New ads are reaching you fast: 24 of 31 ads posted in the last 3 days were found within an hour, and 187 of the top 200 Feed ads were re-checked as still for sale in the last 6 hours.",
+      "Worth a look: the Preamp Lane, New Cables and Clones strips on Home each lost most of their ads since yesterday (nothing was changed). Searches for audioscape and vanguard microphone on Facebook, and for Neutrik NE8FDP and dachman microphone, found nothing in their last 6 tries.",
+      "New idea on your Home page: an \"Empty-strip explainer\" that says why a strip shrank (sold, too old or filtered). Tap Build or Skip."
+    ]
+  },
+  {
+    "date": "2026-12-01",
     "title": "Hourly improvements",
     "items": [
       "Home's Lots strip now drops a multi-piece lot (\"4 mics\", \"set of 3\") when its price is not at least 25% under the used value of all the pieces together. The cheap-mixer filter now also runs on every Home strip.",
