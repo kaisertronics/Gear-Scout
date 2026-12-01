@@ -13,6 +13,7 @@
     "date": "2026-12-01",
     "title": "Hourly improvements",
     "items": [
+      "New Home strip, \"Studio monitors under value\": fresh ads for Yamaha NS-10M, ATC, Auratone, Hedd and Genelec monitors that are at least 25% under their usual used price, best deal first (up to 8). A pair ad is compared with two used monitors. It stays hidden when nothing qualifies, and it only shows ads; nothing is sent.",
       "Home's Lots strip now drops a multi-piece lot (\"4 mics\", \"set of 3\") when its price is not at least 25% under the used value of all the pieces together. The cheap-mixer filter now also runs on every Home strip.",
       "Pair ads (\"matched pair\", \"stereo pair\") now compare the whole price with two used units, and the card says so (\"pair: compared to 2 x $380\"). Before, a pair could look like a bigger or smaller discount than it really was.",
       "Ads that look 70%+ under their used value now show a small \"⚠ check first — too good to be true\" note unless something else backs them up (a confirmed sold price, a seller tag or a matching photo check). Nothing is hidden or re-priced.",

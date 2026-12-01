@@ -5462,6 +5462,13 @@ def _home_page(ctx_only=False):
                     if (l.get("age_days") if l.get("age_days") is not None else 999) <= FEED_RECENT_DAYS][:_GL.LIMIT]
     except Exception:
         logging.exception("Home: gem lane failed")
+    monitor_strip = []
+    try:  # item 409: fresh studio monitors 25%+ under their pair-aware used value (show-time only, sends nothing)
+        from scrapers import monitor_strip as _MS
+        monitor_strip = [l for l in _finder_cards("monitor_strip", _MS.find, cfg)
+                         if (l.get("age_days") if l.get("age_days") is not None else 999) <= FEED_RECENT_DAYS][:_MS.LIMIT]
+    except Exception:
+        logging.exception("Home: monitor strip failed")
     parts_radar = []
     try:  # transformers / T4B cells / NOS tubes well under their usual price
         from scrapers import parts_radar as _PR
@@ -5494,6 +5501,7 @@ def _home_page(ctx_only=False):
         preamp_lane = _sf(preamp_lane, "preamp_lane")
         mastering_chain = _sf(mastering_chain, "mastering_chain")
         gem_lane = _sf(gem_lane, "gem_lane")
+        monitor_strip = _sf(monitor_strip, "monitor_strip")
         big_ticket = _sf(big_ticket, "big_ticket")
         interface_stepup = _sf(interface_stepup, "interface_stepup")
         parts_radar = _sf(parts_radar, "parts_radar")
@@ -5529,6 +5537,7 @@ def _home_page(ctx_only=False):
         preamp_lane = one_card_per_ad(preamp_lane, shown_ads)
         mastering_chain = one_card_per_ad(mastering_chain, shown_ads | {dup_key(l.get("title"), l.get("price")) or "u|" + str(l.get("url")) for l in preamp_lane})
         gem_lane = one_card_per_ad(gem_lane, shown_ads | {dup_key(l.get("title"), l.get("price")) or "u|" + str(l.get("url")) for l in preamp_lane})
+        monitor_strip = one_card_per_ad(monitor_strip, shown_ads)
         windows = one_card_per_ad(windows, shown_ads)
         motivated = one_card_per_ad(motivated, shown_ads)
         shown_ads |= {dup_key(l.get("title"), l.get("price")) or "u|" + str(l.get("url")) for l in local[:12]}
@@ -5583,7 +5592,7 @@ def _home_page(ctx_only=False):
         _res183 = one_card_per_model(
             [("new", new, new_stacks), ("hot", hot, hot_stacks), ("local", local, local_stacks),
              ("motivated", motivated, None), ("clones", clones, None), ("preamp_lane", preamp_lane, None),
-             ("mastering_chain", mastering_chain, None), ("gem_lane", gem_lane, None), ("windows", windows, None), ("mislabeled", mislabeled, None)],
+             ("mastering_chain", mastering_chain, None), ("gem_lane", gem_lane, None), ("monitor_strip", monitor_strip, None), ("windows", windows, None), ("mislabeled", mislabeled, None)],
             _mk183, lambda l: _pp183(l.get("price")))
         new, new_stacks = _res183["new"]
         hot, hot_stacks = _res183["hot"]
@@ -5591,12 +5600,13 @@ def _home_page(ctx_only=False):
         motivated, clones, preamp_lane = _res183["motivated"][0], _res183["clones"][0], _res183["preamp_lane"][0]
         mastering_chain = _res183["mastering_chain"][0]
         gem_lane, windows, mislabeled = _res183["gem_lane"][0], _res183["windows"][0], _res183["mislabeled"][0]
+        monitor_strip = _res183["monitor_strip"][0]
     except Exception:
         logging.exception("Home: one-card-per-model failed")
     ctx.update(local_stacks=local_stacks, hot_stacks=hot_stacks)
     ctx.update(new_stacks=new_stacks, new_cables=new_cables,new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
                quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, swap_meets=swap_meets, desk_shelf=desk_shelf, desk_sets=desk_sets, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
-               mods=mods, preamp_lane=preamp_lane, mastering_chain=mastering_chain, big_ticket=big_ticket, interface_stepup=interface_stepup, gem_lane=gem_lane, parts_radar=parts_radar, windows=windows, buy_sheet=buy_sheet)
+               mods=mods, preamp_lane=preamp_lane, mastering_chain=mastering_chain, big_ticket=big_ticket, interface_stepup=interface_stepup, gem_lane=gem_lane, monitor_strip=monitor_strip, parts_radar=parts_radar, windows=windows, buy_sheet=buy_sheet)
     try:  # show-time tag on Smokin' hot cards whose stored photo is empty (no filtering)
         from scrapers.no_photo_tag import tag as _nophoto282, ask_draft as _nophotoask283
         from scrapers.untested_tag import tag as _untested287, offer_hint as _untested_offer292
@@ -5611,7 +5621,9 @@ def _home_page(ctx_only=False):
                     _l["untested_offer"] = None
     except Exception:
         logging.exception("Home: no-photo tag failed")
+    _ms409 = ctx.pop("monitor_strip", None) or []  # the monitor strip is the one place monitors belong
     ctx = _drop_monitor_strips(_fresh_lists(ctx))
+    ctx["monitor_strip"] = _fresh_lists({"monitor_strip": _ms409}).get("monitor_strip", [])  # same freshness rule, no monitor fold
     try:  # badges on shipped ads count ask + listed shipping, matching the 'real price' line (display only)
         from scrapers.shipping_check import apply_delivered as _apply_dlv390
         for _v in list(ctx.values()):

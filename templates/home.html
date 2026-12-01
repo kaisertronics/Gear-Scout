@@ -253,6 +253,13 @@
   </section>
   {% endif %}
 
+  {% if monitor_strip %}
+  <section class="panel" id="monitor-strip">
+    <h2>🔊 Studio monitors under value <span class="muted">— {{ monitor_strip|length }} fresh monitor ad{{ '' if monitor_strip|length == 1 else 's' }} (NS-10M, ATC, Auratone, Hedd, Genelec) 25%+ under their used value · pairs compared to two · best discount first</span></h2>
+    <div class="listing-grid">{% for l in monitor_strip[:8] %}{{ listing_card(l) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+
   <p class="muted" id="older-ads-link"><a href="{{ url_for('offers_page') }}#older">Older ads — up 30+ days, make an offer &rarr;</a></p>
 
   {% if parts_radar %}
