@@ -8,6 +8,7 @@ returns [] (it never retries, never switches to a browser, never bypasses anythi
 Rows are kept only if they look like studio gear (shared junk filters) and are
 provably fresh (shared freshness window; an ad with no posted time is dropped).
 """
+import json
 import logging
 import re
 import time
@@ -18,13 +19,14 @@ from urllib.parse import quote_plus
 import requests
 from bs4 import BeautifulSoup
 
-from .html_scraper import HEADERS, _cl_date_map, _cl_row_posted_at
+from .html_scraper import HEADERS, _cl_date_map, _cl_parse_dt, _cl_row_posted_at
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_QUERY = "microphone preamp compressor"
+DEFAULT_QUERY = "microphone"  # one word per request
 SECTIONS = (("bar", "barter"), ("zip", "free"))
 GAP_SECONDS = 2.5
+MAX_AD_FETCHES = 5  # ad pages read per run, to find posted times
 _CACHE: dict = {}
 CACHE_SECONDS = 3600
 
@@ -98,8 +100,55 @@ def keep_studio_fresh(rows: list, now: Optional[datetime] = None) -> list:
     return kept
 
 
+def parse_ad_posted_at(html: str) -> Optional[datetime]:
+    """Posted time from one Craigslist ad page: <time class="date timeago" datetime=...>,
+    else any <time datetime=...>, else JSON-LD datePosted. None when nothing readable."""
+    soup = BeautifulSoup(html or "", "html.parser")
+    for el in soup.select("time.date[datetime], time.timeago[datetime]") + soup.select("time[datetime]"):
+        dt = _cl_parse_dt(el.get("datetime"))
+        if dt:
+            return dt
+    for s in soup.find_all("script", attrs={"type": "application/ld+json"}):
+        try:
+            data = json.loads(s.get_text())
+        except (ValueError, TypeError):
+            continue
+        if isinstance(data, dict):
+            dt = _cl_parse_dt(data.get("datePosted") or data.get("datePublished"))
+            if dt:
+                return dt
+    return None
+
+
+def enrich_posted_times(rows: list, sleep=time.sleep, get=None, max_fetches: int = MAX_AD_FETCHES) -> list:
+    """Give rows that lack posted_at a time read from their own ad page. At most
+    max_fetches ad pages per call, GAP_SECONDS apart, same headers. Stops at the first
+    non-200, block page or error (no retry). Rows still without a time are left as is
+    (keep_studio_fresh then drops them). Changes rows in place and returns them."""
+    get = get or requests.get
+    fetched = 0
+    for r in rows:
+        if r.get("posted_at") or not str(r.get("url", "")).startswith("https://"):
+            continue
+        if fetched >= max_fetches:
+            break
+        if fetched:
+            sleep(GAP_SECONDS)
+        fetched += 1
+        try:
+            resp = get(r["url"], headers=HEADERS, timeout=20)
+        except Exception as e:
+            logger.info("CL ad fetch failed: %s", type(e).__name__)
+            break
+        if resp.status_code != 200 or is_block_page(resp.text):
+            logger.info("CL ad page blocked or unavailable (HTTP %s); stopping", resp.status_code)
+            break
+        r["posted_at"] = parse_ad_posted_at(resp.text)
+    return rows
+
+
 def fetch_barter_free(city: str, query: str = DEFAULT_QUERY, now: Optional[datetime] = None,
-                      sleep=time.sleep, get=None, use_cache: bool = True) -> list:
+                      sleep=time.sleep, get=None, use_cache: bool = True, enrich: bool = True) -> list:
     """Read the barter and free pages for one city. Returns kept rows, or [] on any block."""
     key = (city, query)
     hit = _CACHE.get(key)
@@ -120,6 +169,14 @@ def fetch_barter_free(city: str, query: str = DEFAULT_QUERY, now: Optional[datet
             logger.info("CL %s blocked or unavailable (HTTP %s); stopping", section, resp.status_code)
             return []
         collected += parse_rows(resp.text, city, section, now)
+    if enrich:
+        from .home_new_filter import strip_filter
+        # junk filter first so the few ad-page reads go to real studio gear only
+        candidates = strip_filter(list(collected), "feed")
+        if any(not r.get("posted_at") for r in candidates):
+            sleep(GAP_SECONDS)
+            enrich_posted_times(candidates, sleep=sleep, get=get)
+        collected = candidates
     result = keep_studio_fresh(collected, now)
     _CACHE[key] = (time.time(), result)
     return list(result)
