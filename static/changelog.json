@@ -3,6 +3,7 @@
     "date": "2026-12-01",
     "title": "Hourly improvements",
     "items": [
+      "Cards for ads more than 300 miles away no longer show a silly \"drive ~$876 gas\" line; they say \"too far to drive\" and show the shipped option when one exists.",
       "Smokin' hot deals no longer shows ads whose \"used value\" is a huge, unreliable range, or pricey ads tagged \"may be sold\" (e.g. a $6,495 mic claiming a $26,000 value).",
       "Local cards now show a quiet \"similar one sold 3 days ago\" line when the same model sold or went pending from a local seller in the last 14 days, so you know how fast to move (saved data only, nothing is sent).",
       "Flips page now says when ideas are still loading, so an empty list on the first open isn't mistaken for \"nothing found\".",

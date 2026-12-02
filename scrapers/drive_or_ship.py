@@ -15,6 +15,7 @@ from scrapers import bg_cache
 RATE_PER_MILE = 0.20
 MAX_AGE_DAYS = 3        # a shipped ad counts if it was seen still listed this recently
 CACHE_SECONDS = 600
+MAX_DRIVE_MILES = 300   # beyond this the card shows no gas figure
 _cache = {"at": 0.0, "index": {}}
 _lock = threading.Lock()
 
@@ -79,7 +80,13 @@ def format_line(distance_miles, best) -> str:
     gas = gas_cost(distance_miles)
     if gas is None:
         return ""
-    line = f"Drive ~${gas:,.0f} gas round trip"
+    if distance_miles > MAX_DRIVE_MILES:
+        # too far to drive: no gas figure; only the shipped alternative, if any
+        if not best:
+            return "Too far to drive — ask about shipping"
+        line = "Too far to drive"
+    else:
+        line = f"Drive ~${gas:,.0f} gas round trip"
     if best:
         price = f"${best['price']:,.0f}"
         if best["ship"]:
