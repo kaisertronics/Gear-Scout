@@ -24,6 +24,15 @@ def _end_ts(description):
         return None
 
 
+def _worded(l):
+    """Same note, plus the comp figure when the card has one (item 434)."""
+    comp = l.get("comp")
+    ref = comp.get("ref") if isinstance(comp, dict) else None
+    if ref:
+        return f"auction: current bid is not the price; bids usually climb toward the comp (~{ref})"
+    return NOTE
+
+
 def note_for(l, now=None):
     """Return the note text, or "" when it doesn't apply."""
     try:
@@ -37,11 +46,11 @@ def note_for(l, now=None):
         if ts is not None and ts - now <= 0:
             return ""  # already ended
         if ts is not None and ts - now < SOON_SECS:
-            return NOTE
+            return _worded(l)
         comp = l.get("comp")
         pct = comp.get("pct") if isinstance(comp, dict) else None
         if pct is not None and float(pct) > UNDER_PCT:
-            return NOTE
+            return _worded(l)
     except Exception:
         return ""
     return ""

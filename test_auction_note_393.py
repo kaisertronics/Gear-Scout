@@ -34,6 +34,7 @@ check("sold: no note", an.note_for(ad(sold=1, comp={"pct": 50}), NOW) == "")
 check("falls back to description date", an.note_for(
     {"is_auction": True, "source_name": "eBay", "description": "Auction ends 2030-01-01 10:00"}, 1_893_400_000) == an.NOTE)
 check("bad input never raises", an.note_for(None) == "" and an.note_for({"is_auction": True, "comp": 5}, NOW) == "")
+check("comp figure shown in note (434)", "~$1,058" in an.note_for(ad(comp={"pct": 48, "ref": "$1,058"}), NOW))
 
 if fails:
     print("FAILED:", fails)
