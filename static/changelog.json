@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-02",
+    "title": "Nightly check",
+    "items": [
+      "Everything looks healthy: no errors overnight, the Feed was refreshed 37 minutes ago and your Wanted terms were searched 25 minutes ago.",
+      "188 of the top 200 Feed ads were re-checked for 'still for sale' in the last 6 hours; 22 of 33 new ads reached you within an hour of being posted.",
+      "Four searches have found nothing lately (Neutrik NE8FDP, audioscape on Facebook, dachman microphone, vanguard microphone on Facebook). They may just have no ads, or the wording may need changing.",
+      "New idea on Home to look at: \"Quiet-search self-repair\", which would try other spellings when a search goes quiet. Skip it if you don't want it."
+    ]
+  },
+  {
+    "date": "2026-12-02",
     "title": "Hourly improvements",
     "items": [
       "Under-$500 gems: ads priced 60%+ below their usual value now carry a warning to check it is the real model (not a clone, part or mislabel) before paying.",
