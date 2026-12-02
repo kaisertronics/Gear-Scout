@@ -203,6 +203,23 @@ def over_budget(l, cap=5000):
     return c is not None and c > cap
 
 
+def deep_discount(l, min_pct=50):
+    """True when the ad carries a 50%+-under-used-value tag (same fields the dashboard uses
+    for its Best-deals check: comp.pct, mic.pct, deal_pct)."""
+    for v in ((l.get("comp") or {}).get("pct"), (l.get("mic") or {}).get("pct"), l.get("deal_pct")):
+        if isinstance(v, (int, float)) and v >= min_pct:
+            return True
+    return False
+
+
+def over_new_cap(l, cap=2500):
+    """True when the ad's total cost is over `cap` and it is neither starred nor 50%+ under
+    used value. No usable price means never over. Show-time only (item 432)."""
+    if l.get("favorite") or deep_discount(l):
+        return False
+    return over_budget(l, cap)
+
+
 def drop_accessories(items, is_accessory, cable_wanted, enabled=True):
     """Returns items without accessory-only ads, unless a cable is on the Telex List
     (cable_wanted(item) true) or the item is a mic-focus / outboard hit (has a "mic" key)."""
@@ -385,6 +402,10 @@ def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names
             items = [l for l in items if not over_budget(l)]
         except Exception:
             logging.exception("Home strip new: over-budget filter failed")
+        try:  # over $2,500 total also leaves "New" (Big ticket shows it) unless starred or 50%+ under used (item 432)
+            items = [l for l in items if not over_new_cap(l)]
+        except Exception:
+            logging.exception("Home strip new: $2,500 cap failed")
     if strip != "preamp_lane":
         try:  # full-size consoles live ONLY in the "Preamps & consoles" strip (Home routes them there)
             from scrapers.odd_gear import split_big_consoles

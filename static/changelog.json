@@ -21,6 +21,7 @@
     "date": "2026-12-02",
     "title": "Hourly improvements",
     "items": [
+      "\"New since you last looked\" no longer shows asks over $2,500 (like a $3,050 AEA R44CE) unless they are 50%+ under their used value; they stay findable on the Big ticket strip.",
       "New-ad cards no longer show a '% under' badge that disagrees with the sold price printed on the same card; the badge now matches the sold price, and the Deal flame drops off if the real gap is small.",
       "Under-$500 gems: ads priced 60%+ below their usual value now carry a warning to check it is the real model (not a clone, part or mislabel) before paying.",
       "Cards for a single studio monitor (like \"Yamaha NS-10M (single)\") now compare its price with half the pair value and say so (\"priced for one; comp is for a pair, half = $250\"), so one speaker no longer looks 54% under a pair price.",
