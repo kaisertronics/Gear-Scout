@@ -73,7 +73,8 @@
 
 <section class="panel">
   <h3>Suggestions{% if items %} ({{ items|length }}){% endif %}</h3>
-  {% if not items %}<p>No listings clear the bar right now.</p>{% else %}
+  {% if not items and loading %}<p class="muted">Flip ideas are loading, refresh in a minute</p>
+  {% elif not items %}<p>No listings clear the bar right now.</p>{% else %}
   <div class="fl-scroll"><table class="fl-table">
     <tr><th>Listing</th><th>Buy</th><th>Expected resale</th><th>Profit</th><th>Comps</th><th></th></tr>
     {% for r in items %}

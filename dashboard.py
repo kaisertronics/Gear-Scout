@@ -4518,6 +4518,11 @@ def flips_page():
     except Exception:
         app.logger.exception("flip suggestions")
         items = []
+    try:  # empty because the first background search has not finished yet (not because nothing was found)
+        from scrapers import bg_cache as _bgc2
+        loading = (not items) and not _bgc2.filled("flip_suggestions")
+    except Exception:
+        loading = False
     owned = flips.bought_urls()
     for r in items:
         r["draft"] = flips.draft(r)
@@ -4527,7 +4532,7 @@ def flips_page():
         dyb_rows = bg_cache.get("did_you_buy", lambda: did_you_buy.did_you_buy(bought_urls=flips.bought_urls()), 600, [])
     except Exception:
         dyb_rows = []
-    return render_template("flips.html", items=items, dyb_rows=dyb_rows, t=flips.summary(), min_profit=flips.MIN_PROFIT,
+    return render_template("flips.html", items=items, loading=loading, dyb_rows=dyb_rows, t=flips.summary(), min_profit=flips.MIN_PROFIT,
                            min_pct=flips.MIN_PROFIT_PCT, min_comps=flips.MIN_COMPS)
 
 

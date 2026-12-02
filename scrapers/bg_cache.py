@@ -36,6 +36,13 @@ def get(key, compute, secs, default=None):
     return data
 
 
+def filled(key) -> bool:
+    """True once the background job for `key` has finished at least once (so an empty answer is real)."""
+    with _lock:
+        st = _state.get(key)
+        return bool(st and st["at"])
+
+
 _first_build = threading.RLock()
 
 
