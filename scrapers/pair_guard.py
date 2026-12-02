@@ -112,7 +112,7 @@ def single_compare(title, description, price, ref) -> Optional[dict]:
         import re
         from scrapers.enrich import parse_price
         if _SINGLE_TITLE is None:
-            _SINGLE_TITLE = re.compile(r"\(\s*single\s*\)|\bsingle\b|\bone\b|\(\s*1\s*\)|\b1\s?x\b|\bx\s?1\b|\bsolo\b", re.I)
+            _SINGLE_TITLE = re.compile(r"\(\s*single\s*\)|\bsingle\b|\bone\b(?!\s*(?:owner|pair|set|of|year|available|only))|\(\s*1\s*\)|\b1\s?x\b|\bx\s?1\b", re.I)  # "one owner" is not one speaker; "solo" (a mode button) dropped
             _PAIR_TYPE = re.compile(r"\bns-?10m?\b|\bmonitors?\b|\bspeakers?\b|\bhs\s?[5-8]0?m?\b|\bgenelec\b|\bnear-?fields?\b", re.I)
         t = title or ""
         if not _SINGLE_TITLE.search(t) or _PAIR_TITLE_RE().search(t) or not _PAIR_TYPE.search(t):
