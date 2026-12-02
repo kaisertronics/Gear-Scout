@@ -59,8 +59,13 @@ def pick(rows: list, value_of: Callable, supported: Callable) -> list:
             continue
         seen.add(r.get("url"))
         ask = f"${cost:,.0f} ask" if qty < 2 else f"${unit:,.0f} each (${cost:,.0f} for {qty})"
-        out.append(dict(r, lane={"value": round(value), "cost": round(cost), "pct": pct}, finder_note=(
-            f"Used value ~${value:,.0f} vs {ask} ({pct}% under). Check the exact model and what's included.")))
+        far = pct >= 60  # ask is 40% or less of the used value: unusually far under
+        check = ("Unusually far under the usual price: check it is the real model (not a clone, part or mislabel) before paying."
+                 if far else "Check the exact model and what's included.")
+        lane = {"value": round(value), "cost": round(cost), "pct": pct}
+        if far:
+            lane["far_under"] = True
+        out.append(dict(r, lane=lane, finder_note=f"Used value ~${value:,.0f} vs {ask} ({pct}% under). {check}"))
     out.sort(key=lambda r: -r["lane"]["pct"])
     return out[:LIMIT]
 
