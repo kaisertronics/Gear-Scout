@@ -3,6 +3,7 @@
     "date": "2026-12-01",
     "title": "Hourly improvements",
     "items": [
+      "Local cards now show a quiet \"similar one sold 3 days ago\" line when the same model sold or went pending from a local seller in the last 14 days, so you know how fast to move (saved data only, nothing is sent).",
       "Flips page now says when ideas are still loading, so an empty list on the first open isn't mistaken for \"nothing found\".",
       "The Flips page was taking minutes to open; it now opens at once (the flip ideas fill in a moment after the first visit).",
       "New \"Did you buy one of these?\" box on the Flips page: ads you opened that have since sold, with a one-tap \"I bought it\" so Gear Scout learns what you really buy.",

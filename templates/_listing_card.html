@@ -137,6 +137,7 @@
       {% set cle = l|cl_expiry %}{% if cle %}<div class="muted cl-expiry-tag" style="font-size:.8em" title="Craigslist removes ads after about 7 days, so this one may disappear soon">⏳ {{ cle }}</div>{% endif %}
       {% set aun = l|auction_note %}{% if aun %}<div class="muted auction-note" style="font-size:.8em">{{ aun }}</div>{% endif %}
       {% set sfn = l|sold_for_note %}{% if sfn %}<div class="muted sold-for-note" style="font-size:.8em" title="Prices of the last ads of this model that sold (saved data only)">🏷️ {{ sfn }}</div>{% endif %}
+      {% set snb = l|sold_nearby %}{% if snb %}<div class="muted sold-nearby-note" style="font-size:.8em" title="Another ad of this model from a local site sold or went pending in the last 14 days (saved data only)">⏱️ {{ snb }}</div>{% endif %}
       {% set sch = l|seen_cheaper %}{% if sch %}<div class="muted seen-cheaper-note" style="font-size:.8em" title="A lower price for this same model in the last 90 days (saved data only)">👀 {{ sch }}</div>{% endif %}
       {% set bsn = l|bundle_split %}{% if bsn %}<div class="muted bundle-split-note" style="font-size:.8em" title="Each piece's used value added up (saved prices only), so a bundle priced as one unit can be judged fairly">📦 {{ bsn }}</div>{% endif %}
       {% set pcb = l|pricey_comeback %}{% if pcb %}<div class="muted pricey-comeback-tag" style="font-size:.8em" title="You hid a {{ 'same-model' }} ad as too pricey. This one is 20%+ cheaper (saved data only, nothing unhidden)">💸 {{ pcb }}</div>{% endif %}

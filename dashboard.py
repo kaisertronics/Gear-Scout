@@ -2011,6 +2011,16 @@ def _sold_for_note(l):
         return ""
 
 
+@app.template_filter("sold_nearby")
+def _sold_nearby(l):
+    """Muted 'similar one sold N days ago' on Local cards (saved data only, remembered 30 min)."""
+    try:
+        from scrapers.sold_nearby import note_for
+        return note_for(l)
+    except Exception:
+        return ""
+
+
 @app.template_filter("auction_note")
 def _auction_note(l):
     """Grey 'bids usually climb toward the comp' line on eBay auction cards (show-time only)."""
