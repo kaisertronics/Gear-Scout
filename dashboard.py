@@ -5534,6 +5534,8 @@ def _home_page(ctx_only=False):
     try:  # show-time recheck: no comp shown, or ask at/above the comp shown, means it isn't a deal here
         from scrapers.strip_recheck import filter_strip as _recheck_strip
         hot = _recheck_strip(hot)
+        from scrapers.hot_sanity import filter_strip as _hot_sanity  # item 421
+        hot = _hot_sanity(hot)
         preamp_lane = _recheck_strip(preamp_lane)
     except Exception:
         logging.exception("Home: strip recheck failed")
