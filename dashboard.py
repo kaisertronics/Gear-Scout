@@ -1869,6 +1869,23 @@ def _pair_comp(l):
         return None
 
 
+@app.template_filter("single_comp")
+def _single_comp(l):
+    """{'pct','half','note'} when a single-monitor ad should be compared with half the pair value, else None."""
+    try:
+        from scrapers.pair_guard import single_compare
+        comp = l["comp"]
+        if not comp:
+            return None
+        try:
+            desc = l["description"] or ""
+        except Exception:
+            desc = ""
+        return single_compare(l["title"], desc, l["price"], comp["ref"])
+    except Exception:
+        return None
+
+
 @app.template_filter("pair_each")
 def _pair_each(l):
     """"for all 2 · ~$400 each" for pair / set-of-2 ads (show-time only), else None."""

@@ -3,6 +3,7 @@
     "date": "2026-12-02",
     "title": "Hourly improvements",
     "items": [
+      "Cards for a single studio monitor (like \"Yamaha NS-10M (single)\") now compare its price with half the pair value and say so (\"priced for one; comp is for a pair, half = $250\"), so one speaker no longer looks 54% under a pair price.",
       "\"New since you last looked\" on Home no longer shows ads priced over $5,000 (like a $15,651 Sony C-800G). They still show on the Big ticket strip, and starred ads stay.",
       "Home's \"Check these\" list no longer shows ads asking over $5,000 or 20%+ above their used value (like an $11,199 AKG D 30). Starred ads and auctions stay."
     ]
