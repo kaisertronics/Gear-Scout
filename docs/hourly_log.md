@@ -663,3 +663,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Dec 2 (10th, 8:30) built nothing: queue empty, no Traceback in either container. Stale ads on Home: 0 of 79. Pages: / 200 0.08s, /mics 200 0.08s. Deployed: no.
 - Hourly: Dec 2 (10:11AM) runner note: the nightly run (exit 0) left no log line; 1 commit(s); runner deployed dashboard.
 - Hourly: Dec 2 (11th, 10:28AM) built nothing: queue empty, no Traceback in either container. Stale ads on Home: 0 of 79. Pages: / 200 0.01s, /mics 200 0.006s. Deployed: no.
+- Hourly: Dec 2 (12th) queue was empty, ran a 22-card Home accuracy sample (found a badge-vs-comp mismatch and two over-$2,500 ads), queued items 431-432, no code changed. No Traceback in either container. Stale ads on Home: 0 of 81. Pages: / 200 0.02s, /mics 200 0.007s. Deployed: no.
