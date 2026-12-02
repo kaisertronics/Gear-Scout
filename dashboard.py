@@ -5588,6 +5588,8 @@ def _home_page(ctx_only=False):
         from scrapers.reposts import one_card_per_ad
         from scrapers.enrich import dup_key
         new = one_card_per_ad(new)
+        from scrapers.badge_vs_comp import fix_strip as _badge_vs_comp  # item 431
+        new = _badge_vs_comp(new)
         shown_ads = {dup_key(l.get("title"), l.get("price")) or "u|" + str(l.get("url")) for l in new[:24]}
         clones = one_card_per_ad(clones, shown_ads)
         preamp_lane = one_card_per_ad(preamp_lane, shown_ads)
