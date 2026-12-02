@@ -1650,6 +1650,16 @@ def _seller_rep_filter(l):
         return None
 
 
+@app.template_filter("seller_low")
+def _seller_low_filter(l):
+    """Warning text for eBay/Reverb sellers under 90% positive with 10+ sales, or None."""
+    try:
+        from scrapers import seller_rep
+        return seller_rep.low_flag(l.get("seller_rep")) if hasattr(l, "get") else None
+    except Exception:
+        return None
+
+
 @app.template_filter("sold_low")
 def _sold_low(l):
     """Lowest confirmed sold price for a starred model, or None (see scrapers/sold_low.py)."""
