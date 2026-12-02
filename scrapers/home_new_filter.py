@@ -190,6 +190,19 @@ def one_card_per_model(strips, model_key, price_of):
     return out
 
 
+def over_budget(l, cap=5000):
+    """True when the ad's price (plus listed shipping) is over `cap`. Starred ads and ads with
+    no usable price are never over budget. Show-time only."""
+    if l.get("favorite"):
+        return False
+    try:
+        from scrapers.finder_rows import total_cost
+        c = total_cost(l)
+    except Exception:
+        return False
+    return c is not None and c > cap
+
+
 def drop_accessories(items, is_accessory, cable_wanted, enabled=True):
     """Returns items without accessory-only ads, unless a cable is on the Telex List
     (cable_wanted(item) true) or the item is a mic-focus / outboard hit (has a "mic" key)."""
@@ -367,6 +380,11 @@ def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names
             items = [l for l in items if l.get("favorite") or not needs_repair(l.get("title"), l.get("description"))]
         except Exception:
             logging.exception("Home strip preamp_lane: needs-repair filter failed")
+    if strip == "new":
+        try:  # ads over $5,000 live on the Big ticket strip, not "New since you last looked" (item 424)
+            items = [l for l in items if not over_budget(l)]
+        except Exception:
+            logging.exception("Home strip new: over-budget filter failed")
     if strip != "preamp_lane":
         try:  # full-size consoles live ONLY in the "Preamps & consoles" strip (Home routes them there)
             from scrapers.odd_gear import split_big_consoles
