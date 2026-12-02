@@ -5547,6 +5547,8 @@ def _home_page(ctx_only=False):
         from scrapers.hot_sanity import filter_strip as _hot_sanity  # item 421
         hot = _hot_sanity(hot)
         preamp_lane = _recheck_strip(preamp_lane)
+        from scrapers.zero_gap import filter_strip as _zero_gap  # item 426
+        windows = _zero_gap(windows)
     except Exception:
         logging.exception("Home: strip recheck failed")
     buy_sheet = []
