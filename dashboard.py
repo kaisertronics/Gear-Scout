@@ -1546,6 +1546,16 @@ def _drive_or_ship(l):
         return ""
 
 
+@app.template_filter("price_trend")
+def _price_trend(l):
+    """'Used price up 22% in 60 days'; see scrapers/price_trend.py."""
+    try:
+        from scrapers.price_trend import price_trend
+        return price_trend(l)
+    except Exception:
+        return ""
+
+
 @app.template_filter("fair_range_wide")
 def _fair_range_wide(l):
     """True when the model's fair range is very wide (top > 2.5x bottom); see market_value.fair_range_wide."""
