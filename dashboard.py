@@ -5703,6 +5703,11 @@ def _home_page(ctx_only=False):
         ctx = private_lane.apply_to_home(ctx)
     except Exception:
         logging.exception("Home: private-seller lane failed")
+    try:  # "Check these": no $5,000+ asks or ads 20%+ over their used value (show-time only)
+        from scrapers.check_strip_cap import drop_pricey as _drop_pricey_check
+        ctx["check"] = _drop_pricey_check(list(ctx.get("check") or []))
+    except Exception:
+        logging.exception("Home: check strip cap failed")
     try:  # $1-$5 stand-in prices on $200+ models show "price not listed, ask" (scrapers/placeholder_price.py)
         for k, v in list(ctx.items()):
             if isinstance(v, list):
