@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-02",
+    "title": "Code review",
+    "items": [
+      "A studio-monitor ad that just says \"one owner\" is no longer treated as a single speaker, so it isn't wrongly compared with half the pair price.",
+      "Saving your AI key in Settings now shows a \"saved\" message."
+    ]
+  },
+  {
+    "date": "2026-12-02",
     "title": "Nightly check",
     "items": [
       "Everything looks healthy: no errors overnight, the Feed was refreshed 37 minutes ago and your Wanted terms were searched 25 minutes ago.",

@@ -34,6 +34,8 @@
       <div class="settings-saved">✓ Exclude words saved.</div>
     {% elif saved and saved.startswith('unhide:') %}
       <div class="settings-saved">✓ Unhid {{ saved.split(':')[1] }} listing(s).</div>
+    {% elif saved == 'ai' %}
+      <div class="settings-saved">✓ AI key settings saved.</div>
     {% elif saved == 'ebay' %}
       <div class="settings-saved">✓ eBay settings saved — takes effect on the next scrape or live search.</div>
     {% elif saved == 'ebay-connected' %}
