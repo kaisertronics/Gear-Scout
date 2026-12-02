@@ -665,3 +665,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Dec 2 (11th, 10:28AM) built nothing: queue empty, no Traceback in either container. Stale ads on Home: 0 of 79. Pages: / 200 0.01s, /mics 200 0.006s. Deployed: no.
 - Hourly: Dec 2 (12th) queue was empty, ran a 22-card Home accuracy sample (found a badge-vs-comp mismatch and two over-$2,500 ads), queued items 431-432, no code changed. No Traceback in either container. Stale ads on Home: 0 of 81. Pages: / 200 0.02s, /mics 200 0.007s. Deployed: no.
 - Hourly: Dec 2 (13th) shipped item 431: Home New badge percent now matches the sold comp shown on the card (scrapers/badge_vs_comp.py, test passes). Stale ads on Home: 0 of 84. Pages: / 200 0.07s (first hit just after restart reset), /mics 200 0.009s. Deployed: yes (dashboard); no Traceback.
+- Hourly: Dec 2 (11:53AM) runner note: the code-review run (exit 0) left no log line; 3 commit(s); nothing to deploy.
