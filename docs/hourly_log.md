@@ -693,3 +693,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Dec 3 2PM: built 456 (offer-sent prompt: offer_log.py, dashboard.py, base.html, test_offer_sent_456.py); 455 skipped (Reddit RSS 404/302). Stale ads on Home: 0 of 67. Pages: / 200 0.01s, /mics 200 0.05s, /offers 200 0.37s. No Traceback. Deployed: yes.
 - Dec 3 3PM: built 457 slice 1 (Reverb seller town saved; Local accepts Reverb ads with a town; reverb_api.py, finder_rows.py, test_reverb_local_457.py ok). Stale ads on Home: 0 of 69. Pages: / 200 0.01s, /mics 200 0.01s. No Traceback. Deployed: see next line.
 - Dec 3 4PM: queue fully ✓/skipped; added items 458-459 and proposal 9291f0f3; built nothing (no Traceback). Stale ads on Home: 0 of 68. Pages: / 200 0.01s, /mics 200 0.01s. Deployed: no (docs only).
+- Hourly: Dec 3 (10:12AM) runner note: the nightly run (exit 0) left no log line; 1 commit(s); runner deployed dashboard.
