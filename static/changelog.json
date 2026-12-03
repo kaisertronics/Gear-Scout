@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-03",
+    "title": "Hourly improvements",
+    "items": [
+      "Spare parts for outboard gear (amp cards, input/output cards, rack ears only, power supply only) no longer show on Home as if they were whole units."
+    ]
+  },
+  {
     "date": "2026-12-02",
     "title": "Hourly improvements",
     "items": [

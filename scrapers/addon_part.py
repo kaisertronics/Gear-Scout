@@ -53,6 +53,8 @@ def home_accessory_junk(title):
     t = (title or "").strip()
     if not t:
         return False
+    if _outboard_part_only(t):
+        return True
     if not (_PAN_HEAD.search(t) or _ARM_STAND.search(t) or _CAPSULE_FOR.search(t)):
         return False
     if not (_FULL_UNIT.search(t) or _W_SLASH.search(t)):
@@ -60,6 +62,29 @@ def home_accessory_junk(title):
     # Item 232: "Boom arm and shock mount kit" - the bundle words only mean "full unit" when a
     # mic / preamp model word is also there (a real model like U87, SM7B, TLM 103, or "microphone").
     return not _MIC_WORD.search(_strip_accessory_words(t))
+
+
+# Item 444: outboard parts that are not a whole unit ("Ward Beck M450 summing amp card",
+# "Neve 8078 power supply only", "SSL rack ears only"). Whole units like "API 512c module"
+# or "Neve 1073 DPA preamp" do not match.
+_OUTBOARD_PART = re.compile(
+    r"\b(?:(?:summing\s+)?amp(?:lifier)?\s+cards?|input\s+cards?|output\s+cards?|line\s+cards?|"
+    r"replacement\s+cards?|spare\s+cards?|cards?\s+only|module\s+only|rack\s+ears?\s+only|"
+    r"rack\s+ear\s+set|power\s+supply\s+only|psu\s+only)\b", re.I)
+# A title that ends in a bare "card" (but not a computer / memory / audio-interface card).
+_BARE_CARD_END = re.compile(r"\bcard\s*$", re.I)
+_NOT_OUTBOARD_CARD = re.compile(
+    r"\b(?:sound|audio|memory|sd|cf|compact\s*flash|pcie?|pci-?e|dsp|dante|network|video|graphics|gift|credit|"
+    r"sim|usb|thunderbolt|madi|aes|adat|avb)\b", re.I)
+
+
+def _outboard_part_only(t):
+    s = _strip_decor(t)
+    if _FULL_UNIT.search(s) or _W_SLASH.search(s):
+        return False
+    if _OUTBOARD_PART.search(s):
+        return True
+    return bool(_BARE_CARD_END.search(s) and not _NOT_OUTBOARD_CARD.search(s))
 
 
 _MIC_WORD = re.compile(
