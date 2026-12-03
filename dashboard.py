@@ -1862,6 +1862,20 @@ def _brand_streak(l):
         return False
 
 
+@app.template_filter("last_sold")
+def _last_sold(l):
+    """{"price", "days"} of the newest Reverb sale of the same model, Reverb cards only (line only)."""
+    try:
+        src = str(l.get("source_name") or l.get("source") or "").lower()
+        url = l.get("url") or ""
+        if "reverb" not in src and "reverb.com" not in url:
+            return None
+        from scrapers.last_sold import last_sold
+        return last_sold(l["title"], url)
+    except Exception:
+        return None
+
+
 @app.template_filter("mixed_lot")
 def _mixed_lot(l):
     """True for a mixed lot or a title with no model named (tag only, see scrapers/mixed_lot.py)."""
