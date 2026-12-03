@@ -343,6 +343,28 @@ _ENTRY_USB = re.compile(
     r"\bsamson\s+q2u\b|\bblue\s+yeti\b|\byeti\s+(?:nano|x|pro)\b|\brode\s+nt[\s-]?usb\b|\bat2020\s?usb\w*", re.I)
 
 
+# Headphone mixers / headphone amps / distribution boxes (Behringer P16-M, HA8000, Furman HDS,
+# PreSonus HP60) and loose electronic parts: monitoring or repair gear, not studio outboard.
+_HP_GEAR = re.compile(
+    r"\bheadphone\s+(?:personal\s+)?(?:mixers?|amps?|amplifiers?|distribution|distributor|splitter|hub)\b|"
+    r"\b(?:hp|headphone)[\s-]?amp\b|\bbehringer\s+(?:powerplay\s+)?(?:p16|ha\s?\d{3,4})\w*|\bp16[\s-]?[mid]\b|"
+    r"\bfurman\s+hds\b|\bpresonus\s+(?:hp\s?\d+|headamp)\w*|\bart\s+headamp\b|\bpersonal\s+monitor\s+mixer\b|"
+    r"\btransistors?\b|\bsemiconductors?\b", re.I)
+_HP_REAL_OUTBOARD = re.compile(
+    r"\b(?:compressors?|limiters?|equalizers?|eq|preamps?|pre-amps?|mic\s?pres?|consoles?|channel\s+strips?)\b", re.I)
+# A trade teaser with no model: "Open to trades", "Trade", "Just listed, open to trade offers".
+_BARE_TRADE = re.compile(
+    r"^\W*(?:just\s+listed\W*)?(?:(?:open|willing|accepting|looking)\s+(?:to|for)\s+)?(?:(?:all|any)\s+)?"
+    r"(?:trades?|trading|trade\s+offers?|trade\s+only|offers?)(?:\s+(?:welcome|only|considered|too|also))?\W*$", re.I)
+
+
+def is_non_studio_junk(title: Optional[str]) -> bool:
+    t = title or ""
+    if _BARE_TRADE.match(t):
+        return True
+    return bool(_HP_GEAR.search(t) and not _HP_REAL_OUTBOARD.search(t))
+
+
 _FILLER_WORDS = frozenset(
     "a an the for sale item items stuff things thing nice great good cool new used deal deals "
     "look check this out my our your listing listed ad post selling must go obo cheap awesome "
@@ -352,7 +374,7 @@ _FILLER_WORDS = frozenset(
 @functools.lru_cache(maxsize=TITLE_CACHE)
 def is_accessory_only(title: Optional[str]) -> bool:
     t = title or ""
-    if _ENTRY_USB.search(t):
+    if _ENTRY_USB.search(t) or is_non_studio_junk(t):
         return True
     # "Just listed, robert's reel to reel": a bare teaser with no model and
     # almost no words says nothing about the gear.
