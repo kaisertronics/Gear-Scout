@@ -69,6 +69,9 @@
         {% elif recheck_age.stale == 0 %}none &mdash; all {{ recheck_age.total }} recent Home ads were re-checked within the last day.
         {% else %}{{ recheck_age.stale }} of {{ recheck_age.total }}{% if recheck_age.never %} ({{ recheck_age.never }} never checked){% endif %}{% if recheck_age.oldest_hours %}; the longest wait is about {{ recheck_age.oldest_hours }} hours{% endif %}. If this number stays high, the &lsquo;still for sale&rsquo; checking may be stuck.{% endif %}
         Just a report; nothing was changed.</li>
+      <li><strong>Reverb ads with no town yet (Local fills in as this drops):</strong>
+        {% if not reverb_towns or not reverb_towns.total %}no Reverb ads stored yet.{% else %}{{ reverb_towns.no_town }} of {{ reverb_towns.total }} stored Reverb ads have no town; {{ reverb_towns.with_town }} do and can show on Local.{% endif %}
+        Just a report; nothing was changed.</li>
       <li><strong>Ads whose comparison gear looks unrelated (just a report):</strong>
         {% if comp_sanity %}{% for g in comp_sanity %}<span>&ldquo;{{ g.title }}&rdquo; was compared with <em>{{ g.comp }}</em></span>{% if not loop.last %}; {% endif %}{% endfor %}. Nothing was hidden or changed.{% else %}none right now{% endif %}</li>
       <li><strong>Home cards: comp strength (just a report):</strong>
