@@ -203,7 +203,7 @@
   <section class="panel" id="new">
     <h2>🆕 New since your last visit <span class="muted">— {{ new_total }} · all sites, newest first{% if new_since %} · since {{ new_since|local }}{% endif %}</span></h2>
     <div class="listing-grid">
-      {% for l in new_items[:24] %}{{ listing_card(l) }}{% endfor %}
+      {% for l in new_items[:24] %}{{ listing_card(l, weak_comp=True) }}{% endfor %}
     </div>
     {% if new_items|length > 24 %}
       <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(new_items[24:])) }}">

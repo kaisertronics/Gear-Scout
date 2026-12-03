@@ -1420,6 +1420,20 @@ def _thin_value(l) -> bool:
 app.add_template_filter(_thin_value, "thin_value")
 
 
+def _weak_comp_note(l) -> str:
+    """Tooltip text when the comp behind a card's % under grades C (scrapers/comp_grade.py), else ''."""
+    try:
+        if not hasattr(l, "get") or not l.get("comp"):
+            return ""
+        from scrapers import comp_grade
+        return comp_grade.weak_note(l.get("title"))
+    except Exception:
+        return ""
+
+
+app.add_template_filter(_weak_comp_note, "weak_comp_note")
+
+
 def _too_good_check(l) -> bool:
     """True when a 70%+ under hit has no second sign it is real (scrapers/too_good.py). Show-time only."""
     try:

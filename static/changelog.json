@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-02",
+    "title": "Hourly improvements",
+    "items": [
+      "New ads on Home now show a small \"weak comp\" tag when the used-value estimate behind the percent-under badge rests on few, old or widely varying prices, so you know to double-check it."
+    ]
+  },
+  {
+    "date": "2026-12-02",
     "title": "Code review",
     "items": [
       "Starred ads now show how long ads from that site usually last before selling, and which day yours is on.",
