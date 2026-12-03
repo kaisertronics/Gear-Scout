@@ -3095,8 +3095,10 @@ def outboard_page():
 def _fresh_unlisted(cfg) -> list:
     """Fresh, in-budget ads for your search words that the Dashboard drops because they aren't 10%+
     under their comp (about 300 in 3 days, Nov 23). Same freshness rule as everywhere; nothing hidden
-    that was sold, hidden or a duplicate. Newest first."""
-    from scrapers import freshness
+    that was sold, hidden or a duplicate. Auctions and clearly overpriced ads (scrapers/overpriced.py)
+    are left out. Newest first."""
+    from scrapers import freshness, overpriced
+    from scrapers.market import load_market
     from scrapers.enrich import is_relevant, parse_price
     from scrapers.learning import keywords_with_learned
     terms = tuple(keywords_with_learned(cfg))
@@ -3110,7 +3112,12 @@ def _fresh_unlisted(cfg) -> list:
     worth, no_comp = _apply_comp_rule(list(dec))
     shown = {id(x) for x in worth + no_comp}
     lost = [l for l in dec if id(l) not in shown and 300 <= (parse_price(l.get("price")) or 0) <= BUDGET[1] * 1.3
-            and not str(l.get("price") or "").startswith("C$")]
+            and not str(l.get("price") or "").startswith("C$") and not l.get("is_auction")]
+    try:
+        market, index, similar = load_market(), _price_index(), similar_index()
+        lost = [l for l in lost if not overpriced.check(l, best_comp(l, market, index, similar, None, None))]
+    except Exception:
+        logging.exception("Fresh: overpriced check failed")
     lost.sort(key=lambda l: l.get("first_seen") or "", reverse=True)
     return lost[:200]
 
@@ -3120,7 +3127,7 @@ FRESH_FIRST = 48  # cards sent with the page; the rest load when "Show all" is t
 
 @app.route("/fresh")
 def fresh_page():
-    """Fresh, in-budget ads that are close to their usual price: not deals, but not hidden either."""
+    """Fresh, in-budget ads that aren't deals (or overpriced), so they aren't hidden from you."""
     items = []
     try:
         from scrapers import freshness, mic_focus

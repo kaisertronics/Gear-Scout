@@ -165,7 +165,7 @@ def search_query(term: str) -> str:
     same words that decide a match (see term_matcher)."""
     import re
     words = [w for w in term.split() if re.search(r"[A-Za-z0-9]", w) and not w.startswith("-")]
-    if len(words) >= 4:
+    if len(words) >= 4 and re.search(r"[A-Za-z]", words[0]):  # see _term_matcher
         key = [words[0]] + [w for w in words[1:] if re.search(r"\d", w) and len(w) >= 2]
         if len(key) >= 2:
             return " ".join(key)
@@ -399,7 +399,9 @@ def _term_matcher(term: str):
     import re
     from scrapers.base import _keyword_pattern, _word_matches
     words = [w for w in term.lower().split() if re.search(r"[a-z0-9]", w)]
-    if len(words) >= 4:
+    # Only after a name: "8 channel XLR snake 15 ft" cut down to "8" + "15" matched
+    # laptops and car parts.
+    if len(words) >= 4 and re.search(r"[a-z]", words[0]):
         key = [words[0]] + [w for w in words[1:] if re.search(r"\d", w) and len(w) >= 2]
         words = key if len(key) >= 2 else words
     exact = _keyword_pattern(term.lower())

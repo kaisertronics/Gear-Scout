@@ -213,6 +213,15 @@
   },
   {
     "date": "2026-11-29",
+    "title": "Fresh page: overpriced ads trimmed",
+    "items": [
+      "Fresh no longer lists ads asking 30% or more over a solid used price (for example a $1,000 reel-to-reel that sells for about $500). If Gear Scout isn't sure of the used price, or the ad is for several things, it stays. Favorites always stay.",
+      "Auctions no longer show on Fresh, since a current bid isn't a price.",
+      "Fixed laptops and car parts slipping in: one automatic cable search was matching any ad with the numbers 8 and 15 in it."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "title": "Faster header pages",
     "items": [
       "Favorites, Outboard, Fresh and other pages with ad cards no longer make you wait while Gear Scout recalculates in the background: it now remembers what it already worked out about each ad title, and refreshes lists behind the page.",

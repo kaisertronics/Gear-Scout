@@ -4,8 +4,9 @@
 {% block content %}
   <section class="panel">
     <h2>🕑 Fresh, not a deal yet <span class="muted">— {{ items|length }} ad{{ '' if items|length == 1 else 's' }}</span></h2>
-    <p class="muted">Ads posted in the last 3 days for gear you search for, priced in your range, that are close to their usual used price,
-      so the Dashboard and Deals pages don't list them. Nothing here is sold, hidden or a duplicate. Newest first.</p>
+    <p class="muted">Ads posted in the last 3 days for gear you search for, priced in your range, that the Dashboard and Deals pages
+      don't list as deals. Ads asking 30% or more over a solid used price are left out; if Gear Scout isn't sure of the used price,
+      the ad stays. Nothing here is sold, hidden or a duplicate. Newest first.</p>
   </section>
   <section class="panel">
     {% if items %}
