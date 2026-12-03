@@ -144,6 +144,10 @@ def haggle(r: dict) -> bool:
     return bool(_HAGGLE.search(text))
 
 
+_PROOF = re.compile(r"\btested\b|\bworks\b|\bworking\b|\bdemo\b|\bvideo\b|\bsound\s+clips?\b|\bsound\s*test\b", re.I)
+_SERIAL = re.compile(r"\bserial\b|\bs/n\b|\bsn\s*#|\bsn\b\s*[:#]", re.I)
+
+
 def offer(r: dict, unit: float, used: Optional[float]) -> Optional[dict]:
     """For an ad whose price dropped or that's sat 3+ weeks: a suggested
     offer (about 15% under the asking price) and a short message to copy."""
@@ -193,9 +197,17 @@ def offer(r: dict, unit: float, used: Optional[float]) -> Optional[dict]:
     walk = int(round(max(walk, amt) / 25.0)) * 25
     walk = max(walk, amt)
     title = re.sub(r"\s+", " ", r.get("title") or "it")[:70]
+    ask_video = False
+    if unit > 800:  # big-ticket: ask for proof it works and the serial number if the ad gives neither
+        ad_text = f"{r.get('title') or ''} {r.get('description') or ''}"
+        if not _PROOF.search(ad_text) and not _SERIAL.search(ad_text):
+            ask_video = True
+    extra = " Could you send a short video of it working, plus the serial number?" if ask_video else ""
     msg = (f"Hi! Is the {title} still available? I can pay ${amt:,} and pick up or pay for shipping "
-           f"right away. Thanks!")
+           f"right away.{extra} Thanks!")
     out = {"amount": amt, "why": why, "msg": msg, "walk": walk}
+    if ask_video:
+        out["ask_video"] = True
     if open_to:
         out["haggle"] = True
     if why_m:
