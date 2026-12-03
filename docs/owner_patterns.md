@@ -157,3 +157,11 @@ Data counts: 131,619 listings in the database, 52 starred, 1,343 hidden (14 with
 3. Starred ads come from Reverb (20 of 52), Facebook Marketplace (15), Craigslist (11, across 11 cities) and eBay Pro Audio (6), while most hides come from Reverb (470) and eBay (227).
 4. Most hides carry no reason, and the recent hidden sample is roughly a third non-gear posts (Facebook group chatter, personal posts); among real gear, microphones are the most common thing hidden.
 5. Of 44 ads opened, 40 were never starred; seven were Apollo Twin X listings that were never starred, while the owner starred the bigger Apollo x8p and x16 models, so the owner prefers the larger interfaces.
+
+# Owner patterns (Dec 3)
+
+1. The wish list is mostly microphones and studio gear: of 52 starred ads, Universal Audio (6), RME, AKG, SSL and Neumann lead, and "microphone", "tube" and "condenser" are the most common words in them.
+2. Price: 34 of the 52 stars cost under $1,000 (16 under $500, 18 at $500 to $999), 7 cost $1,000 to $1,499, and 11 cost over $2,000, so the owner stars cheap finds as readily as big-ticket ones.
+3. Sources: Reverb is where the owner acts most (20 of 52 stars, 9 of 46 opened ads, 470 hides); eBay Pro Audio is next (6 stars, 11 opens including auctions), then Facebook regional searches (about 14 stars) and Craigslist (4 stars).
+4. Hides: 1,343 ads are hidden, mostly Reverb (470) and eBay Pro Audio (227); 56% of them cost under $500, and the most-hidden words are microphone, condenser and diaphragm, with AKG, SSL, Lauten, Warm Audio and Neumann the most-hidden brands. Only 14 hides ever carry a reason, and "not studio gear" is the most common one.
+5. Offers and buys are not tracked: the database has no record of any offer sent (the "offers ok" field is just a flag on 27,233 listings), no ad has been tagged, and the 46 ads ever opened were each clicked once, so the site cannot see what the owner actually buys.

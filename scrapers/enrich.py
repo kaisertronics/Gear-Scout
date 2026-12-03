@@ -370,11 +370,35 @@ _INDUSTRIAL = re.compile(
     r"\b(?:vfd|frequency)\s+inverters?\b", re.I)
 
 
+# Odd eBay parts / bulk listings (item 454): the title opens like a parts-bin ad ("1PCS ...",
+# "Lot of 10 ...", "NEW 6ES7-...", "5 pieces ...") and names no studio brand or audio word.
+_PARTS_OPENER = re.compile(
+    r"^\W*(?:\d+\s*(?:pcs|pc|pieces?|units?|x)\b|lot\s+of\s+\d+\b|new\s+original\b|new\s+oem\b|new\s+genuine\b|"
+    r"new\s+(?=\S*\d)\S*[a-z]\S*\d|new\s+\d+\s*pcs\b)", re.I)
+_AUDIO_WORD = re.compile(
+    r"\b(?:mic|mics|microphones?|studio|recording|rack|xlr|ribbon|condenser|preamps?|pre-amps?|compressors?|"
+    r"limiters?|equalizers?|eq|console|mixer|mixing|monitors?|speakers?|headphones?|interface|audio|synth\w*|"
+    r"tube|valve|reverb|delay|effects?|pedal|guitar|bass|amp|amplifier|midi|dac|adc|converter|"
+    r"channel strip|500[\s-]?series|lunchbox|di box|outboard|analog|analogue|vintage|pair)\b", re.I)
+
+
+def is_odd_parts_listing(title: Optional[str]) -> bool:
+    t = title or ""
+    if not _PARTS_OPENER.search(t) or _AUDIO_WORD.search(t):
+        return False
+    try:
+        return not _BRAND_RE.search(t.lower())
+    except Exception:
+        return False
+
+
 def is_non_studio_junk(title: Optional[str]) -> bool:
     t = title or ""
     if _BARE_TRADE.match(t):
         return True
     if _INDUSTRIAL.search(t):
+        return True
+    if is_odd_parts_listing(t):
         return True
     return bool(_HP_GEAR.search(t) and not _HP_REAL_OUTBOARD.search(t))
 
