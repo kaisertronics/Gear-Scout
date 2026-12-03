@@ -165,3 +165,11 @@ Data counts: 131,619 listings in the database, 52 starred, 1,343 hidden (14 with
 3. Sources: Reverb is where the owner acts most (20 of 52 stars, 9 of 46 opened ads, 470 hides); eBay Pro Audio is next (6 stars, 11 opens including auctions), then Facebook regional searches (about 14 stars) and Craigslist (4 stars).
 4. Hides: 1,343 ads are hidden, mostly Reverb (470) and eBay Pro Audio (227); 56% of them cost under $500, and the most-hidden words are microphone, condenser and diaphragm, with AKG, SSL, Lauten, Warm Audio and Neumann the most-hidden brands. Only 14 hides ever carry a reason, and "not studio gear" is the most common one.
 5. Offers and buys are not tracked: the database has no record of any offer sent (the "offers ok" field is just a flag on 27,233 listings), no ad has been tagged, and the 46 ads ever opened were each clicked once, so the site cannot see what the owner actually buys.
+
+# Dec 3 block
+
+1. The wish list is mostly microphones and studio gear: of 52 starred ads, "microphone" is in 17 titles, "tube" and "condenser" in 9 each, and AudioScape and Universal Audio/Apollo in 6 each.
+2. Stars are not only big-ticket: 34 of 52 cost under $1,000 (16 under $500), 7 cost $1,000 to $1,499, and 11 cost over $2,000; the median star is $775.
+3. Stars come from Reverb (20), eBay Pro Audio (6), Facebook regional searches (15) and Craigslist (11, across 11 towns); 20 of the 52 are now sold, and only 3 were starred in the last 14 days (all on Nov 29).
+4. Opens are cheap and one-off: 46 ads opened, each exactly once, and 35 of them (76%) cost under $500 (mostly microphones, Apollo, Tascam and Yamaha); just 4 of the 46 are also starred, so the owner checks bargains beyond the star list.
+5. Hides are mostly "not studio gear": 1,343 ads are hidden (Reverb 470, eBay 227), 757 of them (56%) cost under $500, only 14 carry a reason (not_studio 8, too_pricey 4), and only 1 ad is tagged; none of the 558 pushes in the last 7 days show as opened, so the site cannot tell whether the owner acts on them.

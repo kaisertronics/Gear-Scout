@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-03",
+    "title": "Hourly improvements",
+    "items": [
+      "Local no longer shows sub-$30 junk like a $10 consumer mic unless the title names a real studio brand."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "title": "Code review",
     "items": [
       "The \"last sold\" line on Reverb cards now shows thousands with a comma (like $1,500 instead of $1500)."
