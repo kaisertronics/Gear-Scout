@@ -684,4 +684,5 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Dec 3 4AM: nothing built. Queue exhausted; sampled ~34 cards on Home and Deals (all relevant studio gear, no scams or dupes seen) and added items 446-447. Stale ads on Home: 0 of 75. Pages: / 200 0.01s, /mics 200 0.007s. No Traceback. Deployed: no.
 - Dec 3 5AM: nothing built. Items 446 and 447 skipped as overlaps (split_big_consoles, _pair_each); added 448-449. Stale ads on Home: 0 of 75. Pages: / 200 0.01s, /mics 200 0.007s. No Traceback. Deployed: no.
 - Dec 3 6AM: built item 448, 'a brand you save often' tag on Home New cards (scrapers/brand_streak.py). Stale ads on Home: 0 of 75. Pages (test copy): / 200, /mics 200, /deals 200. No Traceback. Deployed: yes (see commit).
+- Dec 3 (next run after 11AM): nothing built; queue exhausted, no Traceback in either container. Stale ads on Home: 0 of 73. Pages: / 200 0.02s, /mics 200 0.009s. Deployed: no.
 - Dec 3 11AM: built item 449, 'last sold $X' line on Reverb cards (scrapers/last_sold.py). Stale ads on Home: 0 of 74. Pages: / 200 0.03s, /mics 200 0.01s. No Traceback. Deployed: yes.
