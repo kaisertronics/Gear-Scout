@@ -342,6 +342,8 @@
     {% endif %}
   </section>
 
+  {% if habits_line %}<p class="muted" id="owner-habits-line">{{ habits_line }}</p>{% endif %}
+
   <section class="panel" id="push-open-rate">
     <h2>📬 Open rate <span class="muted">— last 50 pushes</span></h2>
     {% if open_rate_rows %}
