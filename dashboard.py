@@ -7140,6 +7140,17 @@ def _favorites_render():
     except Exception:
         app.logger.exception("star scoreboard")
         star_scoreboard_line = ""
+    act_by_notes = {}
+    try:
+        _med437 = _SB435.site_medians(all_favs)
+        if _med437:
+            for _l in listings:
+                _n437 = _SB435.act_by_note(_l, _med437)
+                if _n437 and _l.get("global_id"):
+                    act_by_notes[_l["global_id"]] = _n437
+    except Exception:
+        app.logger.exception("act by notes")
+        act_by_notes = {}
     gone_copies = []
     if request.args.get("stale") != "1":
         try:
@@ -7152,6 +7163,7 @@ def _favorites_render():
         gone_copies=gone_copies,
         pickup_cash_line=pickup_cash_line,
         star_scoreboard_line=star_scoreboard_line,
+        act_by_notes=act_by_notes,
         same_count=same_count,
         cut_count=cut_count,
         pair_ups=pair_ups,

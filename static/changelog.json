@@ -3,6 +3,7 @@
     "date": "2026-12-02",
     "title": "Code review",
     "items": [
+      "Starred ads now show how long ads from that site usually last before selling, and which day yours is on.",
       "A studio-monitor ad that just says \"one owner\" is no longer treated as a single speaker, so it isn't wrongly compared with half the pair price.",
       "Saving your AI key in Settings now shows a \"saved\" message."
     ]

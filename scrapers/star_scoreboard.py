@@ -47,6 +47,41 @@ def _days(n: float) -> str:
     return f"{n} day" + ("" if n == 1 else "s")
 
 
+def site_medians(all_favs, now=None) -> dict:
+    """{site: median days from first seen to sold}, only sites with >= MIN_SAMPLES recent sales."""
+    try:
+        now = now or datetime.now(timezone.utc)
+        by_site: dict = {}
+        for r in (all_favs or []):
+            if not isinstance(r, dict) or not r.get("sold"):
+                continue
+            a, b = _ts(r.get("first_seen")), _ts(r.get("sold_at"))
+            if not a or not b or b < a or (now - b).days > 45:
+                continue
+            by_site.setdefault(_site(r.get("source_name")), []).append((b - a).total_seconds() / 86400.0)
+        return {s: median(v) for s, v in by_site.items() if s and len(v) >= MIN_SAMPLES}
+    except Exception:
+        return {}
+
+
+def act_by_note(fav, medians, now=None) -> str:
+    """Muted line for a live starred ad; '' if gone, no median for its site, or no usable date."""
+    try:
+        if not isinstance(fav, dict) or not medians:
+            return ""
+        now = now or datetime.now(timezone.utc)
+        if _is_gone(fav, now):
+            return ""
+        m = medians.get(_site(fav.get("source_name")))
+        start = _ts(fav.get("first_seen")) or _ts(fav.get("starred_at"))
+        if not m or not start or start > now:
+            return ""
+        day = int((now - start).total_seconds() // 86400) + 1
+        return f"Ads from this site usually sell in ~{_days(m)}; yours is day {day}."
+    except Exception:
+        return ""
+
+
 def line(all_favs, now=None) -> str:
     try:
         favs = [r for r in (all_favs or []) if isinstance(r, dict)]
