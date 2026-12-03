@@ -1852,6 +1852,16 @@ def _vague_title(l):
         return False
 
 
+@app.template_filter("brand_streak")
+def _brand_streak(l):
+    """True when the ad's brand is one the owner has starred 3+ times (chip only)."""
+    try:
+        from scrapers.brand_streak import is_streak_brand
+        return is_streak_brand(l["title"])
+    except Exception:
+        return False
+
+
 @app.template_filter("mixed_lot")
 def _mixed_lot(l):
     """True for a mixed lot or a title with no model named (tag only, see scrapers/mixed_lot.py)."""
