@@ -1,6 +1,17 @@
 [
   {
     "date": "2026-12-03",
+    "title": "Nightly check",
+    "items": [
+      "Everything is running and nothing crashed in the last 24 hours.",
+      "New ads reach you fast: half within about 40 minutes of being posted, and 29 of 30 within 6 hours.",
+      "181 of your top 200 Feed ads were re-checked for 'still for sale' in the last 6 hours.",
+      "Three searches (Neutrik NE8FDP, audioscape on Facebook, dachman microphone) have found nothing lately. They may just be rare, so no change was made.",
+      "New idea waiting on Home: 'Fresh-ad gap finder'. Tap Skip if you don't want it."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "title": "Hourly improvements",
     "items": [
       "After you open an offer on an ad, a small line asks once \"Did you send your offer?\". Yes adds it to your Offer log as awaiting a reply. Nothing is sent anywhere.",
