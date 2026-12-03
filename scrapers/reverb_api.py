@@ -93,6 +93,27 @@ def shipping_of(item: dict):
 from scrapers import seller_rep as _seller_rep
 
 
+def location_of(item: dict):
+    """'City, ST' from Reverb's location block for US sellers, else None. Never raises."""
+    try:
+        loc = item.get("location")
+        if not isinstance(loc, dict):
+            return None
+        cc = str(loc.get("country_code") or "").upper()
+        if cc != "US":
+            return None
+        disp = loc.get("display_location")
+        if isinstance(disp, str) and disp.strip():
+            return disp.strip()[:80]
+        city = str(loc.get("city") or "").strip()
+        st = str(loc.get("region") or loc.get("state") or "").strip()
+        if city and st:
+            return f"{city}, {st}"[:80]
+    except Exception:
+        pass
+    return None
+
+
 def _to_listing(item: dict, name: str) -> Listing:
     price = item.get("price") or {}
     photos = item.get("photos") or []
@@ -120,6 +141,7 @@ def _to_listing(item: dict, name: str) -> Listing:
         listing_id=str(item.get("id")),
         shipping=shipping_of(item),
         country=country_of(item),
+        location=location_of(item),
         seller=(item.get("shop_name") or (item.get("shop") or {}).get("name") or None),
         offers_ok=bool(item["offers_enabled"]) if item.get("offers_enabled") is not None else None,
         seller_rep=_seller_rep.from_reverb(item),

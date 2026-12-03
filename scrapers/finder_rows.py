@@ -35,7 +35,8 @@ def recent_rows(days: int, like_terms: list, now: Optional[datetime] = None, lim
                 " CAST(REPLACE(REPLACE(price, '$', ''), ',', '') AS REAL) <= 5))")
     if local_only:
         sql += (" AND (source_name LIKE 'FB %' OR source_name LIKE 'Facebook%' OR source_name LIKE 'Craigslist%'"
-                " OR source_name LIKE 'OfferUp%' OR source_name LIKE 'Kijiji%' OR source_name LIKE 'seattle group%')")
+                " OR source_name LIKE 'OfferUp%' OR source_name LIKE 'Kijiji%' OR source_name LIKE 'seattle group%'"
+                " OR (source_name LIKE 'Reverb%' AND COALESCE(location, '') != ''))")
     if like_terms:
         sql += " AND (" + " OR ".join(["LOWER(title) LIKE ?"] * len(like_terms)) + ")"
         args += like_terms
