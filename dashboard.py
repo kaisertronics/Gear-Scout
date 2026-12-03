@@ -7134,6 +7134,12 @@ def _favorites_render():
     except Exception:
         app.logger.exception("pickup cash")
         pickup_cash_line = ""
+    try:
+        from scrapers import star_scoreboard as _SB435
+        star_scoreboard_line = _SB435.line(all_favs)
+    except Exception:
+        app.logger.exception("star scoreboard")
+        star_scoreboard_line = ""
     gone_copies = []
     if request.args.get("stale") != "1":
         try:
@@ -7145,6 +7151,7 @@ def _favorites_render():
         "favorites.html",
         gone_copies=gone_copies,
         pickup_cash_line=pickup_cash_line,
+        star_scoreboard_line=star_scoreboard_line,
         same_count=same_count,
         cut_count=cut_count,
         pair_ups=pair_ups,

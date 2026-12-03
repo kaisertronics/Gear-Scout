@@ -339,7 +339,7 @@ def title_says_sold(title: Optional[str]) -> bool:
 # Podcast / USB mics and entry interfaces the owner never stars (boutique tube,
 # ribbon and outboard only): folded away like accessories, show-time only.
 _ENTRY_USB = re.compile(
-    r"\bshure\s+mv7\w*|\bmv7\b|\bscarlett\b|\b(?:ua|universal audio)\s+volt\b|\bvolt\s?[1-4](?:76)?\b|"
+    r"\bshure\s+mv[67]\w*|\bmv[67]\b|\bgaming\s*/\s*(?:podcast\w*|streaming)\b|\bscarlett\b|\b(?:ua|universal audio)\s+volt\b|\bvolt\s?[1-4](?:76)?\b|"
     r"\bsamson\s+q2u\b|\bblue\s+yeti\b|\byeti\s+(?:nano|x|pro)\b|\brode\s+nt[\s-]?usb\b|\bat2020\s?usb\w*", re.I)
 
 

@@ -1,3 +1,11 @@
+# Owner patterns (Dec 2 evening block, latest)
+
+1. Still 50 stars on record (avg $1,558, none since Nov 29), but 20 of the 52 favorite-flagged ads are now sold or gone: stars are a wish list and most are lost before the owner acts.
+2. Today's two opens were an Avalon VT-737sp ($1,050) and a $150 Yamaha NS-10 pair ad: console-era outboard and cheap studio monitors; every open is a single look, never a repeat.
+3. Hides: Reverb 470, eBay 227, Facebook regions ~240; given reasons are only not_studio 8, too_pricey 4, bad_seller 1, wrong_model 1.
+4. Tags are essentially unused (one ad), and stars skew Reverb 19, eBay 6, Facebook 13.
+5. 490 pushes in 7 days (Wanted 318, Other 145, Price drop 13, Mic 5, Auction 6) and zero opened, so taps are not the owner's way in: the site itself and the digest are.
+
 # Owner patterns (Dec 1 night block)
 
 1. The star list has not moved since Nov 29: still 52 stars, average $1,561, middle star $762; 8 starred ads cost under $300 and 4 cost over $5,000, and 48 of the 52 have never been clicked.
