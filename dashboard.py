@@ -4231,7 +4231,13 @@ def _meetup_rows(cfg) -> list:
     """Fresh local pickup ads (stored data only): posted in the last 3 days, seen for sale in the last day."""
     from scrapers import finder_rows, freshness, local_deals
     rows = finder_rows.clean(finder_rows.recent_rows(local_deals.DAYS, [], local_only=True, limit=8000), cfg)
-    return [l for l in freshness.keep(rows) if local_deals.confirmed(l)]
+    rows = freshness.keep(rows)
+    try:  # item 460: hide sub-$30 ads that aren't recognizable studio gear
+        from scrapers import cheap_floor
+        rows = cheap_floor.apply(rows)
+    except Exception:
+        pass
+    return [l for l in rows if local_deals.confirmed(l)]
 
 
 @app.route("/meetup")
