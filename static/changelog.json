@@ -3,6 +3,7 @@
     "date": "2026-12-03",
     "title": "Hourly improvements",
     "items": [
+      "New ads on Home whose title names no model (like \"DBX EQ's\") now show a small \"model not named\" chip, since no price comparison is possible for them.",
       "Spare parts for outboard gear (amp cards, input/output cards, rack ears only, power supply only) no longer show on Home as if they were whole units."
     ]
   },

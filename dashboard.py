@@ -1842,6 +1842,16 @@ def _seller_bundle(l):
         return None
 
 
+@app.template_filter("vague_title")
+def _vague_title(l):
+    """True when the title names a brand and gear but no model and no comp exists (chip only)."""
+    try:
+        from scrapers.vague_title import vague_title
+        return vague_title(l["title"], bool(l.get("comp")))
+    except Exception:
+        return False
+
+
 @app.template_filter("mixed_lot")
 def _mixed_lot(l):
     """True for a mixed lot or a title with no model named (tag only, see scrapers/mixed_lot.py)."""
