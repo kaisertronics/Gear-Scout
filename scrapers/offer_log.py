@@ -219,3 +219,82 @@ def hint() -> Optional[str]:
         return f"your {len(acc)} accepted offers averaged {_avg([discount(o) for o in acc]):g}% under asking"
     except Exception:
         return None
+
+
+# --- "Did you send this offer?" prompt (item 456) -----------------------------------
+# The one-tap offer page (/offer) notes that it was opened; when the owner is back on
+# the site a few minutes later we ask once whether the offer was sent. Local only:
+# nothing is ever sent anywhere. Lives in offer_opens.json next to offers.json.
+OPENS_PATH = Path(os.environ.get("OFFER_OPENS_PATH") or str(PATH.parent / "offer_opens.json"))
+ASK_AFTER_SECS = 5 * 60       # give the owner time to actually send it
+ASK_WITHIN_SECS = 7 * 86400   # stop asking about opens older than a week
+
+
+def _opens_load() -> dict:
+    try:
+        d = json.loads(OPENS_PATH.read_text())
+    except (OSError, ValueError):
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+def _opens_save(d: dict) -> None:
+    tmp = Path(str(OPENS_PATH) + ".tmp")
+    tmp.write_text(json.dumps(d, indent=1))
+    os.replace(tmp, OPENS_PATH)
+
+
+def note_open(url, title, source, seller, asking, offered) -> bool:
+    """Remembers the offer helper was opened for this ad (first open only)."""
+    url = str(url or "").strip()[:500]
+    if not url:
+        return False
+    d = _opens_load()
+    if url in d:
+        return False
+    d[url] = {"at": datetime.now(timezone.utc).isoformat(), "title": re.sub(r"\s+", " ", str(title or "")).strip()[:120],
+              "source": str(source or "")[:60], "seller": str(seller or "")[:60],
+              "asking": _num(asking), "offered": _num(offered), "state": None}
+    if len(d) > 300:  # keep the file small: drop the oldest
+        for k in sorted(d, key=lambda k: d[k].get("at", ""))[:len(d) - 300]:
+            del d[k]
+    _opens_save(d)
+    return True
+
+
+def pending_prompt(now: Optional[datetime] = None) -> Optional[dict]:
+    """The newest opened-but-never-answered offer helper ad, or None."""
+    now = now or datetime.now(timezone.utc)
+    best = None
+    for url, o in _opens_load().items():
+        if not isinstance(o, dict) or o.get("state"):
+            continue
+        try:
+            at = datetime.fromisoformat(o["at"])
+            if at.tzinfo is None:
+                at = at.replace(tzinfo=timezone.utc)
+        except (KeyError, ValueError, TypeError):
+            continue
+        age = (now - at).total_seconds()
+        if ASK_AFTER_SECS <= age <= ASK_WITHIN_SECS and (best is None or at > best[0]):
+            best = (at, url, o)
+    if not best:
+        return None
+    o = best[2]
+    return {"url": best[1], "title": o.get("title") or "this ad", "offered": o.get("offered")}
+
+
+def answer_prompt(url, sent: bool) -> bool:
+    """Records the answer once. Yes adds an 'awaiting reply' entry to the offer log
+    (only when the numbers are known); No just stops the question."""
+    url = str(url or "").strip()[:500]
+    d = _opens_load()
+    o = d.get(url)
+    if not isinstance(o, dict) or o.get("state"):
+        return False
+    o["state"] = "sent" if sent else "not_sent"
+    o["answered_at"] = datetime.now(timezone.utc).isoformat()
+    _opens_save(d)
+    if sent and o.get("asking") and o.get("offered"):
+        add(url, o.get("title"), o.get("source"), o.get("seller"), o["asking"], o["offered"], "no_reply")
+    return True

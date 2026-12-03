@@ -3,6 +3,7 @@
     "date": "2026-12-03",
     "title": "Hourly improvements",
     "items": [
+      "After you open an offer on an ad, a small line asks once \"Did you send your offer?\". Yes adds it to your Offer log as awaiting a reply. Nothing is sent anywhere.",
       "Bulk-parts eBay ads that open with \"1PCS\", \"Lot of 10\" or \"NEW Original\" and name no studio brand or audio word no longer show on Home.",
       "Factory-automation parts (like an Omron touch-screen panel that matched the \"NS10\" search) no longer show up as studio gear.",
       "Reverb cards now show what the same model last sold for.",

@@ -4464,6 +4464,12 @@ def offer_page():
     ask = l.get("ask")
     ch = io.channel(url, l.get("offers_ok"), _inject_ebay_connected().get("ebay_connected"))
     amount = io.suggest(ask)
+    if amount and not request.headers.get("X-GearScout-Test"):
+        try:
+            from scrapers import offer_log
+            offer_log.note_open(url, l.get("title"), l.get("source_name"), l.get("seller"), l.get("price"), amount)
+        except Exception:
+            pass  # tracking is a nicety; never break the offer page
     return render_template("offer.html", l=l, url=url, ask=ask, amount=amount, channel=ch,
                            floor=io.min_offer(ask) if ask else None,
                            msg=io.message(l.get("title"), amount) if amount else "", ship_note=io.SHIP_NOTE)
@@ -4590,6 +4596,21 @@ def offers_remove():
     from scrapers import offer_log
     offer_log.remove(request.form.get("id") or "")
     return redirect(url_for("offers_page"))
+
+
+@app.route("/offers/prompt")
+def offers_prompt():
+    """The one ad (if any) to ask 'Did you send this offer?' about. Read-only."""
+    from scrapers import offer_log
+    return jsonify(prompt=offer_log.pending_prompt())
+
+
+@app.route("/offers/prompt/answer", methods=["POST"])
+def offers_prompt_answer():
+    """Records Yes/No locally (only writes /data/offer_opens.json and offers.json); nothing is sent."""
+    from scrapers import offer_log
+    ok = offer_log.answer_prompt(request.form.get("url"), request.form.get("sent") == "1")
+    return jsonify(ok=ok)
 
 
 @app.route("/offers/followed", methods=["POST"])

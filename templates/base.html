@@ -71,6 +71,30 @@
     </div>
   </header>
     <div id="gs-jobs" class="gs-jobs" style="display:none;"></div>
+    <div id="offer-sent-q" class="muted" hidden style="margin:6px auto;max-width:900px;padding:6px 12px;font-size:.9em"></div>
+    <script>
+    (function () {
+      var box = document.getElementById('offer-sent-q');
+      if (!box || location.pathname === '/offer') return;
+      fetch('/offers/prompt', {headers: {'X-Requested-With': 'fetch'}}).then(function (r) { return r.json(); }).then(function (j) {
+        var p = j && j.prompt; if (!p) return;
+        box.textContent = 'Did you send your offer for ' + p.title.slice(0, 60) + '? ';
+        [['Yes', '1'], ['No', '0']].forEach(function (b) {
+          var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn-sm'; btn.textContent = b[0];
+          btn.style.marginLeft = '6px';
+          btn.onclick = function () {
+            var fd = new FormData(); fd.append('url', p.url); fd.append('sent', b[1]);
+            fetch('/offers/prompt/answer', {method: 'POST', body: fd}).then(function () {
+              box.textContent = b[1] === '1' ? 'Saved in your offer log. Nothing was sent from here.' : 'Okay, noted.';
+              setTimeout(function () { box.hidden = true; }, 2500);
+            });
+          };
+          box.appendChild(btn);
+        });
+        box.hidden = false;
+      }).catch(function () {});
+    })();
+    </script>
 <main class="container">
     {% if sort_control %}{% from "_sort_control.html" import sort_bar %}{{ sort_bar() }}{% endif %}
     {% block content %}{% endblock %}
