@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-03",
+    "title": "Fresh page: overpriced ads trimmed",
+    "items": [
+      "Fresh no longer lists ads asking 30% or more over a solid used price (for example a $1,000 reel-to-reel that sells for about $500). If Gear Scout isn't sure of the used price, or the ad is for several things, it stays. Favorites always stay.",
+      "Auctions no longer show on Fresh, since a current bid isn't a price.",
+      "Fixed laptops and car parts slipping in: one automatic cable search was matching any ad with the numbers 8 and 15 in it."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "title": "Hourly improvements",
     "items": [
       "Local no longer shows sub-$30 junk like a $10 consumer mic unless the title names a real studio brand."
@@ -209,15 +218,6 @@
     "items": [
       "Home now has a small \"Desks and modules\" shelf under Local: fresh ads for whole mixing consoles, tape machines (Studer, Otari) and vintage console modules (Ward Beck, SSL, Neve, API), newest first.",
       "Consoles show the price per channel and whether they are under or over your $3,200 console line. Parts of everyday desks, cases, knobs and cables are left out."
-    ]
-  },
-  {
-    "date": "2026-11-29",
-    "title": "Fresh page: overpriced ads trimmed",
-    "items": [
-      "Fresh no longer lists ads asking 30% or more over a solid used price (for example a $1,000 reel-to-reel that sells for about $500). If Gear Scout isn't sure of the used price, or the ad is for several things, it stays. Favorites always stay.",
-      "Auctions no longer show on Fresh, since a current bid isn't a price.",
-      "Fixed laptops and car parts slipping in: one automatic cable search was matching any ad with the numbers 8 and 15 in it."
     ]
   },
   {

@@ -398,6 +398,13 @@ def _term_matcher(term: str):
     word in a title, so its brand + model numbers decide."""
     import re
     from scrapers.base import _keyword_pattern, _word_matches
+    snake = re.match(r"(\d+) channel (.*?)snake (\d+) ?ft$", term.lower())
+    if snake:  # "8 channel XLR snake 15 ft": sellers write 8CH, 8-Channel, 15', 15 Feet
+        count, kind, length = snake.groups()
+        needs = [re.compile(rf"(?<![\d.]){count}[\s-]*(?:channels?|chan|ch)\b"),
+                 re.compile(rf"(?<![\d.]){length}[\s-]*(?:ft\b|feet|foot|'|’|′)"), re.compile("snake")]
+        needs += [re.compile(rf"(?<![a-z]){w}") for w in ("xlr", "trs") if w in kind]
+        return lambda t: all(p.search(t) for p in needs)
     words = [w for w in term.lower().split() if re.search(r"[a-z0-9]", w)]
     # Only after a name: "8 channel XLR snake 15 ft" cut down to "8" + "15" matched
     # laptops and car parts.
