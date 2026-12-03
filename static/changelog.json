@@ -3,6 +3,7 @@
     "date": "2026-12-03",
     "title": "Hourly improvements",
     "items": [
+      "Factory-automation parts (like an Omron touch-screen panel that matched the \"NS10\" search) no longer show up as studio gear.",
       "Reverb cards now show what the same model last sold for.",
       "New ads on Home from a maker you've starred 3 or more times now show a small \"a brand you save often\" tag.",
       "New ads on Home whose title names no model (like \"DBX EQ's\") now show a small \"model not named\" chip, since no price comparison is possible for them.",

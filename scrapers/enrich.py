@@ -358,9 +358,23 @@ _BARE_TRADE = re.compile(
     r"(?:trades?|trading|trade\s+offers?|trade\s+only|offers?)(?:\s+(?:welcome|only|considered|too|also))?\W*$", re.I)
 
 
+# Industrial-automation parts that match model searches like "NS-10" (Omron NS10-TV00
+# touch panel). Needs an industrial word; bare "Siemens" is vintage audio, so only
+# Siemens Simatic / S7 / LOGO / HMI / PLC count.
+_INDUSTRIAL = re.compile(
+    r"\bplc\b|\bhmi\b|\btouch\s*screen\s+panel\b|\bomron\b|\ballen[\s-]?bradley\b|"
+    r"\bsiemens\s+(?:simatic|s7[\s-]?\d*|logo!?|hmi|plc|sinamics|sinumerik)\b|\bsimatic\b|"
+    r"\bmitsubishi\s+(?:plc|fx\d?\w*|got\s?\d*\w*|melsec|servo|inverter)\b|\bdelta\s+dop[\s-]?\w*|"
+    r"\bpro-?face\b|\bkeyence\b|\bservo\s+(?:drives?|motors?|amplifiers?)\b|"
+    r"\b(?:omron|siemens|yaskawa|abb|schneider|delta|fuji|mitsubishi|danfoss|lenze)\s+(?:vfd\s+|frequency\s+)?inverters?\b|"
+    r"\b(?:vfd|frequency)\s+inverters?\b", re.I)
+
+
 def is_non_studio_junk(title: Optional[str]) -> bool:
     t = title or ""
     if _BARE_TRADE.match(t):
+        return True
+    if _INDUSTRIAL.search(t):
         return True
     return bool(_HP_GEAR.search(t) and not _HP_REAL_OUTBOARD.search(t))
 
