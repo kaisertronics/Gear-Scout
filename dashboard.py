@@ -7346,6 +7346,12 @@ def _favorites_render():
     except Exception:
         app.logger.exception("act by notes")
         act_by_notes = {}
+    try:
+        from scrapers import value_drift as _VD469
+        value_drift_lines = _VD469.lines_for(all_favs)  # memory only; builds in background
+    except Exception:
+        app.logger.exception("value drift lines")
+        value_drift_lines = []
     gone_copies = []
     if request.args.get("stale") != "1":
         try:
@@ -7356,6 +7362,7 @@ def _favorites_render():
     return render_template(
         "favorites.html",
         gone_copies=gone_copies,
+        value_drift_lines=value_drift_lines,
         pickup_cash_line=pickup_cash_line,
         star_scoreboard_line=star_scoreboard_line,
         act_by_notes=act_by_notes,

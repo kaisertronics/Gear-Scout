@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-04",
+    "title": "Favorites: used prices moving",
+    "items": [
+      "Favorites now shows a short grey line (up to 3) when a model you starred has moved 15% or more in used asking price over the last 30 days, for example \"Neumann U87 used prices are up 18% in the last 30 days (about $2,400 now)\". It only shows when there are at least 4 ads in both months to compare."
+    ]
+  },
+  {
     "date": "2026-12-03",
     "title": "Fresh page: overpriced ads trimmed",
     "items": [
