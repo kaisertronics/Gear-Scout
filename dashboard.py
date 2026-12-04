@@ -1863,6 +1863,18 @@ def _ship_insurance(l):
         return None
 
 
+@app.template_filter("safe_buy_plan")
+def _safe_buy_plan(l):
+    """5 safe-buy steps for Facebook/Craigslist ads over $800, or None (see scrapers/safe_buy_plan.py). Show-time text only."""
+    try:
+        if not hasattr(l, "get"):
+            return None
+        from scrapers import safe_buy_plan
+        return safe_buy_plan.plan(l.get("price"), l.get("source_name"))
+    except Exception:
+        return None
+
+
 @app.template_filter("dealer_ask")
 def _dealer_ask(l):
     """'Dealers ask ~$X' when 2+ shop ads of the same model exist, or None (see scrapers/dealer_ceiling.py)."""
