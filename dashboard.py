@@ -2288,6 +2288,16 @@ def _clone_floor(l):
         return None
 
 
+@app.template_filter("mac_compat")
+def _mac_compat(l):
+    """Short grey 'which connection + Mac caveat' note for known interfaces, from the title only (see scrapers/mac_compat.py)."""
+    try:
+        from scrapers.mac_compat import note
+        return note(l["title"]) or None
+    except Exception:
+        return None
+
+
 @app.template_filter("apollo_generation")
 def _apollo_generation(l):
     """Generation label for a UA interface title (tag only, see scrapers/apollo_generation.py)."""
