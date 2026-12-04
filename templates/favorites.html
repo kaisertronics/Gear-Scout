@@ -8,6 +8,7 @@
     {% if stale_hidden %}<p class="muted">{{ stale_hidden }} saved ad{{ '' if stale_hidden == 1 else 's' }} hidden because {{ 'it' if stale_hidden == 1 else 'they' }} sold or went off the site. <a href="{{ url_for('favorites', stale=1) }}">Show {{ 'it' if stale_hidden == 1 else 'them' }}</a></p>{% endif %}
     {% if pickup_cash_line %}<p><strong>{{ pickup_cash_line }}</strong></p>{% endif %}
     {% if star_scoreboard_line %}<p class="muted">{{ star_scoreboard_line }}</p>{% endif %}
+    {% if starred_sold_fast_line %}<p class="muted">{{ starred_sold_fast_line }}</p>{% endif %}
     {% for _vd in value_drift_lines or [] %}<p class="muted">{{ _vd }}</p>{% endfor %}
     <p class="muted"><a href="{{ url_for('auctions_ics') }}">Add auction end times to your phone calendar</a></p>
     {% if grouped_listings %}

@@ -7352,6 +7352,12 @@ def _favorites_render():
     except Exception:
         app.logger.exception("value drift lines")
         value_drift_lines = []
+    try:
+        from scrapers import starred_sold_fast as _SF466
+        starred_sold_fast_line = _SF466.cached_line()  # memory only; builds in background
+    except Exception:
+        app.logger.exception("starred sold fast")
+        starred_sold_fast_line = ""
     gone_copies = []
     if request.args.get("stale") != "1":
         try:
@@ -7365,6 +7371,7 @@ def _favorites_render():
         value_drift_lines=value_drift_lines,
         pickup_cash_line=pickup_cash_line,
         star_scoreboard_line=star_scoreboard_line,
+        starred_sold_fast_line=starred_sold_fast_line,
         act_by_notes=act_by_notes,
         same_count=same_count,
         cut_count=cut_count,
