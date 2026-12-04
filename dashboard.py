@@ -2048,6 +2048,56 @@ def _ad_edit(l):
 _CUT_CACHE: dict = {}
 _CUT_TTL = 600
 _CUT_MAX = 6000
+_CUT_WARM = threading.Event()  # set once the first price-history read finished (item 467 slice 5)
+_cut_boot_lock = threading.Lock()
+_cut_boot_busy = [False]
+_cut_pending: dict = {}  # global_id -> first_seen (or None)
+
+
+def _cut_warm_blocking():
+    """Price-history read for every ad asked about while nothing was ready (the first read can
+    take ~1s cold). Runs off the page thread: cards show no 'Cut N times' tag until it is done."""
+    try:
+        from scrapers.cut_streak import label
+        from scrapers.store import price_history_for
+        while True:
+            with _cut_boot_lock:
+                gids = list(_cut_pending)[:600]
+                fss = {g: _cut_pending.pop(g) for g in gids}
+            if not gids:
+                if not _CUT_WARM.is_set():
+                    price_history_for(["_warm_"])
+                break
+            hist = price_history_for(gids)
+            now = time.time()
+            if len(_CUT_CACHE) + len(gids) >= _CUT_MAX:
+                _CUT_CACHE.clear()
+            for g in gids:
+                _CUT_CACHE[g] = (now, label(hist.get(g, [])))
+            if any(fss.values()):  # the "price unchanged" tag shares the same one query
+                from scrapers.same_price import label as _same_label
+                if len(_SAME_CACHE) + len(gids) >= _CUT_MAX:
+                    _SAME_CACHE.clear()
+                for g, fs in fss.items():
+                    if fs:
+                        _SAME_CACHE[g] = (now, _same_label(hist.get(g, []), fs))
+            _CUT_WARM.set()
+    except Exception:
+        logging.exception("cut-streak warm-up failed")
+    finally:
+        _CUT_WARM.set()
+        _cut_boot_busy[0] = False
+
+
+def _cut_warm_start(gid=None, first_seen=None):
+    with _cut_boot_lock:
+        if gid:
+            if first_seen or gid not in _cut_pending:
+                _cut_pending[gid] = first_seen or _cut_pending.get(gid)
+        if _cut_boot_busy[0]:
+            return
+        _cut_boot_busy[0] = True
+    threading.Thread(target=_cut_warm_blocking, name="cut-streak-warm", daemon=True).start()
 
 
 def _cut_prefetch(listings):
@@ -2081,13 +2131,10 @@ def _cut_streak(l):
         hit = _CUT_CACHE.get(gid)
         if hit and now - hit[0] < _CUT_TTL:
             return hit[1] or None
-        from scrapers.cut_streak import label
-        from scrapers.store import price_history_for
-        text = label(price_history_for([gid]).get(gid, []))
-        if len(_CUT_CACHE) >= _CUT_MAX:
-            _CUT_CACHE.clear()
-        _CUT_CACHE[gid] = (now, text)
-        return text or None
+        # Never read the database on the page thread: ask the background worker (it batches all
+        # the cards of this page into one query) and show the older tag, if any, meanwhile.
+        _cut_warm_start(gid)
+        return (hit[1] or None) if hit else None
     except Exception:
         return None
 
@@ -2183,13 +2230,8 @@ def _same_price(l):
         hit = _SAME_CACHE.get(gid)
         if hit and now - hit[0] < _CUT_TTL:
             return hit[1] or None
-        from scrapers.same_price import label
-        from scrapers.store import price_history_for
-        text = label(price_history_for([gid]).get(gid, []), fs)
-        if len(_SAME_CACHE) >= _CUT_MAX:
-            _SAME_CACHE.clear()
-        _SAME_CACHE[gid] = (now, text)
-        return text or None
+        _cut_warm_start(gid, fs)  # never read the database on the page thread
+        return (hit[1] or None) if hit else None
     except Exception:
         return None
 
@@ -8629,6 +8671,7 @@ if __name__ == "__main__":
                     getattr(importlib.import_module(_mod), _fn)()
                 except Exception:
                     logging.exception("card-note index pre-warm failed")
+            _cut_warm_start()  # price history for the "Cut N times" tag
         _wm_t = threading.Timer(45, _warm_more_indexes)
         _wm_t.daemon = True
         _wm_t.start()
