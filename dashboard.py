@@ -4468,8 +4468,14 @@ def offers_page():
     except Exception:
         app.logger.exception("counter-offer coach")
     older = bg_cache.get("offers-older", _older_ads, 300, [])
+    try:  # other fresh ads of the same model after a declined / unanswered offer
+        from scrapers import try_instead
+        tryi = try_instead.cached()
+    except Exception:
+        app.logger.exception("offers try instead")
+        tryi = {}
     return render_template("offers.html", s=offer_log.summary(), labels=offer_log.LABELS,
-                           followups=offer_log.followups(), coach=coach, older=older)
+                           followups=offer_log.followups(), coach=coach, older=older, tryi=tryi)
 
 
 @app.route("/funding")

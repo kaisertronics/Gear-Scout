@@ -3,6 +3,7 @@
     "date": "2026-12-04",
     "title": "Hourly improvements",
     "items": [
+      "Offers page: after a declined or unanswered offer, shows other fresh ads of the same model",
       "Favorites: each starred ad that is still for sale now has a closed \"Ask seller to hold (draft)\" row with a short, friendly message asking the seller to hold it for 48 hours, and a Copy button. It only prepares text; nothing is sent for you.",
       "Ads for a pair of mics (like a stereo pair) are now compared pair to pair, so a fairly priced pair no longer shows a fake 55% discount.",
       "On Home's Local section, a seller who posts the same ad 3 or more times now shows once, marked with how many copies.",
