@@ -61,6 +61,14 @@ def sold_map() -> dict:
     """Cached for a few minutes. Never raises (returns {})."""
     if _cache["map"] is not None and time.time() - _cache["at"] < CACHE_TTL:
         return _cache["map"]
+    # Never blocks a page: the first use after a restart builds in the background (no line
+    # on the cards meanwhile); a stale map is used while a background thread refreshes it.
+    from scrapers import bg_cache
+    return bg_cache.get("sold-low-map", sold_map_blocking, CACHE_TTL, {})
+
+
+def sold_map_blocking() -> dict:
+    """The full build, waiting for it. For background threads / warmers."""
     with _lock:
         if _cache["map"] is not None and time.time() - _cache["at"] < CACHE_TTL:
             return _cache["map"]

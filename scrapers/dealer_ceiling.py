@@ -67,9 +67,15 @@ def dealer_ask(listing, names) -> dict | None:
         with _lock:
             stale = now - _cache["at"] > CACHE_SECONDS or _cache["names"] != fs
         if stale:
-            idx = _build(sorted(fs))
-            with _lock:
-                _cache.update(at=now, names=fs, index=idx)
+            # Never blocks a page: built in the background (no note meanwhile on a cold start).
+            from scrapers import bg_cache
+
+            def _refresh():
+                idx = _build(sorted(fs))
+                with _lock:
+                    _cache.update(at=time.time(), names=fs, index=idx)
+                return idx
+            bg_cache.get("dealer-ceiling:" + "|".join(sorted(fs)), _refresh, CACHE_SECONDS, None)
         with _lock:
             s = _cache["index"].get(key)
         if not s:

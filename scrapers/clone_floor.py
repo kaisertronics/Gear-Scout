@@ -93,6 +93,14 @@ def sold_floors_any(sales):
 
 
 def _load_floors():
+    """Never blocks a page: the first use after a restart builds in the background ({} meanwhile)."""
+    if _cache["at"] and time.time() - _cache["at"] < 1800:
+        return _cache["floors"]
+    from scrapers import bg_cache
+    return bg_cache.get("clone-floors", _load_floors_blocking, 1800, {})
+
+
+def _load_floors_blocking():
     if _cache["at"] and time.time() - _cache["at"] < 1800:
         return _cache["floors"]
     from scrapers.store import _conn

@@ -58,7 +58,36 @@ def _load_rows() -> list:
         conn.close()
 
 
+_state_lock = threading.Lock()
+_bg_running = False
+
+
 def _map() -> dict:
+    """Never blocks a page: fresh -> the map; otherwise the last map (or {} on a cold start,
+    so cards omit the line) at once while ONE background thread rebuilds it."""
+    global _bg_running
+    if _cache["map"] is not None and time.time() - _cache["at"] < CACHE_TTL:
+        return _cache["map"]
+    with _state_lock:
+        start = not _bg_running
+        if start:
+            _bg_running = True
+    if start:
+        def run():
+            global _bg_running
+            try:
+                _map_blocking()
+            except Exception:
+                log.exception("last sold background build")
+            finally:
+                with _state_lock:
+                    _bg_running = False
+        threading.Thread(target=run, name="last-sold-load", daemon=True).start()
+    return _cache["map"] or {}
+
+
+def _map_blocking() -> dict:
+    """The full build, waiting for it. Only for background threads / warmers."""
     if _cache["map"] is not None and time.time() - _cache["at"] < CACHE_TTL:
         return _cache["map"]
     with _lock:

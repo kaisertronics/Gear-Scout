@@ -19,6 +19,7 @@ def run():
     ]
     ls._load_rows = lambda: rows  # never touches the real database
     ls._cache.update(at=0.0, map=None)
+    ls._map_blocking()  # a page never waits for the first build (it builds in the background)
 
     r = ls.last_sold("Shure SM7B mic")
     if not r or r["price"] != 280 or r["days"] != 5:

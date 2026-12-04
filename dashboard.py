@@ -802,6 +802,7 @@ def _telex_names(l: dict) -> bool:
 _DECORATE_TTL = 300.0
 _DECORATE_MAX = 30000
 _decorate_cache: dict = {}
+_sold_photo_started: list = []   # empty until the first (background) sold-photo scan after a restart
 _decorate_cache_on = True  # tests switch it off to compare output
 
 
@@ -885,8 +886,8 @@ def _decorate(listings: list[dict]) -> list[dict]:
     from scrapers.market import load_market
     market = load_market()
     try:
-        from scrapers.learning import FAST_SALE_DAYS, sale_stats
-        sales = sale_stats()
+        from scrapers.learning import FAST_SALE_DAYS, sale_stats_nowait
+        sales = sale_stats_nowait()  # {} on a cold start (built in the background), never waits
     except Exception:
         logging.exception("Couldn't load sale stats")
         sales, FAST_SALE_DAYS = {}, 0
@@ -1104,8 +1105,23 @@ def _decorate(listings: list[dict]) -> list[dict]:
     try:  # Reverb ad whose photo is an ad we saw SOLD (stored data only)
         from scrapers import sold_photo
         from scrapers.store import _conn as _sp_conn
-        with _sp_conn() as _spc:
-            _sp = sold_photo.sold_photo_match(_spc, out)
+        if not _sold_photo_started:
+            # First use after a restart: the scan runs while the DB is busy with other start-up
+            # scans, so run it in the background (no "sold before" mark on this one render).
+            _sold_photo_started.append(1)
+            _sp_rows = [dict(r) for r in out]
+
+            def _sp_first():
+                try:
+                    with _sp_conn() as _spc2:
+                        sold_photo.sold_photo_match(_spc2, _sp_rows)
+                except Exception:
+                    pass
+            threading.Thread(target=_sp_first, name="sold-photo-first", daemon=True).start()
+            _sp = {}
+        else:
+            with _sp_conn() as _spc:
+                _sp = sold_photo.sold_photo_match(_spc, out)
         for l in out:
             l["sold_before"] = _sp.get(l.get("url"))
     except Exception:
@@ -8600,6 +8616,21 @@ if __name__ == "__main__":
                     _m._refresh_blocking()
                 except Exception:
                     logging.exception("show-time index pre-warm failed")
+        def _warm_more_indexes():  # sold-for note, Reverb last-sold map, sale stats (model keys)
+            import importlib
+            for _name in ("scrapers.sold_for_note:_load_blocking", "scrapers.sold_nearby:_load_blocking",
+                          "scrapers.last_sold:_map_blocking", "scrapers.brand_fit:brand_scores_blocking",
+                          "scrapers.sold_low:sold_map_blocking", "scrapers.clone_floor:_load_floors_blocking",
+                          "scrapers.pricey_comeback:_load_blocking",
+                          "scrapers.learning:sale_stats"):
+                try:
+                    _mod, _fn = _name.split(":")
+                    getattr(importlib.import_module(_mod), _fn)()
+                except Exception:
+                    logging.exception("card-note index pre-warm failed")
+        _wm_t = threading.Timer(45, _warm_more_indexes)
+        _wm_t.daemon = True
+        _wm_t.start()
         _ds_t = threading.Timer(30, _warm_show_indexes)
         _ds_t.daemon = True
         _ds_t.start()

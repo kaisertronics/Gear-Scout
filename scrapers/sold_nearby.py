@@ -8,6 +8,7 @@ Nothing is fetched online and nothing is sent.
 """
 import logging
 import re
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -50,10 +51,45 @@ def compute(rows, now=None) -> dict:
     return out
 
 
+_build_lock = threading.Lock()   # one scan at a time
+_state_lock = threading.Lock()
+_bg_running = False
+
+
 def _load() -> dict:
-    now = time.time()
-    if now - _cache["at"] < _TTL:
+    """Never blocks a page: fresh -> the map; otherwise the last map (or {} on a cold
+    start, so cards omit the note) at once, while a background thread refreshes it."""
+    global _bg_running
+    if time.time() - _cache["at"] < _TTL:
         return _cache["map"]
+    with _state_lock:
+        start = not _bg_running
+        if start:
+            _bg_running = True
+    if start:
+        def run():
+            global _bg_running
+            try:
+                _load_blocking()
+            except Exception:
+                logger.exception("sold-nearby background load failed")
+            finally:
+                with _state_lock:
+                    _bg_running = False
+        threading.Thread(target=run, name="sold-nearby-load", daemon=True).start()
+    return _cache["map"]
+
+
+def _load_blocking() -> dict:
+    """The full scan, waiting for it. Only for background threads / warmers."""
+    with _build_lock:
+        if time.time() - _cache["at"] < _TTL:
+            return _cache["map"]
+        return _scan()
+
+
+def _scan() -> dict:
+    now = time.time()
     out: dict = {}
     try:
         from scrapers.store import _conn

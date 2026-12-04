@@ -36,6 +36,14 @@ def compute(rows) -> tuple:
 
 
 def _load():
+    """Never blocks a page: first use after a restart builds in the background (no note meanwhile)."""
+    if time.time() - _cache["at"] < _TTL:
+        return _cache["map"], _cache["gids"]
+    from scrapers import bg_cache
+    return bg_cache.get("pricey-comeback", _load_blocking, _TTL, ({}, frozenset()))
+
+
+def _load_blocking():
     now = time.time()
     if now - _cache["at"] < _TTL:
         return _cache["map"], _cache["gids"]

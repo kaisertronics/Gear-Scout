@@ -34,6 +34,9 @@ def was_value(values):
 def _load_map(force=False):
     if not force and _cache["at"] and time.time() - _cache["at"] < 300:
         return _cache["map"]
+    if not force:  # never blocks a page: built in the background ({} on a cold start)
+        from scrapers import bg_cache
+        return bg_cache.get("ad-edit-map", lambda: _load_map(True), 300, {})
     from scrapers.store import _conn
     series: dict = {}
     with _conn() as conn:

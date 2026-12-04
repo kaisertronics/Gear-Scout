@@ -23,6 +23,7 @@ Everything is stored in the listings database; nothing leaves the machine.
 import logging
 import math
 import re
+import threading
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -451,6 +452,37 @@ def sale_stats(max_age_seconds: int = 600) -> dict[str, dict]:
                           "price": statistics.median(v for _, v in sales)}
     _sales_cache.update(at=now, stats=stats)
     return stats
+
+
+_sales_state = threading.Lock()
+_sales_bg = False
+
+
+def sale_stats_nowait(max_age_seconds: int = 600) -> dict[str, dict]:
+    """Same answer as sale_stats(), but a page never waits for the scan: fresh -> the stats at
+    once; stale -> the saved stats at once (one background thread refreshes them); cold
+    start -> {} (built in the background)."""
+    global _sales_bg
+    at = _sales_cache["at"]
+    if at is not None and _sales_cache["stats"] is not None \
+            and (datetime.now(timezone.utc) - at).total_seconds() < max_age_seconds:
+        return _sales_cache["stats"]
+    with _sales_state:
+        start = not _sales_bg
+        if start:
+            _sales_bg = True
+    if start:
+        def run():
+            global _sales_bg
+            try:
+                sale_stats(max_age_seconds)
+            except Exception:
+                logger.exception("sale stats background build failed")
+            finally:
+                with _sales_state:
+                    _sales_bg = False
+        threading.Thread(target=run, name="sale-stats-load", daemon=True).start()
+    return _sales_cache["stats"] or {}
 
 
 def fast_sellers(limit: int = 20) -> list[tuple[str, dict]]:

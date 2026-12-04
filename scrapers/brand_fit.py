@@ -40,7 +40,17 @@ def compute_scores(rows: Iterable[tuple], brand_of: Callable[[Optional[str]], Op
 
 
 def brand_scores() -> dict[str, int]:
-    """{good-fit brand: net score}, cached 10 minutes."""
+    """{good-fit brand: net score}, cached 10 minutes. Never blocks a page: the first use after
+    a restart builds in the background ({} meanwhile, so no "Good fit" mark yet)."""
+    with _lock:
+        if time.time() - _cache["at"] < _CACHE_SECS:
+            return _cache["scores"]
+    from scrapers import bg_cache
+    return bg_cache.get("brand-fit-scores", brand_scores_blocking, _CACHE_SECS, {})
+
+
+def brand_scores_blocking() -> dict[str, int]:
+    """The full build, waiting for it. For background threads / warmers."""
     with _lock:
         if time.time() - _cache["at"] < _CACHE_SECS:
             return _cache["scores"]
