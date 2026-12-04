@@ -98,7 +98,7 @@ def recent(hours: int = RECENT_HOURS) -> dict:
     since = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
     try:
         with _conn() as conn:
-            _ensure(conn)
+            # read only: the table is created by check(); a CREATE here waits on the scout's write lock
             return dict(conn.execute("SELECT url, restocked_at FROM restock_state WHERE status='live' "
                                      "AND restocked_at IS NOT NULL AND restocked_at >= ?", (since,)).fetchall())
     except Exception:

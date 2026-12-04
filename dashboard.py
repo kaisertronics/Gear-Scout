@@ -853,10 +853,31 @@ def _seller_counts_cached(now) -> dict:
     c = _seller_counts_cache
     if c["data"] and time.time() - c["at"] < SELLER_COUNTS_TTL:
         return c["data"]
-    data = _seller_counts_compute(now)
-    if data:
-        c["at"], c["data"] = time.time(), data
-    return data
+    # Item 467: never run the 90-day query on the page thread. Show the last counts (or
+    # none on the very first render) while one background thread refreshes them.
+    _seller_counts_refresh_start()
+    return c["data"]
+
+
+_seller_counts_busy = [False]
+_seller_counts_lock = threading.Lock()
+
+
+def _seller_counts_refresh_blocking():
+    try:
+        data = _seller_counts_compute(datetime.now(timezone.utc))
+        if data:
+            _seller_counts_cache["at"], _seller_counts_cache["data"] = time.time(), data
+    finally:
+        _seller_counts_busy[0] = False
+
+
+def _seller_counts_refresh_start():
+    with _seller_counts_lock:
+        if _seller_counts_busy[0]:
+            return
+        _seller_counts_busy[0] = True
+    threading.Thread(target=_seller_counts_refresh_blocking, name="seller-counts", daemon=True).start()
 
 
 def _decorate(listings: list[dict]) -> list[dict]:
@@ -8672,6 +8693,7 @@ if __name__ == "__main__":
                 except Exception:
                     logging.exception("card-note index pre-warm failed")
             _cut_warm_start()  # price history for the "Cut N times" tag
+            _seller_counts_refresh_start()
         _wm_t = threading.Timer(45, _warm_more_indexes)
         _wm_t.daemon = True
         _wm_t.start()
