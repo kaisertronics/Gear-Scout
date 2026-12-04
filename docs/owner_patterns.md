@@ -173,11 +173,3 @@ Data counts: 131,619 listings in the database, 52 starred, 1,343 hidden (14 with
 3. Stars come from Reverb (20), eBay Pro Audio (6), Facebook regional searches (15) and Craigslist (11, across 11 towns); 20 of the 52 are now sold, and only 3 were starred in the last 14 days (all on Nov 29).
 4. Opens are cheap and one-off: 46 ads opened, each exactly once, and 35 of them (76%) cost under $500 (mostly microphones, Apollo, Tascam and Yamaha); just 4 of the 46 are also starred, so the owner checks bargains beyond the star list.
 5. Hides are mostly "not studio gear": 1,343 ads are hidden (Reverb 470, eBay 227), 757 of them (56%) cost under $500, only 14 carry a reason (not_studio 8, too_pricey 4), and only 1 ad is tagged; none of the 558 pushes in the last 7 days show as opened, so the site cannot tell whether the owner acts on them.
-
-# Dec 3 block (4:30 PM recheck)
-
-1. Same shape as above: 52 stars (median $775), 20 already sold, 1,343 hides, 46 one-time opens.
-2. Correction: last-7-day pushes are 512 (609 in total), not 558; Craigslist stars are 11, not 4.
-3. Hide words are bigger than first counted: microphone 567, condenser 311, tube 203, AKG 121, SSL 113, Lauten 107.
-4. 5 opened ads were also hidden, and eBay auctions count as their own open source (5 opens).
-5. Still no offer, purchase or tag data, and still zero push opens.
