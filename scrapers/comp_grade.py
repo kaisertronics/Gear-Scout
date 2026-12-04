@@ -91,3 +91,19 @@ def weak_note(title):
         return reasons(samples, spread, age)
     except Exception:
         return ""
+
+
+def value_check(title):
+    """('solid'|'thin'|'guess', tooltip) from how many saved comps back this model's used value,
+    or None when the data is not loaded. Reads the cached market_prices rows only. Fails safe."""
+    try:
+        from scrapers.enrich import value_key
+        key = value_key(title)
+        row = _rows().get(key) if key else None
+        if not row or row[0] is None:
+            return None
+        n = int(row[0])
+        word = "solid" if n >= 8 else ("thin" if n >= 3 else "guess")
+        return word, "Used value is based on %d saved comparable ad%s" % (n, "" if n == 1 else "s")
+    except Exception:
+        return None

@@ -1,4 +1,12 @@
-# Owner patterns (Dec 2 evening block, latest)
+# Owner patterns (Dec 4 block, latest)
+
+1. 52 ads starred vs 1,343 hidden: starring is rare and deliberate.
+2. Starred ads are pricier than hidden: median $763 starred vs $399 hidden; 453 hidden ads are under $250, only 6 starred.
+3. Star sources: Reverb 20 of 52, Facebook 15, Craigslist 11, eBay Pro Audio 6.
+4. Most hidden brands: SSL 117, AKG 115, Warm Audio 95; most starred: Universal Audio (6 starred, 7 opened).
+5. Opens skew cheap (46 opened, median $300, 35 under $500); hide reasons are mostly "not studio" (8 of 14) and "too pricey" (4 of 14).
+
+# Owner patterns (Dec 2 evening block)
 
 1. Still 50 stars on record (avg $1,558, none since Nov 29), but 20 of the 52 favorite-flagged ads are now sold or gone: stars are a wish list and most are lost before the owner acts.
 2. Today's two opens were an Avalon VT-737sp ($1,050) and a $150 Yamaha NS-10 pair ad: console-era outboard and cheap studio monitors; every open is a single look, never a repeat.

@@ -149,11 +149,23 @@ _GUITAR_AMP_BOX = re.compile(
 _GUITAR_AMP_MIC = re.compile(r"(?<![a-z0-9])e\s?-?(?:609|606|906)\w{0,2}(?![a-z0-9])", re.I)
 
 
+# Instrument amps (not studio): "bass amp", "guitar amplifier", "bass head", "combo amp",
+# "amp head", "guitar head", and cabinets/cabs from amp makers. Studio "mic preamp",
+# "power amp", "headphone amp", "reamp" never match.
+_INSTRUMENT_AMP = re.compile(
+    r"(?<![a-z0-9])(?:(?:bass|guitar)\s+amp(?:lifier)?s?|bass\s+head|guitar\s+head|combo\s+amp|amp\s+head)(?![a-z0-9])",
+    re.I)
+_AMP_MAKERS = r"(?:markbass|ampeg|orange|marshall|fender|vox|peavey|mesa|hartke|gallien|aguilar)"
+_INSTRUMENT_CAB = re.compile(
+    r"(?<![a-z0-9])" + _AMP_MAKERS + r"\b[^,;|]{0,40}?\b(?:cab|cabinet)s?(?![a-z0-9])", re.I)
+
+
 def is_guitar_amp_gear(l):
     t = l.get("title") or ""
     if not t:
         return False
-    return bool(_GUITAR_AMP_BOX.search(t) or _GUITAR_AMP_MIC.search(t))
+    return bool(_GUITAR_AMP_BOX.search(t) or _GUITAR_AMP_MIC.search(t)
+                or _INSTRUMENT_AMP.search(t) or _INSTRUMENT_CAB.search(t))
 
 
 # PA / install gear (not studio): BSS Soundweb / BLU-link DSP, dbx DriveRack, PA power amps

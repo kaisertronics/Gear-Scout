@@ -1478,6 +1478,20 @@ def _weak_comp_note(l) -> str:
 app.add_template_filter(_weak_comp_note, "weak_comp_note")
 
 
+def _value_check(l):
+    """(word, tooltip) chip for deal cards: solid / thin / guess, from the saved comp count. None if no data."""
+    try:
+        if not hasattr(l, "get") or not l.get("comp"):
+            return None
+        from scrapers import comp_grade
+        return comp_grade.value_check(l.get("title"))
+    except Exception:
+        return None
+
+
+app.add_template_filter(_value_check, "value_check")
+
+
 def _too_good_check(l) -> bool:
     """True when a 70%+ under hit has no second sign it is real (scrapers/too_good.py). Show-time only."""
     try:

@@ -3,6 +3,8 @@
     "date": "2026-12-04",
     "title": "Favorites: used prices moving",
     "items": [
+      "Bass and guitar amps (like Markbass or Ampeg heads and cabinets) no longer show up in your feed.",
+      "Deal cards now say how solid the used-price comparison is (\"Value check: solid / thin / guess\"), based on how many similar ads back it.",
       "Favorites now shows a short grey line when starred ads sold within 3 days of you starring them, by site, so you know how fast good ones go.",
       "Favorites now shows a short grey line (up to 3) when a model you starred has moved 15% or more in used asking price over the last 30 days, for example \"Neumann U87 used prices are up 18% in the last 30 days (about $2,400 now)\". It only shows when there are at least 4 ads in both months to compare."
     ]
