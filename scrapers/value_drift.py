@@ -86,7 +86,7 @@ def drift_from_rows(rows, now=None) -> dict:
         if m_old <= 0:
             continue
         pct = (m_new - m_old) / m_old
-        if MIN_MOVE <= abs(pct) <= MAX_MOVE:  # beyond +-80% is a mixed-up model key, not a market move
+        if MIN_MOVE <= abs(pct) <= MAX_MOVE:  # beyond +-50% is a mixed-up model key, not a market move
             out[k] = {"pct": pct, "now": m_new, "recent_n": len(new), "prior_n": len(old)}
     return out
 
@@ -130,7 +130,7 @@ def _kick():
 
 def _cached() -> dict:
     """Memory only. Starts a background refresh when the copy is older than TTL."""
-    if not _cache["ok"] or time.time() - _cache["at"] >= TTL:
+    if time.time() - _cache["at"] >= TTL:  # "at" is also set after a failed run, so no retry loop
         _kick()
     return _cache["data"] if _cache["ok"] else {}
 

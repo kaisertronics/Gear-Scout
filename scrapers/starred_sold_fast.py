@@ -107,7 +107,7 @@ def _kick():
 def cached_line() -> str:
     """Memory only. Starts a background refresh when the copy is older than TTL."""
     try:
-        if not _cache["ok"] or time.time() - _cache["at"] >= TTL:
+        if time.time() - _cache["at"] >= TTL:  # "at" is also set after a failed run, so no retry loop
             _kick()
         return _cache["line"] if _cache["ok"] else ""
     except Exception:
