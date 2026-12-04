@@ -8592,6 +8592,19 @@ if __name__ == "__main__":
         _sc_t.start()
     except Exception:
         logging.exception("seen-cheaper pre-warm failed to start")
+    try:  # drive-or-ship and price-trend indexes: same idea, one after the other, off the page thread
+        def _warm_show_indexes():
+            from scrapers import drive_or_ship as _ds_boot, price_trend as _pt_boot
+            for _m in (_ds_boot, _pt_boot):
+                try:
+                    _m._refresh_blocking()
+                except Exception:
+                    logging.exception("show-time index pre-warm failed")
+        _ds_t = threading.Timer(30, _warm_show_indexes)
+        _ds_t.daemon = True
+        _ds_t.start()
+    except Exception:
+        logging.exception("show-time index pre-warm failed to start")
     _deals_boot_start()  # Deals builds right away instead of waiting its turn in the warm-up
     # A live search's progress lives only in this process's background
     # thread — if the container restarts mid-search (a rebuild, a crash),

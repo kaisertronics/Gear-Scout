@@ -103,6 +103,45 @@ def _refresh() -> None:
         _cache.update(at=now, index=idx)
 
 
+_build_lock = threading.Lock()   # one full scan at a time
+_bg_running = False
+
+
+def _refresh_blocking() -> None:
+    """The full scan, waiting for it. Only for background threads / the start-up pre-warm."""
+    with _build_lock:
+        if _cache.get("at"):
+            return
+        _refresh()
+
+
+def _load_index() -> dict:
+    """Never blocks a page. Cold start: starts ONE background build and returns {} for now
+    (the card shows the gas line without the 'or shipped' part). Afterwards: the cached
+    index, refreshed in the background when stale."""
+    global _bg_running
+    if _cache.get("at"):
+        bg_cache.refresh_if_stale(_cache, CACHE_SECONDS, _refresh)
+        with _lock:
+            return _cache["index"]
+    with _lock:
+        start = not _bg_running
+        if start:
+            _bg_running = True
+    if start:
+        def run():
+            global _bg_running
+            try:
+                _refresh_blocking()
+            except Exception:
+                pass
+            finally:
+                with _lock:
+                    _bg_running = False
+        threading.Thread(target=run, name="drive-ship-load", daemon=True).start()
+    return {}
+
+
 def drive_or_ship(listing, index=None) -> str:
     """The line for a local-pickup listing that has a distance, else ''."""
     try:
@@ -118,9 +157,7 @@ def drive_or_ship(listing, index=None) -> str:
         key = model_key(listing.get("title"))
         if key:
             if index is None:
-                bg_cache.refresh_if_stale(_cache, CACHE_SECONDS, _refresh)
-                with _lock:
-                    index = _cache["index"]
+                index = _load_index()
             best = index.get(key)
         return format_line(listing.get("distance"), best)
     except Exception:

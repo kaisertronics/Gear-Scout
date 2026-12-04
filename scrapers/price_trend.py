@@ -103,6 +103,44 @@ def _refresh() -> None:
         _cache.update(at=now, index=idx)
 
 
+_build_lock = threading.Lock()   # one full scan at a time
+_bg_running = False
+
+
+def _refresh_blocking() -> None:
+    """The full scan, waiting for it. Only for background threads / the start-up pre-warm."""
+    with _build_lock:
+        if _cache.get("at"):
+            return
+        _refresh()
+
+
+def _load_index() -> dict:
+    """Never blocks a page. Cold start: ONE background build, {} meanwhile (no note yet).
+    Afterwards: the cached index, refreshed in the background when stale."""
+    global _bg_running
+    if _cache.get("at"):
+        bg_cache.refresh_if_stale(_cache, CACHE_SECONDS, _refresh)
+        with _lock:
+            return _cache["index"]
+    with _lock:
+        start = not _bg_running
+        if start:
+            _bg_running = True
+    if start:
+        def run():
+            global _bg_running
+            try:
+                _refresh_blocking()
+            except Exception:
+                pass
+            finally:
+                with _lock:
+                    _bg_running = False
+        threading.Thread(target=run, name="price-trend-load", daemon=True).start()
+    return {}
+
+
 def price_trend(listing, index=None) -> str:
     """The note for a listing whose model's used price is rising, else ''."""
     try:
@@ -113,9 +151,7 @@ def price_trend(listing, index=None) -> str:
         if not key:
             return ""
         if index is None:
-            bg_cache.refresh_if_stale(_cache, CACHE_SECONDS, _refresh)
-            with _lock:
-                index = _cache["index"]
+            index = _load_index()
         return format_line(index.get(key))
     except Exception:
         return ""
