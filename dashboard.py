@@ -7256,6 +7256,19 @@ def _favorites_render():
     except Exception:
         app.logger.exception("star scoreboard")
         star_scoreboard_line = ""
+    starred_sold_fast_line = ""
+    try:
+        import sqlite3 as _sq466
+        from scrapers import starred_sold_fast as _SF466
+        from scrapers.store import DB_PATH as _DB466
+        _c466 = _sq466.connect(f"file:{_DB466}?mode=ro", uri=True, timeout=10)
+        try:
+            starred_sold_fast_line = _SF466.line(_c466)
+        finally:
+            _c466.close()
+    except Exception:
+        app.logger.exception("starred sold fast")
+        starred_sold_fast_line = ""
     act_by_notes = {}
     try:
         _med437 = _SB435.site_medians(all_favs)
@@ -7279,6 +7292,7 @@ def _favorites_render():
         gone_copies=gone_copies,
         pickup_cash_line=pickup_cash_line,
         star_scoreboard_line=star_scoreboard_line,
+        starred_sold_fast_line=starred_sold_fast_line,
         act_by_notes=act_by_notes,
         same_count=same_count,
         cut_count=cut_count,
