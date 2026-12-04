@@ -7463,6 +7463,14 @@ def _favorites_render():
     except Exception:
         app.logger.exception("starred sold fast")
         starred_sold_fast_line = ""
+    try:
+        from scrapers import hold_request as _HR481
+        from scrapers import freshness as _FR481
+        _live481 = {l.get("global_id") for l in _FR481.keep_browsable(listings)}
+        hold_msgs = _HR481.messages_for(listings, _live481)  # draft text only; nothing is sent
+    except Exception:
+        app.logger.exception("hold request drafts")
+        hold_msgs = {}
     gone_copies = []
     if request.args.get("stale") != "1":
         try:
@@ -7474,6 +7482,7 @@ def _favorites_render():
         "favorites.html",
         star_reasons=star_reasons,
         star_reason_choices=star_reason_choices,
+        hold_msgs=hold_msgs,
         gone_copies=gone_copies,
         value_drift_lines=value_drift_lines,
         pickup_cash_line=pickup_cash_line,
