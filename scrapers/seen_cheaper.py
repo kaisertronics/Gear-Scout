@@ -7,6 +7,7 @@ One read-only query, remembered for 30 minutes; nothing is fetched online or sav
 """
 import logging
 import re
+import threading
 import time
 from datetime import datetime, timedelta
 
@@ -63,10 +64,48 @@ def compute(fav_titles, rows, now=None) -> dict:
     return out
 
 
+_build_lock = threading.Lock()   # one scan at a time
+_state_lock = threading.Lock()
+_bg_running = False
+
+
 def _load() -> dict:
-    now = time.time()
-    if now - _cache["at"] < _TTL:
+    """Never blocks a page: fresh -> the map; otherwise the last map (or {} on a cold
+    start) at once, while a background thread refreshes it for the next request."""
+    if time.time() - _cache["at"] < _TTL:
         return _cache["map"]
+    _start_background()
+    return _cache["map"]
+
+
+def _start_background() -> bool:
+    global _bg_running
+    with _state_lock:
+        if _bg_running:
+            return False
+        _bg_running = True
+
+    def run():
+        global _bg_running
+        try:
+            _load_blocking()
+        finally:
+            with _state_lock:
+                _bg_running = False
+    threading.Thread(target=run, name="seen-cheaper-load", daemon=True).start()
+    return True
+
+
+def _load_blocking() -> dict:
+    """The full scan, waiting for it. Only for background threads / warmers."""
+    with _build_lock:
+        if time.time() - _cache["at"] < _TTL:
+            return _cache["map"]
+        return _scan()
+
+
+def _scan() -> dict:
+    now = time.time()
     out: dict = {}
     try:
         from scrapers.store import _conn

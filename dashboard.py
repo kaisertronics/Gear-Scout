@@ -8421,7 +8421,7 @@ def _keep_caches_warm():
                 for _m in (_SC, _SFN):
                     if time.time() - _m._cache["at"] > 15 * 60:
                         _m._cache["at"] = 0.0
-                    _m._load()
+                    getattr(_m, "_load_blocking", _m._load)()
             except Exception:
                 logging.exception("Cache warm-up: card notes failed")
             _feed_items(load_config_raw())  # the Feed (home page) first
@@ -8584,6 +8584,14 @@ if __name__ == "__main__":
     _logfile.setup("dashboard")
     stall_watch.start()
     threading.Thread(target=_keep_caches_warm, name="cache-warm", daemon=True).start()
+    try:  # "Seen at $X before" notes: pre-warm in the background, a little after start so it
+        # doesn't fight the other startup scans (pages never wait for it)
+        from scrapers import seen_cheaper as _sc_boot
+        _sc_t = threading.Timer(20, _sc_boot._load_blocking)
+        _sc_t.daemon = True
+        _sc_t.start()
+    except Exception:
+        logging.exception("seen-cheaper pre-warm failed to start")
     _deals_boot_start()  # Deals builds right away instead of waiting its turn in the warm-up
     # A live search's progress lives only in this process's background
     # thread — if the container restarts mid-search (a rebuild, a crash),
