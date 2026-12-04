@@ -5977,6 +5977,14 @@ def _home_page(ctx_only=False):
                            if isinstance(x, dict) and isinstance(x.get("rows"), list) else x) for x in v]
     except Exception:
         logging.exception("Home: placeholder price mask failed")
+    try:  # item 476: non-mic ads under $250 in New fold into one closed "Cheap bin" row (show-time only, nothing removed)
+        from scrapers.cheap_bin import split_cheap
+        _mic_word = re.compile(r"\bmic(?:s|rophones?)?\b", re.I)
+        ctx["new"], ctx["new_cheap"] = split_cheap(
+            ctx.get("new") or [], lambda l: bool(l.get("mic")) or bool(_mic_word.search(l.get("title") or "")))
+    except Exception:
+        logging.exception("Home: cheap bin failed")
+        ctx["new_cheap"] = []
     _now_hot["t"], _now_hot["hot"] = time.time(), list(ctx.get("hot") or [])[:3]  # /now reuses this
     try:  # strip change watch (once per 30 min at most; stored data only)
         if time.time() - _strip_watch_last["t"] > 1800:
