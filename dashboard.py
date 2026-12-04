@@ -6285,6 +6285,29 @@ def _page_speed_line():
     return "%s, %s (last time opened)" % (h, m)
 
 
+_health_cache: dict = {}
+_health_cache_lock = threading.Lock()
+HEALTH_CACHE_SECONDS = 600
+
+
+def _health_cached(key, fn, default=None, ttl=HEALTH_CACHE_SECONDS):
+    """Show-time cache for slow /health sections (build_next 465): reuse the last answer for 10 minutes.
+    If recomputing fails, serve the previous answer (or `default` if there never was one)."""
+    now = time.time()
+    with _health_cache_lock:
+        hit = _health_cache.get(key)
+    if hit and now - hit[0] < ttl:
+        return hit[1]
+    try:
+        val = fn()
+    except Exception:
+        logging.exception("health section %s failed", key)
+        return hit[1] if hit else default
+    with _health_cache_lock:
+        _health_cache[key] = (now, val)
+    return val
+
+
 @app.route("/health")
 def health():
     """Is everything being searched? Per site: last search, how many it
@@ -6392,7 +6415,7 @@ def health():
         pass
     try:
         from scrapers import term_silence
-        silent = term_silence.silent_terms()
+        silent = _health_cached("silent", term_silence.silent_terms, [])
     except Exception:
         silent = []
     try:
@@ -6582,23 +6605,23 @@ def health():
     from scrapers import gemini_pause
     try:
         from scrapers.store import gone_report, recent_gone
-        gone, gone_recent = gone_report(7), recent_gone(7)[:15]
+        gone, gone_recent = _health_cached("gone", lambda: (gone_report(7), recent_gone(7)[:15]))
     except Exception:
         logging.exception("Gone report failed")
         gone, gone_recent = {"total": 0, "rows": []}, []
     try:
         from scrapers import push_log
-        push_rows = push_log.summary(14)
+        push_rows = _health_cached("push_rows", lambda: push_log.summary(14), [])
     except Exception:
         push_rows = []
     try:  # one-line 7-day summary of stars/opens/hides (build_next 464); stored data only
         from scrapers import owner_habits_line
-        habits_line = owner_habits_line.line()
+        habits_line = _health_cached("habits_line", owner_habits_line.line, "")
     except Exception:
         habits_line = ""
     try:  # open rate of the last 50 pushes (build_next 302); cheap read-only query
         from scrapers import push_open_rate
-        open_rate_rows = push_open_rate.open_rates(50)
+        open_rate_rows = _health_cached("open_rate_rows", lambda: push_open_rate.open_rates(50), [])
     except Exception:
         open_rate_rows = []
     try:  # Craigslist region payoff, last 30 days (build_next 305); stored data only
@@ -6624,8 +6647,8 @@ def health():
     return render_template("health.html", reverb_towns=reverb_towns, blips=blips, arrivals=arrivals, missed_audit=missed_audit, gone_fast=gone_fast,cl_region_rows=cl_region_rows,fb_region_rows=fb_region_rows,open_rate_rows=open_rate_rows,habits_line=habits_line,push_rows=push_rows,gone=gone, gone_recent=gone_recent, star_habit=star_habit, dry_spell=dry_spell, quick_hide=quick_hide, dead_gear=dead_gear, maker_sources=maker_sources,peek=peek, near=near, stale=stale, learned=learned, acc_terms=acc_terms, nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, home_junk=home_junk, pair_lot=pair_lot, telex_dead=telex_dead, stale_proposals=stale_proposals_rows, succ_dip=succ_dip, phone_width=phone_width, recheck_age=recheck_age, comp_sanity=comp_sanity, comp_strength=comp_strength, coarse_keys=coarse_keys, comp_audit=comp_audit, regret=regret, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, sites=sites, term_rows=term_rows, fb_round_days=fb_round_days, lag=lag, checks=checks,
                            gemini=gemini_pause.calls_today(), gemini_paused=gemini_pause.paused(), sweep=sweep, refresh=refresh, email=email, silent=silent, noisy=noisy,
                            fast_every=FAST_EVERY_MIN, ebay_every=EBAY_EVERY_MIN,
-                           strip_drops=_strip_drops(),
-                           live_sound=_live_sound_leftovers(),
+                           strip_drops=_health_cached("strip_drops", _strip_drops, []),
+                           live_sound=_health_cached("live_sound", _live_sound_leftovers, []),
                            page_speed=_page_speed_line())
 
 
