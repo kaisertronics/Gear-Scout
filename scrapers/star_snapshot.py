@@ -4,6 +4,7 @@ still see it after the ad is gone. Stored data only: no network, nothing sent,
 nothing deleted. Every public function swallows its own errors."""
 import logging
 import sqlite3
+import threading
 from datetime import datetime, timezone
 
 from scrapers.price_num import parse_price
@@ -94,13 +95,25 @@ def save_snapshot(conn_or_store, listing_row) -> bool:
                 pass
 
 
+def _db_path(conn):
+    path = ""
+    for r in conn.execute("PRAGMA database_list"):
+        if r[1] == "main":
+            path = r[2] or ":memory:%d" % id(conn)
+    return path
+
+
+def _is_backfilled(conn):
+    try:
+        return _db_path(conn) in _backfilled
+    except Exception:
+        return True  # can't tell: don't spawn work
+
+
 def _backfill(conn):
     """One time per database: snapshot already-starred ads still in the listings table."""
     try:
-        path = ""
-        for r in conn.execute("PRAGMA database_list"):
-            if r[1] == "main":
-                path = r[2] or ":memory:%d" % id(conn)
+        path = _db_path(conn)
         if path in _backfilled:
             return
         _ensure(conn)
@@ -123,11 +136,59 @@ def _backfill(conn):
         logging.getLogger(__name__).exception("star snapshot backfill")
 
 
+_bg_lock = threading.Lock()
+_bg_running = False
+
+
+def _backfill_async(conn_or_store=None):
+    """First-use backfill off the page thread (own connection). Pages meanwhile just
+    look up what is already saved; the next open sees the backfilled copies."""
+    global _bg_running
+    with _bg_lock:
+        if _bg_running:
+            return
+        _bg_running = True
+
+    def run():
+        global _bg_running
+        try:
+            backfill_blocking(conn_or_store)
+        finally:
+            with _bg_lock:
+                _bg_running = False
+    threading.Thread(target=run, name="star-snapshot-backfill", daemon=True).start()
+
+
+def backfill_blocking(conn_or_store=None):
+    """The backfill, waiting for it. Only for background threads / the start-up warmer."""
+    conn = None
+    try:
+        if conn_or_store is not None and hasattr(conn_or_store, "_conn"):
+            conn = conn_or_store._conn()
+        else:
+            from scrapers import store
+            conn = store._conn()
+        _backfill(conn)
+    except Exception:
+        logging.getLogger(__name__).exception("star snapshot backfill (blocking)")
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+
 def _fetch(where, arg, conn_or_store):
     conn, close = None, False
     try:
         conn, close = _open(conn_or_store)
-        _backfill(conn)
+        if close:  # the page path: never wait for the one-time backfill
+            if not _is_backfilled(conn):
+                _backfill_async(conn_or_store)
+                _ensure(conn)  # cheap; lets the lookup below run before the backfill is done
+        else:      # caller handed us its own connection: keep it simple and synchronous
+            _backfill(conn)
         conn.row_factory = sqlite3.Row
         row = conn.execute("SELECT * FROM star_snapshots WHERE %s = ?" % where, (arg,)).fetchone()
         return dict(row) if row else None

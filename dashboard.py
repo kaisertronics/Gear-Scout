@@ -8622,6 +8622,7 @@ if __name__ == "__main__":
                           "scrapers.last_sold:_map_blocking", "scrapers.brand_fit:brand_scores_blocking",
                           "scrapers.sold_low:sold_map_blocking", "scrapers.clone_floor:_load_floors_blocking",
                           "scrapers.pricey_comeback:_load_blocking",
+                          "scrapers.star_snapshot:backfill_blocking",
                           "scrapers.learning:sale_stats"):
                 try:
                     _mod, _fn = _name.split(":")
