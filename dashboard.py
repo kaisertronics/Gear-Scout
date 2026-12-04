@@ -7317,6 +7317,12 @@ def _favorites_render():
         app.logger.exception("opened once")
         opened_once = {}
     try:
+        from scrapers import opened_price_cut as _OPC
+        opened_price_cut = _OPC.notes_for(listings)
+    except Exception:
+        app.logger.exception("opened price cut")
+        opened_price_cut = {}
+    try:
         from scrapers import star_reason as _SR471
         star_reasons = _SR471.reasons_for([l.get("global_id") for l in listings])
     except Exception:
@@ -7456,6 +7462,7 @@ def _favorites_render():
         star_drops=star_drops,
         seller_activity=seller_activity,
         opened_once=opened_once,
+        opened_price_cut=opened_price_cut,
         sort_active=sort_active,
         sort_cuts=sort_cuts,
         sort_same=sort_same,
