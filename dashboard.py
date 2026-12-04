@@ -2298,6 +2298,16 @@ def _mac_compat(l):
         return None
 
 
+@app.template_filter("heavy_ship")
+def _heavy_ship(l):
+    """Muted 'heavy, freight may add about $X' note on shipping ads for big gear (see scrapers/heavy_ship.py)."""
+    try:
+        from scrapers.heavy_ship import note
+        return note(l) or None
+    except Exception:
+        return None
+
+
 @app.template_filter("apollo_generation")
 def _apollo_generation(l):
     """Generation label for a UA interface title (tag only, see scrapers/apollo_generation.py)."""
