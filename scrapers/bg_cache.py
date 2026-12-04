@@ -50,13 +50,11 @@ def refresh_if_stale(cache: dict, secs: float, rebuild) -> None:
     """For page lookups kept in `cache` (a dict with "at", which `rebuild` updates). The first
     use builds now. Later, an out-of-date answer keeps being used while ONE background thread
     rebuilds it, so a click never waits for it."""
-    if not cache.get("at"):
-        with _first_build:  # pages arriving together wait for one build instead of each starting one
-            if not cache.get("at"):
-                rebuild()
-        return
     with _lock:
-        due = not cache.get("busy") and time.time() - cache["at"] > secs
+        first = not cache.get("at")
+        # First use too builds in the background (the page shows no note meanwhile) so a cold
+        # restart never makes a page wait on a full scan; callers start with an empty index.
+        due = not cache.get("busy") and (first or time.time() - cache["at"] > secs)
         if due:
             cache["busy"] = True
     if not due:
