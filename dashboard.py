@@ -2376,6 +2376,12 @@ def _usd_filter(price):
     return display_price(price)[0]
 
 
+@app.template_test("zero_price")
+def _is_zero_price(price) -> bool:
+    from scrapers.zero_price import is_placeholder_price
+    return is_placeholder_price(price)
+
+
 @app.template_filter("over_budget")
 def _over_budget_filter(price):
     """True when the asking price is well past the owner's usual budget (~$3,000)."""
