@@ -4841,6 +4841,26 @@ def _card_ship(l):
 app.jinja_env.globals["card_ship"] = _card_ship
 
 
+def _card_sms(l):
+    """sms: link for local ads whose text has a phone number, else ''. Only opens the owner's Messages app."""
+    try:
+        if not _is_local_pickup(l.get("source_name") or ""):
+            return ""
+        from scrapers import sms_link
+        phone = sms_link.extract_phone((l.get("title") or "") + " " + (l.get("description") or ""))
+        if not phone:
+            return ""
+        o = l.get("offer") or {}
+        body = o.get("msg") if isinstance(o, dict) and o.get("msg") else sms_link.default_body(
+            l.get("title"), o.get("amount") if isinstance(o, dict) else None)
+        return sms_link.sms_href(phone, body)
+    except Exception:
+        return ""
+
+
+app.jinja_env.globals["card_sms"] = _card_sms
+
+
 @app.route("/sellers")
 def sellers_page():
     """Watched sellers and their latest listings (read from the database only)."""
