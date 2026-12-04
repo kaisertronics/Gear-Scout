@@ -62,6 +62,44 @@ def collapse_reposts(listings):
         return listings
 
 
+def collapse_same_title_seller(listings):
+    """Local page: one seller posting the same title on one site family under 3 or
+    more different links (price ignored) shows only the newest ad, with
+    repost_count = number of links. Never groups when the seller is empty.
+    Show-time only; any error returns the input list unchanged."""
+    try:
+        from scrapers.enrich import normalize_title, source_family
+        groups, keys = {}, []
+        for l in listings:
+            k = None
+            if isinstance(l, dict) and l.get("url"):
+                seller, norm = _seller(l), normalize_title(l.get("title"))
+                if seller and norm:
+                    k = (source_family(l.get("url")), seller, norm)
+            keys.append(k)
+            if k is not None:
+                groups.setdefault(k, []).append(l)
+        keep = {}
+        for k, members in groups.items():
+            urls = {m.get("url") for m in members}
+            if len(urls) >= 3:
+                keep[k] = (max(members, key=_stamp), len(urls))
+        if not keep:
+            return listings
+        out, done = [], set()
+        for l, k in zip(listings, keys):
+            if k not in keep:
+                out.append(l)
+            elif k not in done:
+                done.add(k)
+                best, n = keep[k]
+                out.append(dict(best, repost_count=n))
+        return out
+    except Exception:
+        logging.exception("same-title seller grouping failed; showing list as is")
+        return listings
+
+
 def one_card_per_ad(listings, seen=None):
     """Home strips and the New list: show each ad once. The same link repeated,
     or the same title + price on any site / seller (one dealer lists the same

@@ -5678,6 +5678,8 @@ def _home_page(ctx_only=False):
         except Exception:
             logging.exception("Home: local lot filter failed")
         local = collapse_reposts(_sf(local, "local"))
+        from scrapers.reposts import collapse_same_title_seller
+        local = collapse_same_title_seller(local)
         from scrapers.ship_tag import ship_status
         local = [dict(l, ship_status=ship_status(l.get("title"), l.get("description"), l.get("source_name"))) for l in local]
         if request.args.get("ships") == "1":  # applied after the cached list is built
