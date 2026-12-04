@@ -105,15 +105,16 @@ def pick(rows, line=CONSOLE_LINE, cap=CAP, now=None) -> list:
     Returns up to `cap` copies, newest first, one per link, each with:
       desk_kind (label), desk_per_channel (text or None), desk_note (plain sentence or None), desk_age (days or None)."""
     from scrapers import price_per_channel
+    from scrapers.store import same_ad_key  # one eBay ad found by two searches is one card
     now = now or datetime.now(timezone.utc)
     out, seen = [], set()
     for l in rows or []:
-        if not hasattr(l, "get") or not l.get("url") or l["url"] in seen:
+        if not hasattr(l, "get") or not l.get("url") or same_ad_key(l["url"]) in seen:
             continue
         k = kind(l)
         if not k:
             continue
-        seen.add(l["url"])
+        seen.add(same_ad_key(l["url"]))
         r = dict(l)
         p = _price(l.get("price"))
         pc = price_per_channel.per_channel(p, l.get("title")) if (k == "desk" and p) else None

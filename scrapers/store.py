@@ -561,6 +561,15 @@ def norm_url(url) -> str:
     return u.rstrip("/")
 
 
+def same_ad_key(url) -> str:
+    """Show-time key for 'is this the same ad?'. An eBay ad found by two search
+    terms is saved with two links that differ only after the ?, so eBay links
+    key on the /itm/<number>; every other link keys on norm_url. Nothing stored
+    changes."""
+    m = re.search(r"ebay\.[a-z.]+/itm/(?:[^/?#]*/)?(\d{9,14})", (url or "").lower())
+    return f"ebay:{m.group(1)}" if m else norm_url(url)
+
+
 def _hidden_keys_for(global_id, url, dup_key_value) -> list[str]:
     keys = [f"gid:{global_id}"] if global_id else []
     if norm_url(url):

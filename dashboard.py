@@ -938,9 +938,16 @@ def _decorate(listings: list[dict]) -> list[dict]:
         _decorate_cache[("ref", 0)] = (time.time(), (index, market))
     _ew = "\x00".join(str(w) for w in exclude_words)
     out = []
+    from scrapers.store import same_ad_key as _same_ad_key
+    _ad_seen = set()  # one eBay ad found by two search terms shows once
     for l in listings:
         if hidden_sel and _hs.is_hidden(l, hidden_sel):
             continue
+        _ak = _same_ad_key(l.get("url")) if str(l.get("url") or "").lower().find("ebay.") >= 0 else None
+        if _ak:
+            if _ak in _ad_seen:
+                continue
+            _ad_seen.add(_ak)
         if (_dcache("excl", (l.get("title"), _ew), lambda: exclude_match(l.get("title"), exclude_words))
                 or is_not_audio(l.get("title")) or title_says_sold(l.get("title"))
                 or (hide_acc and is_accessory_only(l.get("title")) and not _cable_wanted(l))
