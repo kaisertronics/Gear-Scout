@@ -11,6 +11,7 @@
       <li><strong>How fast new ads reach you</strong> (ads posted in the last 3 days):
         {% if lag.n %}half within {{ lag.median }} h of being posted · {{ lag.within_1h }} of {{ lag.n }} within an hour · {{ lag.within_6h }} within 6 h{% else %}no data yet{% endif %}.</li>
       <li><strong>Still for sale?</strong> {{ checks.fresh }} of the top {{ checks.total }} Feed listings re-checked in the last 6 hours.</li>
+      {% if star_reason_line %}<li><strong>Why you star ads:</strong> {{ star_reason_line.text }} ({{ star_reason_line.tagged }} of {{ star_reason_line.stars }} starred ads tagged). Just a memory; nothing is ranked or changed by it.</li>{% endif %}
       {% if silent %}<li><strong>⚠️ Gone quiet:</strong> {{ silent[:5]|join(', ') }}{% if silent|length > 5 %} and {{ silent|length - 5 }} more{% endif %} used to find ads but found none in the last 6 searches, so the search may be broken.</li>{% endif %}
       {% if strip_drops %}<li><strong>⚠️ Home sections that emptied out:</strong>
         {% for d in strip_drops %}Home &lsquo;{{ d.strip|replace('_', ' ')|title }}&rsquo; lost {{ d.lost_pct }}% of its ads since yesterday ({{ d.prev }} &rarr; {{ d.now }}){% if not loop.last %}; {% endif %}{% endfor %}. Just a report; nothing was changed.</li>{% endif %}

@@ -95,6 +95,11 @@
         {% if act_by_notes and act_by_notes.get(l.global_id) %}<div class="listing-each muted" style="margin-top:.3em;font-size:.85em">{{ act_by_notes[l.global_id] }}</div>{% endif %}
         {% if drop_odds and drop_odds.get(l.global_id) %}<div class="listing-each" style="margin-top:.3em;color:#666;font-size:.85em">{{ drop_odds[l.global_id] }}</div>{% endif %}
         {% if pair_ups and pair_ups.get(l.global_id) %}{% set pu = pair_ups[l.global_id] %}<div class="listing-each" style="margin-top:.3em;color:#666;font-size:.85em">{{ pu.text }} (<a href="{{ pu.url }}" target="_blank" rel="noopener">link</a>)</div>{% endif %}
+        {% if l.global_id and star_reason_choices %}<form method="post" action="/listing/star-reason" class="listing-each" style="margin-top:.3em;display:flex;gap:.3em;align-items:center;flex-wrap:wrap">
+          <input type="hidden" name="global_id" value="{{ l.global_id }}"><input type="hidden" name="next" value="/favorites">
+          <span class="muted" style="font-size:.85em">Why starred?</span>
+          {% for k, label in star_reason_choices %}<button type="submit" name="reason" value="{{ k }}" class="btn btn-sm" style="min-height:36px{% if star_reasons.get(l.global_id) == k %};font-weight:bold;text-decoration:underline{% endif %}">{{ label }}</button>{% endfor %}
+        </form>{% endif %}
         {% if l.global_id %}<div class="listing-each" style="margin-top:.3em"><a href="/packet?id={{ l.global_id|urlencode }}">Buy-day packet</a></div>{% endif %}
         {% if l.url %}
           {% set b = bought_map.get(l.url) %}

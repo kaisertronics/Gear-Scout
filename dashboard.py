@@ -6759,6 +6759,7 @@ def health():
                            fast_every=FAST_EVERY_MIN, ebay_every=EBAY_EVERY_MIN,
                            strip_drops=_health_cached("strip_drops", _strip_drops, []),
                            live_sound=_health_cached("live_sound", _live_sound_leftovers, []),
+                           star_reason_line=_health_cached("star_reason", lambda: __import__("scrapers.star_reason", fromlist=["x"]).summary(), None),
                            page_speed=_page_speed_line())
 
 
@@ -7279,6 +7280,13 @@ def _favorites_render():
     except Exception:
         app.logger.exception("opened once")
         opened_once = {}
+    try:
+        from scrapers import star_reason as _SR471
+        star_reasons = _SR471.reasons_for([l.get("global_id") for l in listings])
+    except Exception:
+        app.logger.exception("star reasons")
+        star_reasons = {}
+    star_reason_choices = _SR471.REASONS if "_SR471" in locals() else ()
     sort_active = request.args.get("sort") == "active"
     if sort_active:  # show-time reorder only: active sellers first, same order otherwise
         try:
@@ -7398,6 +7406,8 @@ def _favorites_render():
             app.logger.exception("sold snapshots")
     return render_template(
         "favorites.html",
+        star_reasons=star_reasons,
+        star_reason_choices=star_reason_choices,
         gone_copies=gone_copies,
         value_drift_lines=value_drift_lines,
         pickup_cash_line=pickup_cash_line,
@@ -7542,6 +7552,18 @@ def listing_favorite():
         set_favorite(global_id, favorite)
         _patch_cached(global_id, favorite=favorite)
     return redirect(request.form.get("next") or url_for("index"))
+
+
+@app.route("/listing/star-reason", methods=["POST"])
+def listing_star_reason():
+    """Item 471: one tap remembers why an ad was starred (price/brand/rare/parts).
+    Memory only: no ranking change, nothing sent."""
+    from scrapers import star_reason as _SR
+    _SR.set_reason(request.form.get("global_id", ""), request.form.get("reason", ""))
+    for k in [k for k in list(_html_ttl_cache) if str(k).startswith("favorites?")]:
+        _html_ttl_cache.pop(k, None)  # only the Favorites page, so the chip shows right away
+    nxt = request.form.get("next") or ""
+    return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("favorites"))
 
 
 def _watch_rows(cfg: dict) -> list[dict]:
