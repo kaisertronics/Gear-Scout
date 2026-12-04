@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-04",
+    "title": "Nightly check: all quiet",
+    "items": [
+      "Everything is running: no crashes in the last 24 hours, and the main pages open fine.",
+      "Health shows 182 of the top 200 Feed ads re-checked for 'still for sale' in the last 6 hours. Half of new ads reach you within about 1.1 hours.",
+      "A few snake-cable and Behringer P16 searches have found nothing in a while. That may just be a slow market. 'Quiet-search self-repair' on Home would try other spellings; Skip it if you don't want it.",
+      "New idea on Home: 'Sold-ad price check on Wanted terms'. Tap Skip if you don't want it."
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "title": "Favorites: used prices moving",
     "items": [
       "Home's \"New since you last looked\" now tucks ads under $250 into one closed \"Cheap bin\" row at the end. Mics, starred ads and ads with no price are never tucked away, and nothing is removed.",
