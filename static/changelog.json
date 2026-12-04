@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-04",
+    "title": "Hourly improvements",
+    "items": [
+      "Home sections now say how many ads were hidden as junk (cables, store-new, off-topic), so a short or empty section is explained."
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "title": "Nightly check: all quiet",
     "items": [
       "Everything is running: no crashes in the last 24 hours, and the main pages open fine.",

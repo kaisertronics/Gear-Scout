@@ -5475,14 +5475,26 @@ def _fresh_lists(ctx: dict) -> dict:
 def _sf(items, strip):
     """Shared show-time junk filter for one Home strip (scrapers/home_new_filter.strip_filter)."""
     from scrapers.home_new_filter import strip_filter
-    return strip_filter(items, strip, cable_wanted=_cable_wanted, telex_names=_telex_names,
-                        hide_accessories=load_config_raw().get("hide_accessories", True))
+    before = len(items) if hasattr(items, "__len__") else None
+    out = strip_filter(items, strip, cable_wanted=_cable_wanted, telex_names=_telex_names,
+                       hide_accessories=load_config_raw().get("hide_accessories", True))
+    try:  # item 478: remember how many the junk filter hid (Home page fills this; show-time only)
+        rec = getattr(_hidden_tl, "rec", None)
+        if rec is not None and before is not None:
+            rec[strip] = rec.get(strip, 0) + max(0, before - len(out))
+    except Exception:
+        pass
+    return out
+
+
+_hidden_tl = threading.local()
 
 
 def _home_page(ctx_only=False):
     """Home: new results, smokin' hot deals, outboard (Distressor), a compact
     Mics section, what's coming next, and the "Check these" list last.
     ctx_only=True returns the finished page data (same filters) without rendering or saving anything."""
+    _hidden_tl.rec = {}  # item 478: per-strip count of ads the junk filter hid
     ctx = _mics_ctx()
     cfg = load_config_raw()
     st, by, listed = ctx["st"], ctx["by"], ctx["listed"]
@@ -5985,6 +5997,8 @@ def _home_page(ctx_only=False):
     except Exception:
         logging.exception("Home: cheap bin failed")
         ctx["new_cheap"] = []
+    ctx["hidden_counts"] = dict(getattr(_hidden_tl, "rec", None) or {})
+    _hidden_tl.rec = None
     _now_hot["t"], _now_hot["hot"] = time.time(), list(ctx.get("hot") or [])[:3]  # /now reuses this
     try:  # strip change watch (once per 30 min at most; stored data only)
         if time.time() - _strip_watch_last["t"] > 1800:

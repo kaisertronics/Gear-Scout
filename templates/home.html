@@ -2,6 +2,7 @@
 {% from "_listing_card.html" import listing_card %}
 {% block title %}Gear Scout{% endblock %}
 {% block content %}
+  {% macro hid(k) %}{% set n = (hidden_counts or {}).get(k, 0) %}{% if n %}<p class="muted hidden-line" style="margin:-2px 0 6px;font-size:12px;color:#888">{{ n }} hidden as junk (cables, store-new, off-topic, not studio gear)</p>{% endif %}{% endmacro %}
   {% if fresh_line %}<p class="muted fresh-line" style="margin:0 0 8px;font-weight:600">🕒 {{ fresh_line }}</p>{% endif %}
   <p style="margin:0 0 8px">
     <button type="button" id="ships-chip" class="btn btn-sm" aria-pressed="false">Ships only</button>
@@ -43,7 +44,7 @@
   </script>
 
   <section class="panel" id="new">
-    <h2>🆕 New since you last looked <span class="muted">— {{ new|length }}{% if since %} since {{ since }}{% endif %}, newest first · Telex List and mics</span></h2>
+    <h2>🆕 New since you last looked <span class="muted">— {{ new|length }}{% if since %} since {{ since }}{% endif %}, newest first · Telex List and mics</span></h2>{{ hid("new") }}
     <p class="muted">Last sweep {{ sweep.ago if sweep else 'not yet' }}{% if sweep %} ({{ sweep.new }} new){% endif %} · mic list updated {{ built or 'not yet' }}</p>
     {% if new or new_cables %}
       <div class="listing-grid">{% for l in new[:24]|neighbour_compare %}{{ listing_card(l, true) }}{% endfor %}</div>
@@ -93,7 +94,7 @@
 
   {% if local_area %}
   <section class="panel" id="local">
-    <h2>📍 Local <span class="muted">— {{ local|length }} ad{{ '' if local|length == 1 else 's' }} within {{ local_area.radius }} miles of {{ local_area.zip }}, $100 to $2,000, posted in the last 3 days and seen for sale in the last day, newest first</span></h2>
+    <h2>📍 Local <span class="muted">— {{ local|length }} ad{{ '' if local|length == 1 else 's' }} within {{ local_area.radius }} miles of {{ local_area.zip }}, $100 to $2,000, posted in the last 3 days and seen for sale in the last day, newest first</span></h2>{{ hid("local") }}
     <p class="muted"><a href="{{ url_for('meetup_page') }}">Meet-up bands</a> (all fresh local ads by distance from home)</p>
     <p class="muted">
       {% if request.args.get('ships') == '1' %}Showing only ads that say the seller will ship · <a href="{{ url_for('feed') }}#local">Show all local ads</a>
@@ -143,7 +144,7 @@
   {% endif %}
 
   <section class="panel" id="deals">
-    <h2>🔥 Smokin' hot deals <span class="muted">— {{ hot|length }} · Telex List and mics, 50%+ under used value (United and Dachman: in your price range and 20%+ under used), best deal score first</span></h2>
+    <h2>🔥 Smokin' hot deals <span class="muted">— {{ hot|length }} · Telex List and mics, 50%+ under used value (United and Dachman: in your price range and 20%+ under used), best deal score first</span></h2>{{ hid("hot") }}
     <p class="muted">Used value = the middle of what single, used, US listings of that exact model asked over the last year
       (3+ listings needed; pairs, bundles, new-in-box ads and parts left out). More than 75% under usually means a scam or a
       mix-up, so those aren't shown. Sorted by a deal score: the discount, plus a little for a fresh ad, a price cut or
@@ -176,14 +177,14 @@
 
   {% if quiet %}
   <section class="panel" id="quiet-auctions">
-    <h2>🔔 Quiet auctions: bid now <span class="muted">— {{ quiet|length }} mic auction{{ '' if quiet|length == 1 else 's' }} ending within 6 hours with 0 bids, 40%+ under used value · soonest first</span></h2>
+    <h2>🔔 Quiet auctions: bid now <span class="muted">— {{ quiet|length }} mic auction{{ '' if quiet|length == 1 else 's' }} ending within 6 hours with 0 bids, 40%+ under used value · soonest first</span></h2>{{ hid("quiet") }}
     <div class="listing-grid">{% for l in quiet[:8] %}{{ listing_card(l) }}{% endfor %}</div>
   </section>
   {% endif %}
 
   {% if maker_auctions %}
   <section class="panel" id="maker-auctions">
-    <h2>⏳ Your makers' auctions ending soon <span class="muted">— {{ maker_auctions|length }} auction{{ '' if maker_auctions|length == 1 else 's' }} from makers you star, ending in the next 24 hours · soonest first</span></h2>
+    <h2>⏳ Your makers' auctions ending soon <span class="muted">— {{ maker_auctions|length }} auction{{ '' if maker_auctions|length == 1 else 's' }} from makers you star, ending in the next 24 hours · soonest first</span></h2>{{ hid("maker_auctions") }}
     <div class="listing-grid">{% for l in maker_auctions[:8] %}{{ listing_card(l) }}{% endfor %}</div>
   </section>
   {% endif %}
@@ -197,77 +198,77 @@
 
   {% if clones %}
   <section class="panel" id="clone-makers">
-    <h2>🧬 Clone makers, newest <span class="muted">— {{ clones|length }} ad{{ '' if clones|length == 1 else 's' }} from Vanguard, sE, Peluso, AudioScape, Advanced Audio, United, Serrano and Silent-Arts across every site, last 3 days{% if posting and posting.hot_now %} · busy posting hour: fast sites checked every 15 minutes{% endif %}</span></h2>
+    <h2>🧬 Clone makers, newest <span class="muted">— {{ clones|length }} ad{{ '' if clones|length == 1 else 's' }} from Vanguard, sE, Peluso, AudioScape, Advanced Audio, United, Serrano and Silent-Arts across every site, last 3 days{% if posting and posting.hot_now %} · busy posting hour: fast sites checked every 15 minutes{% endif %}</span></h2>{{ hid("clones") }}
     <div class="listing-grid">{% for l in clones[:8] %}{{ listing_card(l) }}{% endfor %}</div>
   </section>
   {% endif %}
 
   {% if lots %}
   <section class="panel" id="lot-hunter">
-    <h2>📦 Lot hunter <span class="muted">— {{ lots|length }} lot{{ '' if lots|length == 1 else 's' }} asking 25%+ under the used value of the parts (a lot, bundle or "8x" of one model) · biggest dollar saving first · unrecognised extras not counted</span></h2>
+    <h2>📦 Lot hunter <span class="muted">— {{ lots|length }} lot{{ '' if lots|length == 1 else 's' }} asking 25%+ under the used value of the parts (a lot, bundle or "8x" of one model) · biggest dollar saving first · unrecognised extras not counted</span></h2>{{ hid("lots") }}
     <div class="listing-grid">{% for l in lots[:6] %}{{ listing_card(l) }}{% endfor %}</div>
   </section>
   {% endif %}
 
   {% if wanted_ads %}
   <section class="panel" id="wanted-sniper">
-    <h2>🎯 Wanted-ad sniper <span class="muted">— {{ wanted_ads|length }} Facebook / Craigslist / OfferUp / Kijiji ad{{ '' if wanted_ads|length == 1 else 's' }} with no price (or a $1 stand-in), buy-list gear first · ask the price with the message on each card</span></h2>
+    <h2>🎯 Wanted-ad sniper <span class="muted">— {{ wanted_ads|length }} Facebook / Craigslist / OfferUp / Kijiji ad{{ '' if wanted_ads|length == 1 else 's' }} with no price (or a $1 stand-in), buy-list gear first · ask the price with the message on each card</span></h2>{{ hid("wanted_ads") }}
     <div class="listing-grid">{% for l in wanted_ads %}{{ listing_card(l) }}{% endfor %}</div>
   </section>
   {% endif %}
 
   {% if fixers %}
   <section class="panel" id="fixer-uppers">
-    <h2>🔧 Fixer-uppers <span class="muted">— {{ fixers|length }} for-parts / not-working / needs-tubes ad{{ '' if fixers|length == 1 else 's' }} on gear worth $400+ working · profit if fixed = working value − ask − a typical repair cost (an estimate) · biggest profit first</span></h2>
+    <h2>🔧 Fixer-uppers <span class="muted">— {{ fixers|length }} for-parts / not-working / needs-tubes ad{{ '' if fixers|length == 1 else 's' }} on gear worth $400+ working · profit if fixed = working value − ask − a typical repair cost (an estimate) · biggest profit first</span></h2>{{ hid("fixers") }}
     <div class="listing-grid">{% for l in fixers[:6] %}{{ listing_card(l) }}{% endfor %}</div>
   </section>
   {% endif %}
 
   {% if mods %}
   <section class="panel" id="modded-mics">
-    <h2>🔩 Modded mics <span class="muted">— {{ mods|length }} ad{{ '' if mods|length == 1 else 's' }} with a capsule / transformer upgrade priced under stock body + parts (part values are estimates) · biggest gap first</span></h2>
+    <h2>🔩 Modded mics <span class="muted">— {{ mods|length }} ad{{ '' if mods|length == 1 else 's' }} with a capsule / transformer upgrade priced under stock body + parts (part values are estimates) · biggest gap first</span></h2>{{ hid("mods") }}
     <div class="listing-grid">{% for l in mods[:6] %}{{ listing_card(l) }}{% endfor %}</div>
   </section>
   {% endif %}
 
   {% if preamp_lane %}
   <section class="panel" id="preamp-lane">
-    <h2>🎚️ Preamps &amp; consoles <span class="muted">— {{ preamp_lane|length }} fresh preamp / interface / channel strip / console ad{{ '' if preamp_lane|length == 1 else 's' }} priced under their used value · best discount first</span></h2>
+    <h2>🎚️ Preamps &amp; consoles <span class="muted">— {{ preamp_lane|length }} fresh preamp / interface / channel strip / console ad{{ '' if preamp_lane|length == 1 else 's' }} priced under their used value · best discount first</span></h2>{{ hid("preamp_lane") }}
     <div class="listing-grid">{% for l in preamp_lane[:8] %}{{ listing_card(l) }}{% endfor %}</div>
   </section>
   {% endif %}
 
   {% if big_ticket %}
   <section class="panel" id="big-ticket">
-    <h2>🏛️ Big-ticket bargains <span class="muted">— {{ big_ticket|length }} fresh pro studio ad{{ '' if big_ticket|length == 1 else 's' }}, $2,000-$8,000 and 25%+ under what 3+ confirmed sales say it's worth · best discount first</span></h2>
+    <h2>🏛️ Big-ticket bargains <span class="muted">— {{ big_ticket|length }} fresh pro studio ad{{ '' if big_ticket|length == 1 else 's' }}, $2,000-$8,000 and 25%+ under what 3+ confirmed sales say it's worth · best discount first</span></h2>{{ hid("big_ticket") }}
     <div class="listing-grid">{% for l in big_ticket[:6] %}{{ listing_card(l) }}{% endfor %}</div>
   </section>
   {% endif %}
 
   {% if interface_stepup %}
   <section class="panel" id="interface-stepup">
-    <h2>🎛️ Bigger-interface step-up <span class="muted">— {{ interface_stepup|length }} fresh Apollo / UFX / Symphony-class interface ad{{ '' if interface_stepup|length == 1 else 's' }}, 20%+ under what 3+ confirmed sales say it's worth · best discount first</span></h2>
+    <h2>🎛️ Bigger-interface step-up <span class="muted">— {{ interface_stepup|length }} fresh Apollo / UFX / Symphony-class interface ad{{ '' if interface_stepup|length == 1 else 's' }}, 20%+ under what 3+ confirmed sales say it's worth · best discount first</span></h2>{{ hid("interface_stepup") }}
     <div class="listing-grid">{% for l in interface_stepup[:6] %}{{ listing_card(l) }}{% endfor %}</div>
   </section>
   {% endif %}
 
   {% if mastering_chain %}
   <section class="panel" id="mastering-chain">
-    <h2>🎛️ Mastering-chain bargains <span class="muted">— {{ mastering_chain|length }} fresh summing mixer / bus compressor / EQ / tube preamp ad{{ '' if mastering_chain|length == 1 else 's' }}, $1,000-$2,000 and under their used value · best discount first</span></h2>
+    <h2>🎛️ Mastering-chain bargains <span class="muted">— {{ mastering_chain|length }} fresh summing mixer / bus compressor / EQ / tube preamp ad{{ '' if mastering_chain|length == 1 else 's' }}, $1,000-$2,000 and under their used value · best discount first</span></h2>{{ hid("mastering_chain") }}
     <div class="listing-grid">{% for l in mastering_chain[:6] %}{{ listing_card(l) }}{% endfor %}</div>
   </section>
   {% endif %}
 
   {% if gem_lane %}
   <section class="panel" id="gem-lane">
-    <h2>💎 Under-$500 gems <span class="muted">— {{ gem_lane|length }} fresh mic / preamp ad{{ '' if gem_lane|length == 1 else 's' }} under $500 and 30%+ under their used value · best discount first</span></h2>
+    <h2>💎 Under-$500 gems <span class="muted">— {{ gem_lane|length }} fresh mic / preamp ad{{ '' if gem_lane|length == 1 else 's' }} under $500 and 30%+ under their used value · best discount first</span></h2>{{ hid("gem_lane") }}
     <div class="listing-grid">{% for l in gem_lane[:8] %}{{ listing_card(l) }}{% endfor %}</div>
   </section>
   {% endif %}
 
   {% if monitor_strip %}
   <section class="panel" id="monitor-strip">
-    <h2>🔊 Studio monitors under value <span class="muted">— {{ monitor_strip|length }} fresh monitor ad{{ '' if monitor_strip|length == 1 else 's' }} (NS-10M, ATC, Auratone, Hedd, Genelec) 25%+ under their used value · pairs compared to two · best discount first</span></h2>
+    <h2>🔊 Studio monitors under value <span class="muted">— {{ monitor_strip|length }} fresh monitor ad{{ '' if monitor_strip|length == 1 else 's' }} (NS-10M, ATC, Auratone, Hedd, Genelec) 25%+ under their used value · pairs compared to two · best discount first</span></h2>{{ hid("monitor_strip") }}
     <div class="listing-grid">{% for l in monitor_strip[:8] %}{{ listing_card(l) }}{% endfor %}</div>
   </section>
   {% endif %}
@@ -276,14 +277,14 @@
 
   {% if parts_radar %}
   <section class="panel" id="parts-radar">
-    <h2>🔧 Parts radar <span class="muted">— {{ parts_radar|length }} LA-2A / clone part{{ '' if parts_radar|length == 1 else 's' }} (UTC, Sowter and similar transformers, T4B cells, NOS tubes) 25%+ under that part's usual asking price · biggest saving first</span></h2>
+    <h2>🔧 Parts radar <span class="muted">— {{ parts_radar|length }} LA-2A / clone part{{ '' if parts_radar|length == 1 else 's' }} (UTC, Sowter and similar transformers, T4B cells, NOS tubes) 25%+ under that part's usual asking price · biggest saving first</span></h2>{{ hid("parts_radar") }}
     <div class="listing-grid">{% for l in parts_radar[:6] %}{{ listing_card(l) }}{% endfor %}</div>
   </section>
   {% endif %}
 
   {% if windows %}
   <section class="panel" id="price-windows">
-    <h2>📉 Buying windows <span class="muted">— {{ windows|length }} model{{ '' if windows|length == 1 else 's' }} whose asking prices fell 10%+ across several sellers in the last 14 days · each card is the cheapest live ad · biggest drop first</span></h2>
+    <h2>📉 Buying windows <span class="muted">— {{ windows|length }} model{{ '' if windows|length == 1 else 's' }} whose asking prices fell 10%+ across several sellers in the last 14 days · each card is the cheapest live ad · biggest drop first</span></h2>{{ hid("windows") }}
     <div class="listing-grid">{% for l in windows[:6] %}{{ listing_card(l) }}{% endfor %}</div>
   </section>
   {% endif %}
@@ -311,14 +312,14 @@
 
   {% if motivated %}
   <section class="panel" id="motivated-sellers">
-    <h2>🤝 Motivated sellers <span class="muted">— {{ motivated|length }} live ad{{ '' if motivated|length == 1 else 's' }} saying moving, estate, divorce, studio closing, must sell or similar, 10%+ under used value · best discount first</span></h2>
+    <h2>🤝 Motivated sellers <span class="muted">— {{ motivated|length }} live ad{{ '' if motivated|length == 1 else 's' }} saying moving, estate, divorce, studio closing, must sell or similar, 10%+ under used value · best discount first</span></h2>{{ hid("motivated") }}
     <div class="listing-grid">{% for l in motivated[:6] %}{{ listing_card(l) }}{% endfor %}</div>
   </section>
   {% endif %}
 
   {% if mislabeled %}
   <section class="panel" id="mislabeled">
-    <h2>🕵️ Possible mislabeled bargains <span class="muted">— {{ mislabeled|length }} · vague titles where the AI named the gear from the photo; 50%+ under its used value, $300+ (double-check the photo)</span></h2>
+    <h2>🕵️ Possible mislabeled bargains <span class="muted">— {{ mislabeled|length }} · vague titles where the AI named the gear from the photo; 50%+ under its used value, $300+ (double-check the photo)</span></h2>{{ hid("mislabeled") }}
     <div class="listing-grid">{% for l in mislabeled[:12] %}{{ listing_card(l) }}{% endfor %}</div>
   </section>
   {% endif %}
