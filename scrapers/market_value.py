@@ -306,6 +306,18 @@ def value(title: str, desc: Optional[str] = None) -> tuple[Optional[float], int]
     v, n = index().get(k, (None, 0))
     base, bn = _overall(k, v, n)
     t = _tier(title, desc)
+    # A pair ad (no "each" wording) is priced and compared per piece, so its
+    # per-piece value is half the typical pair ad price when we have one —
+    # not the pooled single/pair median, which made a fair pair look 55% under.
+    if t == "normal" and base and _PAIR.search(title or ""):
+        try:
+            from scrapers.enrich import _EACH_RE, quantity
+            if quantity(title, desc) == 2 and not _EACH_RE.search(f"{title or ''} {desc or ''}"):
+                pv, pn = pair_value(title)
+                if pv:
+                    return round(pv / 2), pn
+        except Exception:
+            pass
     if t != "normal" and base:
         tv, tn = ((_cache.get("tiers") or {}).get(k) or {}).get(t, (None, 0))
         if tv and tn >= MIN_N:

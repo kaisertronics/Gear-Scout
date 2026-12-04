@@ -1792,6 +1792,11 @@ def price_basis(title: Optional[str], description: Optional[str], value: float,
         return ("each", 1, value) if _EACH_RE.search(title or "") else ("single", 1, value)
     if _EACH_RE.search(text):
         return "each", qty, value
+    # "Pair" / "stereo pair" / "matched pair" in the title without "each" is
+    # the price of the pair, however close it lands to one unit's typical price.
+    if re.search(r"\b(?:matched |stereo )?pairs?\b", (title or "").lower()) \
+            and not re.search(r"\bpairs? of (?:headphones|cables)\b", (title or "").lower()):
+        return "set", qty, value / qty
     # No wording either way: a price near ONE unit's typical price is most
     # likely per piece — flagged as a guess, not stated as fact.
     if typical and typical * 0.6 <= value <= typical * 1.35:

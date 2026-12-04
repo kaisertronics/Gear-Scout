@@ -181,3 +181,11 @@ Data counts: 131,619 listings in the database, 52 starred, 1,343 hidden (14 with
 3. Stars come from Reverb (20), eBay Pro Audio (6), Facebook regional searches (15) and Craigslist (11, across 11 towns); 20 of the 52 are now sold, and only 3 were starred in the last 14 days (all on Nov 29).
 4. Opens are cheap and one-off: 46 ads opened, each exactly once, and 35 of them (76%) cost under $500 (mostly microphones, Apollo, Tascam and Yamaha); just 4 of the 46 are also starred, so the owner checks bargains beyond the star list.
 5. Hides are mostly "not studio gear": 1,343 ads are hidden (Reverb 470, eBay 227), 757 of them (56%) cost under $500, only 14 carry a reason (not_studio 8, too_pricey 4), and only 1 ad is tagged; none of the 558 pushes in the last 7 days show as opened, so the site cannot tell whether the owner acts on them.
+
+# Dec 4 block
+
+1. The wish list is still microphones and outboard: of 52 stars, "microphone" is in 17 titles, "tube" and "condenser" in 9 each, AudioScape and Apollo in 6 each; 20 of the 52 are sold, and only 3 stars were added since Nov 20 (all Ward Beck console modules on Nov 29).
+2. Opens: 50 ads opened, each once; stars are cheap-leaning (34 of 52 under $1,000).
+3. Pushes in the last 7 days: 565, of which Wanted 360 (64%), Other 176, Price drop 18, Auction 8, Mic 3, Star nudge 3; none show as opened (the link tracking was audited Dec 3 and is wired correctly, so the owner reads pushes without tapping).
+4. Hides: Reverb 470 and eBay Pro Audio 227 lead, then Facebook regions (76, 63, 49); 2,420 hide keys exist.
+5. No offers, tags or star reasons are recorded yet (star_reasons is empty), so Gear Scout still cannot see what the owner buys; the stars that sold before action suggest speed (hold requests, safe-pay plans) matters more than more alerts.
