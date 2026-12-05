@@ -7431,7 +7431,13 @@ def _favorites_render():
             listings = _SP.sort_room_to_offer_first(listings, _hist)
         except Exception:
             app.logger.exception("room to offer first")
-    grouped_listings = _group_by_source(listings)
+    try:
+        from scrapers import fav_fold as _FF488
+        _folded488 = _FF488.fold(listings)  # show-time only; stored stars untouched
+    except Exception:
+        app.logger.exception("favorites fold")
+        _folded488 = listings
+    grouped_listings = _group_by_source(_folded488)
     try:
         from scrapers import market_value as _MV
         star_offers = _MV.star_offer_notes(all_favs)  # needs the sold ones too

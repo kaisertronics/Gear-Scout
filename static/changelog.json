@@ -3,6 +3,7 @@
     "date": "2026-12-04",
     "title": "Hourly improvements",
     "items": [
+      "Favorites: if you starred the same ad twice (or the same ad in two cities), it now shows as one card with a \"2 copies\" note. Nothing is unstarred or deleted.",
       "500-series ads: lunchbox and module-lot cards now show \"$X per slot\" or \"$X per module\", read from the title. Nothing is hidden; nothing is sent.",
       "New Bench Techs page (/techs): save repair shops you trust. Starred vintage ads (Neve, Studer, Ward Beck, etc.) get a closed \"Bench check\" row with a copy-ready quote request and your nearest shops. Nothing is sent.",
       "Favorites: a starred ad now shows a small \"value is based on old sales\" note when the newest sale we have for that model is over 90 days old. Uses saved data only; nothing is sent.",
