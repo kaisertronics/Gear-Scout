@@ -230,7 +230,11 @@ def is_power_tool(l):
 # not studio audio. Real studio titles never match.
 _CAMERA_AVIATION = re.compile(
     r"(?<![a-z0-9])(?:hot[\s-]?shoe|camera\s+rig|gimbal|drone|intercom|aviation"
-    r"|headset\s*\(aircraft\))(?![a-z0-9])", re.I)
+    r"|headset\s*\(aircraft\))(?![a-z0-9])"
+    # Camera bodies sold with a little mic ("Sony Alpha 7 IV Camera with Comica V30 Lite Microphone")
+    r"|(?<![a-z0-9])(?:camera|camcorder)\s+(?:with|w/|body|kit|bundle)(?![a-z0-9])"
+    r"|(?<![a-z0-9])(?:sony\s+)?(?:alpha\s*7|a7[rsc]?)\s*(?:iv|iii|ii|v|i)?\s+camera"
+    r"|(?<![a-z0-9])eos\s*r\d+\w*(?![a-z0-9])", re.I)
 
 
 def is_camera_aviation_gear(l):
