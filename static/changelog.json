@@ -3,7 +3,6 @@
     "date": "2026-12-05",
     "title": "Hourly improvements",
     "items": [
-      "The Health page now lists hours of the day when a site found no new ads even though it usually does (for example \"Craigslist: nothing new 3-5 AM\"), so you can see when fresh ads are least likely.",
       "The Offers page now tells you what time of day sellers have answered you fastest, once you have logged at least 8 replies.",
       "Guitar-amp bundles (like a Fender Acoustasonic amp package) no longer show up in \"New since you last looked\" on Home.",
       "Ads that sell only part of a unit (one console channel, empty speaker cabinets) no longer get a \"Steal\" tag against the full-unit price.",

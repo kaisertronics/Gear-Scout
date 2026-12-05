@@ -59,9 +59,6 @@
           </div></div>
         {% endfor %}<p class="muted">Each row is a weekday; each square is an hour (midnight on the left, Los Angeles time). Darker means more new ads.</p>
         {% else %}no new ads recorded in the last 14 days yet &mdash; this fills in as Gear Scout finds ads.{% endif %} Just a report; nothing was changed.</li>
-      {% if fresh_gap_rows %}<li><strong>Quiet hours for new ads (last 7 days, Los Angeles time):</strong>
-        <ul>{% for g in fresh_gap_rows %}<li>{{ g.text }}</li>{% endfor %}</ul>
-        <p class="muted">Hours when a site added nothing new although it usually does. Just a report; nothing was changed.</p></li>{% endif %}
       <li><strong>Phone-width page check(pages that may not fit a phone screen):</strong>
         {% if phone_width is none %}not checked yet &mdash; it runs quietly in the background and refreshes about once a day.
         {% else %}{% set bad_pages = phone_width | selectattr('flag') | list %}
