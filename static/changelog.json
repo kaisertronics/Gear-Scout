@@ -5,6 +5,7 @@
     "items": [
       "Home's \"New since you last looked\" list puts $300-$950 mics and preamps first again (a newer feature had accidentally replaced the code that did this).",
       "Small mixers like an \"8 channel mixer\" are no longer wrongly skipped as \"only part of a unit\" on Deals.",
+      "Saved-search alert emails now skip old ads the same way the phone alerts do, and no longer arrive empty (\"0 new\").",
       "The \"sellers reply fastest around...\" time and the daily phone-alert counts now use Los Angeles time instead of server time."
     ]
   },
