@@ -316,11 +316,47 @@ _STUDIO_WORD = re.compile(
     r"1073|la-?2a|1176|ribbon|condenser)\b", re.I)
 
 
+_STUDIO_NO_MIC = re.compile(
+    r"\b(?:pre-?amps?|compressors?|limiters?|interfaces?|consoles?|mixers?|monitors?|speakers?|di|d\.i\.|"
+    r"channel\s+strips?|eq|equalizers?|reverb|outboard|1073|la-?2a|1176|ribbon|condenser)\b", re.I)
+
+
 def is_guitar_amp_bundle(title):
     """True when the TITLE is a guitar/bass amp or amp bundle with no studio-gear word (item 497).
     Conservative: studio preamps, tube amps and power amps ('Mackie power amp') never match."""
     t = str(title or "")
     return bool(_GUITAR_AMP.search(t)) and not _STUDIO_WORD.search(t)
+
+
+_AMP_LEAD_MIC = re.compile(r"\b(?:mics?|microphones?)\b", re.I)
+_ENTRY_INTERFACE = re.compile(
+    r"\bmotu\s+m[2-6]\b|\bfocusrite\s+(?:scarlett|solo|2i2|2i4|vocaster|clarett\s+solo)\b|\bscarlett\s+(?:solo|2i2|2i4|4i4|\d+i\d+)\b"
+    r"|\bbehringer\s+(?:um2|umc|uca)\w*|\bu-?phoria\b"
+    r"|\bpresonus\s+(?:audiobox|studio\s*(?:24|26|68)c?\b|revelator)\b|\baudiobox\b"
+    r"|\bsteinberg\s+ur\s?(?:12|22|24)\b|\btascam\s+us[\s-]?(?:1x2|2x2|4x4|16x08)\b"
+    r"|\bm-?audio\s+(?:m-?track|fast\s+track|air\s+192)\b|\baudient\s+evo\b|\bzoom\s+u-?(?:22|24|44)\b"
+    r"|\bik\s+multimedia\s+irig\b|\bmackie\s+onyx\s+(?:artist|producer)\b|\brode\s+ai-?1\b", re.I)
+_PRO_INTERFACE = re.compile(
+    r"\b(?:apollo|universal\s+audio|apogee|rme|antelope|burl|prism|lynx|avid|hdx|ssl|neve|api|millennia)\b", re.I)
+
+
+def is_amp_led_bundle(title):
+    """True when the title LEADS with a guitar amp and only then names a mic ("Fender Acoustasonic
+    15 amp / Shure microphone w/ stand"). Such a bundle is a guitar amp even if a mic is tagged (item 504)."""
+    t = str(title or "")
+    m = _GUITAR_AMP.search(t)
+    if not m or _PRO_INTERFACE.search(t):
+        return False
+    mic = _AMP_LEAD_MIC.search(t)
+    return bool(mic) and m.start() < mic.start() and not _STUDIO_NO_MIC.search(t)
+
+
+def is_entry_interface(title):
+    """True when the TITLE names a cheap consumer / entry-level USB interface (Motu M2, Focusrite
+    Scarlett/Solo, Behringer UM2, PreSonus AudioBox, Steinberg UR22, Tascam US-2x2 ...) that is not
+    studio gear for a $500-$2,000 buyer (item 504). Pro brands (Apollo, Apogee, RME ...) never match."""
+    t = str(title or "")
+    return bool(_ENTRY_INTERFACE.search(t)) and not _PRO_INTERFACE.search(t)
 
 
 def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names=None, hide_accessories=True):
@@ -349,6 +385,11 @@ def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names
                  or not is_guitar_amp_bundle(l.get("title"))]
     except Exception:
         logging.exception("Home strip %s: guitar-amp filter failed", strip)
+    try:  # amp-led bundles with a mic tag, and cheap consumer interfaces (item 504); starred / Telex-named ads stay
+        items = [l for l in items if l.get("favorite") or _telex_named(l)
+                 or not (is_amp_led_bundle(l.get("title")) or is_entry_interface(l.get("title")))]
+    except Exception:
+        logging.exception("Home strip %s: cheap-junk filter failed", strip)
     try:  # cheap non-studio mixers (a $100 digital mixer) stay off every strip; starred and mic ads stay (item 407)
         from scrapers.cheap_mixer import keep_rows
         from scrapers.finder_rows import total_cost
