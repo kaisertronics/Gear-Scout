@@ -38,7 +38,11 @@
     <tr><th>Item</th><th>Paid</th><th>Expected resale</th><th>Sold for / shipping you paid</th><th></th></tr>
     {% for f in t.open_items %}
     <tr>
-      <td>{% if f.url %}<a href="{{ f.url }}" target="_blank" rel="noopener">{{ f.title or f.url }}</a>{% else %}{{ f.title }}{% endif %}<br><span class="muted">{{ f.source }} &middot; {{ f.at[:10] }}</span></td>
+      <td>{% if f.url %}<a href="{{ f.url }}" target="_blank" rel="noopener">{{ f.title or f.url }}</a>{% else %}{{ f.title }}{% endif %}<br><span class="muted">{{ f.source }} &middot; {{ f.at[:10] }}</span>
+        <details class="muted" style="margin-top:4px"><summary>Arrival checklist</summary>
+          <ol style="margin:4px 0 4px 18px;padding:0">{% for line in arrival_lines %}<li>{{ line }}</li>{% endfor %}</ol>
+          <button type="button" class="btn btn-sm" data-msg="{{ arrival_text(f.title) }}" onclick="navigator.clipboard && navigator.clipboard.writeText(this.dataset.msg); this.textContent='Copied'">Copy</button>
+        </details></td>
       <td>${{ '{:,.0f}'.format(f.paid) }}</td>
       <td>{% if f.expected %}${{ '{:,.0f}'.format(f.expected) }}{% else %}&ndash;{% endif %}</td>
       <td><form class="fl-inline" method="post" action="{{ url_for('flips_sold') }}">
