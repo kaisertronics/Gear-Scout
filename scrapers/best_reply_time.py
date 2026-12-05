@@ -34,6 +34,8 @@ def _window_label(start: int) -> str:
 def best_reply_time(items: list[dict], tz=None) -> Optional[dict]:
     """Returns {"label", "n"} or None. Only offers with a logged reply time count; the
     quickest 3-hour stretch (by when the offer was sent, in local time) wins."""
+    if tz is None:  # the container runs on UTC; the owner reads Los Angeles time
+        from scrapers.peak_hours import TZ as tz
     samples = []  # (hour offer was sent, hours until reply)
     for o in items or []:
         if not isinstance(o, dict) or not o.get("replied_at"):
