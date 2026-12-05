@@ -53,13 +53,16 @@ def record(term: str, matches: int, label: str = "") -> None:
 
 def silent_terms() -> list[str]:
     """Terms (with site kind) that had >= PEAK_MIN matches earlier but 0 for the last SILENT_RUN sweeps."""
-    out = []
+    by_term: dict[str, list[str]] = {}
     for key, e in _load().items():
         try:
             recent = e.get("recent") or []
             if len(recent) >= SILENT_RUN and not any(recent[-SILENT_RUN:]) and int(e.get("peak") or 0) >= PEAK_MIN:
                 term, _, label = key.partition("|")
-                out.append(f"{term} ({label})" if label else term)
+                by_term.setdefault(term, [])
+                if label:
+                    by_term[term].append(label)
         except Exception:
             continue
-    return sorted(out)
+    # One line per search word, listing every site group it went quiet on
+    return sorted(f"{t} ({'; '.join(sorted(set(ls)))})" if ls else t for t, ls in by_term.items())

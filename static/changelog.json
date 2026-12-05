@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-05",
+    "title": "Nightly check",
+    "items": [
+      "Everything looked healthy: no errors in the logs, all sites searching, and new ads reaching you about 20 minutes after posting (23 of 30 within an hour).",
+      "Health's \"Gone quiet\" warning now lists each search word once, with the sites it went quiet on, instead of repeating it. The 8-channel snake-cable searches have found nothing lately; that is likely just rare gear, not a broken search."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "title": "Hourly improvements",
     "items": [
       "Camera bundles that happen to include a microphone (like a Sony Alpha 7 IV kit) no longer show up on Home.",
