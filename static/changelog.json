@@ -3,6 +3,7 @@
     "date": "2026-12-04",
     "title": "Hourly improvements",
     "items": [
+      "New Bench Techs page (/techs): save repair shops you trust. Starred vintage ads (Neve, Studer, Ward Beck, etc.) get a closed \"Bench check\" row with a copy-ready quote request and your nearest shops. Nothing is sent.",
       "Favorites: a starred ad now shows a small \"value is based on old sales\" note when the newest sale we have for that model is over 90 days old. Uses saved data only; nothing is sent.",
       "Bought items now have a closed \"Arrival checklist\" (box photo, power-on test, check every knob, compare serial, report damage in time) with a Copy button. Text only.",
       "Facebook and Craigslist ads over $800 now have a closed \"Safe-buy plan\" row: 5 simple steps (video proof, safe payment, escrow cost estimate, meeting safely, shipping tips). Text only; nothing is sent.",

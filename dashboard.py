@@ -4811,6 +4811,37 @@ def flips_page():
                            arrival_lines=arrival_checklist.checklist(), arrival_text=arrival_checklist.checklist_text)
 
 
+@app.route("/techs")
+def techs_page():
+    """Owner's own list of repair shops (typed in by hand). Stored data only; nothing is looked up or sent."""
+    from scrapers import bench_tech
+    try:
+        shops = bench_tech.list_shops()
+    except Exception:
+        app.logger.exception("bench techs")
+        shops = []
+    return render_template("techs.html", shops=shops)
+
+
+@app.route("/techs/add", methods=["POST"])
+def techs_add():
+    from scrapers import bench_tech
+    f = request.form
+    bench_tech.add_shop(f.get("name"), f.get("city"), f.get("phone"), f.get("email"), f.get("notes"))
+    for k in [k for k in list(_html_ttl_cache) if str(k).startswith("favorites?")]:
+        _html_ttl_cache.pop(k, None)
+    return redirect(url_for("techs_page"))
+
+
+@app.route("/techs/delete", methods=["POST"])
+def techs_delete():
+    from scrapers import bench_tech
+    bench_tech.delete_shop(request.form.get("id"))
+    for k in [k for k in list(_html_ttl_cache) if str(k).startswith("favorites?")]:
+        _html_ttl_cache.pop(k, None)
+    return redirect(url_for("techs_page"))
+
+
 @app.route("/insurance")
 def insurance_page():
     """Printable, read-only list of gear still owned (for insurance). Sends nothing."""
@@ -7500,6 +7531,12 @@ def _favorites_render():
     except Exception:
         app.logger.exception("stale comp notes")
         stale_notes = {}
+    try:
+        from scrapers import bench_tech as _BT486
+        bench_rows = _BT486.rows_for(listings)  # stored shops only; nothing is looked up or sent
+    except Exception:
+        app.logger.exception("bench check rows")
+        bench_rows = {}
     gone_copies = []
     if request.args.get("stale") != "1":
         try:
@@ -7509,6 +7546,7 @@ def _favorites_render():
             app.logger.exception("sold snapshots")
     return render_template(
         "favorites.html",
+        bench_rows=bench_rows,
         star_reasons=star_reasons,
         star_reason_choices=star_reason_choices,
         hold_msgs=hold_msgs,

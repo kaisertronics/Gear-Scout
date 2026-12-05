@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Gear Scout — Repair shops{% endblock %}
+{% block content %}
+
+  <section class="panel">
+    <h2>Repair shops <span class="muted">— your own list</span></h2>
+    <p class="muted">Type in shops you trust. On starred vintage ads, the Favorites page shows the nearest ones next to a ready-to-copy quote request. Nothing here is looked up online or sent.</p>
+    <form method="post" action="{{ url_for('techs_add') }}" class="add-form">
+      <div class="form-row">
+        <label>Shop name <input type="text" name="name" required maxlength="100"></label>
+        <label>City, state <input type="text" name="city" placeholder="Austin, TX" maxlength="80"></label>
+      </div>
+      <div class="form-row">
+        <label>Phone <input type="text" name="phone" maxlength="40"></label>
+        <label>Email <input type="text" name="email" maxlength="120"></label>
+      </div>
+      <div class="form-row">
+        <label class="grow">Notes <input type="text" name="notes" maxlength="500"></label>
+      </div>
+      <button type="submit" class="btn btn-primary">Add shop</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    {% if shops %}
+      {% for s in shops %}
+      <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0">
+        <span><strong>{{ s.name }}</strong>{% if s.city %} <span class="muted">{{ s.city }}</span>{% endif %}{% if s.phone %} &middot; {{ s.phone }}{% endif %}{% if s.email %} &middot; {{ s.email }}{% endif %}{% if s.notes %}<br><span class="muted">{{ s.notes }}</span>{% endif %}</span>
+        <form method="post" action="{{ url_for('techs_delete') }}" onsubmit="return confirm('Remove this shop from your list?')">
+          <input type="hidden" name="id" value="{{ s.id }}"><button type="submit" class="btn btn-sm">Delete</button>
+        </form>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="muted">No shops yet.</p>
+    {% endif %}
+  </section>
+{% endblock %}
