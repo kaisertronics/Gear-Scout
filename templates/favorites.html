@@ -106,6 +106,9 @@
         {% if hold_msgs and hold_msgs.get(l.global_id) %}<details class="listing-each" style="margin-top:.3em"><summary class="muted" style="font-size:.85em">Ask seller to hold (draft)</summary>
           <p class="muted" style="font-size:.85em">{{ hold_msgs[l.global_id] }}</p>
           <button type="button" class="btn btn-sm" data-msg="{{ hold_msgs[l.global_id] }}" onclick="navigator.clipboard && navigator.clipboard.writeText(this.dataset.msg); this.textContent='Copied'">Copy hold request</button></details>{% endif %}
+        {% if pickup_msgs and pickup_msgs.get(l.global_id) %}<details class="listing-each" style="margin-top:.3em"><summary class="muted" style="font-size:.85em">Text a friend before pickup (draft)</summary>
+          <p class="muted" style="font-size:.85em">{{ pickup_msgs[l.global_id] }}</p>
+          <button type="button" class="btn btn-sm" data-msg="{{ pickup_msgs[l.global_id] }}" onclick="navigator.clipboard && navigator.clipboard.writeText(this.dataset.msg); this.textContent='Copied'">Copy pickup text</button></details>{% endif %}
         {% if bench_rows and bench_rows.get(l.global_id) %}{% set bt = bench_rows[l.global_id] %}<details class="listing-each" style="margin-top:.3em"><summary class="muted" style="font-size:.85em">Bench check</summary>
           <p class="muted" style="font-size:.85em">{{ bt.draft }}</p>
           <button type="button" class="btn btn-sm" data-msg="{{ bt.draft }}" onclick="navigator.clipboard && navigator.clipboard.writeText(this.dataset.msg); this.textContent='Copied'">Copy quote request</button>

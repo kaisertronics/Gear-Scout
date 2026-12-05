@@ -7566,6 +7566,12 @@ def _favorites_render():
         app.logger.exception("hold request drafts")
         hold_msgs = {}
     try:
+        from scrapers import pickup_share as _PS494
+        pickup_msgs = _PS494.messages_for(listings, _live481)  # draft text only; nothing is sent
+    except Exception:
+        app.logger.exception("pickup share drafts")
+        pickup_msgs = {}
+    try:
         from scrapers import stale_comp as _SC485
         from scrapers import market_value as _MV485
         _MV485.index()  # stored/cached data only; makes sure the newest-sale dates are loaded
@@ -7593,6 +7599,7 @@ def _favorites_render():
         star_reasons=star_reasons,
         star_reason_choices=star_reason_choices,
         hold_msgs=hold_msgs,
+        pickup_msgs=pickup_msgs,
         stale_notes=stale_notes,
         gone_copies=gone_copies,
         value_drift_lines=value_drift_lines,
