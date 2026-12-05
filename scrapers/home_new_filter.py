@@ -1,5 +1,6 @@
 """Keeps cables and other accessory-only ads out of Home's "New" and "Local" lists.
 They stay on the Shopping page."""
+import re
 
 
 def cap_cables(items, is_cable, cap=3):
@@ -305,6 +306,23 @@ def filter_listings(listings, strip, wanted_terms=None):
         return listings
 
 
+_GUITAR_AMP = re.compile(
+    r"\b(?:guitar|bass|combo|practice|acoustic)\s+(?:amp|amplifier)\b"
+    r"|\bamp\s+bundle\b|\bacoustasonic\b"
+    r"|\bfender\s+(?:frontman|champion|rumble)\b", re.I)
+_STUDIO_WORD = re.compile(
+    r"\b(?:mics?|microphones?|pre-?amps?|compressors?|limiters?|interfaces?|consoles?|mixers?|"
+    r"monitors?|speakers?|di|d\.i\.|channel\s+strips?|eq|equalizers?|reverb|outboard|"
+    r"1073|la-?2a|1176|ribbon|condenser)\b", re.I)
+
+
+def is_guitar_amp_bundle(title):
+    """True when the TITLE is a guitar/bass amp or amp bundle with no studio-gear word (item 497).
+    Conservative: studio preamps, tube amps and power amps ('Mackie power amp') never match."""
+    t = str(title or "")
+    return bool(_GUITAR_AMP.search(t)) and not _STUDIO_WORD.search(t)
+
+
 def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names=None, hide_accessories=True):
     """THE shared show-time junk filter every Home strip calls (nothing is deleted, ads just
     don't show there). Chains: off-topic / non-gear, accessory-only ads (not for strips that
@@ -326,6 +344,11 @@ def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names
                  or not is_hifi(l.get("title"))]
     except Exception:
         logging.exception("Home strip %s: hi-fi filter failed", strip)
+    try:  # guitar / bass amps and amp bundles are not studio gear (item 497); starred, mic and Telex-named ads stay
+        items = [l for l in items if l.get("mic") or l.get("favorite") or _telex_named(l)
+                 or not is_guitar_amp_bundle(l.get("title"))]
+    except Exception:
+        logging.exception("Home strip %s: guitar-amp filter failed", strip)
     try:  # cheap non-studio mixers (a $100 digital mixer) stay off every strip; starred and mic ads stay (item 407)
         from scrapers.cheap_mixer import keep_rows
         from scrapers.finder_rows import total_cost
