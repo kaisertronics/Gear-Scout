@@ -167,9 +167,14 @@ def notify_watch_hits(cfg: dict, new_by_watch: dict[str, list[dict]]):
     dashboard_url = email_cfg.get("dashboard_url", "http://localhost:8420").rstrip("/")
     ncfg = cfg.get("notifications") or {}
 
+    # Freshness rule for both the push and the email: before, only the push was filtered, and when
+    # every hit was stale the email still went out empty ("0 new for ") — or unfiltered with push off.
+    from scrapers import freshness
+    new_by_watch = {q: h for q, h in ((q, freshness.keep(h)) for q, h in new_by_watch.items()) if h}
+    if not new_by_watch:
+        return
+
     if push_enabled(cfg):
-        from scrapers import freshness
-        new_by_watch = {q: h for q, h in ((q, freshness.keep(h)) for q, h in new_by_watch.items()) if h}
         for q, hits in new_by_watch.items():
             lines = [f"{h['title'][:80]} — {h['price'] or 'no price'}" + (" (needs repair)" if h["needs_repair"] else "")
                      for h in hits[:6]]
