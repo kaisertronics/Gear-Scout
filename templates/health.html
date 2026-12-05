@@ -65,6 +65,11 @@
           </div></div>
         {% endfor %}<p class="muted">Each row is a weekday; each square is an hour (midnight on the left, Los Angeles time). Darker means more new ads.</p>
         {% else %}no new ads recorded in the last 14 days yet &mdash; this fills in as Gear Scout finds ads.{% endif %} Just a report; nothing was changed.</li>
+      <li><strong>Quiet hours (last 7 days):</strong>
+        {% if quiet_hours is none %}Calculating&hellip; this runs quietly in the background and shows up on the next refresh.
+        {% elif quiet_hours %}<ul>{% for q in quiet_hours %}<li><strong>{{ q.source }}</strong> found no new ads at {{ q.quiet | join('; ') }}{% if q.more %}; and {{ q.more }} more{% endif %} &mdash; hours when it normally does.</li>{% endfor %}</ul>
+        {% else %}no site went unusually quiet this week.{% endif %}
+        Times are Los Angeles time. Just a report; nothing was sent or changed.</li>
       <li><strong>Phone-width page check(pages that may not fit a phone screen):</strong>
         {% if phone_width is none %}not checked yet &mdash; it runs quietly in the background and refreshes about once a day.
         {% else %}{% set bad_pages = phone_width | selectattr('flag') | list %}
