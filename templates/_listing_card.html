@@ -275,6 +275,7 @@
   {% set sbn = l|seller_bundle %}
   {% if sbn and not rpt %}<div class="muted seller-bundle" style="font-size:.85em;margin:4px 8px">📦 {{ sbn['text'] }}</div>{% endif %}
   {% if l|shop_ad %}<div class="muted shop-ad-tag" style="font-size:.85em;margin:4px 8px">🏪 Looks like a shop ad</div>{% endif %}
+  {% set tpsu = l|tube_psu %}{% if tpsu %}<div class="muted tube-psu-tag" style="font-size:.85em;margin:4px 8px" title="Tube mics need their own power supply. Not mentioned in the ad.">🔌 {{ tpsu }}</div>{% endif %}
   {% if l|clone_kit %}<div class="muted clone-kit-tag" style="font-size:.85em;margin:4px 8px">🔧 Clone or kit, not the original</div>{% endif %}
 
   {% set pcl = l|pickup_checks %}
