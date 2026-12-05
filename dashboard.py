@@ -1428,6 +1428,13 @@ def _per_channel(l):
     return price_per_channel.per_channel(l.get("price"), l.get("title")) if hasattr(l, "get") else None
 
 
+@app.template_filter("slot_line")
+def _slot_line(l):
+    """'$X per slot' / '$X per module' for 500-series chassis and module lots, or '' (see scrapers/slot_price.py)."""
+    from scrapers import slot_price
+    return slot_price.slot_line(l.get("title"), l.get("price")) if hasattr(l, "get") else ""
+
+
 @app.template_filter("brand_fit")
 def _brand_fit(l):
     """'Good fit' for brands you star more than you hide, or None (see scrapers/brand_fit.py)."""
