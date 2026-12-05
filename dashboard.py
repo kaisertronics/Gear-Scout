@@ -8718,6 +8718,21 @@ def _deals_prewarm():
         logging.exception("Cache warm-up: deals page failed")
 
 
+def _warm_favorites() -> bool:
+    """Builds the Starred ads page ahead (same cache key /favorites uses) and logs how long
+    it took to the dashboard log only. Returns True if the build was saved."""
+    t0 = time.time()
+    try:
+        with app.test_request_context("/favorites", headers={"X-Warm": "1"}):
+            html = _favorites_render()
+        _html_ttl_cache["favorites?"] = (time.time(), html, WARM_HTML_TTL)
+        logging.info("Cache warm-up: favorites built in %.1f s", time.time() - t0)
+        return True
+    except Exception:
+        logging.exception("Cache warm-up: favorites failed")
+        return False
+
+
 def _keep_caches_warm():
     """Pre-computes the slow parts of page loads (price history, taste,
     sale speeds, market values) at start-up and every 4 minutes, so pages
@@ -8750,6 +8765,7 @@ def _keep_caches_warm():
                 logging.exception("Cache warm-up: card notes failed")
             _feed_items(load_config_raw())  # the Feed (home page) first
             _page_save("home", "/", _home_page)  # these two also end the saved-copy note after a restart
+            _warm_favorites()  # Starred ads: built right after Home, not behind the slow pages (491)
             _deals_prewarm()  # Deals is opened first too: its data and page code paths, built ahead
             _page_save("mics", "/mics", _mics_render)
             try:
@@ -8760,12 +8776,6 @@ def _keep_caches_warm():
                 _page_save("telex", "/telex", _telex_render)
             except Exception:
                 logging.exception("Cache warm-up: telex failed")
-            try:  # Starred ads page: built ahead (the market values are warm by now)
-                with app.test_request_context("/favorites", headers={"X-Warm": "1"}):
-                    _fav_html = _favorites_render()
-                _html_ttl_cache["favorites?"] = (time.time(), _fav_html, WARM_HTML_TTL)
-            except Exception:
-                logging.exception("Cache warm-up: favorites failed")
             try:  # "What it's learned" page: built ahead too (it was ~100 s cold)
                 with app.test_request_context("/learning", headers={"X-Warm": "1"}):
                     _learn_html = _learning_render()
