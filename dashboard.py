@@ -2347,6 +2347,17 @@ def _shop_ad(l):
         return False
 
 
+@app.template_filter("far_ship_prompt")
+def _far_ship_prompt(l):
+    """Copy-ready 'Would you ship this?' line on ads over 500 mi that don't say ship (see scrapers/far_ship_prompt.py)."""
+    try:
+        from scrapers.far_ship_prompt import far_ship_prompt
+        return far_ship_prompt(l.get("distance"), l.get("source_name"), l.get("title"),
+                               l.get("description") or l.get("body") or l.get("text"))
+    except Exception:
+        return ""
+
+
 @app.template_filter("tube_psu")
 def _tube_psu(l):
     """'ask: power supply included?' chip on tube mic ads that don't mention a supply (see scrapers/tube_psu.py)."""
