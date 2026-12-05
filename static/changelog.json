@@ -3,6 +3,7 @@
     "date": "2026-12-05",
     "title": "Hourly improvements",
     "items": [
+      "The Health page now shows how many phone alerts went out each of the last 7 days and which 5 would survive a daily limit. It is only a report; nothing about sending changed.",
       "The Health page now shows a best guess at why the ads you hid were hidden (accessories, non-studio gear, guitars), so we can see what the filters still miss.",
       "The Offers page now tells you what time of day sellers have answered you fastest, once you have logged at least 8 replies.",
       "Guitar-amp bundles (like a Fender Acoustasonic amp package) no longer show up in \"New since you last looked\" on Home.",
