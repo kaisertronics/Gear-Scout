@@ -4514,8 +4514,15 @@ def offers_page():
     except Exception:
         app.logger.exception("offers try instead")
         tryi = {}
+    best_time = None
+    try:  # stored offers only; shows nothing until 8+ replies have timing
+        from scrapers import best_reply_time
+        best_time = best_reply_time.best_reply_time(offer_log.load())
+    except Exception:
+        app.logger.exception("best reply time")
     return render_template("offers.html", s=offer_log.summary(), labels=offer_log.LABELS,
-                           followups=offer_log.followups(), coach=coach, older=older, tryi=tryi)
+                           followups=offer_log.followups(), coach=coach, older=older, tryi=tryi,
+                           best_time=best_time)
 
 
 @app.route("/funding")
