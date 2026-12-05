@@ -902,6 +902,11 @@ def run_schedule():
     scheduler.add_job(run_backlog_sold_check, IntervalTrigger(minutes=30, timezone=tz_name),
                       name="gear_scout_backlog_sold", max_instances=1, coalesce=True, misfire_grace_time=600)
 
+    # Nightly copy of the database (build_queue 492): one copy a day, newest 14 kept.
+    from scrapers.nightly_backup import run_backup
+    scheduler.add_job(run_backup, CronTrigger(hour=3, minute=40, timezone=tz_name),
+                      name="gear_scout_nightly_backup", max_instances=1, coalesce=True, misfire_grace_time=3600)
+
     # Both jobs always run and re-read their settings each time, so changes
     # made on the FB Posts page apply without restarting anything.
     from scrapers import fb_posts_background as fbbg

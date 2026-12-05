@@ -3,6 +3,7 @@
     "date": "2026-12-04",
     "title": "Hourly improvements",
     "items": [
+      "Gear Scout now makes a safe copy of all your lists (favorites, hidden, Telex List, settings data) every night at 3:40 AM and keeps the newest 14. The Health page shows when the last copy was made.",
       "Ads more than 500 miles away that don't mention shipping now show a copy-ready \"Would you ship this? Price to ZIP ___\" line. Nothing is sent.",
       "Your Favorites page is now built sooner after Gear Scout restarts, so the first open is quicker.",
       "Tube mic ads that don't mention a power supply now show a small \"ask: power supply included?\" note, so you remember to ask the seller. Nothing is hidden; nothing is sent.",
