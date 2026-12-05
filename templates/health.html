@@ -27,6 +27,9 @@
       {% if hidden_top %}<li><strong>Most common words in ads you hid:</strong>
         {% for w in hidden_top %}<span title="in {{ w.hidden }} hidden ads, {{ w.starred }} starred">{{ w.word }} ({{ w.hidden }} hidden, {{ w.starred }} starred)</span>{% if not loop.last %}, {% endif %}{% endfor %}.
         Counted once per ad, only words in at least 3 hidden ads. Just a report; nothing was hidden or changed.</li>{% endif %}
+      {% if hide_guesses %}<li><strong>What your hidden ads look like (guesses):</strong>
+        {% for g in hide_guesses %}{{ g[0] }} ({{ g[1] }}){% if not loop.last %}, {% endif %}{% endfor %}.
+        A rough guess from the ad titles, for ads you hid without giving a reason. Just a report; nothing was hidden or changed.</li>{% endif %}
       {% if non_audio %}<li><strong>Telex words that catch non-audio ads (last 24 hours):</strong>
         {% for g in non_audio %}<span title="{{ g.reasons|join(', ') }}"><strong>{{ g.term }}</strong> ({{ g.count }}; e.g. {% for e in g.examples %}&ldquo;{{ e }}&rdquo;{% if not loop.last %}, {% endif %}{% endfor %})</span>{% if not loop.last %}; {% endif %}{% endfor %}.
         These ads matched a Telex word but look like tools, hobby gear or other non-studio items, so Home leaves them out. A word that is just a maker name tends to show up here. Just a report; your Telex List was not changed.</li>{% endif %}
