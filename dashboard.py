@@ -6549,21 +6549,21 @@ HEALTH_CACHE_SECONDS = 600
 
 
 def _health_cached(key, fn, default=None, ttl=HEALTH_CACHE_SECONDS):
-    """Show-time cache for slow /health sections (build_next 465): reuse the last answer for 10 minutes.
-    If recomputing fails, serve the previous answer (or `default` if there never was one)."""
-    now = time.time()
-    with _health_cache_lock:
-        hit = _health_cache.get(key)
-    if hit and now - hit[0] < ttl:
-        return hit[1]
-    try:
-        val = fn()
-    except Exception:
-        logging.exception("health section %s failed", key)
-        return hit[1] if hit else default
-    with _health_cache_lock:
-        _health_cache[key] = (now, val)
-    return val
+    """Slow /health sections (build_next 465, 506): the page only ever shows the last saved copy
+    (kept by scrapers/bg_cache.py, rebuilt in a background thread every `ttl` seconds), so it never
+    computes anything on the page's own time. Before the first copy exists it returns `default`;
+    health() then shows a small 'updating' note. A failed rebuild keeps the previous copy."""
+    from scrapers import bg_cache
+    return bg_cache.get("health-sec-" + key, fn, ttl, default)
+
+
+_HEALTH_SLOW_KEYS = ("gone", "push_rows", "habits_line", "open_rate_rows", "silent")
+
+
+def _health_updating():
+    """Names of the slow /health sections that have no saved copy yet (first open after a restart)."""
+    from scrapers import bg_cache
+    return [k for k in _HEALTH_SLOW_KEYS if not bg_cache.filled("health-sec-" + k)]
 
 
 @app.route("/health")
@@ -6878,7 +6878,8 @@ def health():
     from scrapers import gemini_pause
     try:
         from scrapers.store import gone_report, recent_gone
-        gone, gone_recent = _health_cached("gone", lambda: (gone_report(7), recent_gone(7)[:15]))
+        gone, gone_recent = _health_cached("gone", lambda: (gone_report(7), recent_gone(7)[:15]),
+                                            ({"total": 0, "rows": []}, []))
     except Exception:
         logging.exception("Gone report failed")
         gone, gone_recent = {"total": 0, "rows": []}, []
@@ -6932,6 +6933,7 @@ def health():
                            strip_drops=_health_cached("strip_drops", _strip_drops, []),
                            live_sound=_health_cached("live_sound", _live_sound_leftovers, []),
                            star_reason_line=_health_cached("star_reason", lambda: __import__("scrapers.star_reason", fromlist=["x"]).summary(), None),
+                           health_updating=_health_updating(),
                            page_speed=_page_speed_line())
 
 

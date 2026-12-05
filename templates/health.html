@@ -4,6 +4,7 @@
   <section class="panel">
     <h2>🩺 Is everything being searched?</h2>
     <p class="muted">Page speed: {{ page_speed }}</p>
+    {% if health_updating %}<p class="muted" id="health-updating">Some sections are still updating in the background (just restarted). Reload in a few seconds.</p>{% endif %}
     <ul class="health-summary">
       <li><strong>Every site's feed</strong> re-read: {{ refresh.ago if refresh else 'not yet' }}{% if refresh %} ({{ refresh.new }} new){% endif %} — hourly.</li>
       <li><strong>Your Wanted terms</strong> searched directly: {{ sweep.ago if sweep else 'not yet' }}{% if sweep %} ({{ sweep.new }} new){% endif %} —
