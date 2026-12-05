@@ -32,6 +32,13 @@ _PARTS = re.compile(
     r"faders?|(?:box|unit|chassis|case|panel|frame) only|splitter box|"
     r"capsule only|socket|connection base|connectors?|pickups?|humbuckers?|power suppl(?:y|ies) only|psu only|cable only|shock ?mount only|manual|"
     r"(?:stand|mount|clip|cable|case|bag|cover|adapter|holder|cradle|grille)s?\s+for)\b", re.I)
+# Titles that say the ad is only PART of a full unit (a single console channel,
+# empty speaker cabinets) — a full-unit comp makes these look like fake steals.
+_PARTIAL_UNIT = re.compile(
+    r"^(?=.*\b(?:console|mixer|desk|board|PM ?\d{3,4})\b).*?\b(?:racked|single|one|\d)\s+(?:input\s+)?channels?\b"
+    r"|\b(?:cabinets?|crossovers?|enclosures?)\s*(?:/|and|&)\s*(?:crossovers?|cabinets?)\b"
+    r"|\b(?:cabinets?|enclosures?)\s+only\b|\bno drivers\b|\bwithout drivers\b|\bempty (?:cabinet|enclosure)s?\b"
+    r"|\bmodule only\b|\b(?:single|one|1) (?:channel )?module\b", re.I)
 # Clones / "style" copies get compared with the real thing far too easily.
 _CLONE = re.compile(r"\b(?:clone|replica|copy|style|inspired|tribute|diy|kit|type(?!\s?-?\d))\b", re.I)
 
@@ -80,7 +87,7 @@ def find(cfg: dict, since: Optional[str] = None, min_pct: int = MIN_PCT) -> dict
         if (r.get("description") or "").startswith("Auction"):
             continue  # a current bid isn't a price
         if (exclude_match(title, exclude_words) or is_not_audio(title) or is_accessory_only(title)
-                or is_partial(title) or is_bundle(title) or _PARTS.search(title) or needs_repair(title, r.get("description"))):
+                or is_partial(title) or is_bundle(title) or _PARTS.search(title) or _PARTIAL_UNIT.search(title) or needs_repair(title, r.get("description"))):
             continue
         form = item_form(title)
         if form == "plugin" or (form == "pedal" and not pedals_ok):
