@@ -34,6 +34,15 @@
   </section>
   {% endif %}
 
+  {% if sweet_spot %}
+  <section class="panel">
+    <h2>In your usual price range <span class="muted">— fresh ads from makers you star, priced like your stars</span></h2>
+    {% for s in sweet_spot %}
+      <p class="muted"><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title[:70] }}</a> — ${{ '%d'|format(s.price) }} · {{ s.source_name }} · you usually star {{ s.maker }} at ${{ s.low }}–${{ s.high }}</p>
+    {% endfor %}
+  </section>
+  {% endif %}
+
   {% if saved_changes %}
   <section class="panel">
     <h2>What changed on your saved ads</h2>

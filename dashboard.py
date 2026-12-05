@@ -7605,8 +7605,15 @@ def _favorites_render():
             gone_copies = _SS316.build(all_favs, listings_kept_316)
         except Exception:
             app.logger.exception("sold snapshots")
+    try:
+        from scrapers import sweet_spot as _SS501
+        sweet_spot = _SS501.panel(all_favs)
+    except Exception:
+        app.logger.exception("sweet spot")
+        sweet_spot = []
     return render_template(
         "favorites.html",
+        sweet_spot=sweet_spot,
         bench_rows=bench_rows,
         star_reasons=star_reasons,
         star_reason_choices=star_reason_choices,
