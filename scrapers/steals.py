@@ -35,7 +35,7 @@ _PARTS = re.compile(
 # Titles that say the ad is only PART of a full unit (a single console channel,
 # empty speaker cabinets) — a full-unit comp makes these look like fake steals.
 _PARTIAL_UNIT = re.compile(
-    r"^(?=.*\b(?:console|mixer|desk|board|PM ?\d{3,4})\b).*?\b(?:racked|single|one|\d)\s+(?:input\s+)?channels?\b"
+    r"^(?=.*\b(?:console|mixer|desk|board|PM ?\d{3,4})\b).*?\b(?:racked|single|one|1)\s+(?:input\s+)?channels?\b"
     r"|\b(?:cabinets?|crossovers?|enclosures?)\s*(?:/|and|&)\s*(?:crossovers?|cabinets?)\b"
     r"|\b(?:cabinets?|enclosures?)\s+only\b|\bno drivers\b|\bwithout drivers\b|\bempty (?:cabinet|enclosure)s?\b"
     r"|\bmodule only\b|\b(?:single|one|1) (?:channel )?module\b", re.I)
