@@ -191,3 +191,11 @@ Data counts: 131,619 listings in the database, 52 starred, 1,343 hidden (14 with
 3. Pushes in the last 7 days: 565, of which Wanted 360 (64%), Other 176, Price drop 18, Auction 8, Mic 3, Star nudge 3; none show as opened (the link tracking was audited Dec 3 and is wired correctly, so the owner reads pushes without tapping).
 4. Hides: Reverb 470 and eBay Pro Audio 227 lead, then Facebook regions (76, 63, 49); 2,420 hide keys exist.
 5. No offers, tags or star reasons are recorded yet (star_reasons is empty), so Gear Scout still cannot see what the owner buys; the stars that sold before action suggest speed (hold requests, safe-pay plans) matters more than more alerts.
+
+# Dec 5 block
+
+1. 52 stars: microphone in 17 titles, tube and condenser 9 each; median $762, middle half $399-$1,450; sources Reverb 20, eBay Pro Audio 6, Facebook about 13, Craigslist 1.
+2. 1,345 hidden ads: median $399, 60% under $500; mics and condensers (567 and 311) are the most hidden, so the owner is picky within mics (AKG, Lauten, Warm Audio, SSL hidden often); 705 of the hidden ads are now sold.
+3. Only 14 hide reasons ever given (not_studio 8, too_pricey 4); star reasons and tags are essentially unused.
+4. 540 pushes in 7 days (Wanted 345, Other 166, Price drop 18), none opened; 50 opens, median $298.
+5. Offers and buys are recorded nowhere, so the site still cannot learn from what the owner actually buys.

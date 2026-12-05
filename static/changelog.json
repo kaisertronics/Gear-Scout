@@ -3,6 +3,8 @@
     "date": "2026-12-04",
     "title": "Hourly improvements",
     "items": [
+      "Ads more than 500 miles away that don't mention shipping now show a copy-ready \"Would you ship this? Price to ZIP ___\" line. Nothing is sent.",
+      "Your Favorites page is now built sooner after Gear Scout restarts, so the first open is quicker.",
       "Tube mic ads that don't mention a power supply now show a small \"ask: power supply included?\" note, so you remember to ask the seller. Nothing is hidden; nothing is sent.",
       "Favorites: if you starred the same ad twice (or the same ad in two cities), it now shows as one card with a \"2 copies\" note. Nothing is unstarred or deleted.",
       "500-series ads: lunchbox and module-lot cards now show \"$X per slot\" or \"$X per module\", read from the title. Nothing is hidden; nothing is sent.",
