@@ -127,6 +127,7 @@
       {% set addon = l|addon_part %}
       {% set los = l|lot_of_several %}
       {% set mxl = (l|mixed_lot) or addon or los %}
+      {% if l.pair_lot_tag %}<div class="muted pair-lot-tag" style="font-size:.8em" title="The title says pair, lot or bundle, so the price may cover more than one unit. No single-unit deal comparison is shown.">pair/lot</div>{% endif %}
       {% if los and not addon %}<div class="muted mixed-lot-tag" style="font-size:.8em" title="The title names several models, so one used value would not fit any of them">📦 Lot of several items</div>
       {% set qte = l|qty_each %}{% if qte %}<div class="muted" style="font-size:.8em" title="Price divided by the count in the title">💵 {{ qte }}</div>{% endif %}
       {% elif addon %}<div class="muted mixed-lot-tag" style="font-size:.8em" title="The title is a card or connector part, so the used value of the main unit does not apply">🔌 Add-on part, not the main unit</div>

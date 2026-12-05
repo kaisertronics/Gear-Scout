@@ -16,6 +16,43 @@ _cache: dict = {"at": 0.0, "data": []}
 _lock = threading.Lock()
 
 
+_SINGLE_COMPARE_KEYS = ("comp", "price_ctx", "steal_check", "resale", "mic_alone", "lowest_chip")
+
+
+def is_pair_lot(title):
+    """True when the title says pair / 2x / lot / bundle / set of ... (reuses the pair, lot and
+    bundle detectors already in the app). Never raises."""
+    try:
+        t = title if isinstance(title, str) else ""
+        if not t.strip():
+            return False
+        if _RX.search(t) or re.search(r"(?<![a-z0-9])(?:bundle|set\s+of\s+\d+|\d+\s*x)(?![a-z0-9])", t, re.I):
+            return True
+        from scrapers.home_new_filter import default_pair_pred
+        if default_pair_pred(t):
+            return True
+        from scrapers.mixed_lot import lot_of_several
+        return bool(lot_of_several(t))
+    except Exception:
+        return False
+
+
+def mark_local(cards):
+    """Show-time: for Local cards whose title says pair/lot, add pair_lot_tag=True and drop the
+    single-unit deal comparison fields so the price is not judged against one unit. Returns new
+    dicts; the inputs are not changed. Nothing is stored or sent."""
+    out = []
+    for l in cards or []:
+        try:
+            if isinstance(l, dict) and is_pair_lot(l.get("title")):
+                l = {k: v for k, v in l.items() if k not in _SINGLE_COMPARE_KEYS}
+                l["pair_lot_tag"] = True
+        except Exception:
+            pass
+        out.append(l)
+    return out
+
+
 def find(rows, limit=30):
     """rows: listing dicts with "title", "price", "source_name". Returns
     [{"title","price","source"}] (deduped by title, first `limit`). Never raises on a bad item."""

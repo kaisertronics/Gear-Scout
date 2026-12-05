@@ -5770,6 +5770,11 @@ def _home_page(ctx_only=False):
         local = collapse_same_title_seller(local)
         from scrapers.ship_tag import ship_status
         local = [dict(l, ship_status=ship_status(l.get("title"), l.get("description"), l.get("source_name"))) for l in local]
+        try:  # pair/lot titles: tag them and skip the single-unit deal comparison
+            from scrapers.home_pair_lot_check import mark_local
+            local = mark_local(local)
+        except Exception:
+            logging.exception("Home: pair/lot tag (local) failed")
         if request.args.get("ships") == "1":  # applied after the cached list is built
             local = [l for l in local if l["ship_status"] == "ships"]
     except Exception:
