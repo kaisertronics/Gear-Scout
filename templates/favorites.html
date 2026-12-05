@@ -101,6 +101,7 @@
           <span class="muted" style="font-size:.85em">Why starred?</span>
           {% for k, label in star_reason_choices %}<button type="submit" name="reason" value="{{ k }}" class="btn btn-sm" style="min-height:36px{% if star_reasons.get(l.global_id) == k %};font-weight:bold;text-decoration:underline{% endif %}">{{ label }}</button>{% endfor %}
         </form>{% endif %}
+        {% if stale_notes and stale_notes.get(l.global_id) %}<div class="muted listing-each" style="font-size:.85em;margin-top:.3em">{{ stale_notes[l.global_id] }}</div>{% endif %}
         {% if hold_msgs and hold_msgs.get(l.global_id) %}<details class="listing-each" style="margin-top:.3em"><summary class="muted" style="font-size:.85em">Ask seller to hold (draft)</summary>
           <p class="muted" style="font-size:.85em">{{ hold_msgs[l.global_id] }}</p>
           <button type="button" class="btn btn-sm" data-msg="{{ hold_msgs[l.global_id] }}" onclick="navigator.clipboard && navigator.clipboard.writeText(this.dataset.msg); this.textContent='Copied'">Copy hold request</button></details>{% endif %}

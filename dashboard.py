@@ -7491,6 +7491,15 @@ def _favorites_render():
     except Exception:
         app.logger.exception("hold request drafts")
         hold_msgs = {}
+    try:
+        from scrapers import stale_comp as _SC485
+        from scrapers import market_value as _MV485
+        _MV485.index()  # stored/cached data only; makes sure the newest-sale dates are loaded
+        _newest485 = _MV485._cache.get("sold_newest") or {}
+        stale_notes = _SC485.notes_for(listings, lambda t: _newest485.get(_MV485._key(t or "")))
+    except Exception:
+        app.logger.exception("stale comp notes")
+        stale_notes = {}
     gone_copies = []
     if request.args.get("stale") != "1":
         try:
@@ -7503,6 +7512,7 @@ def _favorites_render():
         star_reasons=star_reasons,
         star_reason_choices=star_reason_choices,
         hold_msgs=hold_msgs,
+        stale_notes=stale_notes,
         gone_copies=gone_copies,
         value_drift_lines=value_drift_lines,
         pickup_cash_line=pickup_cash_line,
