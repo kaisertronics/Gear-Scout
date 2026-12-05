@@ -3,6 +3,7 @@
     "date": "2026-12-05",
     "title": "Hourly improvements",
     "items": [
+      "After a restart, Home and Mics now open right away with the last saved copy (up to 3 hours old, with a small \"Updating\" note) while the new page builds, and the other background jobs start one at a time after those two instead of all at once.",
       "The Health page now shows how many phone alerts went out each of the last 7 days and which 5 would survive a daily limit. It is only a report; nothing about sending changed.",
       "The Health page now shows a best guess at why the ads you hid were hidden (accessories, non-studio gear, guitars), so we can see what the filters still miss.",
       "The Offers page now tells you what time of day sellers have answered you fastest, once you have logged at least 8 replies.",

@@ -5266,6 +5266,7 @@ def _finder_cards(name: str, fn, cfg, ttl: float = 300) -> list:
 # long: they show the last saved copy until a fresh render is ready.
 PAGE_SNAPSHOT_WINDOW = 900  # seconds after a start; a warm-up that fails can't leave it stuck
 PAGE_SAVED_MAX_AGE = 20 * 60  # a saved copy older than this isn't shown
+PAGE_STANDIN_MAX_AGE = 3 * 3600  # Home / Mics only, only right after a restart while the new page builds (item 503)
 PAGE_WAIT = 2.0             # seconds to wait for a fresh render before showing the saved copy
 _started_at = time.time()
 _page_warm = {"home": threading.Event(), "mics": threading.Event(), "meetup": threading.Event(), "deals": threading.Event(),
@@ -5348,19 +5349,20 @@ def _page_has_gone_ads(html: str) -> bool:
     return gone
 
 
-def _page_saved(name: str) -> Optional[str]:
-    """The saved page with a note on top, or None if there isn't one."""
+def _page_saved(name: str, max_age: float = None) -> Optional[str]:
+    """The saved page with a note on top, or None if there isn't one. max_age overrides
+    PAGE_SAVED_MAX_AGE (only the start-up stand-in for Home / Mics uses a longer one)."""
     try:
         html = _page_file(name).read_text()
         mtime = _page_file(name).stat().st_mtime
         saved = datetime.fromtimestamp(mtime, timezone.utc).isoformat()
     except OSError:
         return None
-    if time.time() - mtime > PAGE_SAVED_MAX_AGE:
+    if time.time() - mtime > (PAGE_SAVED_MAX_AGE if max_age is None else max_age):
         return None  # too old: ads on it may have sold or gone stale since, so wait for a fresh page
     if _page_has_gone_ads(html):
         return None  # an ad on it sold/went pending/was hidden since it was saved: build a fresh one instead
-    note = f'<p class="muted">Showing this page from {_ago(saved)} while it updates. Reload in a minute for the latest.</p>\n'
+    note = f'<p class="muted">Updating: showing this page as saved {_ago(saved)} while the new one builds. Reload in a minute for the latest.</p>\n'
     return html.replace('<section class="panel"', note + '<section class="panel"', 1)
 
 
@@ -5415,7 +5417,7 @@ def _page_fast(name: str, render) -> str:
     """The page within PAGE_WAIT seconds: fresh if it's ready, otherwise the saved copy
     while one render (never two) finishes in the background and updates that copy."""
     if not _page_warm[name].is_set() and time.time() - _started_at < PAGE_SNAPSHOT_WINDOW:
-        saved = _page_saved(name)
+        saved = _page_saved(name, PAGE_STANDIN_MAX_AGE if name in ("home", "mics") else None)
         if saved:
             return saved
     with _page_jobs_lock:
@@ -8920,6 +8922,26 @@ def _keep_caches_warm():
         time.sleep(240)
 
 
+def _startup_stagger(steps, gap: float = 5.0, wait: float = None) -> threading.Thread:
+    """Runs the start-up warm-up steps one at a time on one thread (they used to start
+    together and slowed Home and Mics for minutes). Waits until Home and Mics have their
+    first fresh build (or the start-up window ends), then runs each step with a small gap.
+    A failing step is logged and the next one still runs."""
+    def run():
+        end = _started_at + (PAGE_SNAPSHOT_WINDOW if wait is None else wait)
+        for key in ("home", "mics"):
+            _page_warm[key].wait(max(0.0, end - time.time()))
+        for step in steps:
+            time.sleep(gap)
+            try:
+                step()
+            except Exception:
+                logging.exception("start-up warm-up step failed")
+    t = threading.Thread(target=run, name="startup-stagger", daemon=True)
+    t.start()
+    return t
+
+
 def _singleflight_builders():
     """Page builders keep a 30-minute cache but not a lock, so a cold cache
     (every restart) let every open page rebuild at once and stall the site.
@@ -8958,14 +8980,6 @@ if __name__ == "__main__":
     _logfile.setup("dashboard")
     stall_watch.start()
     threading.Thread(target=_keep_caches_warm, name="cache-warm", daemon=True).start()
-    try:  # "Seen at $X before" notes: pre-warm in the background, a little after start so it
-        # doesn't fight the other startup scans (pages never wait for it)
-        from scrapers import seen_cheaper as _sc_boot
-        _sc_t = threading.Timer(20, _sc_boot._load_blocking)
-        _sc_t.daemon = True
-        _sc_t.start()
-    except Exception:
-        logging.exception("seen-cheaper pre-warm failed to start")
     try:  # drive-or-ship and price-trend indexes: same idea, one after the other, off the page thread
         def _warm_show_indexes():
             from scrapers import drive_or_ship as _ds_boot, price_trend as _pt_boot
@@ -8989,15 +9003,11 @@ if __name__ == "__main__":
                     logging.exception("card-note index pre-warm failed")
             _cut_warm_start()  # price history for the "Cut N times" tag
             _seller_counts_refresh_start()
-        _wm_t = threading.Timer(45, _warm_more_indexes)
-        _wm_t.daemon = True
-        _wm_t.start()
-        _ds_t = threading.Timer(30, _warm_show_indexes)
-        _ds_t.daemon = True
-        _ds_t.start()
+        from scrapers import seen_cheaper as _sc_boot
+        # Item 503: one at a time, after Home and Mics are built (not all at once at start)
+        _startup_stagger([_sc_boot._load_blocking, _deals_boot_build, _warm_show_indexes, _warm_more_indexes])
     except Exception:
         logging.exception("show-time index pre-warm failed to start")
-    _deals_boot_start()  # Deals builds right away instead of waiting its turn in the warm-up
     # A live search's progress lives only in this process's background
     # thread — if the container restarts mid-search (a rebuild, a crash),
     # the thread is gone but the status file was last written mid-run, so
