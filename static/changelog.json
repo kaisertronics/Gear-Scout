@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-05",
+    "title": "Code review",
+    "items": [
+      "Home's \"New since you last looked\" list puts $300-$950 mics and preamps first again (a newer feature had accidentally replaced the code that did this).",
+      "Small mixers like an \"8 channel mixer\" are no longer wrongly skipped as \"only part of a unit\" on Deals.",
+      "The \"sellers reply fastest around...\" time and the daily phone-alert counts now use Los Angeles time instead of server time."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "title": "Nightly check",
     "items": [
       "Everything looked healthy: no errors in the logs, all sites searching, and new ads reaching you about 20 minutes after posting (23 of 30 within an hour).",
