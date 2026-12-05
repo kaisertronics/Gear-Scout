@@ -30,6 +30,8 @@ def report(rows, days=7, keep=5, now=None, tz=None):
     """rows: iterable of (sent_at_iso_utc, title). Returns, newest day first,
     [{day: 'YYYY-MM-DD', label, total, kept: [titles], over_cap, scored}]
     for each of the last `days` days (days with no pushes show total 0)."""
+    if tz is None:  # the container runs on UTC; the owner's days are Los Angeles days
+        from scrapers.peak_hours import TZ as tz
     now = (now or datetime.now(timezone.utc)).astimezone(tz)
     today = now.date()
     wanted = [today - timedelta(days=i) for i in range(days)]
