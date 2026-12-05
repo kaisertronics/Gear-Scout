@@ -3,6 +3,7 @@
     "date": "2026-12-05",
     "title": "Hourly improvements",
     "items": [
+      "Monitor parts sold alone (crossovers only, cabinets only, woofers) no longer show up on Local, Deals or Home, so they can't wear a fake \"Steal\" tag.",
       "Each starred ad that is still for sale now has a \"Text a friend before pickup (draft)\" row on Favorites: a copy-ready message with the ad link, seller and place, so someone knows where you are. Nothing is sent."
     ]
   },

@@ -391,6 +391,12 @@ def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names
             items = [l for l in items if l.get("favorite") or not is_dead_title(l.get("title"))]
         except Exception:
             logging.exception("Home strip %s: dead-for-parts filter failed", strip)
+    if strip not in ("fixers", "parts_radar", "mods"):
+        try:  # monitor parts sold alone (crossovers only, bare cabinets) never carry a deal tag
+            from scrapers.monitor_strip import is_monitor_parts_only
+            items = [l for l in items if l.get("favorite") or not is_monitor_parts_only(l.get("title"))]
+        except Exception:
+            logging.exception("Home strip %s: monitor-parts filter failed", strip)
     if strip in ("preamp_lane", "mastering_chain"):
         try:  # "needs to be serviced" etc. belongs in Fixer-uppers (starred ones stay). Show-time only.
             from scrapers.enrich import needs_repair

@@ -19,14 +19,27 @@ LIMIT = 8
 
 _MONITOR = re.compile(
     r"\b(?:ns[\s-]?10m\b|yamaha\s+ns[\s-]?10|atc\s*(?:scm|\d)\w*|atc\s+(?:studio|monitors?|speakers?)|auratones?|hedd|genelec)\b", re.I)
+# Monitor PARTS sold alone (crossovers, bare cabinets, a lone woofer/tweeter): not a working speaker.
+_PARTS_ONLY = (r"woofers?\s+only|tweeters?\s+only|drivers?\s+only|cabinets?\s+only|empty\s+cabinets?|"
+               r"(?:crossovers?|cabinets?)\s*(?:only|[/&+]\s*(?:crossovers?|cabinets?)|and\s+(?:crossovers?|cabinets?))|"
+               r"(?:oem\s+)?crossovers?\s+only|oem\s+crossovers?|parts\s+only")
 _JUNK = re.compile(
-    r"\b(?:cables?|cases?|bags?|stands?|mounts?|brackets?|covers?|grilles?|foam|pads?|isolation|isolators?|"
+    r"\b(?:" + _PARTS_ONLY + r"|cables?|cases?|bags?|stands?|mounts?|brackets?|covers?|grilles?|foam|pads?|isolation|isolators?|"
     r"knobs?|power\s+supply|psu|adapters?|manual|boxes?\s+only|empty\s+box|accessor\w+|parts?|woofers?\s+only|"
     r"tweeters?\s+only|drivers?\s+only|for\s+parts|not\s+working|broken|blown|repair|as[\s-]is|wanted|wtb|"
     r"looking\s+for|iso|trade\s+only|guitar|bass\s+amp|dj|karaoke|pa\s+system|headphones?|"
     r"plugin|software|vst|pedal|replacement|cabinet\s+only|amp\s+module|plate\s+amp|controllers?|remote|"
     r"displays?|omron|central\s+station|power\s+amp(?:lifier)?s?|subwoofers?|subs?|mismatched|empty\s+cabinets?|crossovers?\s+only)\b", re.I)
 _KNOCKOFF = re.compile(r"\b(?:replica|clone|style|inspired|fast\s+shipping|us\s+stock)\b", re.I)
+
+
+_PARTS_RE = re.compile(r"\b(?:" + _PARTS_ONLY + r")\b", re.I)
+
+
+def is_monitor_parts_only(title: Optional[str]) -> bool:
+    """A studio-monitor ad that is only parts (crossover, cabinets, one driver)."""
+    t = title or ""
+    return bool(_MONITOR.search(t)) and bool(_PARTS_RE.search(t))
 
 
 def is_monitor_title(title: Optional[str]) -> bool:
