@@ -1,5 +1,7 @@
 # Owner patterns (Dec 4 block, latest)
 
+Later Dec 4 block check: (1) stars: Reverb 19, Facebook 15, Craigslist 11, eBay 6. (2) Mostly mics and LA-2A-style outboard, plus Ward Beck/Apollo/vintage desk streak. (3) Acts on $300–$1,100; a few $6k–$13k stars. (4) Hides are "not studio gear"/"too pricey" and whole runs of one seller's modules. (5) Opens: Reverb, eBay, Facebook TX/Mid-Atlantic.
+
 1. 52 ads starred vs 1,343 hidden: starring is rare and deliberate.
 2. Starred ads are pricier than hidden: median $763 starred vs $399 hidden; 453 hidden ads are under $250, only 6 starred.
 3. Star sources: Reverb 20 of 52, Facebook 15, Craigslist 11, eBay Pro Audio 6.
