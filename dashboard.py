@@ -3057,7 +3057,7 @@ def _deals_render():
         a = 999 if a is None else a
         return (0, -l["steal"]["saved"], 0) if a <= BEST_FRESH_DAYS else (1, *_fresh_order(l))
     order = {"new": _fresh_order, "best": _best,
-             "discount": lambda l: -l["comp"]["pct"],
+             "discount": lambda l: -(l.get("comp") or {}).get("pct", 0),
              "savings": lambda l: -l["steal"]["saved"],
              # lowest delivered total: price + listed shipping (per piece) + WA tax estimate
              "lowest": _lowest_total}
@@ -3158,6 +3158,12 @@ def _deals_render():
         steals_band, steals_old = tag(steals_band), tag(steals_old)
     except Exception:
         logging.exception("Deals: Telex List tag failed")
+    try:  # item 508: pair/lot titles get a tag and no single-unit deal comparison (copies, show-time only)
+        from scrapers.home_pair_lot_check import mark_local as _mark_pl508
+        trusted, trusted_cables, rough = _mark_pl508(trusted), _mark_pl508(trusted_cables), _mark_pl508(rough)
+        steals_band, steals_old = _mark_pl508(steals_band), _mark_pl508(steals_old)
+    except Exception:
+        logging.exception("Deals: pair/lot tag failed")
     try:  # item 184: one card per model across the Deals strips (cheapest stays; show-time only, nothing deleted)
         from scrapers.enrich import model_key as _mk184, parse_price as _pp184
         from scrapers.home_new_filter import one_card_per_model as _ocpm184
