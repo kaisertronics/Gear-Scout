@@ -355,6 +355,19 @@
     {% endif %}
   </section>
 
+  <section class="panel" id="push-rollup">
+    <h2>📬 One summary push an hour? <span class="muted">— last 24 hours, just a what-if</span></h2>
+    {% if push_rollup and not push_rollup.empty %}
+      <p><strong>{{ push_rollup.sent }} pushes sent vs {{ push_rollup.rollups }} roll-up pushes.</strong> Nothing was changed; this only shows what hourly summaries would have looked like (3 newest pushes per hour).</p>
+      <table>
+        <thead><tr><th>Hour</th><th>Sent</th><th>Roll-up would have listed</th></tr></thead>
+        <tbody>{% for h in push_rollup.hours %}<tr><td>{{ h.hour[5:16]|replace('T', ' ') }} UTC</td><td>{{ h.sent }} vs 1</td><td>{{ h.top|join(' · ') }}</td></tr>{% endfor %}</tbody>
+      </table>
+    {% else %}
+      <p class="muted">No pushes logged in the last 24 hours.</p>
+    {% endif %}
+  </section>
+
   {% if backup_line %}<p class="muted" id="backup-line">{{ backup_line }}</p>{% endif %}
   {% if habits_line %}<p class="muted" id="owner-habits-line">{{ habits_line }}</p>{% endif %}
 

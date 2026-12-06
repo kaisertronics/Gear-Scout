@@ -557,4 +557,4 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 512. ✓ **Shotgun mics and USB controllers out of Home** (new, Dec 5 block, scrapers/odd_gear.py, tests/test_shotgun_controller_512.py).
 513. ✓ **Sell-my-gear ad drafts, slice 1** (ee4e9f22, BIG, Dec 5 block): on /funding, for each owned item, a copy-ready ad (title, short description, price from used value). Draft only; sends nothing; add a test.
 514. ✓ **Stolen-photo check, slice 1** (2604201c, Dec 5 block): flag an ad whose stored photo URL/file is shared with an older ad from a different seller. Stored data only; tag only; add a test.
-515. **Push roll-up report** (edb909d9, Dec 5 block): on Health, show what one hourly top-3 summary push would have been versus the pushes sent. Report only; changes nothing about sending; add a test.
+515. ✓ **Push roll-up report** (edb909d9, Dec 5 block): on Health, show what one hourly top-3 summary push would have been versus the pushes sent. Report only; changes nothing about sending; add a test.
