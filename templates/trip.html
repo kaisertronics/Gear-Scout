@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Trip sheet · Gear Scout{% endblock %}
+{% block content %}
+<style>
+  .trip-sheet table { width: 100%; border-collapse: collapse; }
+  .trip-sheet th, .trip-sheet td { text-align: left; padding: 4px 6px; border-bottom: 1px solid #ccc; vertical-align: top; }
+  @media print {
+    @page { margin: 0.4in; }
+    header, header.topbar, nav, footer, button, .btn, .no-print { display: none !important; }
+    body, .panel, main { background: #fff !important; color: #000 !important; box-shadow: none !important; border: 0 !important; }
+    .trip-sheet, .trip-sheet * { color: #000 !important; font-size: 9pt !important; }
+    .trip-sheet a { text-decoration: none; }
+    .trip-sheet table, .trip-sheet tr { page-break-inside: avoid; }
+  }
+</style>
+<section class="panel trip-sheet">
+  <h2>Trip sheet <span class="muted">— best fresh local ads</span></h2>
+  <p class="no-print"><button type="button" class="btn" onclick="window.print()">Print trip sheet</button>
+    <a href="{{ url_for('meetup_page') }}">All meet-up bands</a></p>
+  {% if rows %}
+  <table>
+    <thead><tr><th>Ad</th><th>Price</th><th>Under used value</th><th>Where</th><th>Posted</th><th>Links</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.title }}</td>
+        <td>{% if r.price is not none %}${{ '{:,.0f}'.format(r.price) }}{% else %}-{% endif %}</td>
+        <td>{% if r.pct is not none %}{{ r.pct|round|int }}%{% else %}-{% endif %}</td>
+        <td>{{ r.place or '-' }}{% if r.band %} <span class="muted">({{ r.band }})</span>{% endif %}</td>
+        <td>{{ r.age or '-' }}</td>
+        <td>{% if r.url %}<a href="{{ r.url }}">Ad</a>{% endif %}{% if r.map %} <a href="{{ r.map }}">Map</a>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No fresh local ads right now.</p>
+  {% endif %}
+</section>
+{% endblock %}

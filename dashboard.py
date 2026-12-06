@@ -4498,6 +4498,64 @@ def _meetup_render():
                            travel_msg=request.args.get("travel"), home_zip=str(cfg.get("local_zip") or local_deals.DEFAULT_ZIP), sort_delivered=sort_delivered, sort_cuts=sort_cuts, sort_offer=sort_offer, total=sum(len(b["items"]) for b in bands))
 
 
+def _trip_rows(limit: int = 12) -> list:
+    """Printable trip sheet: the best fresh local ads (same rows as /meetup, read-only).
+    Biggest % under used value first; ads with no known value go last, cheapest first."""
+    from urllib.parse import quote
+    from scrapers import local_deals, market_value, meetup_bands
+    from scrapers.reposts import collapse_reposts
+    cfg = load_config_raw()
+    zip_code = local_deals.area(cfg)["zip"]
+    def _build_bands():
+        rows = _finder_cards("meetup", _meetup_rows, cfg, 120)
+        rows = collapse_reposts(_sf(rows, "local"))
+        return meetup_bands.group(rows, zip_code)
+    bands = meetup_bands.cached_bands(("meetup", zip_code, _sort_is_lowest()), _build_bands, ttl=600)
+    out = []
+    for b in bands or []:
+        for l in b.get("items") or []:
+            try:
+                price = float(l.get("price")) if l.get("price") else None
+            except (TypeError, ValueError):
+                price = None
+            pct = None
+            used = None
+            try:
+                comp = l.get("comp")
+                if isinstance(comp, dict) and comp.get("ref") and comp.get("pct") is not None:
+                    pct = float(comp["pct"])
+                    used = comp.get("ref")
+                elif price:
+                    v = market_value.value(l.get("title") or "")[0]
+                    if v and v > 0:
+                        used = v
+                        pct = round((v - price) / v * 100)
+            except Exception:
+                pct = None
+            loc = str(l.get("location") or "").split(" @")[0].strip()
+            place = loc
+            age = l.get("age_days")
+            out.append({
+                "title": l.get("title") or "", "price": price, "pct": pct, "band": b.get("label"),
+                "place": loc, "url": l.get("url") or "",
+                "age": (None if age is None else ("today" if age < 1 else f"{int(age)}d")),
+                "map": ("https://www.google.com/maps/search/?api=1&query=" + quote(place)) if place else "",
+            })
+    out.sort(key=lambda r: (r["pct"] is None, -(r["pct"] or 0), r["price"] if r["price"] is not None else 1e9))
+    return out[:limit]
+
+
+@app.route("/trip")
+def trip_page():
+    """One-page printable list of the best fresh local ads (read-only, sends nothing)."""
+    try:
+        rows = _trip_rows()
+    except Exception:
+        app.logger.exception("trip sheet")
+        rows = []
+    return render_template("trip.html", rows=rows)
+
+
 def _ua_reverb_pulse() -> list:
     """Cheapest fresh Universal Audio ads from Reverb (stored data only, cached 10 min)."""
     import time as _t
