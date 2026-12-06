@@ -3,6 +3,7 @@
     "date": "2026-12-06",
     "title": "Hourly improvements",
     "items": [
+      "New page /check: paste any ad's title, price and text and it shows the used value, scam signs and a suggested offer. Nothing is fetched or saved.",
       "The suggested offer on heavy shipping gear (consoles, big monitors, tube amps) now takes off a rough freight cost and tells you the out-the-door price.",
       "Home has a new \"Your makers, fresh\" section: up to 8 fresh ads from the makers you have starred two or more times (like Universal Audio or AudioScape).",
       "Cards now show a small rack-height tag (like 2U) when the title says how tall the unit is.",

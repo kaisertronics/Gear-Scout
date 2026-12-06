@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Gear Scout — Check an ad{% endblock %}
+{% block content %}
+  <section class="panel">
+    <h2>Check an ad you found</h2>
+    <p class="muted">Paste the title, price and text of any ad. You will see what the gear usually sells for used, any warning signs, and an offer to send. Nothing is looked up online, saved or sent.</p>
+    <form method="post" action="{{ url_for('check_paste') }}">
+      <p><label>Title<br><input type="text" name="title" value="{{ form.get('title', '') }}" maxlength="200" style="width:100%" required></label></p>
+      <p><label>Asking price ($)<br><input type="text" name="price" value="{{ form.get('price', '') }}" inputmode="decimal" style="width:10em"></label></p>
+      <p><label>Ad text<br><textarea name="description" rows="8" maxlength="5000" style="width:100%">{{ form.get('description', '') }}</textarea></label></p>
+      <button class="btn" type="submit">Check it</button>
+    </form>
+  </section>
+  {% if result %}
+  <section class="panel">
+    <h2>{{ result.title or 'Your ad' }}</h2>
+    <p><strong>Used value:</strong>
+      {% if result.used %}about ${{ '{:,.0f}'.format(result.used) }}
+        {% if result.price and result.pct is not none %}
+          &mdash; the ask of ${{ '{:,.0f}'.format(result.price) }} is
+          {% if result.pct > 0 %}{{ result.pct }}% under{% elif result.pct < 0 %}{{ -result.pct }}% over{% else %}right at{% endif %} that.
+        {% endif %}
+      {% else %}not enough sales of this model to say.{% endif %}</p>
+    <p><strong>Scam signs:</strong>
+      {% if result.flags %}</p><ul>{% for f in result.flags %}<li>{{ f }}</li>{% endfor %}</ul>
+      {% else %}none seen in what you pasted.</p>{% endif %}
+    <p><strong>Suggested offer:</strong>
+      {% if result.offer %}${{ '{:,}'.format(result.offer.amount) }} ({{ result.offer.why }}); fine to go up to about ${{ '{:,}'.format(result.offer.walk) }}.</p>
+      {% if result.offer.freight_line %}<p class="muted">{{ result.offer.freight_line }}</p>{% endif %}
+      <p class="muted">Message to copy:</p>
+      <p><textarea rows="4" readonly style="width:100%">{{ result.offer.msg }}</textarea></p>
+      {% else %}enter a price to get one.</p>{% endif %}
+  </section>
+  {% endif %}
+{% endblock %}

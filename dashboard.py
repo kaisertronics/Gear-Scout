@@ -6641,6 +6641,50 @@ def _health_updating():
     return [k for k in _HEALTH_SLOW_KEYS if not bg_cache.filled("health-sec-" + k)]
 
 
+def _check_paste(title, price_text, desc):
+    """Paste-an-ad checker: used value, scam signs and an offer for ad text typed in.
+    Reads nothing from the web and saves nothing. Returns a dict for templates/check.html."""
+    from scrapers import deal_checks, heavy_ship, market_value
+    m = re.search(r"\d[\d,]*(?:\.\d+)?", str(price_text or ""))
+    try:
+        price = float(m.group(0).replace(",", "")) if m else 0.0
+    except ValueError:
+        price = 0.0
+    title = (title or "").strip()[:200]
+    desc = (desc or "").strip()[:5000]
+    r = {"title": title, "price": price, "description": desc, "source": "paste",
+         "source_name": "paste", "url": "", "first_seen": datetime.now(timezone.utc).isoformat()}
+    try:
+        used = market_value.value(title, desc)[0] if title else None
+    except Exception:
+        logging.exception("Paste check: value failed")
+        used = None
+    try:
+        flags = deal_checks.scam_flags(r, used, price)
+    except Exception:
+        logging.exception("Paste check: scam flags failed")
+        flags = []
+    off = None
+    if price > 0:
+        try:
+            off = heavy_ship.adjust_offer(deal_checks.offer(r, price, used), r)
+        except Exception:
+            logging.exception("Paste check: offer failed")
+    pct = round((1 - price / used) * 100) if used and price > 0 else None
+    return {"title": title, "price": price, "desc": desc, "used": used, "pct": pct,
+            "flags": flags, "offer": off}
+
+
+@app.route("/check", methods=["GET", "POST"])
+def check_paste():
+    """Paste an ad's title, price and text; see its used value, scam signs and a suggested offer."""
+    result = None
+    if request.method == "POST":
+        result = _check_paste(request.form.get("title"), request.form.get("price"),
+                              request.form.get("description"))
+    return render_template("check.html", result=result, form=request.form)
+
+
 @app.route("/health")
 def health():
     """Is everything being searched? Per site: last search, how many it
