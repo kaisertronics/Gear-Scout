@@ -2416,6 +2416,12 @@ def _usd_filter(price):
     return display_price(price)[0]
 
 
+@app.template_test("unpriced")
+def _is_unpriced(price) -> bool:
+    from scrapers.no_price_sort import is_unpriced
+    return is_unpriced(price)
+
+
 @app.template_test("zero_price")
 def _is_zero_price(price) -> bool:
     from scrapers.zero_price import is_placeholder_price
@@ -6090,6 +6096,14 @@ def _home_page(ctx_only=False):
                            if isinstance(x, dict) and isinstance(x.get("rows"), list) else x) for x in v]
     except Exception:
         logging.exception("Home: placeholder price mask failed")
+    try:  # item 510: ads with no real price go after the priced ads of their strip (stable, show-time only)
+        from scrapers.no_price_sort import unpriced_last
+        for _k in ("new", "local", "hot", "clones", "preamp_lane", "big_ticket", "interface_stepup",
+                   "mastering_chain", "gem_lane", "windows", "motivated", "check", "monitor_strip"):
+            if isinstance(ctx.get(_k), list):
+                ctx[_k] = unpriced_last(ctx[_k])
+    except Exception:
+        logging.exception("Home: unpriced-last sort failed")
     try:  # item 476: non-mic ads under $250 in New fold into one closed "Cheap bin" row (show-time only, nothing removed)
         from scrapers.cheap_bin import split_cheap
         _mic_word = re.compile(r"\bmic(?:s|rophones?)?\b", re.I)

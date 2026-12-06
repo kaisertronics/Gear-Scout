@@ -52,7 +52,7 @@
       {% if l.finder_note %}<div class="listing-each" title="Found by a Home finder (lot hunter, wanted-ad sniper or fixer-upper)">{{ l.finder_note }}</div>{% endif %}
       {% if l.finder_msg %}<div class="listing-each"><button type="button" class="btn btn-sm" onclick="event.preventDefault(); event.stopPropagation(); navigator.clipboard && navigator.clipboard.writeText(this.dataset.msg); this.textContent='Copied'" data-msg="{{ l.finder_msg }}">Copy message to seller</button></div>{% endif %}
       {% if l.price_ask %}<div class="listing-price-row keep-short"><span class="listing-price" title="The listed price looks like a placeholder, so ask the seller">{{ l.price_ask }}</span></div>{% endif %}
-      {% if l.price is zero_price %}{% if not l.price_ask %}<div class="listing-price-row keep-short"><span class="listing-each muted" title="The ad shows $0, which is a placeholder, not a real price">no price listed, ask</span></div>{% endif %}
+      {% if l.price is zero_price or l.price is unpriced %}{% if not l.price_ask %}<div class="listing-price-row keep-short"><span class="listing-each muted" title="The ad has no real price (empty, $0 or 'call'), so ask the seller">no price listed, ask</span></div>{% endif %}
       {% elif l.price %}
         <div class="listing-price-row keep-short">
           {% set dl = l|delivered %}
