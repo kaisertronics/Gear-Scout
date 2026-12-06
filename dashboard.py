@@ -1428,6 +1428,13 @@ def _per_channel(l):
     return price_per_channel.per_channel(l.get("price"), l.get("title")) if hasattr(l, "get") else None
 
 
+@app.template_filter("includes_extras")
+def _includes_extras(l):
+    """'includes case + PSU' when the ad says the case/power supply/box comes with it, or None (see scrapers/includes_extras.py)."""
+    from scrapers import includes_extras
+    return includes_extras.extras(l.get("title"), l.get("description")) if hasattr(l, "get") else None
+
+
 @app.template_filter("slot_line")
 def _slot_line(l):
     """'$X per slot' / '$X per module' for 500-series chassis and module lots, or '' (see scrapers/slot_price.py)."""

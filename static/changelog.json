@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-06",
+    "title": "Hourly improvements",
+    "items": [
+      "Cards now show a small 'includes case/PSU' tag when the ad says the case, power supply or box comes with it."
+    ]
+  },
+  {
     "date": "2026-12-05",
     "title": "Copied-photo warning",
     "items": [
