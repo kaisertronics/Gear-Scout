@@ -3,6 +3,7 @@
     "date": "2026-12-06",
     "title": "Hourly improvements",
     "items": [
+      "Home's Local section now puts ads without a photo after ads with photos, and tags them so you know to ask for one.",
       "Cards now show a small 'includes case/PSU' tag when the ad says the case, power supply or box comes with it."
     ]
   },

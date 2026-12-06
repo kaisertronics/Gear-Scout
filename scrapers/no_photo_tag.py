@@ -39,6 +39,15 @@ def ask_draft(listing):
         return None
 
 
+def photos_first(listings):
+    """Stable reorder: ads with a photo first, no-photo ads after. Never drops anything."""
+    try:
+        items = list(listings or [])
+        return [l for l in items if not missing(l)] + [l for l in items if missing(l)]
+    except Exception:
+        return listings
+
+
 def tag(listing):
     """The tag text, or None when the listing has a photo."""
     return LABEL if missing(listing) else None

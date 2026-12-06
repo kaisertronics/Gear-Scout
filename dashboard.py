@@ -6040,7 +6040,10 @@ def _home_page(ctx_only=False):
         from scrapers.no_photo_tag import tag as _nophoto282, ask_draft as _nophotoask283
         from scrapers.untested_tag import tag as _untested287, offer_hint as _untested_offer292
         from scrapers.stolen_photo import tag as _stolen514
-        for _l in list(ctx.get("hot") or []) + [y for s in ctx.get("hot_stacks") or [] for y in s.get("rows") or []]:
+        from scrapers.no_photo_tag import photos_first as _photos_first519
+        _hs519 = [y for s in ctx.get("hot_stacks") or [] if isinstance(s, dict) for y in s.get("rows") or []]
+        _ls519 = [y for s in ctx.get("local_stacks") or [] if isinstance(s, dict) for y in s.get("rows") or []]
+        for _l in list(ctx.get("hot") or []) + _hs519 + list(ctx.get("local") or []) + _ls519:
             if isinstance(_l, dict):
                 _l["stolen_photo_tag"] = _stolen514(_l)
                 _l["no_photo_tag"] = _nophoto282(_l)
@@ -6050,6 +6053,8 @@ def _home_page(ctx_only=False):
                     _l["untested_offer"] = _untested_offer292(_l)
                 except Exception:
                     _l["untested_offer"] = None
+        if isinstance(ctx.get("local"), list):
+            ctx["local"] = _photos_first519(ctx["local"])
     except Exception:
         logging.exception("Home: no-photo tag failed")
     _ms409 = ctx.pop("monitor_strip", None) or []  # the monitor strip is the one place monitors belong
