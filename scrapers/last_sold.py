@@ -30,7 +30,7 @@ def build_map(sales: list) -> dict:
     """Pure. sales: [(url, title, price, at)]. Returns {model key: {"price", "at", "url"}} (newest sale)."""
     from scrapers import market_value as mv
     from scrapers.enrich import is_accessory_only, is_partial
-    out: dict = {}
+    valid: dict = {}
     for url, title, price, at in sales or []:
         if not title or not isinstance(price, (int, float)) or price <= 0:
             continue
@@ -40,9 +40,21 @@ def build_map(sales: list) -> dict:
         k = mv._key(title)
         if not k or d is None:
             continue
-        cur = out.get(k)
-        if cur is None or d > cur["at"]:
-            out[k] = {"price": int(round(price)), "at": d, "url": url}
+        valid.setdefault(k, []).append({"price": int(round(price)), "at": d, "url": url})
+    out: dict = {}
+    for k, rows in valid.items():
+        if len(rows) >= 3:
+            # Drop junk sales (e.g. a $29 sale of a ~$159 pedal) before picking the newest.
+            ps = sorted(r["price"] for r in rows)
+            n = len(ps)
+            med = ps[n // 2] if n % 2 else (ps[n // 2 - 1] + ps[n // 2]) / 2
+            kept = [r for r in rows if 0.4 * med <= r["price"] <= 2.5 * med]
+            rows = kept or rows
+        best = None
+        for r in rows:
+            if best is None or r["at"] > best["at"]:
+                best = r
+        out[k] = best
     return out
 
 
