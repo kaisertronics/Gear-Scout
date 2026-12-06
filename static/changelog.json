@@ -4,6 +4,7 @@
     "title": "Code review",
     "items": [
       "Facebook Marketplace ads are now recognised as Facebook: ads that say they ship get the Ships tag and show up under \"Ships only\", and far-away Facebook ads (over 1,500 miles) that don't mention shipping get the \"Pickup only, far away\" note. Before, only Craigslist ads got these.",
+      "The 5-step \"safe buy\" checklist (for ads over $800) now shows on Facebook Marketplace ads too, and the \"too good to be true\" warning (a local ad more than 65% under its used value) now applies to Facebook Marketplace ads. Before, both only worked for Craigslist.",
       "The printable trip sheet now judges pairs of monitors against the pair price (and a lone monitor against half of it), like the cards do, so a single speaker can no longer jump to the top as a fake big discount.",
       "The Dashboard's \"Open all regions\" Facebook button now opens each region's newest ads first, like every other Facebook search.",
       "On heavy gear that ships, the little \"Offer $X\" button now shows the same freight-adjusted amount as the offer line beside it.",

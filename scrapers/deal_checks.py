@@ -15,7 +15,7 @@ from typing import Optional
 
 logger = logging.getLogger(__name__)
 
-_LOCAL = re.compile(r"facebook|craigslist|offerup|kijiji|nextdoor", re.I)
+_LOCAL = re.compile(r"facebook|^fb\b|craigslist|offerup|kijiji|nextdoor", re.I)  # FB ads are stored as "FB Marketplace — ..."
 _SCAM_TEXT = [
     (re.compile(r"\bbrand new\b.*\b(?:\d+|two|several|multiple) (?:available|units|in stock|left)\b|"
                 r"\b(?:\d+|two|several) (?:available|in stock)\b", re.I), "a 'brand new, several available' ad"),

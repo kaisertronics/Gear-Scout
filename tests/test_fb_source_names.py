@@ -31,7 +31,27 @@ def test_far_tag_for_fb_marketplace():
     assert far_tag(2100, "Craigslist — Modesto", "Neve 1073", "") is None
 
 
+def test_scam_flag_for_fb_marketplace():
+    from scrapers.deal_checks import scam_flags
+    ad = {"title": "Neve 1073 preamp", "description": "", "source_name": "FB Marketplace — Texas"}
+    assert any("local ad" in f for f in scam_flags(ad, 2000.0, 500.0))      # 75% under: flagged
+    assert not any("local ad" in f for f in scam_flags(ad, 2000.0, 1200.0))  # 40% under: fine
+    ad["source_name"] = "Reverb — All Used"
+    assert not any("local ad" in f for f in scam_flags(ad, 2000.0, 500.0))   # not a local site
+
+
+def test_safe_buy_plan_for_fb_marketplace():
+    from scrapers.safe_buy_plan import plan
+    assert plan(1200, "FB Marketplace — Southwest") and len(plan(1200, "FB Marketplace — Southwest")) == 5
+    assert plan(1200, "FB — Pro Audio For Sale")
+    assert plan(1200, "Craigslist — Modesto")
+    assert plan(1200, "Reverb — All Used") is None
+    assert plan(500, "FB Marketplace — Southwest") is None
+
+
 if __name__ == "__main__":
+    test_safe_buy_plan_for_fb_marketplace()
+    test_scam_flag_for_fb_marketplace()
     test_fb_source_names()
     test_ship_status_for_fb_marketplace()
     test_far_tag_for_fb_marketplace()

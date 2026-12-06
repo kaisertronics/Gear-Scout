@@ -4,6 +4,9 @@ Nothing is deleted; they stay on the Shopping page."""
 import re
 
 _NEW_WORDS = re.compile(r"\b(?:brand new|new in box|nib|sealed)\b|(?<!like )(?<!almost )(?<!nearly )(?<!near )(?<!looks )(?<!as good as )(?<!barely )\bnew\b(?!\s+(?:condition|old stock|york|jersey|in used))", re.I)
+# Note (Dec 6 review): Facebook ads are stored as "FB Marketplace — ...", which never contains
+# "facebook", so in practice only Craigslist ads are kept here. Left as is on purpose: ~100 FB ads a week
+# say "new" / "brand new" / "sealed" and most are shops, so keeping them would add retail noise to Home.
 _PRIVATE = ("facebook", "craigslist")
 _UNDER = 0.75  # price must be at least 25% under used value to be kept
 

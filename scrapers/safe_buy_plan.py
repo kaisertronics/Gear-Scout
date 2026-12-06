@@ -31,7 +31,8 @@ def plan(price, source):
     if p is None or p <= MIN_PRICE:
         return None
     s = str(source or "").lower()
-    if not any(s.startswith(k) for k in _SITES):
+    from scrapers.ship_tag import is_facebook_source  # Facebook ads are stored as "FB Marketplace — ..."
+    if not (is_facebook_source(s) or s.startswith("craigslist")):
         return None
     return [
         "Ask for a live video of the unit powering on and passing audio.",
