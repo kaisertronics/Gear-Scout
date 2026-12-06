@@ -9073,6 +9073,11 @@ def _keep_caches_warm():
                 _page_save("meetup", "/meetup", _meetup_render)
             except Exception:
                 logging.exception("Cache warm-up: meetup failed")
+            try:  # printable /trip sheet (item 529): built ahead from the same meetup rows
+                with app.test_request_context("/trip", headers={"X-Warm": "1"}):
+                    _trip_rows_cached()
+            except Exception:
+                logging.exception("Cache warm-up: trip sheet failed")
             try:  # Telex List: built ahead and saved, so the first open after a restart is instant
                 _page_save("telex", "/telex", _telex_render)
             except Exception:

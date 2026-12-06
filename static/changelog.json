@@ -3,6 +3,7 @@
     "date": "2026-12-06",
     "title": "Hourly improvements",
     "items": [
+      "The /trip sheet's map links now include your area, so they point to the right town, and the sheet opens fast instead of taking about 12 seconds.",
       "New printable page /trip: the day's best fresh local ads on one sheet, with price, % under used value and a map link. Linked from the Meet-up page.",
       "The /check page has a new \"Copy summary\" button that puts the used value, scam signs and suggested offer on your clipboard as plain text.",
       "The /check page now also lists the 3 cheapest similar ads we already have (same model, still for sale, fresh), so you can compare before you buy.",
