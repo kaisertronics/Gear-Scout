@@ -1435,6 +1435,13 @@ def _includes_extras(l):
     return includes_extras.extras(l.get("title"), l.get("description")) if hasattr(l, "get") else None
 
 
+@app.template_filter("rack_units")
+def _rack_units(l):
+    """'2U' when the title states a rack height, or None (see scrapers/rack_units.py)."""
+    from scrapers import rack_units
+    return rack_units.units(l.get("title")) if hasattr(l, "get") else None
+
+
 @app.template_filter("slot_line")
 def _slot_line(l):
     """'$X per slot' / '$X per module' for 500-series chassis and module lots, or '' (see scrapers/slot_price.py)."""
