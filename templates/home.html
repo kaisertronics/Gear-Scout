@@ -203,6 +203,13 @@
   </section>
   {% endif %}
 
+  {% if your_makers %}
+  <section class="panel" id="your-makers">
+    <h2>⭐ Your makers, fresh <span class="muted">— {{ your_makers|length }} fresh ad{{ '' if your_makers|length == 1 else 's' }} from makers you have starred 2+ times</span></h2>{{ hid("your_makers") }}
+    <div class="listing-grid">{% for l in your_makers[:8] %}{{ listing_card(l) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+
   {% if lots %}
   <section class="panel" id="lot-hunter">
     <h2>📦 Lot hunter <span class="muted">— {{ lots|length }} lot{{ '' if lots|length == 1 else 's' }} asking 25%+ under the used value of the parts (a lot, bundle or "8x" of one model) · biggest dollar saving first · unrecognised extras not counted</span></h2>{{ hid("lots") }}

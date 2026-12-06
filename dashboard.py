@@ -5770,6 +5770,12 @@ def _home_page(ctx_only=False):
         maker_auctions.sort(key=lambda l: l["auction_end"]["ends"])
     except Exception:
         logging.exception("Home: maker auctions failed")
+    your_makers = []
+    try:  # fresh ads from the makers you starred 2+ times (saved data only, cached like its neighbours)
+        from scrapers import your_makers as _YM
+        your_makers = _finder_cards("your_makers", _YM.find, cfg)
+    except Exception:
+        logging.exception("Home: your makers failed")
     quiet_makers = []
     try:  # starred makers with no new ads for ~2 weeks (saved data only, cached)
         from scrapers import quiet_makers as _QM
@@ -5917,6 +5923,7 @@ def _home_page(ctx_only=False):
         quiet = _sf(quiet, "quiet")
         motivated = _sf(motivated, "motivated")
         maker_auctions = _sf(maker_auctions, "maker_auctions")
+        your_makers = _sf(your_makers, "your_makers")
         lots = _sf(lots, "lots")
         try:  # lots that cost more than buying the pieces one by one stay off Home (item 408)
             from scrapers.lot_overcomp import keep_rows as _lot_overcomp_keep
@@ -6041,7 +6048,7 @@ def _home_page(ctx_only=False):
         logging.exception("Home: one-card-per-model failed")
     ctx.update(local_stacks=local_stacks, hot_stacks=hot_stacks)
     ctx.update(new_stacks=new_stacks, new_cables=new_cables,new=new, hot=hot, outboard=outboard, mic_targets=mic_targets, mic_count=mic_count, mislabeled=mislabeled,
-               quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, swap_meets=swap_meets, desk_shelf=desk_shelf, desk_sets=desk_sets, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
+               quiet=quiet, motivated=motivated, clones=clones, maker_auctions=maker_auctions, your_makers=your_makers, quiet_makers=quiet_makers, posting=posting, local=local, local_area=local_area, swap_meets=swap_meets, desk_shelf=desk_shelf, desk_sets=desk_sets, lots=lots, wanted_ads=wanted_ads, fixers=fixers,
                mods=mods, preamp_lane=preamp_lane, mastering_chain=mastering_chain, big_ticket=big_ticket, interface_stepup=interface_stepup, gem_lane=gem_lane, monitor_strip=monitor_strip, parts_radar=parts_radar, windows=windows, buy_sheet=buy_sheet)
     try:  # show-time tag on Smokin' hot cards whose stored photo is empty (no filtering)
         from scrapers.no_photo_tag import tag as _nophoto282, ask_draft as _nophotoask283
@@ -6095,8 +6102,13 @@ def _home_page(ctx_only=False):
     try:  # last look: cable cap + freshness shift ads into New's first 24, so strips must skip those too
         from scrapers.reposts import drop_already_shown, collapse_cross_site
         top_new = (ctx.get("new") or [])[:24]
-        for name in ("clones", "preamp_lane", "big_ticket", "interface_stepup", "mastering_chain", "gem_lane", "windows", "motivated", "hot"):
+        for name in ("clones", "preamp_lane", "big_ticket", "interface_stepup", "mastering_chain", "gem_lane", "windows", "motivated", "hot", "your_makers"):
             ctx[name] = drop_already_shown(ctx.get(name) or [], top_new)
+        try:  # cap at 8 and skip ads the Clone makers / Preamps strips above already show
+            _above = list(ctx.get("clones") or []) + list(ctx.get("preamp_lane") or [])
+            ctx["your_makers"] = drop_already_shown(ctx.get("your_makers") or [], _above)[:8]
+        except Exception:
+            logging.exception("Home: your makers dedupe failed")
         ctx["gem_lane"] = drop_already_shown(ctx.get("gem_lane") or [], ctx.get("preamp_lane") or [])
         ctx["clones"] = collapse_cross_site(ctx["clones"])  # same mic on eBay + Reverb = one card
     except Exception:
@@ -8930,7 +8942,7 @@ def _keep_caches_warm():
                 _HT.stats()  # the Mics page's Hold-value card (own 30-min cache)
             except Exception:
                 logging.exception("Cache warm-up: hold tracker failed")
-            for _n, _f in (("mislabeled", _ML.find), ("quiet", _QA.find), ("motivated", _MOT.find), ("clones", _CM.find), ("maker_auctions", _MAU.find), ("local", _LD.find), ("lots", _LH.find), ("wanted_ads", _WA.find), ("fixers", _FU.find), ("mods", _MF.find), ("parts_radar", _PR.find)):
+            for _n, _f in (("mislabeled", _ML.find), ("quiet", _QA.find), ("motivated", _MOT.find), ("clones", _CM.find), ("maker_auctions", _MAU.find), ("your_makers", __import__("scrapers.your_makers", fromlist=["find"]).find), ("local", _LD.find), ("lots", _LH.find), ("wanted_ads", _WA.find), ("fixers", _FU.find), ("mods", _MF.find), ("parts_radar", _PR.find)):
                 try:
                     _cached_find(_n, _f, _cfg, ttl=240)
                 except Exception:

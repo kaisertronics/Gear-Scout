@@ -238,7 +238,7 @@ def drop_accessories(items, is_accessory, cable_wanted, enabled=True):
 HOME_STRIPS = {
     "new": {"accessories": True}, "hot": {"accessories": True}, "outboard": {"accessories": True},
     "mislabeled": {"accessories": True}, "quiet": {"accessories": True}, "motivated": {"accessories": True},
-    "clones": {"accessories": True}, "maker_auctions": {"accessories": True}, "local": {"accessories": True},
+    "clones": {"accessories": True}, "maker_auctions": {"accessories": True}, "your_makers": {"accessories": True}, "local": {"accessories": True},
     "lots": {"accessories": True}, "wanted_ads": {"accessories": True}, "fixers": {"accessories": True},
     "mods": {"accessories": False}, "preamp_lane": {"accessories": True},
     "mastering_chain": {"accessories": True}, "big_ticket": {"accessories": True},
