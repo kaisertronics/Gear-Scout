@@ -300,6 +300,7 @@
 
   {% set ual = l|ua_licence %}
   {% if ual %}<div class="listing-each muted" style="font-size:.85em;margin:4px 8px">{{ ual }}</div>{% endif %}
+  {% if not ual %}{% set abn = l|apollo_box_note %}{% if abn %}<div class="listing-each muted" style="font-size:.85em;margin:4px 8px">{{ abn }}</div>{% endif %}{% endif %}
 
   {% set shi = l|ship_insurance %}
   {% if shi %}<div class="listing-each muted" style="font-size:.85em;margin:4px 8px">{{ shi }}</div>{% endif %}

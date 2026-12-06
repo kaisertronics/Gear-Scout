@@ -1872,6 +1872,18 @@ def _ua_licence(l):
         return None
 
 
+@app.template_filter("apollo_box_note")
+def _apollo_box_note(l):
+    """'Plug-ins usually don't transfer' note for Apollo/UAD titles, or None (see scrapers/ua_licence.py). Sends nothing."""
+    try:
+        if not hasattr(l, "get"):
+            return None
+        from scrapers import ua_licence
+        return ua_licence.apollo_box_note(l)
+    except Exception:
+        return None
+
+
 @app.template_filter("ship_insurance")
 def _ship_insurance(l):
     """One-line 'ask about insured shipping' note for shipped ads $800+, or None (see scrapers/ship_insurance.py). Sends nothing."""

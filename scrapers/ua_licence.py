@@ -54,6 +54,26 @@ def applies(listing) -> bool:
         return False
 
 
+BOX_NOTE = "Plug-ins usually don't transfer; the value is for the box."
+_BOX_TITLE = re.compile(r"\b(apollo|uad)\b", re.I)
+_BOX_SKIP = re.compile(r"cable|case|manual|software|download|licen[sc]e\s+only", re.I)
+
+
+def apollo_box_note(listing):
+    """Show-time note for Apollo/UAD hardware titles (not accessories / plug-in-only ads), or None."""
+    try:
+        if not isinstance(listing, dict) and not hasattr(listing, "get"):
+            return None
+        title = listing.get("title")
+        if not isinstance(title, str) or not _BOX_TITLE.search(title):
+            return None
+        if _BOX_SKIP.search(title):
+            return None
+        return BOX_NOTE
+    except Exception:
+        return None
+
+
 def note(listing):
     """The one-line note, or None."""
     return NOTE if applies(listing) else None

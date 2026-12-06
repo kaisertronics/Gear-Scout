@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-06",
+    "title": "Hourly improvements",
+    "items": [
+      "Apollo and UAD ads now carry a small note: plug-ins usually don't transfer, so the value is for the box."
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "title": "Code review",
     "items": [
       "Facebook Marketplace ads are now recognised as Facebook: ads that say they ship get the Ships tag and show up under \"Ships only\", and far-away Facebook ads (over 1,500 miles) that don't mention shipping get the \"Pickup only, far away\" note. Before, only Craigslist ads got these.",
