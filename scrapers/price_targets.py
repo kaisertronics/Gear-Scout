@@ -188,7 +188,7 @@ def alert(cfg: dict) -> int:
                       f"(your {r['target']['text']} limit ${r['target']['max_price']:,})")
     title = f"Your price: {len(rows)} listing{'s' if len(rows) > 1 else ''} at or under your limit"
     if push_enabled(cfg):
-        send_push(cfg, title, "\n".join("• " + line(r) for r in rows[:6]),
+        send_push(cfg, title, "\n".join("• " + line(r) for r in rows),  # all (max 10), like the email
                   url=rows[0]["url"] if len(rows) == 1 else email_cfg.get("dashboard_url"), tags=["dollar"])
     if email_cfg.get("from") and email_cfg.get("password"):
         items = "".join(

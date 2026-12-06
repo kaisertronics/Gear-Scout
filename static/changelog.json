@@ -1,6 +1,18 @@
 [
   {
     "date": "2026-12-06",
+    "title": "Code review",
+    "items": [
+      "Facebook Marketplace ads are now recognised as Facebook: ads that say they ship get the Ships tag and show up under \"Ships only\", and far-away Facebook ads (over 1,500 miles) that don't mention shipping get the \"Pickup only, far away\" note. Before, only Craigslist ads got these.",
+      "The printable trip sheet now judges pairs of monitors against the pair price (and a lone monitor against half of it), like the cards do, so a single speaker can no longer jump to the top as a fake big discount.",
+      "The Dashboard's \"Open all regions\" Facebook button now opens each region's newest ads first, like every other Facebook search.",
+      "On heavy gear that ships, the little \"Offer $X\" button now shows the same freight-adjusted amount as the offer line beside it.",
+      "Shopping-list and your-own-price alerts now list every deal they mark as announced (up to 10), not just the first 6.",
+      "The Health page's what-if push summary now shows hours in Los Angeles time instead of UTC."
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "title": "Nightly check",
     "items": [
       "The Health page has a new Junk-word suggestions list: words that keep showing up in ads you hid and never in ads you starred. It is only a list; nothing is changed.",

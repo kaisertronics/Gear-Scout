@@ -42,7 +42,12 @@ def build(hours: int = 24, rows=None, now=None) -> dict:
             buckets.setdefault(d.replace(minute=0, second=0, microsecond=0), []).append(title or "(no title)")
         for h in sorted(buckets, reverse=True):
             titles = buckets[h]
-            out["hours"].append({"hour": h.isoformat(), "sent": len(titles), "top": titles[:3]})
+            try:  # the owner reads Los Angeles time, not UTC
+                from scrapers.timefmt import local_time
+                label = local_time(h.isoformat())
+            except Exception:
+                label = h.isoformat()[5:16].replace("T", " ") + " UTC"
+            out["hours"].append({"hour": h.isoformat(), "label": label, "sent": len(titles), "top": titles[:3]})
         out["sent"] = sum(b["sent"] for b in out["hours"])
         out["rollups"] = len(out["hours"])
         out["empty"] = out["sent"] == 0

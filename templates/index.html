@@ -343,7 +343,7 @@
     const fbmManualLinks = document.getElementById('fbm-manual-links');
 
     function fbmRegionSearchUrl(locationId, query) {
-      return `https://www.facebook.com/marketplace/${locationId}/search?query=${encodeURIComponent(query)}&sortBy=best_match`;
+      return `https://www.facebook.com/marketplace/${locationId}/search?query=${encodeURIComponent(query)}&sortBy=creation_time_descend`;
     }
 
     document.querySelectorAll('.fbm-host').forEach(el => { el.textContent = location.host; });

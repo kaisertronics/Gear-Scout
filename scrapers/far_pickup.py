@@ -7,13 +7,13 @@ FAR_MILES = 1500
 def far_tag(distance, source_name, title, description) -> Optional[int]:
     """Return miles (int) when the ad is far-away pickup-only, else None."""
     try:
-        if "facebook" not in (source_name or "").lower():
+        from scrapers.ship_tag import is_facebook_source, ship_status
+        if not is_facebook_source(source_name):  # stored as "FB Marketplace — ...", not "Facebook ..."
             return None
         if isinstance(distance, bool) or not isinstance(distance, (int, float)):
             return None
         if distance <= FAR_MILES:
             return None
-        from scrapers.ship_tag import ship_status
         if ship_status(title, description, source_name) == "ships":
             return None
         return int(round(distance))

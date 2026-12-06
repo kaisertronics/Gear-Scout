@@ -17,9 +17,15 @@ _SHIPS = re.compile(
     r"shipped|ship\s+anywhere|ship\s+it|shipping\s+is\s+available|shipping\s+possible)\b", re.I)
 
 
+def is_facebook_source(source_name: Optional[str]) -> bool:
+    """Facebook ads are stored as "FB Marketplace — <region>" / "FB — <group>" (not "Facebook ...")."""
+    src = (source_name or "").lower().strip()
+    return "facebook" in src or src == "fb" or src.startswith(("fb ", "fb-", "fb—"))
+
+
 def ship_status(title: Optional[str], description: Optional[str], source_name: Optional[str]) -> Optional[str]:
     src = (source_name or "").lower()
-    if "facebook" not in src and "craigslist" not in src:
+    if not is_facebook_source(src) and "craigslist" not in src:
         return None
     text = f"{title or ''} \n {description or ''}".replace("’", "'")
     if _PICKUP.search(text):

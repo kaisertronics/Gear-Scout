@@ -4525,6 +4525,11 @@ def _trip_rows(limit: int = 12) -> list:
                 if isinstance(comp, dict) and comp.get("ref") and comp.get("pct") is not None:
                     pct = float(comp["pct"])
                     used = comp.get("ref")
+                    # same pair / single-monitor correction the cards show (a lone monitor must not be
+                    # judged against the pair value, or a pair against one unit)
+                    _pc = _pair_comp(l) or _single_comp(l)
+                    if _pc and _pc.get("pct") is not None:
+                        pct = float(_pc["pct"])
                 elif price:
                     v = market_value.value(l.get("title") or "")[0]
                     if v and v > 0:

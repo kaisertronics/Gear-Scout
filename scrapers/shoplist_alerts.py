@@ -83,7 +83,7 @@ def alert(cfg: dict) -> int:
     from scrapers.notify import push_enabled, send_push
     if push_enabled(cfg):
         title = f"Shopping list: {len(rows)} deal{'s' if len(rows) > 1 else ''}"
-        body = "\n".join(f"• {r['item'][:40]}: {r['title'][:50]} — {r['price']}" for r in rows[:6])
+        body = "\n".join(f"• {r['item'][:40]}: {r['title'][:50]} — {r['price']}" for r in rows)  # all (max 10): every row below is marked as announced
         send_push(cfg, title, body, url=rows[0]["url"] if len(rows) == 1 else (cfg.get("email") or {}).get("dashboard_url"),
                   tags=["shopping_cart"])
     now = datetime.now(timezone.utc).isoformat()

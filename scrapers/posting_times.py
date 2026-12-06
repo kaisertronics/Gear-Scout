@@ -49,7 +49,7 @@ def _times() -> list:
     since = (datetime.now(timezone.utc) - timedelta(days=DAYS)).isoformat()
     conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True, timeout=30)
     try:
-        rows = conn.execute("SELECT title, COALESCE(posted_at, first_seen) FROM seen WHERE first_seen >= ?"
+        rows = conn.execute("SELECT title, COALESCE(NULLIF(posted_at, ''), first_seen) FROM seen WHERE first_seen >= ?"
                             " AND duplicate = 0 AND hidden = 0", (since,)).fetchall()
     finally:
         conn.close()
