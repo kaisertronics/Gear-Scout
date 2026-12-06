@@ -43,3 +43,46 @@ def note(listing) -> Optional[str]:
         return "Heavy (about %d lbs), freight may add about $%d" % best
     except Exception:
         return None
+
+
+def freight_usd(listing) -> int:
+    """Rough freight dollars for the ad (same match as note()), or 0 when note() says nothing."""
+    try:
+        if not note(listing):
+            return 0
+        text = _text(listing)
+        best = 0
+        for rx, _name, _lbs, usd in _COMPILED:
+            if rx.search(text) and usd > best:
+                best = usd
+        return int(best)
+    except Exception:
+        return 0
+
+
+def adjust_offer(offer, listing):
+    """Show-time: a copy of the suggested-offer dict with rough freight taken off the amount
+    (never below 50% of the original suggestion) plus a 'freight_line'. Unchanged when no freight."""
+    try:
+        if not offer or not offer.get("amount"):
+            return offer
+        usd = freight_usd(listing)
+        if usd <= 0:
+            return offer
+        orig = int(offer["amount"])
+        new = max(orig - usd, int(-(-orig * 0.5 // 1)))
+        new = int(round(new / 5.0)) * 5
+        new = max(new, int(-(-orig * 0.5 // 1)))
+        if new >= orig:
+            return offer
+        out = dict(offer)
+        out["amount"] = new
+        out["orig_amount"] = orig
+        out["freight_line"] = ("Includes about $%d rough freight: your out-the-door price lands near $%s"
+                               % (usd, format(new + usd, ",")))
+        msg = out.get("msg")
+        if msg:
+            out["msg"] = msg.replace("$%s" % format(orig, ","), "$%s" % format(new, ","), 1)
+        return out
+    except Exception:
+        return offer

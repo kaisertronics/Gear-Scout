@@ -2341,6 +2341,16 @@ def _heavy_ship(l):
         return None
 
 
+@app.template_filter("freight_offer")
+def _freight_offer(l):
+    """The card's suggested offer with rough freight taken off for heavy shipping gear (show-time only)."""
+    try:
+        from scrapers.heavy_ship import adjust_offer
+        return adjust_offer(l.get("offer"), l)
+    except Exception:
+        return l.get("offer")
+
+
 @app.template_filter("apollo_generation")
 def _apollo_generation(l):
     """Generation label for a UA interface title (tag only, see scrapers/apollo_generation.py)."""
