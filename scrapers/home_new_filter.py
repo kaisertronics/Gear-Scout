@@ -330,7 +330,8 @@ def is_guitar_amp_bundle(title):
 
 _AMP_LEAD_MIC = re.compile(r"\b(?:mics?|microphones?)\b", re.I)
 _ENTRY_INTERFACE = re.compile(
-    r"\bmotu\s+m[2-6]\b|\bfocusrite\s+(?:scarlett|solo|2i2|2i4|vocaster|clarett\s+solo)\b|\bscarlett\s+(?:solo|2i2|2i4|4i4|\d+i\d+)\b"
+    r"\bmotu\s+m[2-6]\b|\bfocusrite\s+(?:scarlett|solo|2i2|2i4|vocaster|clarett\s+solo)\b|\bscarlett\s+(?:solo|2i2|2i4|4i4|\d+i\d+)\b|\bfocusrite\s+(?:scarlett\s+)?\d+i\d+\b"
+    r"|\btascam\s+(?:\w+\s+)?(?:208i|ixr)\b|\baudient\s+id\s?[2-4]\b"
     r"|\bbehringer\s+(?:um2|umc|uca)\w*|\bu-?phoria\b"
     r"|\bpresonus\s+(?:audiobox|studio\s*(?:24|26|68)c?\b|revelator)\b|\baudiobox\b"
     r"|\bsteinberg\s+ur\s?(?:12|22|24)\b|\btascam\s+us[\s-]?(?:1x2|2x2|4x4|16x08)\b"
