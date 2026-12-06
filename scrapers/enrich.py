@@ -125,8 +125,16 @@ def is_bundle(title: Optional[str]) -> bool:
     return len(_model_tokens(t)) >= 2 and len(kinds) >= 2
 
 
+_MARKET_PREFIX = re.compile(
+    r"^\W*(?:just listed|new listing|price drop(?:ped)?)\s*[,:\-–—]*\s*", re.I)
+
+
 def is_lot(title: Optional[str]) -> bool:
-    return bool(title and _LOT_RE.search(title))
+    if not title:
+        return False
+    # Facebook prefixes ("Just listed, 4 Microphones...") hide a leading count.
+    title = _MARKET_PREFIX.sub("", title, count=1)
+    return bool(_LOT_RE.search(title))
 
 
 _PART_FOR = re.compile(
