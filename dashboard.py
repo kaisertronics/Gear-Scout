@@ -4537,7 +4537,7 @@ def _trip_rows(limit: int = 12) -> list:
             age = l.get("age_days")
             out.append({
                 "title": l.get("title") or "", "price": price, "pct": pct, "band": b.get("label"),
-                "place": loc, "url": l.get("url") or "",
+                "place": loc, "url": l.get("url") or "", "miles": l.get("meetup_miles"),
                 "age": (None if age is None else ("today" if age < 1 else f"{int(age)}d")),
                 "map": ("https://www.google.com/maps/search/?api=1&query=" + quote(_trip_map_query(place, zip_code))) if place else "",
             })
@@ -4576,7 +4576,13 @@ def trip_page():
     except Exception:
         app.logger.exception("trip sheet")
         rows = []
-    return render_template("trip.html", rows=rows)
+    route = None
+    try:
+        from scrapers import trip_route
+        route = trip_route.plan(rows)
+    except Exception:
+        app.logger.exception("trip route")
+    return render_template("trip.html", rows=rows, route=route)
 
 
 def _ua_reverb_pulse() -> list:

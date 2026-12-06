@@ -33,6 +33,19 @@
     {% endfor %}
     </tbody>
   </table>
+  {% if route %}
+  <h3>Suggested driving order</h3>
+  <ol>
+    {% for s in route.stops %}
+    <li>{{ s.town }} — {{ s.ads }} ad{{ '' if s.ads == 1 else 's' }}{% if s.one_way is not none %} <span class="muted">(about {{ s.one_way|round|int }} miles from home{% if s.guessed %}, guessed{% endif %})</span>{% elif s.band %} <span class="muted">({{ s.band }})</span>{% endif %}</li>
+    {% endfor %}
+  </ol>
+  {% if route.total_miles is not none %}
+  <p><strong>Rough whole trip:</strong> about {{ route.total_miles|round|int }} miles round trip,
+    about {{ '%.1f'|format(route.hours) }} hours of driving, about ${{ '%.0f'|format(route.gas) }} in gas.
+    <span class="muted">(Rough guess: out to the farthest town and back, {{ route.mph|int }} mph, ${{ '%.2f'|format(route.rate) }} a mile.)</span></p>
+  {% endif %}
+  {% endif %}
   {% else %}
   <p class="muted">No fresh local ads right now.</p>
   {% endif %}
