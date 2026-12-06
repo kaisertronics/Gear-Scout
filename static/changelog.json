@@ -21,6 +21,7 @@
     "date": "2026-12-05",
     "title": "Hourly improvements",
     "items": [
+      "Funding page: gear you've bought now has a \"Draft a sale ad\" button with a copy-ready title, description and asking price (draft only, nothing is posted).",
       "Shotgun camera mics (like the Sennheiser MKE 600) and USB desk controllers with motorized faders (like the Yamaha CC1) no longer show up on Home.",
       "Health now has a \"Quiet hours\" list: times of day this past week when a site usually brings new ads but brought none, so you can spot gaps in coverage.",
       "Camera bundles that happen to include a microphone (like a Sony Alpha 7 IV kit) no longer show up on Home.",

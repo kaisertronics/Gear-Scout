@@ -138,4 +138,20 @@
 </section>
 {% endfor %}
 {% endif %}
+{% if sell_drafts %}
+<section class="card" style="margin-top:14px">
+  <h3>Selling something you own?</h3>
+  <p class="muted">Ready-to-paste ad drafts. Nothing is posted for you.</p>
+  {% for d in sell_drafts %}
+  <details style="margin:6px 0">
+    <summary>Draft a sale ad: {{ d.name }}</summary>
+    <pre class="sd-text" style="white-space:pre-wrap;font:inherit;margin:8px 0">{{ d.title }}
+{% if d.price %}Asking ${{ d.price }}{% else %}Asking: set your price{% endif %}
+
+{{ d.body }}</pre>
+    <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.innerText);this.textContent='Copied'">Copy ad</button>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
 {% endblock %}

@@ -4609,9 +4609,16 @@ def funding_page():
     except Exception:
         app.logger.exception("funding buy plan")
         buy_plan = None
+    sell_drafts = []
+    try:
+        from scrapers import flips, market_value as _mv, sell_draft
+        sell_drafts = sell_draft.owned_drafts(flips.load(), _mv.value)
+    except Exception:
+        app.logger.exception("funding sell drafts")
+        sell_drafts = []
     return render_template("funding.html", data=data, plans=plans, trade_sellers=trade_sellers,
                            spend=spend, real_price=real_price, return_clocks=return_clocks,
-                           buy_plan=buy_plan)
+                           buy_plan=buy_plan, sell_drafts=sell_drafts)
 
 
 @app.route("/overseas")
