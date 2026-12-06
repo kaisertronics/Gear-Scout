@@ -6032,8 +6032,10 @@ def _home_page(ctx_only=False):
     try:  # show-time tag on Smokin' hot cards whose stored photo is empty (no filtering)
         from scrapers.no_photo_tag import tag as _nophoto282, ask_draft as _nophotoask283
         from scrapers.untested_tag import tag as _untested287, offer_hint as _untested_offer292
+        from scrapers.stolen_photo import tag as _stolen514
         for _l in list(ctx.get("hot") or []) + [y for s in ctx.get("hot_stacks") or [] for y in s.get("rows") or []]:
             if isinstance(_l, dict):
+                _l["stolen_photo_tag"] = _stolen514(_l)
                 _l["no_photo_tag"] = _nophoto282(_l)
                 _l["no_photo_ask"] = _nophotoask283(_l)
                 _l["untested_tag"] = _untested287(_l)

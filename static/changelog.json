@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-05",
+    "title": "Copied-photo warning",
+    "items": [
+      "Smokin' hot ads on Home now show a small warning when the same photo was already used by an older ad from a different seller (a common scam sign). It is only a tag, nothing is hidden."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "title": "Code review",
     "items": [
       "Home's \"New since you last looked\" list puts $300-$950 mics and preamps first again (a newer feature had accidentally replaced the code that did this).",
