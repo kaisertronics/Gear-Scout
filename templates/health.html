@@ -200,6 +200,14 @@
     {% else %}<p class="muted">Nothing you hid has dropped 30% or more lately. (This is only a report; nothing is ever unhidden for you.)</p>{% endif %}
   </section>
 
+  <section class="panel">
+    <h2>🗑️ Junk-word suggestions</h2>
+    {% if junk_words %}
+    <ul>{% for j in junk_words %}<li><strong>{{ j.word }}</strong>: in {{ j.count }} ads you hid, in none you starred</li>{% endfor %}</ul>
+    <p class="muted">Words that show up in the titles of 5 or more hidden ads and in no starred ad. Just a report; no settings were changed and nothing was sent or removed.</p>
+    {% else %}<p class="muted">No word shows up in 5 or more hidden ads while missing from every starred ad. (This is only a report.)</p>{% endif %}
+  </section>
+
   {% if acc_terms %}
   <section class="panel">
     <h2>🔌 Searches that bring in cheap cables and parts</h2>

@@ -3,6 +3,7 @@
     "date": "2026-12-06",
     "title": "Nightly check",
     "items": [
+      "The Health page has a new Junk-word suggestions list: words that keep showing up in ads you hid and never in ads you starred. It is only a list; nothing is changed.",
       "Everything is healthy: no errors in either part of Gear Scout, and your Wanted terms were searched 4 minutes ago.",
       "New ads are reaching you quickly: 22 of 31 within an hour of being posted, 30 within 6 hours.",
       "187 of the top 200 Feed ads were re-checked as still for sale in the last 6 hours.",
