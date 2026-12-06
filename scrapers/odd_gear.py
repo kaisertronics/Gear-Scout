@@ -82,6 +82,31 @@ def is_conference_mic(l):
     return bool(_CONFERENCE.search(l.get("title") or ""))
 
 
+# Shotgun / camera / video mics (MKE 600, VideoMic, on-camera): not studio gear.
+_SHOTGUN = re.compile(
+    r"(?<![a-z0-9])(?:shotgun|mke\s?-?(?:600|400)|videomic\w*|on[\s-]camera)(?![a-z0-9])", re.I)
+
+
+def is_shotgun_mic(l):
+    return bool(_SHOTGUN.search(l.get("title") or ""))
+
+
+# USB DAW controllers (Yamaha CC1, Stream Deck style); a "motorized fader" on a console / preamp /
+# interface ad does not count.
+_USB_CTRL = re.compile(
+    r"(?<![a-z0-9])(?:usb\s+controller|stream\s?deck)(?![a-z0-9])", re.I)
+_MOTOR_FADER = re.compile(r"(?<![a-z0-9])motori[sz]ed\s+faders?(?![a-z0-9])", re.I)
+_CTRL_NOT = re.compile(
+    r"console|preamp|pre-amp|mixer|mixing|interface|channel\s+strip|compressor|equalizer|\beq\b", re.I)
+
+
+def is_usb_controller(l):
+    t = l.get("title") or ""
+    if _USB_CTRL.search(t):
+        return True
+    return bool(_MOTOR_FADER.search(t)) and not _CTRL_NOT.search(t)
+
+
 # Empty mic bodies sold as parts ("TLM-103 microphone body shell", "housing only", "no capsule"):
 # not a working mic. "U87 with capsule" and a normal mic ad never match.
 _MIC_SHELL = re.compile(
@@ -532,7 +557,7 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
                     and not _wanted_names_guitar(l):
                 continue
             odd = is_odd_gear(l) or is_field_recorder(l) or is_small_hobby_mixer(l) or is_headphone_or_single_speaker(l) \
-                or is_conference_mic(l) or is_mic_shell(l) or is_handheld_vocal_mic(l) or is_guitar_amp_gear(l) or is_pa_install_gear(l) or is_power_tool(l) or is_camera_aviation_gear(l) or is_mic_accessory(l) or (console_modules and is_console_module(l))
+                or is_conference_mic(l) or is_shotgun_mic(l) or is_usb_controller(l) or is_mic_shell(l) or is_handheld_vocal_mic(l) or is_guitar_amp_gear(l) or is_pa_install_gear(l) or is_power_tool(l) or is_camera_aviation_gear(l) or is_mic_accessory(l) or (console_modules and is_console_module(l))
             # A Telex term (e.g. "Pm1000") must not rescue a console part / channel-strip pair (item 180).
             if console_modules and is_console_module(l) and not (l.get("favorite") or l.get("mic")):
                 continue
