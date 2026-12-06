@@ -3,6 +3,7 @@
     "date": "2026-12-06",
     "title": "Same-model price spread",
     "items": [
+      "eBay auctions that still have more than an hour left no longer show in Best deals, because a current bid isn't the final price.",
       "When two live ads for the same model are on a page (say a Sony C-37P at $1,800 and another at $2,300), the pricier card now says \"Cheaper one: $1,800\" and links straight to the cheaper ad. It only shows when the cheaper one is at least 15% lower, and never for lots, pairs or parts."
     ]
   },

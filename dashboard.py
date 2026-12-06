@@ -5312,6 +5312,11 @@ def _mics_ctx() -> dict:
                      "label": "Sold" if "sales" in (d.get("basis") or "") else "Used market"}
     deals_warn = [l for l in deals if l.get("warn")]
     deals = [l for l in deals if not l.get("warn") and not _thin_value(l)]  # rough values stay out of Best deals
+    try:  # a live auction's current bid is not a final price (item 535)
+        from scrapers.auction_note import still_bidding
+        deals = [l for l in deals if not still_bidding(l)]
+    except Exception:
+        logging.exception("live auction filter failed")
     try:  # a pair priced near market in total is not a 50%-off deal (pair comps compared per piece)
         from scrapers.pair_guard import drop_near_market
         deals = drop_near_market(deals)

@@ -33,6 +33,31 @@ def _worded(l):
     return NOTE
 
 
+def still_bidding(l, now=None):
+    """True for a live auction with more than an hour left (item 535).
+
+    A current bid is not a final price, so these stay out of Best deals.
+    Unknown end time on an auction counts as still bidding.
+    """
+    try:
+        if not l or l.get("sold"):
+            return False
+        is_auc = l.get("is_auction")
+        if is_auc is None:
+            from scrapers.freshness import is_auction
+            is_auc = is_auction(l)
+        if not is_auc:
+            return False
+        now = time.time() if now is None else now
+        left = l.get("auction_left")
+        ts = left.get("ts") if isinstance(left, dict) else _end_ts(l.get("description"))
+        if ts is None:
+            return True
+        return ts - now > 3600
+    except Exception:
+        return False
+
+
 def note_for(l, now=None):
     """Return the note text, or "" when it doesn't apply."""
     try:
