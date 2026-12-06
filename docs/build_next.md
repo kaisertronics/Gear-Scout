@@ -558,3 +558,5 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 513. ✓ **Sell-my-gear ad drafts, slice 1** (ee4e9f22, BIG, Dec 5 block): on /funding, for each owned item, a copy-ready ad (title, short description, price from used value). Draft only; sends nothing; add a test.
 514. ✓ **Stolen-photo check, slice 1** (2604201c, Dec 5 block): flag an ad whose stored photo URL/file is shared with an older ad from a different seller. Stored data only; tag only; add a test.
 515. ✓ **Push roll-up report** (edb909d9, Dec 5 block): on Health, show what one hourly top-3 summary push would have been versus the pushes sent. Report only; changes nothing about sending; add a test.
+516. **Seller-history tag on Facebook/Craigslist cards** (new, Dec 6): when the same seller name/phone-free handle has 2+ earlier ads in our stored data, show "seller has N other ads" on the card (reseller hint). Stored data only; tag only; add a test.
+517. **Price-per-channel line for multi-channel preamps** (new, Dec 6): on Home/Deals cards for 8-channel preamps, show "$X per channel" next to the price, from the title. Show-time only; sends nothing; add a test.
