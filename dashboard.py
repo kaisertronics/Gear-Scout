@@ -4539,17 +4539,40 @@ def _trip_rows(limit: int = 12) -> list:
                 "title": l.get("title") or "", "price": price, "pct": pct, "band": b.get("label"),
                 "place": loc, "url": l.get("url") or "",
                 "age": (None if age is None else ("today" if age < 1 else f"{int(age)}d")),
-                "map": ("https://www.google.com/maps/search/?api=1&query=" + quote(place)) if place else "",
+                "map": ("https://www.google.com/maps/search/?api=1&query=" + quote(_trip_map_query(place, zip_code))) if place else "",
             })
     out.sort(key=lambda r: (r["pct"] is None, -(r["pct"] or 0), r["price"] if r["price"] is not None else 1e9))
     return out[:limit]
+
+
+def _trip_map_query(place: str, home_zip: str) -> str:
+    """Map search text: the town, nudged toward the owner's area unless it already has a zip."""
+    import re
+    place = (place or "").strip()
+    if not place or re.search(r"\b\d{5}\b", place) or not home_zip:
+        return place
+    return f"{place} near {home_zip}"
+
+
+_TRIP_CACHE: dict = {}
+
+
+def _trip_rows_cached(ttl: int = 600) -> list:
+    """/trip took ~13 s cold: keep the finished rows for 10 minutes (read-only data)."""
+    import time as _t
+    hit = _TRIP_CACHE.get("v")
+    if hit and _t.time() - hit[0] < ttl:
+        return hit[1]
+    rows = _trip_rows()
+    _TRIP_CACHE["v"] = (_t.time(), rows)
+    return rows
 
 
 @app.route("/trip")
 def trip_page():
     """One-page printable list of the best fresh local ads (read-only, sends nothing)."""
     try:
-        rows = _trip_rows()
+        rows = _trip_rows_cached()
     except Exception:
         app.logger.exception("trip sheet")
         rows = []
