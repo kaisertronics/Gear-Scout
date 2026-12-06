@@ -6671,8 +6671,55 @@ def _check_paste(title, price_text, desc):
         except Exception:
             logging.exception("Paste check: offer failed")
     pct = round((1 - price / used) * 100) if used and price > 0 else None
+    try:
+        similar = _check_similar(title)
+    except Exception:
+        logging.exception("Paste check: similar ads failed")
+        similar = []
     return {"title": title, "price": price, "desc": desc, "used": used, "pct": pct,
-            "flags": flags, "offer": off}
+            "flags": flags, "offer": off, "similar": similar}
+
+
+def _check_similar(title, limit=3):
+    """The cheapest fresh, still-for-sale ads already stored for the same model as `title`.
+    Read-only; same fresh rule as the other pages (scrapers/freshness.keep)."""
+    import sqlite3
+    from scrapers import freshness
+    from scrapers.enrich import is_accessory_only, model_key, parse_price
+    from scrapers.store import _conn
+    base = (model_key(title) or "").split("|")[0].strip()
+    if not base:
+        return []
+    cut = (datetime.now(timezone.utc) - timedelta(days=14)).isoformat()
+    with _conn() as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            "SELECT title, price, url, source_name, first_seen, posted_at, location FROM seen"
+            " WHERE COALESCE(hidden,0)=0 AND COALESCE(duplicate,0)=0 AND COALESCE(sold,0)=0"
+            " AND COALESCE(pending,0)=0 AND url IS NOT NULL AND price IS NOT NULL"
+            " AND COALESCE(NULLIF(posted_at,''), first_seen) >= ?", (cut,)).fetchall()
+    ads = []
+    for r in rows:
+        r = dict(r)
+        if (model_key(r["title"]) or "").split("|")[0] != base:
+            continue
+        amt = parse_price(r.get("price"))
+        if not amt or amt <= 0 or is_accessory_only(r["title"]):
+            continue
+        if "kijiji" in (r.get("source_name") or "").lower():
+            continue  # owner rule: no Canadian listings
+        r["amount"] = amt
+        ads.append(r)
+    if not ads:
+        return []
+    # skip parts/junk-priced ones: under 60% of the middle price for this model
+    amts = sorted(a["amount"] for a in ads)
+    med = amts[len(amts) // 2]
+    ads = [a for a in ads if a["amount"] >= 0.6 * med]
+    ads = freshness.keep(ads)
+    ads.sort(key=lambda a: a["amount"])
+    return [{"title": a["title"], "amount": a["amount"], "url": a["url"],
+             "site": a.get("source_name") or "", "where": a.get("location") or ""} for a in ads[:limit]]
 
 
 @app.route("/check", methods=["GET", "POST"])

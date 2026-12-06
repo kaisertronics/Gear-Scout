@@ -30,6 +30,12 @@
       <p class="muted">Message to copy:</p>
       <p><textarea rows="4" readonly style="width:100%">{{ result.offer.msg }}</textarea></p>
       {% else %}enter a price to get one.</p>{% endif %}
+    {% if result.similar %}
+    <p><strong>Cheapest similar ads right now:</strong></p>
+    <ul>{% for s in result.similar %}
+      <li><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title }}</a> &mdash; ${{ '{:,.0f}'.format(s.amount) }}{% if s.site %} on {{ s.site }}{% endif %}{% if s.where %}, {{ s.where }}{% endif %}</li>
+    {% endfor %}</ul>
+    {% endif %}
   </section>
   {% endif %}
 {% endblock %}
