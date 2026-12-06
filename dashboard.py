@@ -3240,6 +3240,12 @@ def _deals_render():
             rough = [l for l in rough if not _over192(l)]
     except Exception:
         logging.exception("Deals: above-budget section failed")
+    try:  # item 534: the pricier of two live same-model cards links to the cheaper one (copies, show-time only)
+        from scrapers.spread_note import annotate_many as _spread534
+        steals_band, steals_old, trusted, trusted_cables, rough, over_budget = _spread534(
+            steals_band, steals_old, trusted, trusted_cables, rough, over_budget)
+    except Exception:
+        logging.exception("Deals: spread note failed")
     return render_template("deals.html", trusted=trusted, trusted_cables=trusted_cables, rough=rough, age=age, sort=sort, ages=DEAL_AGES,
                            price=price, prices=DEAL_PRICES, counts=counts, rebuilding=_deals_state["running"],
                            ships=ships, ships_total=ships_total, steals_band=steals_band, steals_old=steals_old,
@@ -4480,6 +4486,12 @@ def _meetup_render():
         return meetup_bands.group(rows, zip_code)
     # unsorted bands are kept 10 minutes so the cuts / delivered sorts only re-order (show-time only)
     bands = meetup_bands.cached_bands(("meetup", zip_code, _sort_is_lowest()), _build_bands, ttl=600)
+    try:  # item 534: pricier same-model card links to the cheaper one (copies, show-time only)
+        from scrapers.spread_note import annotate_many as _spread534
+        _new534 = _spread534(*[b["items"] for b in bands])
+        bands = [dict(b, items=its) for b, its in zip(bands, _new534)]
+    except Exception:
+        app.logger.exception("meetup spread note")
     sort_delivered = _sort_arg() == "delivered"
     if sort_delivered:  # show-time reorder only: cheapest price + listed shipping first inside each band
         try:
@@ -5928,6 +5940,11 @@ def _home_page(ctx_only=False):
             local = mark_local(local)
         except Exception:
             logging.exception("Home: pair/lot tag (local) failed")
+        try:  # item 534: pricier same-model card links to the cheaper one (copies, show-time only)
+            from scrapers.spread_note import annotate
+            local = annotate(local)
+        except Exception:
+            logging.exception("Home: spread note (local) failed")
         if request.args.get("ships") == "1":  # applied after the cached list is built
             local = [l for l in local if l["ship_status"] == "ships"]
     except Exception:
