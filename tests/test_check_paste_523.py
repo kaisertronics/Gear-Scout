@@ -30,4 +30,10 @@ assert dashboard._check_paste("", "100", "")["used"] is None
 # the page escapes what was pasted
 r = c.post("/check", headers=H, data={"title": "<script>x</script>", "price": "10"})
 assert r.status_code == 200 and b"<script>x</script>" not in r.data
+# copy button (item 526): present with the verdict, absent on the empty form
+r = c.post("/check", headers=H, data={"title": "Neumann U87 Ai", "price": "1800"})
+assert b'id="copy-verdict"' in r.data and b"Suggested offer: $" in r.data
+assert b'id="copy-verdict"' not in c.get("/check", headers=H).data
+r = c.post("/check", headers=H, data={"title": "Zzzz Unknown Thing", "price": ""})
+assert r.status_code == 200 and b'id="copy-verdict"' in r.data
 print("ok")

@@ -36,6 +36,27 @@
       <li><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title }}</a> &mdash; ${{ '{:,.0f}'.format(s.amount) }}{% if s.site %} on {{ s.site }}{% endif %}{% if s.where %}, {{ s.where }}{% endif %}</li>
     {% endfor %}</ul>
     {% endif %}
+    {% set _lines = [] %}
+    {% if result.title %}{% set _ = _lines.append(result.title) %}{% endif %}
+    {% if result.used %}{% set _vt = 'Used value: about $' ~ '{:,.0f}'.format(result.used) %}
+      {% if result.price and result.pct is not none %}{% set _vt = _vt ~ ' (ask $' ~ '{:,.0f}'.format(result.price) ~ ', ' ~ (result.pct|abs) ~ '% ' ~ ('under' if result.pct > 0 else 'over') ~ ')' %}{% endif %}
+      {% set _ = _lines.append(_vt) %}
+    {% else %}{% set _ = _lines.append('Used value: not enough sales to say') %}{% endif %}
+    {% set _ = _lines.append('Scam signs: ' ~ (result.flags|join('; ') if result.flags else 'none seen')) %}
+    {% if result.offer %}{% set _ = _lines.append('Suggested offer: $' ~ '{:,}'.format(result.offer.amount) ~ ' (up to about $' ~ '{:,}'.format(result.offer.walk) ~ ')') %}{% endif %}
+    <p><button class="btn" type="button" id="copy-verdict" data-text="{{ _lines|join('\n') }}">Copy summary</button> <span class="muted" id="copy-verdict-done"></span></p>
+    <script>
+    document.getElementById('copy-verdict').addEventListener('click', function () {
+      var t = this.getAttribute('data-text'), done = document.getElementById('copy-verdict-done');
+      function ok() { done.textContent = 'Copied.'; }
+      function fallback() {
+        var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select();
+        try { document.execCommand('copy'); ok(); } catch (e) { done.textContent = 'Could not copy.'; }
+        document.body.removeChild(a);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(ok, fallback); } else { fallback(); }
+    });
+    </script>
   </section>
   {% endif %}
 {% endblock %}

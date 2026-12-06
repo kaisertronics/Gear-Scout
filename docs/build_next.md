@@ -570,4 +570,4 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 524. ✓ (Dec 6 block, scrapers/heavy_ship.py adjust_offer, tests/test_freight_offer_524.py) **Freight-aware offer helper** (1f2f6167, Dec 6 block): where the offer helper suggests an offer on an ad that heavy_ship.note flags, subtract the rough freight from the suggestion and say so in one line. Show-time only; sends nothing; add a test.
 
 525. ✓ (Dec 6) **Live comps on /check** (ac4d27af, Dec 6 7th): on /check, after the verdict, list the 3 cheapest similar ads already in the database (same model key, still for sale, fresh per freshness.py). Read-only; fetches nothing; sends nothing; add a test.
-526. **Copy-the-verdict button on /check** (new, Dec 6 7th): a "Copy summary" button that puts the used value, scam signs and suggested offer on the clipboard as plain text. Page-only; sends nothing; add a test.
+526. ✓ (Dec 6 9th, templates/check.html, tests/test_check_paste_523.py) **Copy-the-verdict button on /check** (new, Dec 6 7th): a "Copy summary" button that puts the used value, scam signs and suggested offer on the clipboard as plain text. Page-only; sends nothing; add a test.

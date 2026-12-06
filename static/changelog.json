@@ -3,6 +3,7 @@
     "date": "2026-12-06",
     "title": "Hourly improvements",
     "items": [
+      "The /check page has a new \"Copy summary\" button that puts the used value, scam signs and suggested offer on your clipboard as plain text.",
       "The /check page now also lists the 3 cheapest similar ads we already have (same model, still for sale, fresh), so you can compare before you buy.",
       "New page /check: paste any ad's title, price and text and it shows the used value, scam signs and a suggested offer. Nothing is fetched or saved.",
       "The suggested offer on heavy shipping gear (consoles, big monitors, tube amps) now takes off a rough freight cost and tells you the out-the-door price.",
