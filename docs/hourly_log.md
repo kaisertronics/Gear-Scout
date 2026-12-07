@@ -819,3 +819,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - (Dec 7, 9PM, after deploy) Deployed: yes. / 200 0.07s, /mics 200 0.02s, /login 200, /hunt 200 but 30s cold right after restart (known; recheck warm next run, the new log line shows it). No Traceback.
 - Hourly: Dec 7 (10:11AM) runner note: the nightly run (exit 0) left no log line; 1 commit(s); runner deployed dashboard.
 - Hourly (Dec 7, 11PM): nothing built (no Traceback, queue empty, no safe small win this run). Stale ads on Home: 0 of 74. Pages: / 200 0.02s, /mics 200 0.01s, /hunt 200 2.3s (rechecked as asked; under 3s). Deployed: no.
+- Hourly (Dec 7, 11PM #2): nothing built (no Traceback; queue was empty; sampled Home cards, all real gear with sane comps; added items 552 and 553). Stale ads on Home: 0 of 75. Pages: / 200 0.02s, /mics 200 0.02s. Deployed: no.
