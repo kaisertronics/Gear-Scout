@@ -821,3 +821,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly (Dec 7, 11PM): nothing built (no Traceback, queue empty, no safe small win this run). Stale ads on Home: 0 of 74. Pages: / 200 0.02s, /mics 200 0.01s, /hunt 200 2.3s (rechecked as asked; under 3s). Deployed: no.
 - Hourly (Dec 7, 11PM #2): nothing built (no Traceback; queue was empty; sampled Home cards, all real gear with sane comps; added items 552 and 553). Stale ads on Home: 0 of 75. Pages: / 200 0.02s, /mics 200 0.02s. Deployed: no.
 - Hourly (Dec 8, 12AM): item 552 shipped (/hunt lane for API/CAPI 500-series modules and chassis, budget line $1,000 each / $2,000 pair is display only). No Traceback. Stale ads on Home: 0 of 74. Pages: / 200 0.03s, /mics 200 0.03s, /hunt 200 25.7s (cold right after restart, known). Deployed: yes.
+- Hourly: Dec 7 (11:48AM) runner note: the code-review run (exit 0) left no log line; 1 commit(s); nothing to deploy.
