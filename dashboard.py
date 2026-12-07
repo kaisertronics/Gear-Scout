@@ -3330,8 +3330,14 @@ def hunt_page():
     """U87 and Distressor hunt board: cheapest fresh live ones against the owner's budget (show-time only)."""
     from scrapers import hunt_board, mic_focus
     sections = {"u87": [], "distressor": [], "la2a": [], "c1176": [], "eqp1a": [], "console": []}
+    _t0 = time.perf_counter()
+    _ran = []  # filled only when the finder actually runs here (a cold build)
+
+    def _hunt_find(cfg):
+        _ran.append(1)
+        return hunt_board.fresh_rows(cfg)
     try:
-        rows = mic_focus.still_showing(_cached_find("hunt_board", lambda cfg: hunt_board.fresh_rows(cfg), load_config_raw()))
+        rows = mic_focus.still_showing(_cached_find("hunt_board", _hunt_find, load_config_raw()))
         picked = hunt_board.select(rows)
         for k, lst in picked.items():
             by_url = {r["url"]: r for r in lst}
@@ -3349,6 +3355,7 @@ def hunt_page():
                 empty_lines[k] = hunt_board.last_seen_line(d)
     except Exception:
         app.logger.exception("hunt last seen")
+    app.logger.info("hunt page built in %.2fs (%s)", time.perf_counter() - _t0, "cold" if _ran else "warm")
     return render_template("hunt.html", empty_lines=empty_lines, u87=sections["u87"], distressors=sections["distressor"],
                            u87_single=hunt_board.U87_SINGLE, dist_single=hunt_board.DIST_SINGLE,
                            dist_pair=hunt_board.DIST_PAIR, la2a=sections["la2a"],
