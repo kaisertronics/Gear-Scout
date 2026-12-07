@@ -3,6 +3,7 @@
     "date": "2026-12-07",
     "title": "Hourly improvements",
     "items": [
+      "Health page now says plainly whether we can tell when you open a push from your phone (\"Tracking works\" or \"looks broken\").",
       "Reverb and eBay ads that look a lot like ads you already hid now show greyed out (\"Looks like ads you hid\"). Nothing is hidden for good.",
       "Starred mics now show \"lowest seen: $X\" when we've seen the same model listed cheaper than the current ask."
     ]

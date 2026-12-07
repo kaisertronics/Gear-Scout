@@ -127,6 +127,47 @@ def mark_opened(row_id) -> None:
         pass
 
 
+def tracking_check() -> dict:
+    """Self-test of push-open tracking on a throwaway database (never touches the real one)."""
+    import os
+    import sqlite3
+    import tempfile
+    global _conn
+    real = _conn
+    tmpdir = None
+    try:
+        tmpdir = tempfile.mkdtemp(prefix="gs_pushcheck_")
+        path = os.path.join(tmpdir, "t.db")
+        _conn = lambda: sqlite3.connect(path)  # noqa: E731
+        link = "https://example.com/x"
+        rid = log_sent("selftest", link)
+        if not rid:
+            return {"ok": False, "note": "Tracking looks broken: a test push could not be recorded."}
+        mark_opened(rid)
+        conn = sqlite3.connect(path)
+        try:
+            r = conn.execute("SELECT opened_at FROM push_log WHERE id=?", (rid,)).fetchone()
+        finally:
+            conn.close()
+        if not r or not r[0]:
+            return {"ok": False, "note": "Tracking looks broken: a test push link was not marked as opened."}
+        if link_for(rid) != link:
+            return {"ok": False, "note": "Tracking looks broken: the saved ad link could not be read back."}
+        if ("gspush=%s" % rid) not in tag_url("https://x.test/a", rid):
+            return {"ok": False, "note": "Tracking looks broken: push links are not being tagged for tracking."}
+        return {"ok": True, "note": "Tracking works: a test push link was recorded as opened."}
+    except Exception as e:
+        return {"ok": False, "note": "Tracking looks broken: the self-test hit an error (%s)." % type(e).__name__}
+    finally:
+        _conn = real
+        if tmpdir:
+            try:
+                import shutil
+                shutil.rmtree(tmpdir, ignore_errors=True)
+            except Exception:
+                pass
+
+
 def summary(days: int = 14) -> list:
     """[{type, sent, opened}] for the last `days` days, most-sent first."""
     try:
