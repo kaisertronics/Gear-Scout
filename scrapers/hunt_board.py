@@ -87,6 +87,27 @@ def is_sonyc(title) -> bool:
     return bool(_SONY_BRAND.search(t) and _SONY_MODEL.search(t))
 
 
+# Neve 1073 and 1073-style preamps (1073LB, DPA/DPD, AMS Neve, Heritage, Golden Age Pre-73, Warm WA73).
+# No budget line, cheapest and spread only. Consoles belong to the 'console' lane (checked first).
+_N1073_YES = re.compile(r"\bneve\W+(?:\w+\W+){0,3}?1073|\b1073\s?(?:lb|dp[ad])\b|"
+                        r"\b1073[\s-]?(?:style|clone|type|inspired)\b|\b(?:style|clone|type)\W+(?:of\W+)?1073\b|"
+                        r"\bams\W+neve\b|\bneve\W+heritage\b|\bgolden\W*age\W+(?:\w+\W+){0,2}?pre[\s-]?73\b|"
+                        r"\bwa[\s-]?73\b", re.I)
+_N1073_NOT = re.compile(r"\b(?:cases?|cables?|cords?|knobs?|parts?|repair|manuals?|plug-?ins?|software|"
+                        r"emulations?|uad|waves|softube|arturia|power ?supply|psu|rack ?ears?|"
+                        r"(?:rack |front |blank )?panels?|for parts|not working|broken|"
+                        r"consoles?|desks?|mixers?|mixing|5088|5059|5045|8068|8078|8048|8058|8026|8014|"
+                        r"88rs?|vr|genesys|kcet|dfc|snp)\b|\bwant(?:ed)?\b|\bwtb\b", re.I)
+
+
+def is_n1073(title) -> bool:
+    """Neve 1073 or a 1073-style preamp. Accessories, plugins, parts, wanted ads and consoles are out."""
+    t = title or ""
+    if _N1073_NOT.search(t):
+        return False
+    return bool(_N1073_YES.search(t))
+
+
 _LABOR_NEG =re.compile(r"\b(?:no|not|can'?t|cannot|unable to|won'?t)\s+(?:\w+\s+)?(?:deliver\w*|install\w*|set ?up)\b", re.I)
 _LABOR = re.compile(r"\binstall(?:ation|ing)?\b|\bdeliver(?:y|ed)?\b|\bset ?up\b|\bstudio (?:is )?clos\w+|"
                     r"\bclos(?:ing|ed) (?:down )?(?:my |the |our )?studio\b|\bmoving\b|\bwhite ?glove\b|"
@@ -136,6 +157,8 @@ def kind_of(title):
         return "api500"
     if is_sonyc(t):
         return "sonyc"
+    if is_n1073(t):
+        return "n1073"
     return None
 
 
@@ -173,7 +196,7 @@ def select(rows, junk_fn=None):
     """
     junk_fn = _junk if junk_fn is None else junk_fn
     out = {"u87": [], "distressor": [], "la2a": [],
-           "c1176": [], "eqp1a": [], "console": [], "api500": [], "sonyc": []}
+           "c1176": [], "eqp1a": [], "console": [], "api500": [], "sonyc": [], "n1073": []}
     seen = set()
     for r in rows or []:
         title = r.get("title") or ""
@@ -202,7 +225,7 @@ def select(rows, junk_fn=None):
             limit = EQP_PAIR if pair else EQP_SINGLE
         elif kind == "api500":
             limit = API500_PAIR if pair else API500_SINGLE
-        elif kind == "sonyc":
+        elif kind in ("sonyc", "n1073"):
             limit = None  # no budget line for these, only cheapest and spread
         elif kind == "console":
             pair = False
@@ -265,7 +288,10 @@ def fresh_rows(cfg=None, days=10):
             "      OR (LOWER(title) LIKE '%sony%' AND (LOWER(title) LIKE '%c-56%' OR LOWER(title) LIKE '%c56%'"
             "           OR LOWER(title) LIKE '%c-38%' OR LOWER(title) LIKE '%c38%' OR LOWER(title) LIKE '%c-37%'"
             "           OR LOWER(title) LIKE '%c37%' OR LOWER(title) LIKE '%c 56%' OR LOWER(title) LIKE '%c 38%'"
-            "           OR LOWER(title) LIKE '%c 37%')))"
+            "           OR LOWER(title) LIKE '%c 37%'))"
+            "      OR LOWER(title) LIKE '%1073%' OR LOWER(title) LIKE '%golden age%'"
+            "      OR LOWER(title) LIKE '%wa73%' OR LOWER(title) LIKE '%wa-73%' OR LOWER(title) LIKE '%wa 73%'"
+            "      OR LOWER(title) LIKE '%ams neve%' OR LOWER(title) LIKE '%heritage%')"
             " AND COALESCE(posted_at, first_seen) >= ?", (cut,))]
     rows = [r for r in rows if kind_of(r.get("title"))]
     for r in rows:
@@ -320,7 +346,10 @@ def last_seen_days(kinds, lookback=120):
             "      OR (LOWER(title) LIKE '%sony%' AND (LOWER(title) LIKE '%c-56%' OR LOWER(title) LIKE '%c56%'"
             "           OR LOWER(title) LIKE '%c-38%' OR LOWER(title) LIKE '%c38%' OR LOWER(title) LIKE '%c-37%'"
             "           OR LOWER(title) LIKE '%c37%' OR LOWER(title) LIKE '%c 56%' OR LOWER(title) LIKE '%c 38%'"
-            "           OR LOWER(title) LIKE '%c 37%')))"
+            "           OR LOWER(title) LIKE '%c 37%'))"
+            "      OR LOWER(title) LIKE '%1073%' OR LOWER(title) LIKE '%golden age%'"
+            "      OR LOWER(title) LIKE '%wa73%' OR LOWER(title) LIKE '%wa-73%' OR LOWER(title) LIKE '%wa 73%'"
+            "      OR LOWER(title) LIKE '%ams neve%' OR LOWER(title) LIKE '%heritage%')"
             " AND COALESCE(posted_at, first_seen) >= ?", (cut,))
         for r in cur:
             r = dict(r)
@@ -331,7 +360,7 @@ def last_seen_days(kinds, lookback=120):
             if w and w > best.get(k, ""):
                 best[k] = w
     days = {k: (_days_since(best[k], now) if k in best else None)
-            for k in ("u87", "distressor", "la2a", "c1176", "eqp1a", "console", "api500", "sonyc")}
+            for k in ("u87", "distressor", "la2a", "c1176", "eqp1a", "console", "api500", "sonyc", "n1073")}
     c["at"], c["days"] = now_t, days
     return {k: days.get(k) for k in kinds}
 

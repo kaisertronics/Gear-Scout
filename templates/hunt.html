@@ -24,11 +24,13 @@
       ('API / CAPI 500-series modules and 500 chassis (budget line $' ~ '{:,.0f}'.format(api500_single) ~ ' each, $' ~ '{:,.0f}'.format(api500_pair) ~ ' a pair)', api500,
        'No fresh API / CAPI 500-series module or 500 chassis is for sale right now.', 'api500'),
       ('Sony C-56 / C-38 / C-37 microphones (C-37A, C-37P too)', sonyc,
-       'No fresh Sony C-56, C-38 or C-37 is for sale right now.', 'sonyc')] %}
+       'No fresh Sony C-56, C-38 or C-37 is for sale right now.', 'sonyc'),
+      ('Neve 1073 and 1073-style preamps (Heritage, Golden Age, Warm WA73 too)', n1073,
+       'No fresh 1073-style preamp is for sale right now.', 'n1073')] %}
   <section class="panel">
     <h2>{{ title }} <span class="muted">— {{ items|length }} ad{{ '' if items|length == 1 else 's' }}</span></h2>
     {% if items %}
-      {% if lane == 'api500' or lane == 'sonyc' %}
+      {% if lane == 'api500' or lane == 'sonyc' or lane == 'n1073' %}
         <p class="muted">No sheet price for these. Cheapest ${{ '{:,.0f}'.format(items[0].hunt.price) }}{% if items|length > 1 %}, dearest ${{ '{:,.0f}'.format(items[-1].hunt.price) }} (spread ${{ '{:,.0f}'.format(items[-1].hunt.price - items[0].hunt.price) }}){% endif %}.</p>
       {% endif %}
       <div class="listing-grid">
