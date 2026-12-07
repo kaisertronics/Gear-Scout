@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-07",
+    "title": "Nightly check",
+    "items": [
+      "Everything is being searched: the feed was refreshed 1 hour ago and your Wanted terms 18 minutes ago, with no errors in either program.",
+      "New ads reached you a little slower than usual today (half within 1.4 hours of being posted). Worth watching.",
+      "186 of your top 200 Feed ads were re-checked for 'still for sale' in the last 6 hours.",
+      "New idea waiting on Home: a matcher on the Hunt page that puts two fresh ads for the same mic side by side with the combined price. Build or Skip it."
+    ]
+  },
+  {
+    "date": "2026-12-07",
     "title": "Hourly improvements",
     "items": [
       "When a Hunt lane has no fresh ads, it now says how long ago one was last seen (e.g. \"None fresh now. Last seen 3 days ago.\") instead of a bare empty box.",
