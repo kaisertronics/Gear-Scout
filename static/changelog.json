@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-07",
+    "title": "Hourly improvements",
+    "items": [
+      "Hunt page has a new lane for fresh API / CAPI 500-series modules and 500 chassis, showing the cheapest, dearest and spread."
+    ]
+  },
+  {
+    "date": "2026-12-07",
     "title": "Nightly check",
     "items": [
       "Everything is being searched: the feed was refreshed 1 hour ago and your Wanted terms 18 minutes ago, with no errors in either program.",

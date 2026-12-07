@@ -3329,7 +3329,7 @@ def outboard_page():
 def hunt_page():
     """U87 and Distressor hunt board: cheapest fresh live ones against the owner's budget (show-time only)."""
     from scrapers import hunt_board, mic_focus
-    sections = {"u87": [], "distressor": [], "la2a": [], "c1176": [], "eqp1a": [], "console": []}
+    sections = {"u87": [], "distressor": [], "la2a": [], "c1176": [], "eqp1a": [], "console": [], "api500": []}
     _t0 = time.perf_counter()
     _ran = []  # filled only when the finder actually runs here (a cold build)
 
@@ -3363,7 +3363,9 @@ def hunt_page():
                            c1176=sections["c1176"], c1176_single=hunt_board.C1176_SINGLE,
                            c1176_pair=hunt_board.C1176_PAIR, eqp1a=sections["eqp1a"],
                            eqp_single=hunt_board.EQP_SINGLE, eqp_pair=hunt_board.EQP_PAIR,
-                           console=sections["console"], console_line=hunt_board.CONSOLE_LINE)
+                           console=sections["console"], console_line=hunt_board.CONSOLE_LINE,
+                           api500=sections["api500"], api500_single=hunt_board.API500_SINGLE,
+                           api500_pair=hunt_board.API500_PAIR)
 
 
 def _fresh_unlisted(cfg) -> list:

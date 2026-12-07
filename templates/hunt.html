@@ -20,10 +20,15 @@
       ('UREI / Universal Audio 1176 compressors', c1176, 'No fresh 1176 is for sale right now.', 'c1176'),
       ('Pultec EQP-1A equalizers', eqp1a, 'No fresh EQP-1A is for sale right now.', 'eqp1a'),
       ('Consoles with labor (SSL, Neve, API, Trident; budget line $' ~ '{:,.0f}'.format(console_line) ~ ')', console,
-       'No fresh console ad offering install, delivery or a studio closing is for sale right now.', 'console')] %}
+       'No fresh console ad offering install, delivery or a studio closing is for sale right now.', 'console'),
+      ('API / CAPI 500-series modules and 500 chassis (budget line $' ~ '{:,.0f}'.format(api500_single) ~ ' each, $' ~ '{:,.0f}'.format(api500_pair) ~ ' a pair)', api500,
+       'No fresh API / CAPI 500-series module or 500 chassis is for sale right now.', 'api500')] %}
   <section class="panel">
     <h2>{{ title }} <span class="muted">— {{ items|length }} ad{{ '' if items|length == 1 else 's' }}</span></h2>
     {% if items %}
+      {% if lane == 'api500' %}
+        <p class="muted">No sheet price for these. Cheapest ${{ '{:,.0f}'.format(items[0].hunt.price) }}{% if items|length > 1 %}, dearest ${{ '{:,.0f}'.format(items[-1].hunt.price) }} (spread ${{ '{:,.0f}'.format(items[-1].hunt.price - items[0].hunt.price) }}){% endif %}.</p>
+      {% endif %}
       <div class="listing-grid">
         {% for l in items %}
           <div>

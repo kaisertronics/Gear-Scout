@@ -600,5 +600,5 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 
 549. ✓ (Dec 7, tests/test_hunt_console_labor_549.py) **Console-with-labor finder** (324134aa, BIG, Dec 7 block): a /hunt section listing fresh Craigslist/Facebook console ads (SSL, Neve, API, Trident, Mackie-excluded) whose text says install, delivery or studio closing, against the $3,200 line. Show-time only; sends nothing; add a test.
 
-552. **Hunt lane for 500-series modules and chassis** (new, Dec 7 11PM): /hunt lane for fresh CAPI / API 500 modules and 500 chassis (Phase 1 sheet), with the same in-budget / over-budget labels (no sheet price: show cheapest and spread only). Show-time only; sends nothing; add a test.
+552. ✓ (Dec 7 midnight) **Hunt lane for 500-series modules and chassis** (new, Dec 7 11PM): /hunt lane for fresh CAPI / API 500 modules and 500 chassis (Phase 1 sheet), with the same in-budget / over-budget labels (no sheet price: show cheapest and spread only). Show-time only; sends nothing; add a test.
 553. **Hunt lane for Sony C-56 / C-37 style mics** (new, Dec 7 11PM): lane of fresh Sony C-56, C-38, C-37 ads (Phase 2 mics) with comp spread, using hunt_board lane code. Show-time only; sends nothing; add a test.

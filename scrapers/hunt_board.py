@@ -22,7 +22,9 @@ C1176_PAIR = 2000
 EQP_SINGLE = 1200        # budget line, display only
 EQP_PAIR = 2400
 CONSOLE_LINE = 3200      # budget line for consoles with labor, display only
-MIN_PRICE = 150        # below this it's a part, case or mix-up, not the real thing
+API500_SINGLE = 1000     # budget line for a 500-series module or chassis, display only (no sheet price)
+API500_PAIR = 2000
+MIN_PRICE = 150       # below this it's a part, case or mix-up, not the real thing
 MAX_PRICE = 6000         # far past any budget; not worth showing
 
 _U87 = re.compile(r"\bu[\s-]?87(?:\s?-?ai|\s?-?a\b|i\b)?", re.I)
@@ -43,7 +45,31 @@ _CON_FORM = re.compile(r"\bconsoles?\b|\bdesk\b|mixing board|recording board|tra
 _CON_NOT = re.compile(r"\b(?:mackie|behringer|yamaha|soundcraft|allen ?(?:&|and)? ?heath|presonus|tascam|"
                       r"summing|rack(?:mount)?|lunchbox|preamps?|channel strips?|modules?|1073|500 ?series|"
                       r"six|nucleus|uf8|x-desk|plug-?ins?|software|manual|poster)\b|\b500\b", re.I)
-_LABOR_NEG = re.compile(r"\b(?:no|not|can'?t|cannot|unable to|won'?t)\s+(?:\w+\s+)?(?:deliver\w*|install\w*|set ?up)\b", re.I)
+# Build item 552: API / CAPI 500-series modules and 500 chassis (lunchbox, rack, frame).
+_API_BRAND = re.compile(r"\bc?api\b|\bautomated processes\b", re.I)
+_API_MODEL = re.compile(r"\b(?:512\s?[abc]?|550\s?[ab]?|560|535|525|312|313|vp[\s-]?(?:25|26|28|30)|"
+                        r"lunch\s?box|500[\s-]?series|500\s?(?:rack|chassis|frame|module))\b", re.I)
+_CHASSIS = re.compile(r"\b500[\s-]?(?:series\s+)?(?:lunch\s?box|chassis|rack|frame|enclosure)\b|"
+                      r"\blunch\s?box(?:es)?\b.{0,30}\b500\b|\b500[\s-]?series\b.{0,30}\b(?:lunch\s?box|chassis|rack|frame)\b|"
+                      r"\b(?:lunch\s?box|chassis|rack|frame)\b.{0,12}\b500[\s-]?series\b", re.I)
+_API500_NOT = re.compile(r"\b(?:cables?|cases?|bags?|gig ?bags?|knobs?|caps?|parts?|screws?|faceplates?|"
+                         r"blank|panels?|ears?|brackets?|manual|plug-?ins?|software|emulation|clone|style|type|"
+                         r"inspired|replica|power ?supply|psu|cards?|ribbon|rails?|for parts|repair)\b|"
+                         r"\bwant(?:ed)?\b|\bwtb\b", re.I)
+_API500_OTHER = re.compile(r"\b(?:behringer|presonus|mackie|yamaha|dbx 5\d\d|sennheiser|shure|mxl|akg)\b", re.I)
+
+
+def is_api500(title) -> bool:
+    """API / CAPI 500-series module or any 500 chassis. Cables, cases, knobs, parts and clones are out."""
+    t = title or ""
+    if _API500_NOT.search(t) or _API500_OTHER.search(t):
+        return False
+    if _CHASSIS.search(t):
+        return True
+    return bool(_API_BRAND.search(t) and _API_MODEL.search(t))
+
+
+_LABOR_NEG =re.compile(r"\b(?:no|not|can'?t|cannot|unable to|won'?t)\s+(?:\w+\s+)?(?:deliver\w*|install\w*|set ?up)\b", re.I)
 _LABOR = re.compile(r"\binstall(?:ation|ing)?\b|\bdeliver(?:y|ed)?\b|\bset ?up\b|\bstudio (?:is )?clos\w+|"
                     r"\bclos(?:ing|ed) (?:down )?(?:my |the |our )?studio\b|\bmoving\b|\bwhite ?glove\b|"
                     r"\bhelp (?:load|move)\w*", re.I)
@@ -88,6 +114,8 @@ def kind_of(title):
         return "eqp1a"
     if _U87.search(t) and not _CLONE.search(t):
         return "u87"
+    if is_api500(t):
+        return "api500"
     return None
 
 
@@ -125,7 +153,7 @@ def select(rows, junk_fn=None):
     """
     junk_fn = _junk if junk_fn is None else junk_fn
     out = {"u87": [], "distressor": [], "la2a": [],
-           "c1176": [], "eqp1a": [], "console": []}
+           "c1176": [], "eqp1a": [], "console": [], "api500": []}
     seen = set()
     for r in rows or []:
         title = r.get("title") or ""
@@ -152,6 +180,8 @@ def select(rows, junk_fn=None):
             limit = C1176_PAIR if pair else C1176_SINGLE
         elif kind == "eqp1a":
             limit = EQP_PAIR if pair else EQP_SINGLE
+        elif kind == "api500":
+            limit = API500_PAIR if pair else API500_SINGLE
         elif kind == "console":
             pair = False
             limit = CONSOLE_LINE
@@ -205,7 +235,10 @@ def fresh_rows(cfg=None, days=10):
             "           OR LOWER(title) LIKE '%neve%' OR LOWER(title) LIKE '%api%' OR LOWER(title) LIKE '%trident%')"
             "          AND (LOWER(title) LIKE '%console%' OR LOWER(title) LIKE '%desk%'"
             "               OR LOWER(title) LIKE '%board%' OR LOWER(title) LIKE '%series 80%'"
-            "               OR LOWER(title) LIKE '%vision%' OR LOWER(title) LIKE '%legacy%')))"
+            "               OR LOWER(title) LIKE '%vision%' OR LOWER(title) LIKE '%legacy%'))"
+            "      OR LOWER(title) LIKE '%lunchbox%' OR LOWER(title) LIKE '%lunch box%'"
+            "      OR (LOWER(title) LIKE '%500%' AND (LOWER(title) LIKE '%chassis%' OR LOWER(title) LIKE '%rack%'"
+            "           OR LOWER(title) LIKE '%frame%' OR LOWER(title) LIKE '%series%')))"
             " AND COALESCE(posted_at, first_seen) >= ?", (cut,))]
     rows = [r for r in rows if kind_of(r.get("title"))]
     for r in rows:
@@ -253,7 +286,10 @@ def last_seen_days(kinds, lookback=120):
             "      OR LOWER(title) LIKE '%1176%' OR LOWER(title) LIKE '%eqp-1a%'"
             "      OR LOWER(title) LIKE '%eqp1a%' OR LOWER(title) LIKE '%eqp 1a%'"
             "      OR LOWER(title) LIKE '%ssl%' OR LOWER(title) LIKE '%solid state logic%'"
-            "      OR LOWER(title) LIKE '%neve%' OR LOWER(title) LIKE '%api%' OR LOWER(title) LIKE '%trident%')"
+            "      OR LOWER(title) LIKE '%neve%' OR LOWER(title) LIKE '%api%' OR LOWER(title) LIKE '%trident%'"
+            "      OR LOWER(title) LIKE '%lunchbox%' OR LOWER(title) LIKE '%lunch box%'"
+            "      OR (LOWER(title) LIKE '%500%' AND (LOWER(title) LIKE '%chassis%' OR LOWER(title) LIKE '%rack%'"
+            "           OR LOWER(title) LIKE '%frame%' OR LOWER(title) LIKE '%series%')))"
             " AND COALESCE(posted_at, first_seen) >= ?", (cut,))
         for r in cur:
             r = dict(r)
@@ -264,7 +300,7 @@ def last_seen_days(kinds, lookback=120):
             if w and w > best.get(k, ""):
                 best[k] = w
     days = {k: (_days_since(best[k], now) if k in best else None)
-            for k in ("u87", "distressor", "la2a", "c1176", "eqp1a", "console")}
+            for k in ("u87", "distressor", "la2a", "c1176", "eqp1a", "console", "api500")}
     c["at"], c["days"] = now_t, days
     return {k: days.get(k) for k in kinds}
 
