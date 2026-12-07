@@ -36,7 +36,7 @@ def test_limits_and_budget():
 
 def test_junk_fn_drops():
     out = HB.select([row("Teletronix LA-2A", "$1,384")], junk_fn=lambda r: True)
-    assert out == {"u87": [], "distressor": [], "la2a": []}
+    assert out == {"u87": [], "distressor": [], "la2a": [], "c1176": [], "eqp1a": []}
 
 
 if __name__ == "__main__":

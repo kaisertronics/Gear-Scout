@@ -3329,7 +3329,7 @@ def outboard_page():
 def hunt_page():
     """U87 and Distressor hunt board: cheapest fresh live ones against the owner's budget (show-time only)."""
     from scrapers import hunt_board, mic_focus
-    sections = {"u87": [], "distressor": [], "la2a": []}
+    sections = {"u87": [], "distressor": [], "la2a": [], "c1176": [], "eqp1a": []}
     try:
         rows = mic_focus.still_showing(_cached_find("hunt_board", lambda cfg: hunt_board.fresh_rows(cfg), load_config_raw()))
         picked = hunt_board.select(rows)
@@ -3344,7 +3344,10 @@ def hunt_page():
     return render_template("hunt.html", u87=sections["u87"], distressors=sections["distressor"],
                            u87_single=hunt_board.U87_SINGLE, dist_single=hunt_board.DIST_SINGLE,
                            dist_pair=hunt_board.DIST_PAIR, la2a=sections["la2a"],
-                           la2a_single=hunt_board.LA2A_SINGLE, la2a_pair=hunt_board.LA2A_PAIR)
+                           la2a_single=hunt_board.LA2A_SINGLE, la2a_pair=hunt_board.LA2A_PAIR,
+                           c1176=sections["c1176"], c1176_single=hunt_board.C1176_SINGLE,
+                           c1176_pair=hunt_board.C1176_PAIR, eqp1a=sections["eqp1a"],
+                           eqp_single=hunt_board.EQP_SINGLE, eqp_pair=hunt_board.EQP_PAIR)
 
 
 def _fresh_unlisted(cfg) -> list:

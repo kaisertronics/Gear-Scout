@@ -8,13 +8,17 @@
       The cheapest fresh ads that are still for sale, cheapest first. Budget: each Neumann U87 about ${{ '{:,.0f}'.format(u87_single) }};
       a Distressor up to ${{ '{:,.0f}'.format(dist_single) }}, or ${{ '{:,.0f}'.format(dist_pair) }} for a pair.
       An LA-2A compressor up to ${{ '{:,.0f}'.format(la2a_single) }}, or ${{ '{:,.0f}'.format(la2a_pair) }} for a pair.
+      A UREI 1176 up to ${{ '{:,.0f}'.format(c1176_single) }}, or ${{ '{:,.0f}'.format(c1176_pair) }} for a pair;
+      a Pultec EQP-1A up to ${{ '{:,.0f}'.format(eqp_single) }}, or ${{ '{:,.0f}'.format(eqp_pair) }} for a pair.
       Same freshness rule as the rest of Gear Scout, so older ads don't appear.
     </p>
   </section>
   {% for title, items, empty_text in [
       ('Neumann U87s', u87, 'No fresh U87 (U87, U87ai, U87 Ai) is for sale right now.'),
       ('Distressors', distressors, 'No fresh Distressor is for sale right now.'),
-      ('Teletronix / Universal Audio LA-2A compressors', la2a, 'No fresh LA-2A is for sale right now.')] %}
+      ('Teletronix / Universal Audio LA-2A compressors', la2a, 'No fresh LA-2A is for sale right now.'),
+      ('UREI / Universal Audio 1176 compressors', c1176, 'No fresh 1176 is for sale right now.'),
+      ('Pultec EQP-1A equalizers', eqp1a, 'No fresh EQP-1A is for sale right now.')] %}
   <section class="panel">
     <h2>{{ title }} <span class="muted">— {{ items|length }} ad{{ '' if items|length == 1 else 's' }}</span></h2>
     {% if items %}

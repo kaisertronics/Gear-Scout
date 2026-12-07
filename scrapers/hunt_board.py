@@ -17,6 +17,10 @@ DIST_SINGLE = 1300
 DIST_PAIR = 2400
 LA2A_SINGLE = 1400       # budget line, display only
 LA2A_PAIR = 2800
+C1176_SINGLE = 1000      # budget line, display only
+C1176_PAIR = 2000
+EQP_SINGLE = 1200        # budget line, display only
+EQP_PAIR = 2400
 MIN_PRICE = 150         # below this it's a part, case or mix-up, not the real thing
 MAX_PRICE = 6000         # far past any budget; not worth showing
 
@@ -25,6 +29,11 @@ _DIST = re.compile(r"\bdistressors?\b", re.I)
 _LA2A = re.compile(r"\bla[\s-]?2a\b", re.I)
 _LA2A_NOT = re.compile(r"\b(?:style|type|clone|inspired|replica|plug-?ins?|emulation|software|manual|"
                        r"knobs?|power supply|tubes?|wa-?2a|stam\w*)\b|\brack ?ears?\b|\bplug", re.I)
+_C1176 = re.compile(r"(?<![\d$,.])1176(?!\d)", re.I)
+_EQP = re.compile(r"\beqp[\s-]?1a\b", re.I)
+_C1176_NOT = re.compile(r"\b(?:style|type|clone|inspired|replica|plug-?ins?|emulation|software|manual|"
+                        r"knobs?|power supply)\b|\bplug", re.I)
+_EQP_NOT = re.compile(_C1176_NOT.pattern + r"|\bpultec\s+(?:plug|emulation|software)", re.I)
 _CLONE = re.compile(r"\b(?:style|type|clone|inspired|replica|like|copy|mod(?:ded)?|k87|tlm|"
                     r"capsule|plug-?ins?|emulation)\b|-style\b", re.I)
 _DIST_NOT = re.compile(r"\bplug-?ins?\b|\bemulation\b|\bsoftware\b|\bpower supply\b|\brack ?ears?\b|"
@@ -40,6 +49,10 @@ def kind_of(title):
         return "distressor"
     if _LA2A.search(t) and not _LA2A_NOT.search(t):
         return "la2a"
+    if _C1176.search(t) and not _C1176_NOT.search(t):
+        return "c1176"
+    if _EQP.search(t) and not _EQP_NOT.search(t):
+        return "eqp1a"
     if _U87.search(t) and not _CLONE.search(t):
         return "u87"
     return None
@@ -78,7 +91,8 @@ def select(rows, junk_fn=None):
     that already went through scrapers.freshness.keep.
     """
     junk_fn = _junk if junk_fn is None else junk_fn
-    out = {"u87": [], "distressor": [], "la2a": []}
+    out = {"u87": [], "distressor": [], "la2a": [],
+           "c1176": [], "eqp1a": []}
     seen = set()
     for r in rows or []:
         title = r.get("title") or ""
@@ -99,6 +113,10 @@ def select(rows, junk_fn=None):
             limit = U87_PAIR if pair else U87_SINGLE
         elif kind == "la2a":
             limit = LA2A_PAIR if pair else LA2A_SINGLE
+        elif kind == "c1176":
+            limit = C1176_PAIR if pair else C1176_SINGLE
+        elif kind == "eqp1a":
+            limit = EQP_PAIR if pair else EQP_SINGLE
         else:
             limit = DIST_PAIR if pair else DIST_SINGLE
         c = dict(r)
@@ -142,7 +160,9 @@ def fresh_rows(cfg=None, days=10):
             " AND url NOT LIKE '%search/posts%' AND COALESCE(description, '') NOT LIKE 'Auction%'"
             " AND (LOWER(title) LIKE '%u87%' OR LOWER(title) LIKE '%u 87%' OR LOWER(title) LIKE '%u-87%'"
             "      OR LOWER(title) LIKE '%distressor%' OR LOWER(title) LIKE '%la-2a%'"
-            "      OR LOWER(title) LIKE '%la2a%' OR LOWER(title) LIKE '%la 2a%')"
+            "      OR LOWER(title) LIKE '%la2a%' OR LOWER(title) LIKE '%la 2a%'"
+            "      OR LOWER(title) LIKE '%1176%' OR LOWER(title) LIKE '%eqp-1a%'"
+            "      OR LOWER(title) LIKE '%eqp1a%' OR LOWER(title) LIKE '%eqp 1a%')"
             " AND COALESCE(posted_at, first_seen) >= ?", (cut,))]
     rows = [r for r in rows if kind_of(r.get("title"))]
     for r in rows:
