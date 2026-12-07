@@ -3,6 +3,7 @@
     "date": "2026-12-07",
     "title": "Hourly improvements",
     "items": [
+      "The Hunt page now has a third lane for LA-2A compressors (about $1,400 on your list), with the same in-budget / over-budget labels.",
       "The Hunt page is now built ahead in the background, so it opens quickly even right after a restart.",
       "On the Hunt page, the second-cheapest fresh copy of each model is now labelled \"backup\" with how much more it costs than the top pick.",
       "New Hunt page (🎯 Hunt in the menu): the cheapest fresh, still-for-sale Neumann U87s and Distressors, each marked \"in budget\" or \"over budget\" against what you plan to spend (U87 about $1,000, Distressor $1,300 or $2,400 for a pair).",

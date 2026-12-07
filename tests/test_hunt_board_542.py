@@ -49,15 +49,15 @@ def test_lots_prices_and_dupes_dropped():
 
 def test_junk_filter_applied():
     out = HB.select([row("Neumann U87", "$1,000")], junk_fn=lambda r: True)
-    assert out == {"u87": [], "distressor": []}
+    assert out == {"u87": [], "distressor": [], "la2a": []}
 
 
 def test_input_not_mutated_and_empty():
     r = row("Neumann U87", "$1,000")
     sel([r])
     assert "hunt" not in r
-    assert HB.select([], junk_fn=nojunk) == {"u87": [], "distressor": []}
-    assert HB.select(None, junk_fn=nojunk) == {"u87": [], "distressor": []}
+    assert HB.select([], junk_fn=nojunk) == {"u87": [], "distressor": [], "la2a": []}
+    assert HB.select(None, junk_fn=nojunk) == {"u87": [], "distressor": [], "la2a": []}
 
 
 if __name__ == "__main__":
