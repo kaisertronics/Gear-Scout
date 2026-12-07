@@ -97,7 +97,25 @@ def select(rows, junk_fn=None):
         out[kind].append(c)
     for k in out:
         out[k].sort(key=lambda c: (c["hunt"]["price"], str(c.get("url") or "")))
+        _mark_backup(out[k])
     return out
+
+
+def _mark_backup(cards):
+    """Build item 543: in a cheapest-first list, flag the second-cheapest copy (singles and pairs
+    ranked separately, so a pair is never compared with a single) as the backup pick, with its
+    dollar gap to the top pick in hunt["backup_gap"]. Display only."""
+    top = {}
+    seconds = set()
+    for c in cards:
+        h = c["hunt"]
+        p = h["pair"]
+        if p not in top:
+            top[p] = c
+        elif p not in seconds:
+            seconds.add(p)
+            h["backup"] = True
+            h["backup_gap"] = round(h["price"] - top[p]["hunt"]["price"])
 
 
 def fresh_rows(cfg=None, days=10):

@@ -22,6 +22,7 @@
             <div class="muted" style="margin-bottom:4px;">
               {% if l.hunt.in_budget %}<strong style="color:#2e9d4f;">in budget</strong>{% else %}<strong style="color:#c0392b;">over budget</strong>{% endif %}
               · ${{ '{:,.0f}'.format(l.hunt.price) }} vs ${{ '{:,.0f}'.format(l.hunt.limit) }}{% if l.hunt.pair %} for the pair{% endif %}
+              {% if l.hunt.backup %}· <strong>backup, {% if l.hunt.backup_gap > 0 %}${{ '{:,.0f}'.format(l.hunt.backup_gap) }} more than top pick{% else %}same price as top pick{% endif %}</strong>{% endif %}
             </div>
             {{ listing_card(l) }}
           </div>
