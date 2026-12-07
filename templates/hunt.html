@@ -22,19 +22,23 @@
       ('Consoles with labor (SSL, Neve, API, Trident; budget line $' ~ '{:,.0f}'.format(console_line) ~ ')', console,
        'No fresh console ad offering install, delivery or a studio closing is for sale right now.', 'console'),
       ('API / CAPI 500-series modules and 500 chassis (budget line $' ~ '{:,.0f}'.format(api500_single) ~ ' each, $' ~ '{:,.0f}'.format(api500_pair) ~ ' a pair)', api500,
-       'No fresh API / CAPI 500-series module or 500 chassis is for sale right now.', 'api500')] %}
+       'No fresh API / CAPI 500-series module or 500 chassis is for sale right now.', 'api500'),
+      ('Sony C-56 / C-38 / C-37 microphones (C-37A, C-37P too)', sonyc,
+       'No fresh Sony C-56, C-38 or C-37 is for sale right now.', 'sonyc')] %}
   <section class="panel">
     <h2>{{ title }} <span class="muted">— {{ items|length }} ad{{ '' if items|length == 1 else 's' }}</span></h2>
     {% if items %}
-      {% if lane == 'api500' %}
+      {% if lane == 'api500' or lane == 'sonyc' %}
         <p class="muted">No sheet price for these. Cheapest ${{ '{:,.0f}'.format(items[0].hunt.price) }}{% if items|length > 1 %}, dearest ${{ '{:,.0f}'.format(items[-1].hunt.price) }} (spread ${{ '{:,.0f}'.format(items[-1].hunt.price - items[0].hunt.price) }}){% endif %}.</p>
       {% endif %}
       <div class="listing-grid">
         {% for l in items %}
           <div>
             <div class="muted" style="margin-bottom:4px;">
+              {% if l.hunt.limit is none %}${{ '{:,.0f}'.format(l.hunt.price) }}{% if l.hunt.pair %} for the pair{% endif %}
+              {% else %}
               {% if l.hunt.in_budget %}<strong style="color:#2e9d4f;">in budget</strong>{% else %}<strong style="color:#c0392b;">over budget</strong>{% endif %}
-              · ${{ '{:,.0f}'.format(l.hunt.price) }} vs ${{ '{:,.0f}'.format(l.hunt.limit) }}{% if l.hunt.pair %} for the pair{% endif %}
+              · ${{ '{:,.0f}'.format(l.hunt.price) }} vs ${{ '{:,.0f}'.format(l.hunt.limit) }}{% if l.hunt.pair %} for the pair{% endif %}{% endif %}
               {% if l.hunt.backup %}· <strong>backup, {% if l.hunt.backup_gap > 0 %}${{ '{:,.0f}'.format(l.hunt.backup_gap) }} more than top pick{% else %}same price as top pick{% endif %}</strong>{% endif %}
             </div>
             {{ listing_card(l) }}

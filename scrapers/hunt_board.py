@@ -69,6 +69,24 @@ def is_api500(title) -> bool:
     return bool(_API_BRAND.search(t) and _API_MODEL.search(t))
 
 
+# Sony C-56 / C-38 / C-37 (C-37A, C-37P, C-38B) condenser mics. No budget line, cheapest and spread only.
+_SONY_BRAND = re.compile(r"\bsony\b", re.I)
+_SONY_MODEL = re.compile(r"\bc[\s-]?(?:56|38[ab]?|37[abp]?)\b", re.I)
+_SONYC_NOT = re.compile(r"\b(?:shock ?mounts?|mounts?|cases?|bags?|cables?|cords?|clips?|holders?|stands?|"
+                        r"windscreens?|pop ?filters?|covers?|adapters?|power ?supply|psu|parts?|repair|"
+                        r"manual|plug-?ins?|software|emulation|clone|style|type|inspired|replica|"
+                        r"cartridges?|batter(?:y|ies)|headphones?|camcorder|walkman|radio|tv|"
+                        r"for parts|not working|broken)\b|\bwant(?:ed)?\b|\bwtb\b", re.I)
+
+
+def is_sonyc(title) -> bool:
+    """Sony C-56, C-38 or C-37 (A/P/B) microphone. Mounts, cases, cables, parts and clones are out."""
+    t = title or ""
+    if _SONYC_NOT.search(t):
+        return False
+    return bool(_SONY_BRAND.search(t) and _SONY_MODEL.search(t))
+
+
 _LABOR_NEG =re.compile(r"\b(?:no|not|can'?t|cannot|unable to|won'?t)\s+(?:\w+\s+)?(?:deliver\w*|install\w*|set ?up)\b", re.I)
 _LABOR = re.compile(r"\binstall(?:ation|ing)?\b|\bdeliver(?:y|ed)?\b|\bset ?up\b|\bstudio (?:is )?clos\w+|"
                     r"\bclos(?:ing|ed) (?:down )?(?:my |the |our )?studio\b|\bmoving\b|\bwhite ?glove\b|"
@@ -116,6 +134,8 @@ def kind_of(title):
         return "u87"
     if is_api500(t):
         return "api500"
+    if is_sonyc(t):
+        return "sonyc"
     return None
 
 
@@ -153,7 +173,7 @@ def select(rows, junk_fn=None):
     """
     junk_fn = _junk if junk_fn is None else junk_fn
     out = {"u87": [], "distressor": [], "la2a": [],
-           "c1176": [], "eqp1a": [], "console": [], "api500": []}
+           "c1176": [], "eqp1a": [], "console": [], "api500": [], "sonyc": []}
     seen = set()
     for r in rows or []:
         title = r.get("title") or ""
@@ -182,13 +202,16 @@ def select(rows, junk_fn=None):
             limit = EQP_PAIR if pair else EQP_SINGLE
         elif kind == "api500":
             limit = API500_PAIR if pair else API500_SINGLE
+        elif kind == "sonyc":
+            limit = None  # no budget line for these, only cheapest and spread
         elif kind == "console":
             pair = False
             limit = CONSOLE_LINE
         else:
             limit = DIST_PAIR if pair else DIST_SINGLE
         c = dict(r)
-        c["hunt"] = {"kind": kind, "pair": pair, "limit": limit, "price": price, "in_budget": price <= limit}
+        c["hunt"] = {"kind": kind, "pair": pair, "limit": limit, "price": price,
+                     "in_budget": (price <= limit) if limit is not None else None}
         out[kind].append(c)
     for k in out:
         out[k].sort(key=lambda c: (c["hunt"]["price"], str(c.get("url") or "")))
@@ -238,7 +261,11 @@ def fresh_rows(cfg=None, days=10):
             "               OR LOWER(title) LIKE '%vision%' OR LOWER(title) LIKE '%legacy%'))"
             "      OR LOWER(title) LIKE '%lunchbox%' OR LOWER(title) LIKE '%lunch box%'"
             "      OR (LOWER(title) LIKE '%500%' AND (LOWER(title) LIKE '%chassis%' OR LOWER(title) LIKE '%rack%'"
-            "           OR LOWER(title) LIKE '%frame%' OR LOWER(title) LIKE '%series%')))"
+            "           OR LOWER(title) LIKE '%frame%' OR LOWER(title) LIKE '%series%'))"
+            "      OR (LOWER(title) LIKE '%sony%' AND (LOWER(title) LIKE '%c-56%' OR LOWER(title) LIKE '%c56%'"
+            "           OR LOWER(title) LIKE '%c-38%' OR LOWER(title) LIKE '%c38%' OR LOWER(title) LIKE '%c-37%'"
+            "           OR LOWER(title) LIKE '%c37%' OR LOWER(title) LIKE '%c 56%' OR LOWER(title) LIKE '%c 38%'"
+            "           OR LOWER(title) LIKE '%c 37%')))"
             " AND COALESCE(posted_at, first_seen) >= ?", (cut,))]
     rows = [r for r in rows if kind_of(r.get("title"))]
     for r in rows:
@@ -289,7 +316,11 @@ def last_seen_days(kinds, lookback=120):
             "      OR LOWER(title) LIKE '%neve%' OR LOWER(title) LIKE '%api%' OR LOWER(title) LIKE '%trident%'"
             "      OR LOWER(title) LIKE '%lunchbox%' OR LOWER(title) LIKE '%lunch box%'"
             "      OR (LOWER(title) LIKE '%500%' AND (LOWER(title) LIKE '%chassis%' OR LOWER(title) LIKE '%rack%'"
-            "           OR LOWER(title) LIKE '%frame%' OR LOWER(title) LIKE '%series%')))"
+            "           OR LOWER(title) LIKE '%frame%' OR LOWER(title) LIKE '%series%'))"
+            "      OR (LOWER(title) LIKE '%sony%' AND (LOWER(title) LIKE '%c-56%' OR LOWER(title) LIKE '%c56%'"
+            "           OR LOWER(title) LIKE '%c-38%' OR LOWER(title) LIKE '%c38%' OR LOWER(title) LIKE '%c-37%'"
+            "           OR LOWER(title) LIKE '%c37%' OR LOWER(title) LIKE '%c 56%' OR LOWER(title) LIKE '%c 38%'"
+            "           OR LOWER(title) LIKE '%c 37%')))"
             " AND COALESCE(posted_at, first_seen) >= ?", (cut,))
         for r in cur:
             r = dict(r)
@@ -300,7 +331,7 @@ def last_seen_days(kinds, lookback=120):
             if w and w > best.get(k, ""):
                 best[k] = w
     days = {k: (_days_since(best[k], now) if k in best else None)
-            for k in ("u87", "distressor", "la2a", "c1176", "eqp1a", "console", "api500")}
+            for k in ("u87", "distressor", "la2a", "c1176", "eqp1a", "console", "api500", "sonyc")}
     c["at"], c["days"] = now_t, days
     return {k: days.get(k) for k in kinds}
 
