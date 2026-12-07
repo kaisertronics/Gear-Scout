@@ -13,14 +13,14 @@
       Same freshness rule as the rest of Gear Scout, so older ads don't appear.
     </p>
   </section>
-  {% for title, items, empty_text in [
-      ('Neumann U87s', u87, 'No fresh U87 (U87, U87ai, U87 Ai) is for sale right now.'),
-      ('Distressors', distressors, 'No fresh Distressor is for sale right now.'),
-      ('Teletronix / Universal Audio LA-2A compressors', la2a, 'No fresh LA-2A is for sale right now.'),
-      ('UREI / Universal Audio 1176 compressors', c1176, 'No fresh 1176 is for sale right now.'),
-      ('Pultec EQP-1A equalizers', eqp1a, 'No fresh EQP-1A is for sale right now.'),
+  {% for title, items, empty_text, lane in [
+      ('Neumann U87s', u87, 'No fresh U87 (U87, U87ai, U87 Ai) is for sale right now.', 'u87'),
+      ('Distressors', distressors, 'No fresh Distressor is for sale right now.', 'distressor'),
+      ('Teletronix / Universal Audio LA-2A compressors', la2a, 'No fresh LA-2A is for sale right now.', 'la2a'),
+      ('UREI / Universal Audio 1176 compressors', c1176, 'No fresh 1176 is for sale right now.', 'c1176'),
+      ('Pultec EQP-1A equalizers', eqp1a, 'No fresh EQP-1A is for sale right now.', 'eqp1a'),
       ('Consoles with labor (SSL, Neve, API, Trident; budget line $' ~ '{:,.0f}'.format(console_line) ~ ')', console,
-       'No fresh console ad offering install, delivery or a studio closing is for sale right now.')] %}
+       'No fresh console ad offering install, delivery or a studio closing is for sale right now.', 'console')] %}
   <section class="panel">
     <h2>{{ title }} <span class="muted">— {{ items|length }} ad{{ '' if items|length == 1 else 's' }}</span></h2>
     {% if items %}
@@ -37,7 +37,7 @@
         {% endfor %}
       </div>
     {% else %}
-      <p class="muted">{{ empty_text }}</p>
+      <p class="muted">{{ empty_lines.get(lane) or empty_text }}</p>
     {% endif %}
   </section>
   {% endfor %}

@@ -3341,7 +3341,15 @@ def hunt_page():
             sections[k].sort(key=lambda l: ((l.get("hunt") or {}).get("price") or 0, str(l.get("url"))))
     except Exception:
         app.logger.exception("hunt page")
-    return render_template("hunt.html", u87=sections["u87"], distressors=sections["distressor"],
+    empty_lines = {}
+    try:
+        empty = [k for k, v in sections.items() if not v]
+        if empty:
+            for k, d in hunt_board.last_seen_days(empty).items():
+                empty_lines[k] = hunt_board.last_seen_line(d)
+    except Exception:
+        app.logger.exception("hunt last seen")
+    return render_template("hunt.html", empty_lines=empty_lines, u87=sections["u87"], distressors=sections["distressor"],
                            u87_single=hunt_board.U87_SINGLE, dist_single=hunt_board.DIST_SINGLE,
                            dist_pair=hunt_board.DIST_PAIR, la2a=sections["la2a"],
                            la2a_single=hunt_board.LA2A_SINGLE, la2a_pair=hunt_board.LA2A_PAIR,

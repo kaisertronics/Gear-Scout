@@ -3,6 +3,7 @@
     "date": "2026-12-07",
     "title": "Hourly improvements",
     "items": [
+      "When a Hunt lane has no fresh ads, it now says how long ago one was last seen (e.g. \"None fresh now. Last seen 3 days ago.\") instead of a bare empty box.",
       "The Hunt page now has a \"Consoles with labor\" lane: fresh SSL, Neve, API and Trident console ads on Craigslist/Facebook whose text mentions install, delivery or a studio closing, against your $3,200 line.",
       "The Hunt page now has lanes for UREI/Universal Audio 1176 compressors (about $1,000, $2,000 a pair) and Pultec EQP-1A equalizers (about $1,200, $2,400 a pair), with the same in-budget / over-budget labels.",
       "The Hunt page now has a third lane for LA-2A compressors (about $1,400 on your list), with the same in-budget / over-budget labels.",

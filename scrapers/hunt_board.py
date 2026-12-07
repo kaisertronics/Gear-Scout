@@ -213,3 +213,66 @@ def fresh_rows(cfg=None, days=10):
     rows = freshness.keep(rows)
     rows.sort(key=lambda r: str(r["_when"]), reverse=True)
     return rows
+
+
+_LAST_SEEN_TTL = 1800  # 30 minutes
+_last_seen_cache = {"at": 0.0, "days": {}}
+
+
+def _days_since(when, now):
+    try:
+        d = datetime.fromisoformat(str(when).replace("Z", "+00:00"))
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=timezone.utc)
+        return max(0, (now - d).days)
+    except Exception:
+        return None
+
+
+def last_seen_days(kinds, lookback=120):
+    """{kind: whole days since the newest stored ad matching that lane, or None if none in `lookback`
+    days}. Stored data only (any status, so sold ads still count as 'seen'); same title matcher
+    (kind_of) and console labor rule as select(). One cheap query, cached 30 minutes."""
+    import time
+    now_t = time.time()
+    c = _last_seen_cache
+    if now_t - c["at"] < _LAST_SEEN_TTL and all(k in c["days"] for k in kinds):
+        return {k: c["days"][k] for k in kinds}
+    from scrapers.store import _conn
+    now = datetime.now(timezone.utc)
+    cut = (now - timedelta(days=lookback)).isoformat()
+    best = {}
+    with _conn() as conn:
+        conn.row_factory = sqlite3.Row
+        cur = conn.execute(
+            "SELECT title, description, source_name, url, COALESCE(posted_at, first_seen) AS w FROM seen"
+            " WHERE url LIKE 'http%'"
+            " AND (LOWER(title) LIKE '%u87%' OR LOWER(title) LIKE '%u 87%' OR LOWER(title) LIKE '%u-87%'"
+            "      OR LOWER(title) LIKE '%distressor%' OR LOWER(title) LIKE '%la-2a%'"
+            "      OR LOWER(title) LIKE '%la2a%' OR LOWER(title) LIKE '%la 2a%'"
+            "      OR LOWER(title) LIKE '%1176%' OR LOWER(title) LIKE '%eqp-1a%'"
+            "      OR LOWER(title) LIKE '%eqp1a%' OR LOWER(title) LIKE '%eqp 1a%'"
+            "      OR LOWER(title) LIKE '%ssl%' OR LOWER(title) LIKE '%solid state logic%'"
+            "      OR LOWER(title) LIKE '%neve%' OR LOWER(title) LIKE '%api%' OR LOWER(title) LIKE '%trident%')"
+            " AND COALESCE(posted_at, first_seen) >= ?", (cut,))
+        for r in cur:
+            r = dict(r)
+            k = kind_of(r.get("title"))
+            if not k or (k == "console" and not (has_labor(r) and is_local_source(r))):
+                continue
+            w = str(r.get("w") or "")
+            if w and w > best.get(k, ""):
+                best[k] = w
+    days = {k: (_days_since(best[k], now) if k in best else None)
+            for k in ("u87", "distressor", "la2a", "c1176", "eqp1a", "console")}
+    c["at"], c["days"] = now_t, days
+    return {k: days.get(k) for k in kinds}
+
+
+def last_seen_line(days):
+    """The one plain line for an empty lane (days: int or None)."""
+    if days is None:
+        return "None fresh now. Never seen in our saved ads."
+    if days <= 0:
+        return "None fresh now. Last seen today."
+    return "None fresh now. Last seen %d day%s ago." % (days, "" if days == 1 else "s")
