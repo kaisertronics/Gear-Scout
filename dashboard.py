@@ -58,7 +58,7 @@ app = Flask(__name__)
 # ?stale=1 to a link to see everything. Pages about your own purchases, offers and
 # settings are left alone on purpose.
 _AD_PAGES = frozenset((
-    "home.html", "index.html", "feed.html", "feed_all.html", "deals.html", "outboard.html", "telex.html",
+    "home.html", "index.html", "feed.html", "feed_all.html", "deals.html", "outboard.html", "hunt.html", "telex.html",
     "mics.html", "meetup.html", "wanted.html", "sellers.html", "search.html", "starred_new.html",
     "second_chance.html", "favorites.html", "lowest.html", "fb_posts.html", "overseas.html",
     "sweetwater.html", "model.html", "_lazy_cards.html", "sources.html"))
@@ -3316,6 +3316,27 @@ def outboard_page():
         app.logger.exception("outboard ladder")
     return render_template("outboard.html", rows=rows, fresh=fresh, ladders=ladders,
                            min_pct=outboard.MIN_PCT, days=outboard.DAYS)
+
+
+@app.route("/hunt")
+def hunt_page():
+    """U87 and Distressor hunt board: cheapest fresh live ones against the owner's budget (show-time only)."""
+    from scrapers import hunt_board, mic_focus
+    sections = {"u87": [], "distressor": []}
+    try:
+        rows = mic_focus.still_showing(_cached_find("hunt_board", lambda cfg: hunt_board.fresh_rows(cfg), load_config_raw()))
+        picked = hunt_board.select(rows)
+        for k, lst in picked.items():
+            by_url = {r["url"]: r for r in lst}
+            for l in _decorate(list(by_url.values())):
+                l["hunt"] = (by_url.get(l.get("url")) or {}).get("hunt")
+                sections[k].append(l)
+            sections[k].sort(key=lambda l: ((l.get("hunt") or {}).get("price") or 0, str(l.get("url"))))
+    except Exception:
+        app.logger.exception("hunt page")
+    return render_template("hunt.html", u87=sections["u87"], distressors=sections["distressor"],
+                           u87_single=hunt_board.U87_SINGLE, dist_single=hunt_board.DIST_SINGLE,
+                           dist_pair=hunt_board.DIST_PAIR)
 
 
 def _fresh_unlisted(cfg) -> list:

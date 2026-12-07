@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_listing_card.html" import listing_card %}
+{% block title %}Gear Scout — Hunt{% endblock %}
+{% block content %}
+  <section class="panel">
+    <h2>🎯 U87 and Distressor hunt board</h2>
+    <p class="muted">
+      The cheapest fresh ads that are still for sale, cheapest first. Budget: each Neumann U87 about ${{ '{:,.0f}'.format(u87_single) }};
+      a Distressor up to ${{ '{:,.0f}'.format(dist_single) }}, or ${{ '{:,.0f}'.format(dist_pair) }} for a pair.
+      Same freshness rule as the rest of Gear Scout, so older ads don't appear.
+    </p>
+  </section>
+  {% for title, items, empty_text in [
+      ('Neumann U87s', u87, 'No fresh U87 (U87, U87ai, U87 Ai) is for sale right now.'),
+      ('Distressors', distressors, 'No fresh Distressor is for sale right now.')] %}
+  <section class="panel">
+    <h2>{{ title }} <span class="muted">— {{ items|length }} ad{{ '' if items|length == 1 else 's' }}</span></h2>
+    {% if items %}
+      <div class="listing-grid">
+        {% for l in items %}
+          <div>
+            <div class="muted" style="margin-bottom:4px;">
+              {% if l.hunt.in_budget %}<strong style="color:#2e9d4f;">in budget</strong>{% else %}<strong style="color:#c0392b;">over budget</strong>{% endif %}
+              · ${{ '{:,.0f}'.format(l.hunt.price) }} vs ${{ '{:,.0f}'.format(l.hunt.limit) }}{% if l.hunt.pair %} for the pair{% endif %}
+            </div>
+            {{ listing_card(l) }}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">{{ empty_text }}</p>
+    {% endif %}
+  </section>
+  {% endfor %}
+{% endblock %}

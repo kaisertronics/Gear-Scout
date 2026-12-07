@@ -1,0 +1,124 @@
+"""U87 and Distressor hunt board (build item 542).
+
+One page of the cheapest FRESH, still-for-sale Neumann U87s and Distressors against the owner's
+budget (docs/owner_purchases.md: 2 x U87 at about $1,000 each; Distressor single <= $1,300,
+pair <= $2,400). Show-time only: reads the listings table, sends nothing, changes no settings.
+
+`select` is a pure function over rows (no database, no clock) so it can be tested. `fresh_rows`
+loads candidate rows and applies scrapers/freshness.py exactly as every other page does.
+"""
+import re
+import sqlite3
+from datetime import datetime, timedelta, timezone
+
+U87_SINGLE = 1000
+U87_PAIR = 2000
+DIST_SINGLE = 1300
+DIST_PAIR = 2400
+MIN_PRICE = 150          # below this it's a part, case or mix-up, not the real thing
+MAX_PRICE = 6000         # far past any budget; not worth showing
+
+_U87 = re.compile(r"\bu[\s-]?87(?:\s?-?ai|\s?-?a\b|i\b)?", re.I)
+_DIST = re.compile(r"\bdistressors?\b", re.I)
+_CLONE = re.compile(r"\b(?:style|type|clone|inspired|replica|like|copy|mod(?:ded)?|k87|tlm|"
+                    r"capsule|plug-?ins?|emulation)\b|-style\b", re.I)
+_DIST_NOT = re.compile(r"\bplug-?ins?\b|\bemulation\b|\bsoftware\b|\bpower supply\b|\brack ?ears?\b|"
+                       r"\bmanual\b|\bknobs?\b|\bdistressor\s?(?:style|clone|type)\b|\b(?:style|clone)\b", re.I)
+_PAIR = re.compile(r"\bpairs?\b|\bmatched\b|\b2\s?x\b|\bx\s?2\b|\btwo\b|\bset of 2\b|\b2 (?:units|mics|microphones|distressors)\b|\bstereo\b", re.I)
+_LOT = re.compile(r"\blot\b|\b[3-9]\s?x\b|\bx\s?[3-9]\b|\b(?:three|four|five)\b", re.I)
+
+
+def kind_of(title):
+    """'u87', 'distressor' or None for a listing title."""
+    t = title or ""
+    if _DIST.search(t) and not _DIST_NOT.search(t):
+        return "distressor"
+    if _U87.search(t) and not _CLONE.search(t):
+        return "u87"
+    return None
+
+
+def is_pair(title) -> bool:
+    return bool(_PAIR.search(title or ""))
+
+
+def _price(v):
+    try:
+        from scrapers.enrich import parse_price
+        return parse_price(v)
+    except Exception:
+        return None
+
+
+def _junk(r) -> bool:
+    """The same junk / accessory / sold / repair checks Outboard's fresh list uses."""
+    from scrapers import market_value as MV
+    from scrapers.enrich import (is_accessory_only, is_not_audio, is_partial, item_form, needs_repair,
+                                 title_says_sold)
+    title = r.get("title") or ""
+    return bool(MV.skip_listing(title) or title_says_sold(title) or is_accessory_only(title)
+                or is_partial(title) or is_not_audio(title)
+                or needs_repair(title, r.get("description")) or item_form(title) in ("plugin", "pedal", "kit"))
+
+
+def select(rows, junk_fn=None):
+    """Sort already-fresh rows into {"u87": [...], "distressor": [...]}, cheapest first.
+
+    Each kept row is a copy with row["hunt"] = {"kind", "pair", "limit", "in_budget", "price"}.
+    Rows with no usable price, or priced outside MIN_PRICE..MAX_PRICE, are dropped, as are
+    lots of three or more and duplicate ads (same title and price). `junk_fn(row)` (default: the
+    standard junk checks) returning True drops a row. Freshness is NOT judged here: pass rows
+    that already went through scrapers.freshness.keep.
+    """
+    junk_fn = _junk if junk_fn is None else junk_fn
+    out = {"u87": [], "distressor": []}
+    seen = set()
+    for r in rows or []:
+        title = r.get("title") or ""
+        kind = kind_of(title)
+        if not kind or _LOT.search(title):
+            continue
+        price = _price(r.get("price"))
+        if not price or price < MIN_PRICE or price > MAX_PRICE:
+            continue
+        if junk_fn(r):
+            continue
+        key = (title.lower().strip(), round(price))
+        if key in seen:
+            continue
+        seen.add(key)
+        pair = is_pair(title)
+        if kind == "u87":
+            limit = U87_PAIR if pair else U87_SINGLE
+        else:
+            limit = DIST_PAIR if pair else DIST_SINGLE
+        c = dict(r)
+        c["hunt"] = {"kind": kind, "pair": pair, "limit": limit, "price": price, "in_budget": price <= limit}
+        out[kind].append(c)
+    for k in out:
+        out[k].sort(key=lambda c: (c["hunt"]["price"], str(c.get("url") or "")))
+    return out
+
+
+def fresh_rows(cfg=None, days=10):
+    """Candidate rows from the listings table (live, US, not hidden / sold / pending), then
+    scrapers.freshness.keep, the same freshness rule as everywhere. Newest first."""
+    from scrapers import freshness
+    from scrapers.store import _conn
+    cut = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    with _conn() as conn:
+        conn.row_factory = sqlite3.Row
+        rows = [dict(r) for r in conn.execute(
+            "SELECT * FROM seen WHERE url LIKE 'http%' AND hidden = 0 AND duplicate = 0"
+            " AND COALESCE(sold, 0) = 0 AND COALESCE(pending, 0) = 0 AND price IS NOT NULL"
+            " AND price NOT LIKE 'C$%' AND (country IS NULL OR country = 'US')"
+            " AND url NOT LIKE '%search/posts%' AND COALESCE(description, '') NOT LIKE 'Auction%'"
+            " AND (LOWER(title) LIKE '%u87%' OR LOWER(title) LIKE '%u 87%' OR LOWER(title) LIKE '%u-87%'"
+            "      OR LOWER(title) LIKE '%distressor%')"
+            " AND COALESCE(posted_at, first_seen) >= ?", (cut,))]
+    rows = [r for r in rows if kind_of(r.get("title"))]
+    for r in rows:
+        r["_when"] = r.get("posted_at") or r.get("first_seen") or ""
+    rows = freshness.keep(rows)
+    rows.sort(key=lambda r: str(r["_when"]), reverse=True)
+    return rows
