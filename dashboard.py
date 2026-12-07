@@ -1979,6 +1979,9 @@ def _brand_streak(l):
 def _last_sold(l):
     """{"price", "days"} of the newest Reverb sale of the same model, Reverb cards only (line only)."""
     try:
+        from scrapers.enrich import is_bundle
+        if is_bundle(l["title"]):  # bundles have no single-model last-sold
+            return None
         src = str(l.get("source_name") or l.get("source") or "").lower()
         url = l.get("url") or ""
         if "reverb" not in src and "reverb.com" not in url:
@@ -6321,10 +6324,16 @@ def _home_page(ctx_only=False):
             ctx[name] = drop_already_shown(ctx.get(name) or [], top_new)
         try:  # cap at 8 and skip ads the Clone makers / Preamps strips above already show
             _above = list(ctx.get("clones") or []) + list(ctx.get("preamp_lane") or [])
-            ctx["your_makers"] = drop_already_shown(ctx.get("your_makers") or [], _above)[:8]
+            from scrapers.far_last import far_last
+            ctx["your_makers"] = far_last(drop_already_shown(ctx.get("your_makers") or [], _above))[:8]
         except Exception:
             logging.exception("Home: your makers dedupe failed")
         ctx["gem_lane"] = drop_already_shown(ctx.get("gem_lane") or [], ctx.get("preamp_lane") or [])
+        try:
+            from scrapers.far_last import far_last
+            ctx["gem_lane"] = far_last(ctx["gem_lane"])
+        except Exception:
+            logging.exception("Home: gem lane far-last failed")
         ctx["clones"] = collapse_cross_site(ctx["clones"])  # same mic on eBay + Reverb = one card
     except Exception:
         logging.exception("Home: final strip dedupe failed")
