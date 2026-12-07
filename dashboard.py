@@ -7975,8 +7975,15 @@ def _favorites_render():
     except Exception:
         app.logger.exception("sweet spot")
         sweet_spot = []
+    try:
+        from scrapers import starred_lowest as _SL539
+        starred_lowest = _SL539.build(listings)  # one batched, cached pass; show-time only
+    except Exception:
+        app.logger.exception("starred lowest seen")
+        starred_lowest = {}
     return render_template(
         "favorites.html",
+        starred_lowest=starred_lowest,
         sweet_spot=sweet_spot,
         bench_rows=bench_rows,
         star_reasons=star_reasons,
