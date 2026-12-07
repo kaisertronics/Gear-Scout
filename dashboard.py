@@ -4433,6 +4433,25 @@ def _mics_render():
     return render_template("mics.html", **final)
 
 
+def _new_24h_count(bands, now=None) -> int:
+    """Item 538: how many ads in the Local bands were posted in the last 24 hours.
+    Counts only rows already on the page, using the same posted-time (else first seen) that
+    scrapers/freshness.py reads. Ads with no usable time are not counted. Show-time only."""
+    from datetime import datetime, timedelta, timezone
+    from scrapers.freshness import _ts
+    now = now or datetime.now(timezone.utc)
+    n = 0
+    for b in bands or []:
+        for r in (b.get("items") or []) if isinstance(b, dict) else []:
+            if not isinstance(r, dict):
+                continue
+            t = _ts(r.get("posted_at")) if r.get("posted_at") else None
+            t = t or (_ts(r.get("first_seen")) if r.get("first_seen") else None)
+            if t and timedelta(0) <= now - t <= timedelta(hours=24):
+                n += 1
+    return n
+
+
 def _budget_count(deals) -> int:
     """Read-only: how many Best deals ads are priced $500-$2,000 (inclusive)."""
     n = 0
@@ -4542,7 +4561,12 @@ def _meetup_render():
         except Exception:
             app.logger.exception("meetup room to offer")
     from scrapers import travel_mode
-    return render_template("meetup.html", bands=bands, zip=zip_code, trip=travel_mode.get(),
+    try:
+        new_24h = _new_24h_count(bands)
+    except Exception:
+        app.logger.exception("meetup new 24h")
+        new_24h = 0
+    return render_template("meetup.html", bands=bands, zip=zip_code, new_24h=new_24h, trip=travel_mode.get(),
                            travel_msg=request.args.get("travel"), home_zip=str(cfg.get("local_zip") or local_deals.DEFAULT_ZIP), sort_delivered=sort_delivered, sort_cuts=sort_cuts, sort_offer=sort_offer, total=sum(len(b["items"]) for b in bands))
 
 
