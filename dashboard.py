@@ -9240,6 +9240,9 @@ def _keep_caches_warm():
                     _cached_find("outboard_fresh", _OB.fresh_all, _hcfg, ttl=240)
                 with app.test_request_context("/fresh", headers={"X-Warm": "1"}):
                     _cached_find("fresh_unlisted", _fresh_unlisted, _hcfg, ttl=240)
+                from scrapers import hunt_board as _HB
+                with app.test_request_context("/hunt", headers={"X-Warm": "1"}):  # /hunt list built ahead (544)
+                    _cached_find("hunt_board", lambda c: _HB.fresh_rows(c), _hcfg)
             except Exception:
                 logging.exception("Cache warm-up: outboard / fresh failed")
             time.sleep(2)  # let page requests have the interpreter between big steps
