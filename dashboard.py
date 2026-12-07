@@ -4425,7 +4425,31 @@ def _mics_render():
     except Exception:
         app.logger.exception("deals cut count")
         final["deals_cut_count"] = 0
+    try:
+        final["deals_budget_count"] = _budget_count(final.get("deals"))
+    except Exception:
+        app.logger.exception("deals budget count")
+        final["deals_budget_count"] = 0
     return render_template("mics.html", **final)
+
+
+def _budget_count(deals) -> int:
+    """Read-only: how many Best deals ads are priced $500-$2,000 (inclusive)."""
+    n = 0
+    for l in (deals or []):
+        if not isinstance(l, dict):
+            continue
+        p = l.get("price")
+        if isinstance(p, bool):
+            continue
+        if isinstance(p, str):
+            try:
+                p = float(p.replace("$", "").replace(",", "").strip())
+            except ValueError:
+                continue
+        if isinstance(p, (int, float)) and 500 <= p <= 2000:
+            n += 1
+    return n
 
 
 def _deals_cut_count(deals) -> int:
