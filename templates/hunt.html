@@ -18,7 +18,9 @@
       ('Distressors', distressors, 'No fresh Distressor is for sale right now.'),
       ('Teletronix / Universal Audio LA-2A compressors', la2a, 'No fresh LA-2A is for sale right now.'),
       ('UREI / Universal Audio 1176 compressors', c1176, 'No fresh 1176 is for sale right now.'),
-      ('Pultec EQP-1A equalizers', eqp1a, 'No fresh EQP-1A is for sale right now.')] %}
+      ('Pultec EQP-1A equalizers', eqp1a, 'No fresh EQP-1A is for sale right now.'),
+      ('Consoles with labor (SSL, Neve, API, Trident; budget line $' ~ '{:,.0f}'.format(console_line) ~ ')', console,
+       'No fresh console ad offering install, delivery or a studio closing is for sale right now.')] %}
   <section class="panel">
     <h2>{{ title }} <span class="muted">— {{ items|length }} ad{{ '' if items|length == 1 else 's' }}</span></h2>
     {% if items %}

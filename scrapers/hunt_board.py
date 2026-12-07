@@ -21,7 +21,8 @@ C1176_SINGLE = 1000      # budget line, display only
 C1176_PAIR = 2000
 EQP_SINGLE = 1200        # budget line, display only
 EQP_PAIR = 2400
-MIN_PRICE = 150         # below this it's a part, case or mix-up, not the real thing
+CONSOLE_LINE = 3200      # budget line for consoles with labor, display only
+MIN_PRICE = 150        # below this it's a part, case or mix-up, not the real thing
 MAX_PRICE = 6000         # far past any budget; not worth showing
 
 _U87 = re.compile(r"\bu[\s-]?87(?:\s?-?ai|\s?-?a\b|i\b)?", re.I)
@@ -34,6 +35,19 @@ _EQP = re.compile(r"\beqp[\s-]?1a\b", re.I)
 _C1176_NOT = re.compile(r"\b(?:style|type|clone|inspired|replica|plug-?ins?|emulation|software|manual|"
                         r"knobs?|power supply)\b|\bplug", re.I)
 _EQP_NOT = re.compile(_C1176_NOT.pattern + r"|\bpultec\s+(?:plug|emulation|software)", re.I)
+# Build item 549: big consoles (SSL, Neve, API, Trident) whose ad text offers labor.
+_CON_BRAND = re.compile(r"\bssl\b|solid state logic|\bneve\b|\bapi\b|\btrident\b", re.I)
+_CON_FORM = re.compile(r"\bconsoles?\b|\bdesk\b|mixing board|recording board|tracking board|series 80|"
+                       r"\b(?:8068|8048|8078|5088|8026|1604|1608|2448|3232)\b|\bsl ?[49]\d{3}\b|\baws ?9\d\d\b|"
+                       r"\bduality\b|\bvision\b|\blegacy\b", re.I)
+_CON_NOT = re.compile(r"\b(?:mackie|behringer|yamaha|soundcraft|allen ?(?:&|and)? ?heath|presonus|tascam|"
+                      r"summing|rack(?:mount)?|lunchbox|preamps?|channel strips?|modules?|1073|500 ?series|"
+                      r"six|nucleus|uf8|x-desk|plug-?ins?|software|manual|poster)\b|\b500\b", re.I)
+_LABOR_NEG = re.compile(r"\b(?:no|not|can'?t|cannot|unable to|won'?t)\s+(?:\w+\s+)?(?:deliver\w*|install\w*|set ?up)\b", re.I)
+_LABOR = re.compile(r"\binstall(?:ation|ing)?\b|\bdeliver(?:y|ed)?\b|\bset ?up\b|\bstudio (?:is )?clos\w+|"
+                    r"\bclos(?:ing|ed) (?:down )?(?:my |the |our )?studio\b|\bmoving\b|\bwhite ?glove\b|"
+                    r"\bhelp (?:load|move)\w*", re.I)
+_LABOR_FALSE = re.compile(r"\bmoving faders?\b|\bmotori[sz]ed\b", re.I)
 _CLONE = re.compile(r"\b(?:style|type|clone|inspired|replica|like|copy|mod(?:ded)?|k87|tlm|"
                     r"capsule|plug-?ins?|emulation)\b|-style\b", re.I)
 _DIST_NOT = re.compile(r"\bplug-?ins?\b|\bemulation\b|\bsoftware\b|\bpower supply\b|\brack ?ears?\b|"
@@ -42,9 +56,28 @@ _PAIR = re.compile(r"\bpairs?\b|\bmatched\b|\b2\s?x\b|\bx\s?2\b|\btwo\b|\bset of
 _LOT = re.compile(r"\blot\b|\b[3-9]\s?x\b|\bx\s?[3-9]\b|\b(?:three|four|five)\b", re.I)
 
 
-def kind_of(title):
-    """'u87', 'distressor' or None for a listing title."""
+def is_console(title) -> bool:
     t = title or ""
+    return bool(_CON_BRAND.search(t) and _CON_FORM.search(t) and not _CON_NOT.search(t))
+
+
+def has_labor(r) -> bool:
+    """True when the ad's title or description offers install, delivery, setup or a studio closing."""
+    text = "%s. %s" % (r.get("title") or "", r.get("description") or "")
+    text = _LABOR_FALSE.sub(" ", _LABOR_NEG.sub(" ", text))
+    return bool(_LABOR.search(text))
+
+
+def is_local_source(r) -> bool:
+    s = "%s %s" % (r.get("source_name") or "", r.get("url") or "")
+    return bool(re.search(r"craigslist|facebook|\bfb\b|marketplace", s, re.I))
+
+
+def kind_of(title):
+    """'u87', 'distressor' or None for a listing title ('console' also needs labor words, see select)."""
+    t = title or ""
+    if is_console(t):
+        return "console"
     if _DIST.search(t) and not _DIST_NOT.search(t):
         return "distressor"
     if _LA2A.search(t) and not _LA2A_NOT.search(t):
@@ -92,12 +125,14 @@ def select(rows, junk_fn=None):
     """
     junk_fn = _junk if junk_fn is None else junk_fn
     out = {"u87": [], "distressor": [], "la2a": [],
-           "c1176": [], "eqp1a": []}
+           "c1176": [], "eqp1a": [], "console": []}
     seen = set()
     for r in rows or []:
         title = r.get("title") or ""
         kind = kind_of(title)
         if not kind or _LOT.search(title):
+            continue
+        if kind == "console" and not (has_labor(r) and is_local_source(r)):
             continue
         price = _price(r.get("price"))
         if not price or price < MIN_PRICE or price > MAX_PRICE:
@@ -117,6 +152,9 @@ def select(rows, junk_fn=None):
             limit = C1176_PAIR if pair else C1176_SINGLE
         elif kind == "eqp1a":
             limit = EQP_PAIR if pair else EQP_SINGLE
+        elif kind == "console":
+            pair = False
+            limit = CONSOLE_LINE
         else:
             limit = DIST_PAIR if pair else DIST_SINGLE
         c = dict(r)
@@ -162,7 +200,12 @@ def fresh_rows(cfg=None, days=10):
             "      OR LOWER(title) LIKE '%distressor%' OR LOWER(title) LIKE '%la-2a%'"
             "      OR LOWER(title) LIKE '%la2a%' OR LOWER(title) LIKE '%la 2a%'"
             "      OR LOWER(title) LIKE '%1176%' OR LOWER(title) LIKE '%eqp-1a%'"
-            "      OR LOWER(title) LIKE '%eqp1a%' OR LOWER(title) LIKE '%eqp 1a%')"
+            "      OR LOWER(title) LIKE '%eqp1a%' OR LOWER(title) LIKE '%eqp 1a%'"
+            "      OR ((LOWER(title) LIKE '%ssl%' OR LOWER(title) LIKE '%solid state logic%'"
+            "           OR LOWER(title) LIKE '%neve%' OR LOWER(title) LIKE '%api%' OR LOWER(title) LIKE '%trident%')"
+            "          AND (LOWER(title) LIKE '%console%' OR LOWER(title) LIKE '%desk%'"
+            "               OR LOWER(title) LIKE '%board%' OR LOWER(title) LIKE '%series 80%'"
+            "               OR LOWER(title) LIKE '%vision%' OR LOWER(title) LIKE '%legacy%')))"
             " AND COALESCE(posted_at, first_seen) >= ?", (cut,))]
     rows = [r for r in rows if kind_of(r.get("title"))]
     for r in rows:
