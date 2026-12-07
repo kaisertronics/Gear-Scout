@@ -921,6 +921,11 @@ def _decorate(listings: list[dict]) -> list[dict]:
         _hide_keys = _mhd.keys() if request.endpoint == "index" else frozenset()
     except Exception:
         _mhd, _hide_keys = None, frozenset()
+    try:  # item 540: Reverb/eBay lookalikes of hidden ads get dimmed (display only; cached 5 min)
+        from scrapers import hide_lookalike as _hl
+        _hl_data = _hl.sets() if request.endpoint in ("index", "mics_page", "deals") else ((), ())
+    except Exception:
+        _hl, _hl_data = None, ((), ())
     # How many ads each seller has (per site) in the last 90 days: one query.
     seller_counts = _seller_counts_cached(now)
     try:
@@ -1104,6 +1109,7 @@ def _decorate(listings: list[dict]) -> list[dict]:
         l["hide_dim"] = bool(_hide_keys and _mhd.is_dim(l, _hide_keys))
         if l["hide_dim"]:
             l["price_dim"] = True
+        l["lookalike_dim"] = bool(_hl and _hl_data[0] and _hl.is_lookalike(l, _hl_data))
         # "Worth it only": 10%+ under B-stock value (or a solid used value for
         # vintage gear); listings without a comp yet are left out.
         if worth_only and not (l["price_ctx"] or {}).get("worth"):
