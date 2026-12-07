@@ -129,7 +129,7 @@
       <li style="padding:6px 0;border-top:1px solid rgba(128,128,128,.25)">
         <strong><a href="{{ d.url }}" target="_blank" rel="noopener">{{ d.title }}</a></strong>
         {% if d.price %}· {{ d.price if d.price is string else '$' ~ d.price }}{% endif %}<br>
-        <span class="muted">{{ d.desk_kind }}{% if d.source_name %} · {{ d.source_name }}{% endif %}{% if d.location %} · {{ d.location }}{% endif %}{% if d.desk_age is not none %} · {% if d.desk_age == 0 %}today{% else %}{{ d.desk_age }} day{{ '' if d.desk_age == 1 else 's' }} ago{% endif %}{% endif %}{% if d.desk_per_channel %} · {{ d.desk_per_channel }}{% endif %}{% if d.desk_note %} · {{ d.desk_note }}{% endif %}{% if d.desk_part_out %} · {{ d.desk_part_out }}{% endif %}{% if d.desk_price_check %} · {{ d.desk_price_check }}{% endif %}</span>
+        <span class="muted">{{ d.desk_kind }}{% if d.desk_live %} · <em>live-sound desk</em>{% endif %}{% if d.source_name %} · {{ d.source_name }}{% endif %}{% if d.location %} · {{ d.location }}{% endif %}{% if d.desk_age is not none %} · {% if d.desk_age == 0 %}today{% else %}{{ d.desk_age }} day{{ '' if d.desk_age == 1 else 's' }} ago{% endif %}{% endif %}{% if d.desk_per_channel %} · {{ d.desk_per_channel }}{% endif %}{% if d.desk_note %} · {{ d.desk_note }}{% endif %}{% if d.desk_part_out %} · {{ d.desk_part_out }}{% endif %}{% if d.desk_price_check %} · {{ d.desk_price_check }}{% endif %}</span>
       </li>
     {% endfor %}
     </ul>

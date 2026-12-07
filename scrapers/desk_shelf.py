@@ -100,6 +100,17 @@ def _posted(r) -> Optional[datetime]:
     return _ts(r.get("posted_at")) or _ts(r.get("first_seen"))
 
 
+_LIVE_SOUND = re.compile(_B % r"live|church|foh|stage|vi1|sd11|m32r?", re.I)
+
+
+def is_live_sound_desk(title) -> bool:
+    """True when a title uses live-sound words (live, church, FOH, stage, Vi1, SD11, M32, M32R). Never raises."""
+    try:
+        return bool(_LIVE_SOUND.search(title or ""))
+    except Exception:
+        return False
+
+
 def pick(rows, line=CONSOLE_LINE, cap=CAP, now=None) -> list:
     """Pure. rows: ad dicts (title, url, price, posted_at/first_seen...) that already passed freshness.
     Returns up to `cap` copies, newest first, one per link, each with:
@@ -126,9 +137,11 @@ def pick(rows, line=CONSOLE_LINE, cap=CAP, now=None) -> list:
                               else f"${p - line:,.0f} over your ${line:,.0f} console line")
         d = _posted(l)
         r["desk_age"] = max((now - d).days, 0) if d else None
+        r["desk_live"] = is_live_sound_desk(l.get("title"))
         r["_sort"] = d or datetime.min.replace(tzinfo=timezone.utc)
         out.append(r)
     out.sort(key=lambda r: r["_sort"], reverse=True)
+    out.sort(key=lambda r: r["desk_live"])  # stable: live-sound desks drop below studio ones, nothing hidden
     for r in out:
         r.pop("_sort", None)
     return out[:cap]
