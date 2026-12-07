@@ -960,7 +960,8 @@ def _decorate(listings: list[dict]) -> list[dict]:
                 or not _collision_ok(l.get("title"), l.get("description"))):
             continue
         # Learned from listings that sold: how fast this model goes, and at what price.
-        sale = sales.get(model_key(l.get("title")) or "")
+        from scrapers.enrich import is_bundle as _bundle_title
+        sale = None if _bundle_title(l.get("title")) else sales.get(model_key(l.get("title")) or "")
         l["sale"] = ({"fast": sale["days"] <= FAST_SALE_DAYS, "days": round(sale["days"], 1),
                       "price": f"${sale['price']:,.0f}", "n": sale["n"]} if sale else None)
         # Days on market: a listing that has sat for weeks usually has a
@@ -1599,7 +1600,10 @@ def _fair_range(l):
     """('$X–$Y', comps) fair-price range for a listing's model, or None (see market_value.fair_range)."""
     try:
         from scrapers import market_value
-        return market_value.fair_range(l.get("title")) if hasattr(l, "get") else None
+        from scrapers.enrich import is_bundle
+        if not hasattr(l, "get") or is_bundle(l.get("title")):
+            return None  # a bundle has no single-item comp; don't show one model's range beside it
+        return market_value.fair_range(l.get("title"))
     except Exception:
         return None
 
