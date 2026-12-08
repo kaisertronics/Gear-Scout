@@ -87,7 +87,24 @@ def is_sonyc(title) -> bool:
     return bool(_SONY_BRAND.search(t) and _SONY_MODEL.search(t))
 
 
-# Neve 1073 and 1073-style preamps (1073LB, DPA/DPD, AMS Neve, Heritage, Golden Age Pre-73, Warm WA73).
+# Build item 559: Universal Audio Apollo Twin X and Apollo x8p interfaces. No budget line, cheapest and spread only.
+_APOLLO_BRAND = re.compile(r"\bapollo\b", re.I)
+_APOLLO_MODEL = re.compile(r"\btwin[\s-]?x\b|\bx[\s-]?8[\s-]?p\b", re.I)
+_APOLLO_NOT = re.compile(r"\b(?:cables?|cords?|cases?|bags?|covers?|stands?|racks?|rack ?(?:ears?|mount|kit)|"
+                         r"ears?|brackets?|rails?|panels?|power ?supply|power ?supplies|psu|adapters?|"
+                         r"chargers?|thunderbolt cable|plug-?ins?|software|manual|parts?|repair|"
+                         r"clone|style|inspired|replica|for parts|not working|broken)\b|\bwant(?:ed)?\b|\bwtb\b", re.I)
+
+
+def is_apollo(title) -> bool:
+    """Apollo Twin X or Apollo x8p interface. Cables, cases, rack parts, power supplies and parts are out."""
+    t = title or ""
+    if _APOLLO_NOT.search(t):
+        return False
+    return bool(_APOLLO_BRAND.search(t) and _APOLLO_MODEL.search(t))
+
+
+# Neve 1073 and 1073-style preamps (1073LB,DPA/DPD, AMS Neve, Heritage, Golden Age Pre-73, Warm WA73).
 # No budget line, cheapest and spread only. Consoles belong to the 'console' lane (checked first).
 _N1073_YES = re.compile(r"\bneve\W+(?:\w+\W+){0,3}?1073|\b1073\s?(?:lb|dp[ad])\b|"
                         r"\b1073[\s-]?(?:style|clone|type|inspired)\b|\b(?:style|clone|type)\W+(?:of\W+)?1073\b|"
@@ -207,6 +224,8 @@ def kind_of(title):
         return "sonyc"
     if is_n1073(t):
         return "n1073"
+    if is_apollo(t):
+        return "apollo"
     if is_wiring(t):
         return "wiring"
     return None
@@ -246,7 +265,7 @@ def select(rows, junk_fn=None):
     """
     junk_fn = _junk if junk_fn is None else junk_fn
     out = {"u87": [], "distressor": [], "la2a": [],
-           "c1176": [], "eqp1a": [], "console": [], "api500": [], "sonyc": [], "n1073": [], "wiring": []}
+           "c1176": [], "eqp1a": [], "console": [], "api500": [], "sonyc": [], "n1073": [], "wiring": [], "apollo": []}
     seen = set()
     for r in rows or []:
         title = r.get("title") or ""
@@ -275,7 +294,7 @@ def select(rows, junk_fn=None):
             limit = EQP_PAIR if pair else EQP_SINGLE
         elif kind == "api500":
             limit = API500_PAIR if pair else API500_SINGLE
-        elif kind in ("sonyc", "n1073", "wiring"):
+        elif kind in ("sonyc", "n1073", "wiring", "apollo"):
             limit = None  # no budget line for these, only cheapest and spread
         elif kind == "console":
             pair = False
@@ -342,6 +361,8 @@ def fresh_rows(cfg=None, days=10):
             "      OR LOWER(title) LIKE '%1073%' OR LOWER(title) LIKE '%golden age%'"
             "      OR LOWER(title) LIKE '%wa73%' OR LOWER(title) LIKE '%wa-73%' OR LOWER(title) LIKE '%wa 73%'"
             "      OR LOWER(title) LIKE '%ams neve%' OR LOWER(title) LIKE '%heritage%'"
+            "      OR (LOWER(title) LIKE '%apollo%' AND (LOWER(title) LIKE '%twin x%' OR LOWER(title) LIKE '%twin-x%'"
+            "           OR LOWER(title) LIKE '%x8p%' OR LOWER(title) LIKE '%x 8p%' OR LOWER(title) LIKE '%x-8p%'))"
             "      OR LOWER(title) LIKE '%patch bay%' OR LOWER(title) LIKE '%patchbay%' OR LOWER(title) LIKE '%patch-bay%'"
             "      OR LOWER(title) LIKE '%snake%' OR LOWER(title) LIKE '%multicore%' OR LOWER(title) LIKE '%multi-core%'"
             "      OR LOWER(title) LIKE '%multi-pair%' OR LOWER(title) LIKE '%stage box%'"
@@ -407,6 +428,8 @@ def last_seen_days(kinds, lookback=120):
             "      OR LOWER(title) LIKE '%1073%' OR LOWER(title) LIKE '%golden age%'"
             "      OR LOWER(title) LIKE '%wa73%' OR LOWER(title) LIKE '%wa-73%' OR LOWER(title) LIKE '%wa 73%'"
             "      OR LOWER(title) LIKE '%ams neve%' OR LOWER(title) LIKE '%heritage%'"
+            "      OR (LOWER(title) LIKE '%apollo%' AND (LOWER(title) LIKE '%twin x%' OR LOWER(title) LIKE '%twin-x%'"
+            "           OR LOWER(title) LIKE '%x8p%' OR LOWER(title) LIKE '%x 8p%' OR LOWER(title) LIKE '%x-8p%'))"
             "      OR LOWER(title) LIKE '%patch bay%' OR LOWER(title) LIKE '%patchbay%' OR LOWER(title) LIKE '%patch-bay%'"
             "      OR LOWER(title) LIKE '%snake%' OR LOWER(title) LIKE '%multicore%' OR LOWER(title) LIKE '%multi-core%'"
             "      OR LOWER(title) LIKE '%multi-pair%' OR LOWER(title) LIKE '%stage box%'"
@@ -424,7 +447,7 @@ def last_seen_days(kinds, lookback=120):
             if w and w > best.get(k, ""):
                 best[k] = w
     days = {k: (_days_since(best[k], now) if k in best else None)
-            for k in ("u87", "distressor", "la2a", "c1176", "eqp1a", "console", "api500", "sonyc", "n1073", "wiring")}
+            for k in ("u87", "distressor", "la2a", "c1176", "eqp1a", "console", "api500", "sonyc", "n1073", "wiring", "apollo")}
     c["at"], c["days"] = now_t, days
     return {k: days.get(k) for k in kinds}
 
