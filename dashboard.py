@@ -3391,9 +3391,45 @@ def _hunt_sections(picked, sections, decorate=None):
     return out
 
 
-@app.route("/hunt")
-def hunt_page():
-    """U87 and Distressor hunt board: cheapest fresh live ones against the owner's budget (show-time only)."""
+HUNT_PAGE_TTL = 300  # item 568: decorated Hunt lanes are reused for 5 minutes
+_hunt_page_cache: dict = {}  # name -> (built_at, value)
+_hunt_page_lock = threading.Lock()
+_hunt_page_building: set = set()
+
+
+def _swr_cached(name: str, build, ttl: float = HUNT_PAGE_TTL):
+    """Item 568: the decorated Hunt lanes took ~44s to rebuild on every open (only the raw finder
+    was cached). Reuse the finished result for `ttl` seconds; one build at a time (a second open
+    waits for it instead of rebuilding); once a copy exists, a stale one is shown at once while a
+    background thread refreshes it, so an open never waits again."""
+    ent = _hunt_page_cache.get(name)
+    if ent and time.time() - ent[0] < ttl:
+        return ent[1]
+    if ent:
+        with _hunt_page_lock:
+            if name not in _hunt_page_building:
+                _hunt_page_building.add(name)
+
+                def work():
+                    try:
+                        _hunt_page_cache[name] = (time.time(), build())
+                    except Exception:
+                        logging.exception("%s: background refresh failed", name)
+                    finally:
+                        _hunt_page_building.discard(name)
+                threading.Thread(target=work, name=f"{name}-swr", daemon=True).start()
+        return ent[1]
+    with _hunt_page_lock:  # first build: concurrent opens queue here and reuse the one result
+        ent = _hunt_page_cache.get(name)
+        if ent and time.time() - ent[0] < ttl:
+            return ent[1]
+        val = build()
+        _hunt_page_cache[name] = (time.time(), val)
+        return val
+
+
+def _hunt_build(cfg) -> dict:
+    """The slow part of /hunt: find, pick, decorate every lane, price chips, empty-lane notes."""
     from scrapers import hunt_board, mic_focus
     sections = {"u87": [], "distressor": [], "la2a": [], "c1176": [], "eqp1a": [], "console": [], "api500": [], "sonyc": [], "n1073": [], "wiring": [], "apollo": [], "ua610": [], "wardbeck": [], "audioscape": []}
     _t0 = time.perf_counter()
@@ -3403,7 +3439,7 @@ def hunt_page():
         _ran.append(1)
         return hunt_board.fresh_rows(cfg)
     try:
-        rows = mic_focus.still_showing(_cached_find("hunt_board", _hunt_find, load_config_raw()))
+        rows = mic_focus.still_showing(_cached_find("hunt_board", _hunt_find, cfg))
         sections.update(_hunt_sections(hunt_board.select(rows), sections))
     except Exception:
         app.logger.exception("hunt page")
@@ -3427,6 +3463,21 @@ def hunt_page():
     except Exception:
         app.logger.exception("hunt last seen")
     app.logger.info("hunt page built in %.2fs (%s)", time.perf_counter() - _t0, "cold" if _ran else "warm")
+    return {"sections": sections, "value_table": value_table, "empty_lines": empty_lines}
+
+
+@app.route("/hunt")
+def hunt_page():
+    """U87 and Distressor hunt board: cheapest fresh live ones against the owner's budget (show-time only)."""
+    from scrapers import hunt_board, mic_focus
+    data = _swr_cached("hunt_page", lambda: _hunt_build(load_config_raw()))
+    value_table, empty_lines = data["value_table"], data["empty_lines"]
+    sections = {k: list(v) for k, v in data["sections"].items()}
+    try:  # hidden / sold since the build drop out as the page opens (one lookup for all lanes)
+        keep = {id(r) for r in mic_focus.still_showing([r for v in sections.values() for r in v])}
+        sections = {k: [r for r in v if id(r) in keep] for k, v in sections.items()}
+    except Exception:
+        app.logger.exception("hunt still showing")
     return render_template("hunt.html", empty_lines=empty_lines, value_table=value_table,u87=sections["u87"], distressors=sections["distressor"],
                            u87_single=hunt_board.U87_SINGLE, dist_single=hunt_board.DIST_SINGLE,
                            dist_pair=hunt_board.DIST_PAIR, la2a=sections["la2a"],
