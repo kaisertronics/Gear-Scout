@@ -618,3 +618,6 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 563. ✓ (Dec 8, tests/test_hunt_wardbeck_563.py) **Hunt lane for Ward Beck modules** (e4199991, Dec 8 block): fresh Ward Beck ads with cheapest, dearest and spread, same lane code as 561. Show-time only; sends nothing; add a test.
 564. ✓ (Dec 8, same change as 563) **Hunt lane for AudioScape and Golden Age gear** (ad909847, Dec 8 block): same lane code as 563. Show-time only; sends nothing; add a test.
 565. ✓ (Dec 8, tests/test_hunt_value_table_565.py) **Vintage module value table from your own history** (c72ec7de, BIG, Dec 8 block): slice 1: typical stored-ad price by module type (Ward Beck, API, Neve-style) shown on /hunt. Stored data only; sends nothing; add a test. Done: typical (median), low, high and count per type, last 365 days of saved ads, singles only (pairs and lots left out), cached 6 hours in scrapers/hunt_board.py value_table().
+
+566. **Hunt value table: "this ad vs typical" chip** (new, Dec 8): on /hunt lane cards, show "X% under/over typical" using the value_table() median for that module type. Show-time only; sends nothing; add a test.
+567. **Hunt page: lane count in the page title** (new, Dec 8): show "N fresh ads across M lanes" at the top of /hunt from data already built. Show-time only; sends nothing; add a test.
