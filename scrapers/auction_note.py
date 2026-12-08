@@ -58,6 +58,32 @@ def still_bidding(l, now=None):
         return False
 
 
+JUST_STARTED_PCT = 90  # bid under 10% of the comp
+
+
+def just_started(l, now=None):
+    """True for a live eBay auction whose bid is under 10% of the comp (item 556).
+
+    That bid is an opening bid, not a price, so the card shows a small chip and
+    drops steal / % under / deal styling. Show-time only.
+    """
+    try:
+        if not l or not l.get("is_auction") or l.get("sold"):
+            return False
+        if "ebay" not in str(l.get("source_name") or l.get("source") or "").lower():
+            return False
+        comp = l.get("comp")
+        pct = comp.get("pct") if isinstance(comp, dict) else None
+        if pct is None or float(pct) < JUST_STARTED_PCT:
+            return False
+        now = time.time() if now is None else now
+        left = l.get("auction_left")
+        ts = left.get("ts") if isinstance(left, dict) else _end_ts(l.get("description"))
+        return not (ts is not None and ts - now <= 0)
+    except Exception:
+        return False
+
+
 def note_for(l, now=None):
     """Return the note text, or "" when it doesn't apply."""
     try:

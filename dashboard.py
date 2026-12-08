@@ -2269,6 +2269,16 @@ def _sold_nearby(l):
         return ""
 
 
+@app.template_filter("auction_just_started")
+def _auction_just_started(l):
+    """True for an eBay auction bid under 10% of the comp: not a price (show-time only)."""
+    try:
+        from scrapers.auction_note import just_started
+        return just_started(l)
+    except Exception:
+        return False
+
+
 @app.template_filter("auction_note")
 def _auction_note(l):
     """Grey 'bids usually climb toward the comp' line on eBay auction cards (show-time only)."""

@@ -13,3 +13,11 @@
 - Opens: 12 this week vs 17 before, median about $350; stars median about $250 (only 3).
 - Brand lead words in recent stars/opens: Ward Beck, SSL, Yamaha, Manley.
 - No offers or bought records exist, so spend and offers cannot be learned yet.
+
+# Owner patterns (Dec 7 block, read-only look-up)
+
+- Still no new stars or hides since Nov 29 (52 favorites held steady; last stars were three Ward Beck pieces, $225 to $8,550), but opens kept coming through Dec 6, so the owner is browsing and tapping ads rather than starring them.
+- The newest opens are buy-list gear at small prices: Apollo x8p ($1,750), CAPI BT50 ($600), Avalon VT-737sp ($1,050), Golden Age Pre-73 ($275), Yamaha NS-10s ($150 to $350), so the buy-list items in owner_purchases.md are what get a tap.
+- Hides are mostly "not studio" (8 of 14 reasons) and "too pricey" (4, all Avalon 737SP or ribbon mic); recent hidden ads are guitar speakers, Nady/Peavey-type gear, parts and transformers, and Facebook "FOR SALE" post text with no price (8 of the last 14 days' hides).
+- Searches are rare (49 total, last on Dec 4: "stream deck", "behringer p16") and the Dec 4 SSL UF1/UC1 stream-deck insert opens ($24 to $50) show small console accessories can catch the eye.
+- This week 521 pushes went out (342 Wanted, 155 Other, 16 price drop, 7 auction) and none were ever opened, so the owner reads the site, not the alerts.
