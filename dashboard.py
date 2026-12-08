@@ -2376,6 +2376,20 @@ def _heavy_ship(l):
         return None
 
 
+@app.template_filter("freight_quote")
+def _freight_quote(l):
+    """Muted 'delivered about $X (rough freight ~$Y)' line for far big consoles (see scrapers/freight_quote.py)."""
+    try:
+        from scrapers.odd_gear import is_big_console
+        from scrapers.freight_quote import quote
+        if not is_big_console(l):
+            return None
+        q = quote(l.get("title"), l.get("description"), float(l.get("price")), l.get("distance"))
+        return q["text"] if q else None
+    except Exception:
+        return None
+
+
 @app.template_filter("freight_offer")
 def _freight_offer(l):
     """The card's suggested offer with rough freight taken off for heavy shipping gear (show-time only)."""
