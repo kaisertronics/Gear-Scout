@@ -3359,6 +3359,38 @@ def outboard_page():
                            min_pct=outboard.MIN_PCT, days=outboard.DAYS)
 
 
+def _hunt_sections(picked, sections, decorate=None):
+    """Build item 562: decorate every lane's ads in ONE pass (the per-card work and the page-wide
+    lookups such as the sold-photo scan used to run once per lane, 12 times on a cold build), then
+    hand each ad back to its own lane. Same ads, same order, same fields as decorating lane by lane.
+    The serial-repeat note keeps its per-lane lookup cap, so it is recomputed per lane."""
+    decorate = decorate or _decorate
+    by_lane, flat = {}, []
+    for k, lst in picked.items():
+        by_url = {r["url"]: r for r in lst}
+        by_lane[k] = by_url
+        flat.extend(by_url.values())
+    done = {}
+    for l in decorate(flat):
+        done.setdefault(l.get("url"), l)
+    out = {k: [] for k in sections}
+    for k, by_url in by_lane.items():
+        lane = [done[u] for u in by_url if u in done]
+        for l in lane:
+            l["hunt"] = (by_url.get(l.get("url")) or {}).get("hunt")
+        if decorate is _decorate:
+            try:
+                from scrapers import serial_repeat
+                _sr = serial_repeat.notes(lane)
+                for l in lane:
+                    l["serial_repeat"] = _sr.get(l.get("url"))
+            except Exception:
+                pass
+        lane.sort(key=lambda l: ((l.get("hunt") or {}).get("price") or 0, str(l.get("url"))))
+        out.setdefault(k, []).extend(lane)
+    return out
+
+
 @app.route("/hunt")
 def hunt_page():
     """U87 and Distressor hunt board: cheapest fresh live ones against the owner's budget (show-time only)."""
@@ -3372,13 +3404,7 @@ def hunt_page():
         return hunt_board.fresh_rows(cfg)
     try:
         rows = mic_focus.still_showing(_cached_find("hunt_board", _hunt_find, load_config_raw()))
-        picked = hunt_board.select(rows)
-        for k, lst in picked.items():
-            by_url = {r["url"]: r for r in lst}
-            for l in _decorate(list(by_url.values())):
-                l["hunt"] = (by_url.get(l.get("url")) or {}).get("hunt")
-                sections[k].append(l)
-            sections[k].sort(key=lambda l: ((l.get("hunt") or {}).get("price") or 0, str(l.get("url"))))
+        sections.update(_hunt_sections(hunt_board.select(rows), sections))
     except Exception:
         app.logger.exception("hunt page")
     empty_lines = {}
