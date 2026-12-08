@@ -188,6 +188,55 @@ def drop_across_strips(ctx, order=HOME_STRIP_ORDER):
         return ctx
 
 
+HOME_FINAL_ORDER = ["new", "new_stacks", "new_cables", "new_cheap", "hot", "hot_stacks", "motivated", "clones",
+                    "preamp_lane", "big_ticket", "interface_stepup", "mastering_chain", "gem_lane", "windows",
+                    "local", "local_stacks", "your_makers", "monitor_strip", "lots", "wanted_ads", "maker_auctions",
+                    "quiet_makers", "posting", "check"]
+
+
+def drop_dupes_final(ctx, order=HOME_FINAL_ORDER):
+    """Show-time only, last pass on Home: an ad (same link, or same title + price) shows once,
+    in the first place of `order` that has it. Unlike drop_across_strips this also looks inside
+    the "+N more" stacks (their "rows"/"items") and covers the Your makers, Monitors and Check
+    these strips. Stacks left empty are dropped. Never touches non-Home pages; errors return ctx."""
+    try:
+        from scrapers.enrich import dup_key
+        key = lambda l: dup_key(l.get("title"), l.get("price")) or "u|" + str(l.get("url"))
+        plain = lambda l: isinstance(l, dict) and "rows" not in l and "items" not in l and (l.get("url") or l.get("title"))
+        seen, seen_urls, out = set(), set(), {}
+
+        def fresh(l):
+            k, u = key(l), l.get("url")
+            if k in seen or (u and u in seen_urls):
+                return False
+            seen.add(k)
+            if u:
+                seen_urls.add(u)
+            return True
+
+        for name in order:
+            strip = ctx.get(name)
+            if not isinstance(strip, list):
+                continue
+            kept = []
+            for x in strip:
+                if plain(x):
+                    if fresh(x):
+                        kept.append(x)
+                elif isinstance(x, dict) and any(isinstance(x.get(f), list) for f in ("rows", "items")):
+                    f = "rows" if isinstance(x.get("rows"), list) else "items"
+                    rows = [r for r in x[f] if not plain(r) or fresh(r)]
+                    if rows:
+                        kept.append({**x, f: rows})
+                else:
+                    kept.append(x)
+            out[name] = kept
+        return {**ctx, **out}
+    except Exception:
+        logging.exception("final home dedupe failed; showing strips as is")
+        return ctx
+
+
 def _xs_info(l):
     """(family, title tokens, price) or None when not usable for cross-site matching."""
     from scrapers.enrich import normalize_title, parse_price, source_family

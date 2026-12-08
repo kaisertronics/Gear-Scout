@@ -6389,6 +6389,11 @@ def _home_page(ctx_only=False):
         ctx.update(drop_across_strips(ctx))
     except Exception:
         logging.exception("Home: across-strips dedupe failed")
+    try:  # last pass: also covers "+N more" stack rows and the Your makers / Monitors / Check these strips
+        from scrapers.reposts import drop_dupes_final
+        ctx = drop_dupes_final(ctx)
+    except Exception:
+        logging.exception("Home: final dedupe failed")
     try:  # private sellers ahead of shops among same-day ads only (scrapers/private_lane.py, show-time only)
         from scrapers import private_lane
         ctx = private_lane.apply_to_home(ctx)
