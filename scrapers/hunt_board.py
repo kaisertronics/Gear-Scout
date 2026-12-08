@@ -104,6 +104,24 @@ def is_apollo(title) -> bool:
     return bool(_APOLLO_BRAND.search(t) and _APOLLO_MODEL.search(t))
 
 
+# Build item 561: Universal Audio 610 / 2-610 / LA-610 / 610-B (Teletronix-made) tube preamps.
+# LA-2A / LA-3A stay in the la2a lane (checked first). No budget line, cheapest and spread only.
+_UA610_BRAND = re.compile(r"\buniversal\W+audio\b|\bua\b|\bteletronix\b", re.I)
+_UA610_MODEL = re.compile(r"(?<![\d$,.])610(?![\d.,]\d)", re.I)
+_UA610_SURE = re.compile(r"\bla[\s-]?610\b|\b2[\s-]?610\b", re.I)
+_UA610_NOT = re.compile(r"\b(?:cables?|cords?|cases?|bags?|covers?|tubes only|tubes? (?:set|kit)|replacement tubes?|new tubes|knobs?|manuals?|plug-?ins?|software|"
+                        r"emulations?|uad|power ?supply|psu|rack ?ears?|parts?|repair|clones?|replicas?|"
+                        r"style|type|inspired|for parts|not working|broken|la[\s-]?[23]a)\b|\bwant(?:ed)?\b|\bwtb\b|\bplug", re.I)
+
+
+def is_ua610(title) -> bool:
+    """UA 610, 2-610, LA-610 or 610-B preamp. Needs a UA / Teletronix name with 610, or LA-610 / 2-610."""
+    t = title or ""
+    if _UA610_NOT.search(t):
+        return False
+    return bool(_UA610_SURE.search(t) or (_UA610_BRAND.search(t) and _UA610_MODEL.search(t)))
+
+
 # Neve 1073 and 1073-style preamps (1073LB,DPA/DPD, AMS Neve, Heritage, Golden Age Pre-73, Warm WA73).
 # No budget line, cheapest and spread only. Consoles belong to the 'console' lane (checked first).
 _N1073_YES = re.compile(r"\bneve\W+(?:\w+\W+){0,3}?1073|\b1073\s?(?:lb|dp[ad])\b|"
@@ -226,6 +244,8 @@ def kind_of(title):
         return "n1073"
     if is_apollo(t):
         return "apollo"
+    if is_ua610(t):
+        return "ua610"
     if is_wiring(t):
         return "wiring"
     return None
@@ -265,7 +285,7 @@ def select(rows, junk_fn=None):
     """
     junk_fn = _junk if junk_fn is None else junk_fn
     out = {"u87": [], "distressor": [], "la2a": [],
-           "c1176": [], "eqp1a": [], "console": [], "api500": [], "sonyc": [], "n1073": [], "wiring": [], "apollo": []}
+           "c1176": [], "eqp1a": [], "console": [], "api500": [], "sonyc": [], "n1073": [], "wiring": [], "apollo": [], "ua610": []}
     seen = set()
     for r in rows or []:
         title = r.get("title") or ""
@@ -294,7 +314,7 @@ def select(rows, junk_fn=None):
             limit = EQP_PAIR if pair else EQP_SINGLE
         elif kind == "api500":
             limit = API500_PAIR if pair else API500_SINGLE
-        elif kind in ("sonyc", "n1073", "wiring", "apollo"):
+        elif kind in ("sonyc", "n1073", "wiring", "apollo", "ua610"):
             limit = None  # no budget line for these, only cheapest and spread
         elif kind == "console":
             pair = False
@@ -363,6 +383,7 @@ def fresh_rows(cfg=None, days=10):
             "      OR LOWER(title) LIKE '%ams neve%' OR LOWER(title) LIKE '%heritage%'"
             "      OR (LOWER(title) LIKE '%apollo%' AND (LOWER(title) LIKE '%twin x%' OR LOWER(title) LIKE '%twin-x%'"
             "           OR LOWER(title) LIKE '%x8p%' OR LOWER(title) LIKE '%x 8p%' OR LOWER(title) LIKE '%x-8p%'))"
+            "      OR LOWER(title) LIKE '%610%'"
             "      OR LOWER(title) LIKE '%patch bay%' OR LOWER(title) LIKE '%patchbay%' OR LOWER(title) LIKE '%patch-bay%'"
             "      OR LOWER(title) LIKE '%snake%' OR LOWER(title) LIKE '%multicore%' OR LOWER(title) LIKE '%multi-core%'"
             "      OR LOWER(title) LIKE '%multi-pair%' OR LOWER(title) LIKE '%stage box%'"
@@ -430,6 +451,7 @@ def last_seen_days(kinds, lookback=120):
             "      OR LOWER(title) LIKE '%ams neve%' OR LOWER(title) LIKE '%heritage%'"
             "      OR (LOWER(title) LIKE '%apollo%' AND (LOWER(title) LIKE '%twin x%' OR LOWER(title) LIKE '%twin-x%'"
             "           OR LOWER(title) LIKE '%x8p%' OR LOWER(title) LIKE '%x 8p%' OR LOWER(title) LIKE '%x-8p%'))"
+            "      OR LOWER(title) LIKE '%610%'"
             "      OR LOWER(title) LIKE '%patch bay%' OR LOWER(title) LIKE '%patchbay%' OR LOWER(title) LIKE '%patch-bay%'"
             "      OR LOWER(title) LIKE '%snake%' OR LOWER(title) LIKE '%multicore%' OR LOWER(title) LIKE '%multi-core%'"
             "      OR LOWER(title) LIKE '%multi-pair%' OR LOWER(title) LIKE '%stage box%'"
@@ -447,7 +469,7 @@ def last_seen_days(kinds, lookback=120):
             if w and w > best.get(k, ""):
                 best[k] = w
     days = {k: (_days_since(best[k], now) if k in best else None)
-            for k in ("u87", "distressor", "la2a", "c1176", "eqp1a", "console", "api500", "sonyc", "n1073", "wiring", "apollo")}
+            for k in ("u87", "distressor", "la2a", "c1176", "eqp1a", "console", "api500", "sonyc", "n1073", "wiring", "apollo", "ua610")}
     c["at"], c["days"] = now_t, days
     return {k: days.get(k) for k in kinds}
 
