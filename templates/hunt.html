@@ -62,4 +62,20 @@
     {% endif %}
   </section>
   {% endfor %}
+  {% if value_table %}
+  <section class="panel">
+    <h2>Vintage module value table</h2>
+    <p class="muted">From ads we have saved over the past year (single modules, pairs and lots left out). Typical is the middle price.</p>
+    <table style="width:100%; border-collapse:collapse;">
+      <tr class="muted" style="text-align:left;"><th>Module type</th><th>Typical</th><th>Low</th><th>High</th><th>Ads</th></tr>
+      {% for v in value_table %}
+      <tr>
+        <td>{{ v.label }}</td>
+        {% if v.n %}<td><strong>${{ '{:,.0f}'.format(v.median) }}</strong></td><td>${{ '{:,.0f}'.format(v.low) }}</td><td>${{ '{:,.0f}'.format(v.high) }}</td>{% else %}<td colspan="3" class="muted">No saved ads yet</td>{% endif %}
+        <td>{{ v.n }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </section>
+  {% endif %}
 {% endblock %}

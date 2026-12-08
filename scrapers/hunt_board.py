@@ -426,6 +426,88 @@ def fresh_rows(cfg=None, days=10):
     return rows
 
 
+# Build item 565: vintage module value table (typical stored-ad price by module type).
+# Stored data only, read-only. Ads for a pair are left out so one number means one module.
+_NEVE_MODULE = re.compile(r"\bneve\b.*\b(?:1073|1084|1081|1066|1272|31102|31105|33609|bcm\d*)\b|"
+                          r"\b(?:31102|bcm\d*)\b.*\bneve\b", re.I)
+VALUE_TABLE_ROWS = (("wardbeck", "Ward Beck"), ("api", "API (500-series and legacy modules)"),
+                    ("neve", "Neve-style (1073, 1084, 31102, BCM)"))
+_value_cache = {"at": 0.0, "rows": None}
+_VALUE_TTL = 6 * 3600
+
+
+def value_kind(title):
+    """'wardbeck', 'api', 'neve' or None for a stored ad title (same matchers as the lanes)."""
+    t = title or ""
+    k = kind_of(t)
+    if k == "wardbeck":
+        return "wardbeck"
+    if k == "api500":
+        return "api"
+    if k == "n1073":
+        return "neve"
+    if k is None and _NEVE_MODULE.search(t) and not _N1073_NOT.search(t) and not _BRAND_NOT.search(t):
+        return "neve"
+    return None
+
+
+def value_table_from(rows, junk_fn=None):
+    """[{kind, label, n, median, low, high}] from stored rows, same price window, lot, junk and
+    duplicate rules as select(). Pair ads are left out. Pure function, no freshness rule (history)."""
+    junk_fn = _junk if junk_fn is None else junk_fn
+    prices = {k: [] for k, _ in VALUE_TABLE_ROWS}
+    seen = set()
+    for r in rows or []:
+        title = r.get("title") or ""
+        kind = value_kind(title)
+        if not kind or _LOT.search(title) or is_pair(title):
+            continue
+        price = _price(r.get("price"))
+        if not price or price < MIN_PRICE or price > MAX_PRICE or junk_fn(r):
+            continue
+        key = (title.lower().strip(), round(price))
+        if key in seen:
+            continue
+        seen.add(key)
+        prices[kind].append(price)
+    out = []
+    for k, label in VALUE_TABLE_ROWS:
+        p = sorted(prices[k])
+        if not p:
+            out.append({"kind": k, "label": label, "n": 0, "median": None, "low": None, "high": None})
+            continue
+        m = len(p) // 2
+        med = p[m] if len(p) % 2 else (p[m - 1] + p[m]) / 2
+        out.append({"kind": k, "label": label, "n": len(p), "median": round(med), "low": round(p[0]),
+                    "high": round(p[-1])})
+    return out
+
+
+def value_table(lookback=365):
+    """Stored-ad value table for /hunt, cached 6 hours so the page pays nothing on a warm hit."""
+    import time
+    now_t = time.time()
+    c = _value_cache
+    if c["rows"] is not None and now_t - c["at"] < _VALUE_TTL:
+        return c["rows"]
+    from scrapers.store import _conn
+    cut = (datetime.now(timezone.utc) - timedelta(days=lookback)).isoformat()
+    with _conn() as conn:
+        conn.row_factory = sqlite3.Row
+        rows = [dict(r) for r in conn.execute(
+            "SELECT title, description, price FROM seen WHERE url LIKE 'http%' AND hidden = 0 AND duplicate = 0"
+            " AND price IS NOT NULL AND price NOT LIKE 'C$%' AND (country IS NULL OR country = 'US')"
+            " AND COALESCE(description, '') NOT LIKE 'Auction%'"
+            " AND (LOWER(title) LIKE '%ward beck%' OR LOWER(title) LIKE '%wardbeck%' OR LOWER(title) LIKE '%ward-beck%'"
+            "      OR LOWER(title) LIKE '%api%' OR LOWER(title) LIKE '%500%' OR LOWER(title) LIKE '%lunchbox%'"
+            "      OR LOWER(title) LIKE '%lunch box%' OR LOWER(title) LIKE '%neve%' OR LOWER(title) LIKE '%1073%'"
+            "      OR LOWER(title) LIKE '%wa73%' OR LOWER(title) LIKE '%wa-73%' OR LOWER(title) LIKE '%31102%')"
+            " AND COALESCE(posted_at, first_seen) >= ?", (cut,))]
+    out = value_table_from(rows)
+    c["at"], c["rows"] = now_t, out
+    return out
+
+
 _LAST_SEEN_TTL = 1800  # 30 minutes
 _last_seen_cache = {"at": 0.0, "days": {}}
 
