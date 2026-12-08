@@ -1,5 +1,7 @@
 # Hourly log
 
+- Hourly (Dec 8, 12:30AM): queue was empty, nothing built; added items 561 (UA 610 lane) and 562 (/hunt cold cost). No Traceback in either container. Stale ads on Home: 0 of 93. Pages: / 200 0.03s, /mics 200 0.01s. Deployed: no.
+
 - Hourly (Nov 16 11:00PM): accuracy check only, ~85% (50/59) passed, stale 0 of 88. Worst: same model repeats across Home strips. Added items 135 (fold same model across all Home strips) and 136 (add-on part tag). No code changed, no deploy.
 - Nov 1 6:28pm: no errors in logs. "Price-drop watch" proposal found already live (price_drops.py + starred-mic push), marked built. "Seller history" needs seller capture in every scraper (nothing stored today), too big for one run; left approved for a next-run first slice. Added proposal "Sold-price memory". No code changed, no deploy.
 - Nov 1 7:30pm: no errors in logs. Built "Sharper Telex terms" (Telex page panel suggesting specific models for broad terms from starred mics; scrapers/telex_suggest.py). Committed and tested in container; deploy refused twice (owner on the site), so NOT deployed yet: next run should run scripts/safe_deploy.sh dashboard, then mark proposal b1701105 built. Left the proposal "approved" until deployed.
