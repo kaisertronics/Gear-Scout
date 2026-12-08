@@ -3,6 +3,7 @@
     "date": "2026-12-08",
     "title": "Hourly improvements",
     "items": [
+      "Ward Beck, API 500 and Neve cards on the Hunt page now show how far under or over the typical price from past ads each one is.",
       "The Hunt page has a new value table at the bottom: typical, lowest and highest price from past ads for Ward Beck, API and Neve-style modules.",
       "The Hunt page has two new lanes: fresh Ward Beck modules, and fresh AudioScape / Golden Age gear, each with the cheapest, dearest and the gap between them.",
       "The Hunt page does less repeated work when it builds, so a first open after a restart is quicker (still slow while a search is running; more tuning coming).",

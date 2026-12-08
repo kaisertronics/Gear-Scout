@@ -483,6 +483,28 @@ def value_table_from(rows, junk_fn=None):
     return out
 
 
+def typical_chip(title, price, pair, table):
+    """Small 'N% under typical' chip for a hunt card, or None when we can't say honestly.
+    pct is positive when the ad is under the typical (median) price. Pure, show-time only."""
+    kind = value_kind(title)
+    if not kind or pair or not price:
+        return None
+    row = next((r for r in table or [] if r.get("kind") == kind), None)
+    if not row or (row.get("n") or 0) < 5 or not row.get("median"):
+        return None
+    med = row["median"]
+    pct = int(round((med - price) / med * 100))
+    label = {"wardbeck": "Ward Beck", "api": "API 500", "neve": "Neve module"}.get(kind) or row.get("label") or kind
+    money = "${:,.0f}".format(med)
+    if abs(price - med) / med < 0.05:
+        text = "about typical %s (%s)" % (label, money)
+    elif pct > 0:
+        text = "%d%% under typical %s (%s)" % (pct, label, money)
+    else:
+        text = "%d%% over typical %s (%s)" % (-pct, label, money)
+    return {"kind": kind, "label": label, "median": med, "pct": pct, "text": text}
+
+
 def value_table(lookback=365):
     """Stored-ad value table for /hunt, cached 6 hours so the page pays nothing on a warm hit."""
     import time

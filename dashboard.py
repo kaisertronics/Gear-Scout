@@ -3412,6 +3412,12 @@ def hunt_page():
         value_table = hunt_board.value_table()
     except Exception:
         app.logger.exception("hunt value table")
+    try:
+        for _lane in ("wardbeck", "api500", "n1073"):
+            for l in sections.get(_lane) or []:
+                l["typical"] = hunt_board.typical_chip(l.get("title"), l["hunt"]["price"], l["hunt"].get("pair"), value_table)
+    except Exception:
+        app.logger.exception("hunt typical chips")
     empty_lines = {}
     try:
         empty = [k for k, v in sections.items() if not v]
