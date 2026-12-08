@@ -2279,6 +2279,16 @@ def _auction_just_started(l):
         return False
 
 
+@app.template_filter("odd_title")
+def _odd_title(l):
+    """Short 'check title/price' reason for a card, or '' (show-time only)."""
+    try:
+        from scrapers.odd_title import check
+        return check(l) or ""
+    except Exception:
+        return ""
+
+
 @app.template_filter("auction_note")
 def _auction_note(l):
     """Grey 'bids usually climb toward the comp' line on eBay auction cards (show-time only)."""
