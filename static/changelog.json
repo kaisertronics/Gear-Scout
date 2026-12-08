@@ -3,6 +3,7 @@
     "date": "2026-12-08",
     "title": "Hourly improvements",
     "items": [
+      "The Hunt page has two new lanes: fresh Ward Beck modules, and fresh AudioScape / Golden Age gear, each with the cheapest, dearest and the gap between them.",
       "The Hunt page does less repeated work when it builds, so a first open after a restart is quicker (still slow while a search is running; more tuning coming).",
       "The Hunt page has a new Universal Audio 610 lane: fresh UA 610, LA-610 and 2-610 preamp ads with the cheapest, dearest and the gap between them."
     ]
