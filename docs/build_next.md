@@ -609,3 +609,6 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 558. ✓ (Dec 7 hourly, slice 1: card line for big consoles 300+ mi away; no far console in the feed to see it yet) **Landed-cost freight quote for far consoles, slice 1** (8d621787, BIG, Dec 7 block): for far Craigslist/Facebook console ads, show a rough "delivered ≈ $X" next to the ask from a small stored rate table (distance, weight class). No paid API; show-time only; sends nothing; add a test.
 
 553. ✓ (Dec 8, test_hunt_sony_c56.py) **Hunt lane for Sony C-56 / C-37 style mics** (new, Dec 7 11PM): lane of fresh Sony C-56, C-38, C-37 ads (Phase 2 mics) with comp spread, using hunt_board lane code. Show-time only; sends nothing; add a test.
+
+559. **Apollo lane on /hunt** (new, Dec 7 9PM): the owner taps Apollo ads most; add a lane for fresh Apollo Twin X / x8p ads with cheapest, dearest and spread, same lane code as 553. Show-time only; sends nothing; add a test.
+560. **Odd-title model check** (new, Dec 7 9PM): Home shows "Shure xm7" ($185, likely a typo for SM7) and "Telefunken D77" at $70 (likely a part or auction bid). Show a small "check title/price" tag when a title is one letter off a known model or the price is under 15% of the comp. Show-time only; sends nothing; add a test.
