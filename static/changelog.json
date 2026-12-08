@@ -3,6 +3,7 @@
     "date": "2026-12-08",
     "title": "Hourly improvements",
     "items": [
+      "The top of the Hunt page now says how many fresh ads there are and across how many lanes.",
       "Opening the Hunt page a second time is now much faster (about 2 seconds instead of 40+), because the finished page is kept for a few minutes.",
       "Ward Beck, API 500 and Neve cards on the Hunt page now show how far under or over the typical price from past ads each one is.",
       "The Hunt page has a new value table at the bottom: typical, lowest and highest price from past ads for Ward Beck, API and Neve-style modules.",

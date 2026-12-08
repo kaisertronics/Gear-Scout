@@ -3478,7 +3478,10 @@ def hunt_page():
         sections = {k: [r for r in v if id(r) in keep] for k, v in sections.items()}
     except Exception:
         app.logger.exception("hunt still showing")
-    return render_template("hunt.html", empty_lines=empty_lines, value_table=value_table,u87=sections["u87"], distressors=sections["distressor"],
+    hunt_total = sum(len(v) for v in sections.values())
+    hunt_lanes = sum(1 for v in sections.values() if v)
+    return render_template("hunt.html", empty_lines=empty_lines, value_table=value_table,
+                           hunt_total=hunt_total, hunt_lanes=hunt_lanes, u87=sections["u87"], distressors=sections["distressor"],
                            u87_single=hunt_board.U87_SINGLE, dist_single=hunt_board.DIST_SINGLE,
                            dist_pair=hunt_board.DIST_PAIR, la2a=sections["la2a"],
                            la2a_single=hunt_board.LA2A_SINGLE, la2a_pair=hunt_board.LA2A_PAIR,
