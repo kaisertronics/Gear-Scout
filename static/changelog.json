@@ -3,6 +3,8 @@
     "date": "2026-12-07",
     "title": "Hourly improvements",
     "items": [
+      "Auction cards with a tiny opening bid (like a 25-cent mic) now say \"Just started: current bid, not the price\" instead of looking like steals.",
+      "Hunt page has a new \"Studio wiring\" lane for fresh patch bays, snakes and rack rails/shelves, showing the cheapest, dearest and spread.",
       "Hunt page has a new lane for fresh Neve 1073 and 1073-style preamps (Heritage, Golden Age, Warm WA73), showing the cheapest, dearest and spread.",
       "Home's Desks and modules strip now puts live-sound desks (Midas M32, DiGiCo SD11, church or FOH desks) below studio desks and labels them \"live-sound desk\". Nothing is hidden.",
       "Hunt page has a new lane for fresh Sony C-56, C-38 and C-37 mics, showing the cheapest, dearest and spread.",

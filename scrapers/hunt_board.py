@@ -108,6 +108,54 @@ def is_n1073(title) -> bool:
     return bool(_N1073_YES.search(t))
 
 
+# Build item 557: studio wiring (patch bays, snakes / multicores, rack rails, mounts and shelves).
+# No budget line, cheapest and spread only.
+WIRING_MIN_PRICE = 40  # patch bays and rails are cheap; the usual 150 floor would hide them
+_WIRE_AUDIO = re.compile(r"\b(?:audio|studio|recording|xlr|trs|mic|microphone|neutrik|switchcraft|adc|bittree|"
+                         r"middle atlantic|raxxess|furman|ada|redco|hosa|mogami|whirlwind|rapco|pro audio)\b", re.I)
+_WIRE_BAY = re.compile(r"\bpatch\s?-?bays?\b", re.I)
+_WIRE_SNAKE = re.compile(r"\b(?:snakes?|multi-?cores?|multi-?pair|stage ?box)\b", re.I)
+_WIRE_RACK = re.compile(r"\brack\W+(?:mount\W+)?(?:rails?|shel(?:f|ves)|drawers?|mounts?|mount kits?)\b|"
+                        r"\b(?:rails?|shel(?:f|ves)|drawers?)\W+(?:for\W+)?(?:a\W+)?(?:19\W+)?rack\b|"
+                        r"\bmiddle atlantic\b|\braxxess\b", re.I)
+_WIRE_GEAR = re.compile(r"\b(?:summing|mixers?|consoles?|amps?|amplifiers?|compressors?|preamps?|interface|"
+                        r"processor|limiter|equalizer|eq|receiver|speakers?|monitors?|power|outlets?|lighting|racklink|management)\b", re.I)
+_WIRE_LEN = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)\s?(ft|foot|feet|m|meters?|metres?)\b|(\d+)\s?'", re.I)
+_WIRE_NOT = re.compile(r"\b(?:guitar|pedal ?boards?|pedals?|drum|drums|dj|djs|turntables?|server|servers|network|"
+                       r"networking|rj-?45|cat ?[56]e?|ethernet|computer|keyboard|wall ?mount|tv|"
+                       r"hockey|bike|bicycle|wine|gun|garage|kitchen|"
+                       r"plug-?ins?|software|manuals?|for parts|not working|broken|parts?|repair)\b|\bwant(?:ed)?\b|\bwtb\b", re.I)
+
+
+def is_wiring(title) -> bool:
+    """Patch bay, snake / multicore, or audio rack rails / mount / shelf. Single patch cords, guitar
+    pedalboards, drum / DJ / server racks and parts or wanted ads are out."""
+    t = title or ""
+    if _WIRE_NOT.search(t):
+        return False
+    if _WIRE_BAY.search(t):
+        # a bay inside an interface, or loose connectors / panel-mount heads, is not a patch bay
+        if _WIRE_SNAKE.search(t) and re.search(r"\bcables?\b", t, re.I):
+            return False  # keyword-stuffed snake cable ad
+        return not (_WIRE_GEAR.search(t) or re.search(r"\b(?:connectors?|heads?|panel ?mount|jacks?)\b", t, re.I))
+    has_audio = bool(_WIRE_AUDIO.search(t))
+    if _WIRE_SNAKE.search(t):
+        longest = 0.0
+        for m in _WIRE_LEN.finditer(t):  # a short snake is just a cable, not studio wiring
+            n = float(m.group(1) or m.group(3))
+            if m.group(2) and m.group(2).lower().startswith("m") and n > 100:
+                continue  # a model number like 803M, not 803 metres
+            longest = max(longest, n * 3.28 if (m.group(2) or "").lower().startswith("m") else n)
+        if 0 < longest <= 15 or (not longest and re.search(r"\bcables?\b|\bdb-?25\b", t, re.I)):
+            return False
+        return has_audio or bool(re.search(r"\b(?:\d{1,2}\s?(?:ch|channel)\w*|channels?)\b", t, re.I))
+    if _WIRE_RACK.search(t):
+        if _WIRE_GEAR.search(t):
+            return False
+        return has_audio or bool(re.search(r"\bmiddle atlantic\b|\braxxess\b", t, re.I))
+    return False
+
+
 _LABOR_NEG =re.compile(r"\b(?:no|not|can'?t|cannot|unable to|won'?t)\s+(?:\w+\s+)?(?:deliver\w*|install\w*|set ?up)\b", re.I)
 _LABOR = re.compile(r"\binstall(?:ation|ing)?\b|\bdeliver(?:y|ed)?\b|\bset ?up\b|\bstudio (?:is )?clos\w+|"
                     r"\bclos(?:ing|ed) (?:down )?(?:my |the |our )?studio\b|\bmoving\b|\bwhite ?glove\b|"
@@ -159,6 +207,8 @@ def kind_of(title):
         return "sonyc"
     if is_n1073(t):
         return "n1073"
+    if is_wiring(t):
+        return "wiring"
     return None
 
 
@@ -196,7 +246,7 @@ def select(rows, junk_fn=None):
     """
     junk_fn = _junk if junk_fn is None else junk_fn
     out = {"u87": [], "distressor": [], "la2a": [],
-           "c1176": [], "eqp1a": [], "console": [], "api500": [], "sonyc": [], "n1073": []}
+           "c1176": [], "eqp1a": [], "console": [], "api500": [], "sonyc": [], "n1073": [], "wiring": []}
     seen = set()
     for r in rows or []:
         title = r.get("title") or ""
@@ -206,7 +256,7 @@ def select(rows, junk_fn=None):
         if kind == "console" and not (has_labor(r) and is_local_source(r)):
             continue
         price = _price(r.get("price"))
-        if not price or price < MIN_PRICE or price > MAX_PRICE:
+        if not price or price < (WIRING_MIN_PRICE if kind == "wiring" else MIN_PRICE) or price > MAX_PRICE:
             continue
         if junk_fn(r):
             continue
@@ -225,7 +275,7 @@ def select(rows, junk_fn=None):
             limit = EQP_PAIR if pair else EQP_SINGLE
         elif kind == "api500":
             limit = API500_PAIR if pair else API500_SINGLE
-        elif kind in ("sonyc", "n1073"):
+        elif kind in ("sonyc", "n1073", "wiring"):
             limit = None  # no budget line for these, only cheapest and spread
         elif kind == "console":
             pair = False
@@ -291,7 +341,14 @@ def fresh_rows(cfg=None, days=10):
             "           OR LOWER(title) LIKE '%c 37%'))"
             "      OR LOWER(title) LIKE '%1073%' OR LOWER(title) LIKE '%golden age%'"
             "      OR LOWER(title) LIKE '%wa73%' OR LOWER(title) LIKE '%wa-73%' OR LOWER(title) LIKE '%wa 73%'"
-            "      OR LOWER(title) LIKE '%ams neve%' OR LOWER(title) LIKE '%heritage%')"
+            "      OR LOWER(title) LIKE '%ams neve%' OR LOWER(title) LIKE '%heritage%'"
+            "      OR LOWER(title) LIKE '%patch bay%' OR LOWER(title) LIKE '%patchbay%' OR LOWER(title) LIKE '%patch-bay%'"
+            "      OR LOWER(title) LIKE '%snake%' OR LOWER(title) LIKE '%multicore%' OR LOWER(title) LIKE '%multi-core%'"
+            "      OR LOWER(title) LIKE '%multi-pair%' OR LOWER(title) LIKE '%stage box%'"
+            "      OR LOWER(title) LIKE '%rack rail%' OR LOWER(title) LIKE '%rack shel%' OR LOWER(title) LIKE '%rack mount%'"
+            "      OR LOWER(title) LIKE '%rack drawer%' OR LOWER(title) LIKE '%rails for%'"
+            "      OR LOWER(title) LIKE '%middle atlantic%' OR LOWER(title) LIKE '%raxxess%'"
+            "      OR LOWER(title) LIKE '%studio rack%' OR LOWER(title) LIKE '%audio rack%' OR LOWER(title) LIKE '%recording rack%')"
             " AND COALESCE(posted_at, first_seen) >= ?", (cut,))]
     rows = [r for r in rows if kind_of(r.get("title"))]
     for r in rows:
@@ -349,7 +406,14 @@ def last_seen_days(kinds, lookback=120):
             "           OR LOWER(title) LIKE '%c 37%'))"
             "      OR LOWER(title) LIKE '%1073%' OR LOWER(title) LIKE '%golden age%'"
             "      OR LOWER(title) LIKE '%wa73%' OR LOWER(title) LIKE '%wa-73%' OR LOWER(title) LIKE '%wa 73%'"
-            "      OR LOWER(title) LIKE '%ams neve%' OR LOWER(title) LIKE '%heritage%')"
+            "      OR LOWER(title) LIKE '%ams neve%' OR LOWER(title) LIKE '%heritage%'"
+            "      OR LOWER(title) LIKE '%patch bay%' OR LOWER(title) LIKE '%patchbay%' OR LOWER(title) LIKE '%patch-bay%'"
+            "      OR LOWER(title) LIKE '%snake%' OR LOWER(title) LIKE '%multicore%' OR LOWER(title) LIKE '%multi-core%'"
+            "      OR LOWER(title) LIKE '%multi-pair%' OR LOWER(title) LIKE '%stage box%'"
+            "      OR LOWER(title) LIKE '%rack rail%' OR LOWER(title) LIKE '%rack shel%' OR LOWER(title) LIKE '%rack mount%'"
+            "      OR LOWER(title) LIKE '%rack drawer%' OR LOWER(title) LIKE '%rails for%'"
+            "      OR LOWER(title) LIKE '%middle atlantic%' OR LOWER(title) LIKE '%raxxess%'"
+            "      OR LOWER(title) LIKE '%studio rack%' OR LOWER(title) LIKE '%audio rack%' OR LOWER(title) LIKE '%recording rack%')"
             " AND COALESCE(posted_at, first_seen) >= ?", (cut,))
         for r in cur:
             r = dict(r)
@@ -360,7 +424,7 @@ def last_seen_days(kinds, lookback=120):
             if w and w > best.get(k, ""):
                 best[k] = w
     days = {k: (_days_since(best[k], now) if k in best else None)
-            for k in ("u87", "distressor", "la2a", "c1176", "eqp1a", "console", "api500", "sonyc", "n1073")}
+            for k in ("u87", "distressor", "la2a", "c1176", "eqp1a", "console", "api500", "sonyc", "n1073", "wiring")}
     c["at"], c["days"] = now_t, days
     return {k: days.get(k) for k in kinds}
 
