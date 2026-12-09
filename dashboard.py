@@ -9410,6 +9410,18 @@ def _keep_caches_warm():
                 from scrapers import hunt_board as _HB
                 with app.test_request_context("/hunt", headers={"X-Warm": "1"}):  # /hunt list built ahead (544)
                     _cached_find("hunt_board", lambda c: _HB.fresh_rows(c), _hcfg)
+                # The decorated lanes too (569): the first open used to build them while the page waited.
+                # Refresh in the background copy only once it is stale, so this costs nothing most passes.
+                try:  # the 'may be sold' per-source scan (~2.5 s) read ahead as well
+                    from scrapers import maybe_sold as _MS
+                    _MS._scan()
+                except Exception:
+                    logging.exception("Cache warm-up: maybe-sold map failed")
+                _ent = _hunt_page_cache.get("hunt_page")
+                if not _ent or time.time() - _ent[0] >= HUNT_PAGE_TTL:
+                    with app.test_request_context("/hunt", headers={"X-Warm": "1"}):
+                        _hv = _hunt_build(_hcfg)
+                    _hunt_page_cache["hunt_page"] = (time.time(), _hv)
             except Exception:
                 logging.exception("Cache warm-up: outboard / fresh failed")
             time.sleep(2)  # let page requests have the interpreter between big steps

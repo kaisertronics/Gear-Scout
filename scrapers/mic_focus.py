@@ -17,6 +17,7 @@ import json
 import logging
 import re
 import sqlite3
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -537,9 +538,29 @@ _hidden_cache: dict = {"at": 0.0, "sigs": set()}
 
 def _hidden_sigs(conn) -> set:
     """Signatures of every hidden ad, kept 15 s (it's read many times per page)."""
-    if time.time() - _hidden_cache["at"] > 15:
-        _hidden_cache["sigs"] = {_ad_sig(t, p) for t, p in conn.execute("SELECT title, price FROM seen WHERE hidden = 1")}
+    def _load(c):
+        _hidden_cache["sigs"] = {_ad_sig(t, p) for t, p in c.execute("SELECT title, price FROM seen WHERE hidden = 1")}
         _hidden_cache["at"] = time.time()
+    age = time.time() - _hidden_cache["at"]
+    if age > 15:
+        if _hidden_cache["at"] and age < 600 and _hidden_cache.get("busy") is None:
+            # A copy exists: show it at once and refresh in the background so a page open never waits
+            # ~1 s on the scan. The ad's own URL is still checked live, so a fresh hide drops out at once;
+            # only the "same title+price re-post" match can lag by one refresh.
+            _hidden_cache["busy"] = True
+
+            def _work():
+                try:
+                    from scrapers.store import _conn as _c
+                    with _c() as c2:
+                        _load(c2)
+                except Exception:
+                    logger.exception("hidden signatures refresh failed")
+                finally:
+                    _hidden_cache["busy"] = None
+            threading.Thread(target=_work, name="hidden-sigs", daemon=True).start()
+        elif _hidden_cache.get("busy") is None:
+            _load(conn)
     return _hidden_cache["sigs"]
 
 

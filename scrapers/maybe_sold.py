@@ -5,6 +5,7 @@ Each scrape stamps last_seen on every ad it still finds. If a source was scraped
 recently but this ad was not stamped for many hours, the ad has probably been
 taken down or sold. Per-source newest scrape time is cached for 5 minutes.
 """
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -40,8 +41,28 @@ def is_maybe_sold(l, newest_by_source):
 
 
 def _load_map():
-    if _cache["at"] and time.time() - _cache["at"] < 300:
+    age = time.time() - _cache["at"]
+    if _cache["at"] and age < 300:
         return _cache["map"]
+    if _cache["at"]:
+        # The scan over the whole listings table takes ~2.5 s. A copy exists, so show it at once and
+        # refresh in the background; the answer only moves when a scrape lands, so a few minutes old is fine.
+        if not _cache.get("busy"):
+            _cache["busy"] = True
+
+            def _work():
+                try:
+                    _scan()
+                except Exception:
+                    pass
+                finally:
+                    _cache["busy"] = False
+            threading.Thread(target=_work, name="maybe-sold-map", daemon=True).start()
+        return _cache["map"]
+    return _scan()
+
+
+def _scan():
     from scrapers.store import _conn
     day_ago = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
     out: dict = {}
