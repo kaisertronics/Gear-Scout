@@ -860,3 +860,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Dec 9 (3:03AM) runner note: the hourly run (exit 143) left no log line; 0 commit(s); nothing to deploy.
 - Hourly: Dec 9 (5:34AM) runner note: the block run (exit 143) left no log line; 0 commit(s); nothing to deploy.
 - Hourly: Dec 9 (midday): item 569 /hunt slow scans now stale-while-refresh + warmed (scrapers/maybe_sold.py, mic_focus.py, dashboard.py); deployed yes. Live /hunt 6.4s -> ~3.9s warm (copy showed 1.5s; first open after restart 28s, target <3s not yet met, follow up). Pages: / 200 0.04s, /mics 200 0.08s, /hunt 200 3.9s. Stale count: Stale ads on Home: 0 of 90. No Tracebacks. Self-audit skipped this run.
+- Hourly: Dec 9 (6:50AM) runner note: the hourly run (exit 0) left no log line; 0 commit(s); nothing to deploy.
