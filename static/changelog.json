@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-09",
+    "title": "Nightly check",
+    "items": [
+      "Everything is running with no errors; new ads are reaching you quickly (half within 30 minutes of being posted).",
+      "182 of your top 200 Feed ads were re-checked as still for sale in the last 6 hours.",
+      "Some snake-cable searches found nothing lately, which is low value, so nothing to do.",
+      "New idea on the Home page: a check that compares a mic ad's wording (mint, needs repair) with its price."
+    ]
+  },
+  {
+    "date": "2026-12-09",
     "title": "Hourly improvements",
     "items": [
       "On the Hunt page, when two ads cost the same, the one posted more recently now comes first.",
