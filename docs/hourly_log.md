@@ -869,3 +869,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Dec 9 (11:10AM): item 572 shipped (Hunt price table: Apollo + UA rows), deployed yes (PATH set to Docker app bin). Pages: / 200 0.03s, /mics 200 0.03s, /hunt 200 2.1s after restart. Stale count: Stale ads on Home: 0 of 90. No Tracebacks. Self-audit skipped to stay lean.
 - Hourly: Dec 9 (11:27AM) runner note: the hourly run (exit 0) left no log line; 0 commit(s); nothing to deploy.
 - Hourly: Dec 9 (11:34AM) runner note: the code-review run (exit 0) left no log line; 3 commit(s); runner deployed both.
+- Hourly: Dec 9 (12:05PM): item 573 shipped (Trust 0-100 chip on eBay/Reverb cards), deployed yes. Pages: / 200 0.05s, /mics 200 0.02s. Stale ads on Home: 0 of 95. No Tracebacks. Self-audit skipped to stay lean.
