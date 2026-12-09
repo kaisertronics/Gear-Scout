@@ -11,14 +11,20 @@ PRICE_PCT = 0.15
 
 # brand -> model names we know (lowercase, no spaces)
 MODELS = {
-    "shure": ["sm7", "sm7b", "sm7db", "sm57", "sm58", "sm81", "sm86", "sm27", "sm137", "sm63", "sm69", "beta52", "beta57", "beta58"],
-    "neumann": ["u87", "u47", "u67", "u89", "km84", "km184", "tlm103", "tlm102", "tlm49", "tlm67"],
-    "akg": ["c414", "c451", "c12", "c214", "c314", "c451b", "d112"],
-    "sennheiser": ["md421", "md441", "e609", "e906", "e602"],
-    "electrovoice": ["re20", "re27", "re320"],
-    "royer": ["r121", "r122", "sf12", "sf24"],
-    "telefunken": ["ela251", "u47", "c12", "ak47", "d77"],
-    "rode": ["nt1", "nt2", "nt2a", "nt5", "k2"],
+    # Real models that sit one letter away from another real model (SM48/SM58, TLM107/TLM103, NT1A/NT2A ...)
+    # must be listed too, or the check calls a genuine title a typo.
+    "shure": ["sm7", "sm7b", "sm7db", "sm57", "sm58", "sm81", "sm86", "sm27", "sm137", "sm63", "sm69", "beta52", "beta57", "beta58",
+              "sm48", "sm87", "sm85", "sm91", "sm94", "sm98", "sm35", "sm32", "sm33", "sm78", "beta91", "beta98", "beta87"],
+    "neumann": ["u87", "u47", "u67", "u89", "km84", "km184", "tlm103", "tlm102", "tlm49", "tlm67",
+                "tlm107", "tlm127", "tlm170", "tlm193", "km183", "km185", "km140", "km143", "km145", "km130", "km120", "km105", "km100", "u64", "u86", "u87a"],
+    "akg": ["c414", "c451", "c12", "c214", "c314", "c451b", "d112",
+            "c391", "c480", "c535", "c747", "c168", "c417", "c419", "c422", "c426", "c430", "c460", "c411", "c24", "c28", "c34"],
+    "sennheiser": ["md421", "md441", "e609", "e906", "e602",
+                   "e604", "e608", "e614", "e815", "e835", "e845", "e855", "e865", "e935", "e945", "e965", "e904", "e905", "md409", "md431", "md735"],
+    "electrovoice": ["re20", "re27", "re320", "re10", "re15", "re16", "re50", "re200", "re510", "re410", "re92"],
+    "royer": ["r121", "r122", "sf12", "sf24", "r101", "sf2"],
+    "telefunken": ["ela251", "u47", "c12", "ak47", "d77", "u48", "ar51", "elam251"],
+    "rode": ["nt1", "nt2", "nt2a", "nt5", "k2", "nt1a", "nt3", "nt4", "nt6", "nt55", "nt45"],
 }
 _ALL_KNOWN = {m for ms in MODELS.values() for m in ms}
 _LOT = re.compile(r"\b(pair|pairs|lot|bundle|set of|matched|stereo|2x|x2|two|\(2\)|kit)\b", re.I)
