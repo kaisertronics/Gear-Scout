@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-09",
+    "title": "Code review",
+    "items": [
+      "The small \"check title/price\" hint no longer says real mics (Shure SM48, Neumann TLM107, Rode NT1A, Sennheiser e604 and similar) might be typos."
+    ]
+  },
+  {
+    "date": "2026-12-09",
     "title": "Nightly check",
     "items": [
       "Everything is running with no errors; new ads are reaching you quickly (half within 30 minutes of being posted).",
