@@ -1753,6 +1753,20 @@ def _seller_rep_filter(l):
         return None
 
 
+@app.template_filter("seller_trust")
+def _seller_trust_filter(l):
+    """{'score','tip','level'} seller trust chip for eBay/Reverb ads (saved data only), or None."""
+    try:
+        from scrapers import seller_trust, deal_checks
+        if not hasattr(l, "get"):
+            return None
+        flags = deal_checks.scam_flags(l, None, 0.0)
+        return seller_trust.score(l.get("seller_rep"), l.get("source_name"), flags,
+                                  l.get("serial_repeat"), l.get("stolen_photo_tag"))
+    except Exception:
+        return None
+
+
 @app.template_filter("seller_low")
 def _seller_low_filter(l):
     """Warning text for eBay/Reverb sellers under 90% positive with 10+ sales, or None."""
