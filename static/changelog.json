@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-09",
+    "title": "Hourly improvements",
+    "items": [
+      "Cards on the Hunt page now say how old the ad is (\"posted today\", \"2 days ago\")."
+    ]
+  },
+  {
     "date": "2026-12-08",
     "title": "Hourly improvements",
     "items": [

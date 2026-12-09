@@ -505,6 +505,21 @@ def typical_chip(title, price, pair, table):
     return {"kind": kind, "label": label, "median": med, "pct": pct, "text": text}
 
 
+def age_label(days):
+    """'posted today' / '1 day ago' / 'N days ago' for a hunt card, or None when the age is unknown."""
+    if days is None or isinstance(days, bool):
+        return None
+    try:
+        d = int(days)
+    except (TypeError, ValueError):
+        return None
+    if d < 0:
+        return None
+    if d == 0:
+        return "posted today"
+    return "1 day ago" if d == 1 else "%d days ago" % d
+
+
 def value_table(lookback=365):
     """Stored-ad value table for /hunt, cached 6 hours so the page pays nothing on a warm hit."""
     import time

@@ -3454,6 +3454,15 @@ def _hunt_build(cfg) -> dict:
                 l["typical"] = hunt_board.typical_chip(l.get("title"), l["hunt"]["price"], l["hunt"].get("pair"), value_table)
     except Exception:
         app.logger.exception("hunt typical chips")
+    try:  # item 570: small "posted N days ago" badge; one stored-data lookup, show-time only
+        from scrapers import freshness
+        _cards = [l for v in sections.values() for l in (v or []) if l.get("url")]
+        _ages = freshness.posted_days([l["url"] for l in _cards]) if _cards else {}
+        for l in _cards:
+            l["age_days"] = _ages.get(l["url"])
+            l["age_label"] = hunt_board.age_label(l["age_days"])
+    except Exception:
+        app.logger.exception("hunt age badges")
     empty_lines = {}
     try:
         empty = [k for k, v in sections.items() if not v]
