@@ -355,6 +355,23 @@ def select(rows, junk_fn=None):
     return out
 
 
+def age_tiebreak(cards):
+    """Build item 571: sort a lane cheapest-first, and among ads at the same price put the one posted
+    most recently (smaller age_days) first; an unknown age sorts last. Then redo the backup flags
+    for the new order. Show-time only; never changes which ads are shown."""
+    def _age(c):
+        a = c.get("age_days")
+        return (1, 0) if a is None or isinstance(a, bool) or not isinstance(a, (int, float)) else (0, a)
+    cards.sort(key=lambda c: ((c.get("hunt") or {}).get("price") or 0, _age(c), str(c.get("url") or "")))
+    for c in cards:
+        h = c.get("hunt")
+        if h:
+            h.pop("backup", None)
+            h.pop("backup_gap", None)
+    _mark_backup([c for c in cards if c.get("hunt")])
+    return cards
+
+
 def _mark_backup(cards):
     """Build item 543: in a cheapest-first list, flag the second-cheapest copy (singles and pairs
     ranked separately, so a pair is never compared with a single) as the backup pick, with its

@@ -3461,6 +3461,9 @@ def _hunt_build(cfg) -> dict:
         for l in _cards:
             l["age_days"] = _ages.get(l["url"])
             l["age_label"] = hunt_board.age_label(l["age_days"])
+        for _lst in sections.values():  # item 571: same price -> freshest ad first
+            if _lst:
+                hunt_board.age_tiebreak(_lst)
     except Exception:
         app.logger.exception("hunt age badges")
     empty_lines = {}

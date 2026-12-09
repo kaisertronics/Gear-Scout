@@ -627,6 +627,6 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 
 567. ✓ (Dec 8, tests/test_hunt_count_567.py) **Hunt page: lane count in the page title** (new, Dec 8): show "N fresh ads across M lanes" at the top of /hunt from data already built. Show-time only; sends nothing; add a test.
 
-571. **Freshest-first tie-break on Hunt** (d6526cdf, Dec 9 block): in hunt_board.select / _hunt_sections, when two lane ads have the same price, put the one with the smaller age_days first (age_days is set by item 570). Show-time only; sends nothing; add a test.
+571. ✓ (Dec 9, tests/test_hunt_tiebreak_571.py; hunt_board.age_tiebreak called in dashboard.py right after item 570 sets age_days, since age_days isn't set yet inside select(); backup flags redone) **Freshest-first tie-break on Hunt** (d6526cdf, Dec 9 block): in hunt_board.select / _hunt_sections, when two lane ads have the same price, put the one with the smaller age_days first (age_days is set by item 570). Show-time only; sends nothing; add a test.
 572. **Apollo and UA price table on Hunt** (223cd396, Dec 9 block): extend hunt_board.value_table() with Apollo and UA module/interface types (typical, low, high, count from saved ads, singles only) and show the rows on /hunt. Stored data only; sends nothing; add a test.
 573. **Seller trust score, slice 1** (c18b63e9, BIG, Dec 9 block): combine the existing seller reputation badge and repeat-scam check into one 0-100 number shown on Reverb/eBay cards (stored data only, no new calls); say which parts are missing. Sends nothing; add a test.
