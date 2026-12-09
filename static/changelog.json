@@ -13,6 +13,7 @@
     "date": "2026-12-09",
     "title": "Hourly improvements",
     "items": [
+      "Hunt page price table now includes Apollo interfaces and Universal Audio modules.",
       "On the Hunt page, when two ads cost the same, the one posted more recently now comes first.",
       "Cards on the Hunt page now say how old the ad is (\"posted today\", \"2 days ago\")."
     ]

@@ -448,13 +448,34 @@ def fresh_rows(cfg=None, days=10):
 _NEVE_MODULE = re.compile(r"\bneve\b.*\b(?:1073|1084|1081|1066|1272|31102|31105|33609|bcm\d*)\b|"
                           r"\b(?:31102|bcm\d*)\b.*\bneve\b", re.I)
 VALUE_TABLE_ROWS = (("wardbeck", "Ward Beck"), ("api", "API (500-series and legacy modules)"),
-                    ("neve", "Neve-style (1073, 1084, 31102, BCM)"))
+                    ("neve", "Neve-style (1073, 1084, 31102, BCM)"),
+                    ("apollo", "Universal Audio Apollo interfaces (Twin, Solo, Arrow, x4 to x16)"),
+                    ("ua", "Universal Audio hardware (610, 2-610, 4-710d, Solo 610/110, 6176, 1176)"))
 _value_cache = {"at": 0.0, "rows": None}
 _VALUE_TTL = 6 * 3600
 
+# Apollo interfaces of any size. Software, cables, cases and rack parts are out (same words as is_apollo).
+_APOLLO_ANY = re.compile(r"\bapollo\s+(?:twin|solo|arrow|x[\s-]?(?:4|6|8p?|16))\b", re.I)
+# UA hardware modules. Needs a UA / Universal Audio / Teletronix name unless the model is unmistakable.
+_UA_HW_MODEL = re.compile(r"\b4[\s-]?710d?\b|\bsolo[\s-]?(?:610|110)\b|\b6176\b|(?<![\d$,.])1176[\s-]?(?:ln|lnp|ln[\s-]?rev|rev)?\b"
+                          r"|\bla[\s-]?610\b|\b2[\s-]?610\b|(?<![\d$,.])610(?![\d.,]\d)", re.I)
+_UA_HW_BRAND = re.compile(r"\buniversal\W+audio\b|\bua\b|\bteletronix\b|\buad\b", re.I)
+_UA_HW_SURE = re.compile(r"\b4[\s-]?710d\b|\bsolo[\s-]?(?:610|110)\b|\b6176\b|\bla[\s-]?610\b|\b2[\s-]?610\b", re.I)
+_UA_HW_NOT = re.compile(_UA610_NOT.pattern + r"|\bsoftware\b|\bnative\b|\bbundle\b|\bdownload\b|\bvst\b|\bapollo\b|"
+                        r"\bplug", re.I)
+
+
+def _is_ua_hardware(title) -> bool:
+    t = title or ""
+    if _UA_HW_NOT.search(t) or _C1176_NOT.search(t):
+        return False
+    if _UA_HW_SURE.search(t):
+        return True
+    return bool(_UA_HW_BRAND.search(t) and _UA_HW_MODEL.search(t))
+
 
 def value_kind(title):
-    """'wardbeck', 'api', 'neve' or None for a stored ad title (same matchers as the lanes)."""
+    """'wardbeck', 'api', 'neve', 'apollo', 'ua' or None for a stored ad title (same matchers as the lanes)."""
     t = title or ""
     k = kind_of(t)
     if k == "wardbeck":
@@ -465,6 +486,10 @@ def value_kind(title):
         return "neve"
     if k is None and _NEVE_MODULE.search(t) and not _N1073_NOT.search(t) and not _BRAND_NOT.search(t):
         return "neve"
+    if k == "apollo" or (k in (None, "c1176", "ua610") and _APOLLO_ANY.search(t) and not _APOLLO_NOT.search(t)):
+        return "apollo"
+    if k in (None, "c1176", "ua610") and _is_ua_hardware(t):
+        return "ua"
     return None
 
 
@@ -477,7 +502,9 @@ def value_table_from(rows, junk_fn=None):
     for r in rows or []:
         title = r.get("title") or ""
         kind = value_kind(title)
-        if not kind or _LOT.search(title) or is_pair(title):
+        # "Apollo x6" is a model name, not "x6 units": hide it from the lot / pair words.
+        check = _APOLLO_ANY.sub("Apollo", title) if kind == "apollo" else title
+        if not kind or _LOT.search(check) or is_pair(check):
             continue
         price = _price(r.get("price"))
         if not price or price < MIN_PRICE or price > MAX_PRICE or junk_fn(r):
@@ -511,7 +538,8 @@ def typical_chip(title, price, pair, table):
         return None
     med = row["median"]
     pct = int(round((med - price) / med * 100))
-    label = {"wardbeck": "Ward Beck", "api": "API 500", "neve": "Neve module"}.get(kind) or row.get("label") or kind
+    label = {"wardbeck": "Ward Beck", "api": "API 500", "neve": "Neve module",
+             "apollo": "Apollo interface", "ua": "UA module"}.get(kind) or row.get("label") or kind
     money = "${:,.0f}".format(med)
     if abs(price - med) / med < 0.05:
         text = "about typical %s (%s)" % (label, money)
@@ -555,7 +583,10 @@ def value_table(lookback=365):
             " AND (LOWER(title) LIKE '%ward beck%' OR LOWER(title) LIKE '%wardbeck%' OR LOWER(title) LIKE '%ward-beck%'"
             "      OR LOWER(title) LIKE '%api%' OR LOWER(title) LIKE '%500%' OR LOWER(title) LIKE '%lunchbox%'"
             "      OR LOWER(title) LIKE '%lunch box%' OR LOWER(title) LIKE '%neve%' OR LOWER(title) LIKE '%1073%'"
-            "      OR LOWER(title) LIKE '%wa73%' OR LOWER(title) LIKE '%wa-73%' OR LOWER(title) LIKE '%31102%')"
+            "      OR LOWER(title) LIKE '%wa73%' OR LOWER(title) LIKE '%wa-73%' OR LOWER(title) LIKE '%31102%'"
+            "      OR LOWER(title) LIKE '%apollo%' OR LOWER(title) LIKE '%universal audio%'"
+            "      OR LOWER(title) LIKE '% ua %' OR LOWER(title) LIKE '%610%' OR LOWER(title) LIKE '%710%'"
+            "      OR LOWER(title) LIKE '%6176%')"
             " AND COALESCE(posted_at, first_seen) >= ?", (cut,))]
     out = value_table_from(rows)
     c["at"], c["rows"] = now_t, out
