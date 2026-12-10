@@ -3529,7 +3529,16 @@ def hunt_page():
     hunt_total = sum(len(v) for v in sections.values())
     hunt_lanes = sum(1 for v in sections.values() if v)
     maker_lanes = [("%s (you starred %d)" % (lab, n), sections[k], "", "maker") for k, (lab, n) in (data.get("maker_meta") or {}).items() if sections.get(k)]
-    return render_template("hunt.html", empty_lines=empty_lines, maker_lanes=maker_lanes, value_table=value_table,
+    changes = {}
+    try:  # item 585: "N new, N gone, N cut since you last opened" per lane (stored data, cached, 7 days)
+        since = _browser_visit("hunt")
+        changes = {k: hunt_board.changes_line(v) for k, v in hunt_board.lane_changes(since).items()}
+        for k, (lab, n) in (data.get("maker_meta") or {}).items():  # maker lanes are matched by their heading
+            if changes.get(k):
+                changes["%s (you starred %d)" % (lab, n)] = changes[k]
+    except Exception:
+        app.logger.exception("hunt changes line")
+    return render_template("hunt.html", changes=changes, empty_lines=empty_lines, maker_lanes=maker_lanes, value_table=value_table,
                            hunt_total=hunt_total, hunt_lanes=hunt_lanes, u87=sections["u87"], distressors=sections["distressor"],
                            u87_single=hunt_board.U87_SINGLE, dist_single=hunt_board.DIST_SINGLE,
                            dist_pair=hunt_board.DIST_PAIR, la2a=sections["la2a"],

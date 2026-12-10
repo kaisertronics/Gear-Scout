@@ -44,6 +44,8 @@
        'No fresh Pultec, API 550 or Neve-style EQ is for sale right now.', 'eq')] + (maker_lanes or []) %}
   <section class="panel">
     <h2>{{ title }} <span class="muted">— {{ items|length }} ad{{ '' if items|length == 1 else 's' }}</span></h2>
+    {% set _ch = (changes or {}).get(title) if lane == 'maker' else (changes or {}).get(lane) %}
+    {% if _ch %}<p class="muted" style="margin:0 0 6px 0; font-size:0.85em;">{{ _ch }}</p>{% endif %}
     {% if items %}
       {% if lane == 'api500' or lane == 'sonyc' or lane == 'n1073' or lane == 'wiring' or lane == 'apollo' or lane == 'ua610' or lane == 'wardbeck' or lane == 'audioscape' or lane == 'tape' or lane == 'eq' or lane == 'maker' %}
         <p class="muted">No sheet price for these. Cheapest ${{ '{:,.0f}'.format(items[0].hunt.price) }}{% if items|length > 1 %}, dearest ${{ '{:,.0f}'.format(items[-1].hunt.price) }} (spread ${{ '{:,.0f}'.format(items[-1].hunt.price - items[0].hunt.price) }}){% endif %}.</p>

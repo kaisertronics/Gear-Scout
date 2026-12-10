@@ -888,3 +888,69 @@ def last_seen_line(days):
     if days <= 0:
         return "None fresh now. Last seen today."
     return "None fresh now. Last seen %d day%s ago." % (days, "" if days == 1 else "s")
+
+
+# Build item 585: one small "N new, N gone, N cut since you last opened" line under each lane.
+# Stored data only (seen: first_seen, sold/sold_at, price_dropped_at); last 7 days; the day's rows are
+# cached 10 minutes so opening the page never waits on the database.
+CHANGES_DAYS = 7
+_CHANGES_TTL = 600
+_changes_cache = {"at": 0.0, "rows": []}
+
+
+def _change_rows(conn=None, now=None):
+    """[(lane_key, first_seen, sold_at, price_dropped_at)] for stored ads that appeared, went or were cut in 7 days."""
+    import time
+    c = _changes_cache
+    if conn is None and time.time() - c["at"] < _CHANGES_TTL:
+        return c["rows"]
+    own = conn is None
+    if own:
+        from scrapers.store import _conn
+        conn = _conn()
+    try:
+        conn.row_factory = sqlite3.Row
+        cut = ((now or datetime.now(timezone.utc)) - timedelta(days=CHANGES_DAYS)).isoformat()
+        cur = conn.execute(
+            "SELECT title, description, source_name, url, first_seen, sold, sold_at, price_dropped_at, previous_price"
+            " FROM seen WHERE url LIKE 'http%' AND (first_seen >= ? OR (sold = 1 AND sold_at >= ?)"
+            " OR (previous_price IS NOT NULL AND price_dropped_at >= ?))", (cut, cut, cut))
+        out = []
+        for r in cur:
+            r = dict(r)
+            k = kind_of(r.get("title"))
+            if k == "console" and not (has_labor(r) and is_local_source(r)):
+                continue
+            if not k:
+                m = maker_of(r.get("title"))
+                k = ("maker:" + m) if m else None
+            if not k:
+                continue
+            out.append((k, r.get("first_seen") or "",
+                        (r.get("sold_at") or "") if r.get("sold") else "",
+                        (r.get("price_dropped_at") or "") if r.get("previous_price") is not None else ""))
+    finally:
+        if own:
+            conn.close()
+    if own:
+        c["at"], c["rows"] = time.time(), out
+    return out
+
+
+def lane_changes(since, rows=None):
+    """{lane_key: (new, gone, cut)} counted after the ISO time `since`; lanes with all zeros are left out."""
+    since = str(since or "")
+    out = {}
+    for k, first, sold, dropped in (rows if rows is not None else _change_rows()):
+        n = (1 if first > since else 0, 1 if sold and sold > since else 0, 1 if dropped and dropped > since else 0)
+        if any(n):
+            a = out.get(k, (0, 0, 0))
+            out[k] = (a[0] + n[0], a[1] + n[1], a[2] + n[2])
+    return out
+
+
+def changes_line(counts):
+    """'3 new, 1 gone, 2 cut since you last opened', or '' when all three are 0."""
+    if not counts or not any(counts):
+        return ""
+    return "%d new, %d gone, %d cut since you last opened" % tuple(counts)
