@@ -67,7 +67,7 @@
         </div>
         {% if ajs %}<div class="listing-each"><span class="age-tag auction-just-started" title="The bid is under 10% of the used value. Bids usually climb a lot before an auction ends.">Just started: current bid, not the price</span></div>{% endif %}
         {% if l.price_ctx and l.price_ctx.note %}<div class="listing-each">{{ l.price_ctx.note }}</div>{% endif %}
-        {% if not (l.price_ctx and l.price_ctx.note) and not (l|qty_each) %}{% set pe = l|pair_each %}{% if pe %}<div class="listing-each">{{ pe }}</div>{% endif %}{% endif %}
+        {% if not (l.price_ctx and l.price_ctx.note) and not ((l|lot_of_several) and not (l|addon_part) and (l|qty_each)) %}{% set pe = l|pair_each %}{% if pe %}<div class="listing-each">{{ pe }}</div>{% endif %}{% endif %}
         {% set slp = l|slot_line %}{% if slp %}<div class="listing-each muted" title="Worked out from the slot or module count in the title">{{ slp }}</div>{% endif %}
         {% set ppc = l|per_channel %}
         {% if ppc and ppc.warning %}<div class="listing-each muted" title="{{ ppc.warning }}">⚠️ {{ ppc.text }}</div>
