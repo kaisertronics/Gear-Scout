@@ -473,7 +473,10 @@ _NEVE_MODULE = re.compile(r"\bneve\b.*\b(?:1073|1084|1081|1066|1272|31102|31105|
 VALUE_TABLE_ROWS = (("wardbeck", "Ward Beck"), ("api", "API (500-series and legacy modules)"),
                     ("neve", "Neve-style (1073, 1084, 31102, BCM)"),
                     ("apollo", "Universal Audio Apollo interfaces (Twin, Solo, Arrow, x4 to x16)"),
-                    ("ua", "Universal Audio hardware (610, 2-610, 4-710d, Solo 610/110, 6176, 1176)"))
+                    ("ua", "Universal Audio hardware (610, 2-610, 4-710d, Solo 610/110, 6176, 1176)"),
+                    ("patchbay", "Patch bays (rack patchbays)"),
+                    ("snake", "Snakes, multicores and stage boxes (breakouts)"))
+_WIRING_VALUE_KINDS = ("patchbay", "snake")
 _value_cache = {"at": 0.0, "rows": None}
 _VALUE_TTL = 6 * 3600
 
@@ -503,6 +506,10 @@ def value_kind(title):
     k = kind_of(t)
     if k == "wardbeck":
         return "wardbeck"
+    if k == "wiring":
+        if _WIRE_BAY.search(t):
+            return "patchbay"
+        return "snake" if _WIRE_SNAKE.search(t) else None  # rack rails and shelves get no price row
     if k == "api500":
         return "api"
     if k == "n1073":
@@ -530,7 +537,8 @@ def value_table_from(rows, junk_fn=None):
         if not kind or _LOT.search(check) or is_pair(check):
             continue
         price = _price(r.get("price"))
-        if not price or price < MIN_PRICE or price > MAX_PRICE or junk_fn(r):
+        floor = WIRING_MIN_PRICE if kind in _WIRING_VALUE_KINDS else MIN_PRICE
+        if not price or price < floor or price > MAX_PRICE or junk_fn(r):
             continue
         key = (title.lower().strip(), round(price))
         if key in seen:
@@ -562,7 +570,8 @@ def typical_chip(title, price, pair, table):
     med = row["median"]
     pct = int(round((med - price) / med * 100))
     label = {"wardbeck": "Ward Beck", "api": "API 500", "neve": "Neve module",
-             "apollo": "Apollo interface", "ua": "UA module"}.get(kind) or row.get("label") or kind
+             "apollo": "Apollo interface", "ua": "UA module",
+             "patchbay": "patch bay", "snake": "snake"}.get(kind) or row.get("label") or kind
     money = "${:,.0f}".format(med)
     if abs(price - med) / med < 0.05:
         text = "about typical %s (%s)" % (label, money)
@@ -609,7 +618,11 @@ def value_table(lookback=365):
             "      OR LOWER(title) LIKE '%wa73%' OR LOWER(title) LIKE '%wa-73%' OR LOWER(title) LIKE '%31102%'"
             "      OR LOWER(title) LIKE '%apollo%' OR LOWER(title) LIKE '%universal audio%'"
             "      OR LOWER(title) LIKE '% ua %' OR LOWER(title) LIKE '%610%' OR LOWER(title) LIKE '%710%'"
-            "      OR LOWER(title) LIKE '%6176%')"
+            "      OR LOWER(title) LIKE '%6176%'"
+            "      OR LOWER(title) LIKE '%patch bay%' OR LOWER(title) LIKE '%patchbay%' OR LOWER(title) LIKE '%patch-bay%'"
+            "      OR LOWER(title) LIKE '%snake%' OR LOWER(title) LIKE '%multicore%' OR LOWER(title) LIKE '%multi-core%'"
+            "      OR LOWER(title) LIKE '%multi core%' OR LOWER(title) LIKE '%multipair%' OR LOWER(title) LIKE '%multi-pair%'"
+            "      OR LOWER(title) LIKE '%stage box%' OR LOWER(title) LIKE '%stagebox%')"
             " AND COALESCE(posted_at, first_seen) >= ?", (cut,))]
     out = value_table_from(rows)
     c["at"], c["rows"] = now_t, out

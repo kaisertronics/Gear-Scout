@@ -638,4 +638,4 @@ The hourly routine takes the first item without a ✓ or a skip reason. To skip 
 
 579. ✓ (Dec 10, hunt_board.is_tape_machine, tests/test_hunt_tape_579.py) **Tape-machine hunt lane** (5cee7ea6, BIG, Dec 9 block): /hunt lane for fresh Studer, Ampex and Otari reel-to-reel ads (you starred a Studer A80) with cheapest, dearest, spread and the existing freight note, same lane code as 561. Show-time only; sends nothing; add a test.
 580. ✓ **Push headline with the deal in it** (39e89d25, Dec 9 block): lead each phone alert title with model, price and percent under used value. Wording only; sends nothing new; add a test.
-581. **Patchbay and snake price table on Hunt** (832bcf92, Dec 9 block): extend hunt_board.value_table() with wiring parts (snakes, patchbays, breakouts) and show the rows next to the wiring lane. Stored data only; sends nothing; add a test.
+581. ✓ (Dec 10) **Patchbay and snake price table on Hunt** (832bcf92, Dec 9 block): extend hunt_board.value_table() with wiring parts (snakes, patchbays, breakouts) and show the rows next to the wiring lane. Stored data only; sends nothing; add a test.
