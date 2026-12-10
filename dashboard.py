@@ -1758,8 +1758,8 @@ def _seller_trust_filter(l):
     """{'score','tip','level'} seller trust chip for eBay/Reverb ads (saved data only), or None."""
     try:
         from scrapers import seller_trust, deal_checks
-        if not hasattr(l, "get"):
-            return None
+        if not hasattr(l, "get") or not seller_trust._is_ebay_reverb(l.get("source_name")):
+            return None  # only eBay/Reverb get a chip: skip the scam-text scan for every other card
         flags = deal_checks.scam_flags(l, None, 0.0)
         return seller_trust.score(l.get("seller_rep"), l.get("source_name"), flags,
                                   l.get("serial_repeat"), l.get("stolen_photo_tag"))
