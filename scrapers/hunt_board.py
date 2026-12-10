@@ -503,6 +503,9 @@ VALUE_TABLE_ROWS = (("wardbeck", "Ward Beck"), ("api", "API (500-series and lega
                     ("neve", "Neve-style (1073, 1084, 31102, BCM)"),
                     ("apollo", "Universal Audio Apollo interfaces (Twin, Solo, Arrow, x4 to x16)"),
                     ("ua", "Universal Audio hardware (610, 2-610, 4-710d, Solo 610/110, 6176, 1176)"),
+                    ("neve_pre", "Neve mic preamps (1073LB/DPA/DPD, 1272, 8801, Portico)"),
+                    ("api_pre", "API mic preamps (312, 3122, 3124+)"),
+                    ("isa", "Focusrite ISA preamps (110, 130, 215, 428, 430, 828, One, Two)"),
                     ("patchbay", "Patch bays (rack patchbays)"),
                     ("snake", "Snakes, multicores and stage boxes (breakouts)"))
 _WIRING_VALUE_KINDS = ("patchbay", "snake")
@@ -529,9 +532,35 @@ def _is_ua_hardware(title) -> bool:
     return bool(_UA_HW_BRAND.search(t) and _UA_HW_MODEL.search(t))
 
 
-def value_kind(title):
-    """'wardbeck', 'api', 'neve', 'apollo', 'ua' or None for a stored ad title (same matchers as the lanes)."""
+# Build item 583: standalone mic preamps (Neve, API, Focusrite ISA). Module-style ads stay in the older rows;
+# UA preamps (610, 2-610, 4-710d, Solo 610, 6176) are already in the "ua" row.
+_PRE_NEVE = re.compile(r"\bneve\b(?=.*(?:\b1073[\s-]?(?:lbx?|dpa|dpd)\b|\b1272\b|\b8801\b|\bportico\b|\b50(?:12|17|32)\b))", re.I | re.S)
+_PRE_API = re.compile(r"\bapi\b(?=.*(?<![\w$,.])(?:3124\+?|3122|312)(?![\w.,]\d)(?!\w))", re.I | re.S)
+_PRE_ISA = re.compile(r"\bfocusrite\b(?=.*\bisa[\s-]?(?:110|130|215|220|428|430|828|one|two|\d{3})\b)|"
+                      r"\bisa[\s-]?(?:110|130|215|220|428|430|828)\b(?=.*\b(?:focusrite|preamp|pre|mic)\b)", re.I | re.S)
+_PRE_NOT = re.compile(_BRAND_NOT.pattern + r"|\bscarlett\b|\bhard ?case\b|\bmanuals?\b|\bpsu\b|\bpower ?supply\b|\bstyle\b|\btype\b", re.I)
+
+
+def preamp_kind(title):
+    """'neve_pre', 'api_pre', 'isa' or None for a standalone mic-preamp ad title."""
     t = title or ""
+    if _PRE_NOT.search(t):
+        return None
+    if _PRE_NEVE.search(t):
+        return "neve_pre"
+    if _PRE_API.search(t):
+        return "api_pre"
+    if _PRE_ISA.search(t):
+        return "isa"
+    return None
+
+
+def value_kind(title):
+    """'wardbeck', 'api', 'neve', 'apollo', 'ua', preamp rows or None for a stored ad title (same matchers as the lanes)."""
+    t = title or ""
+    pk = preamp_kind(t)
+    if pk:
+        return pk
     k = kind_of(t)
     if k == "wardbeck":
         return "wardbeck"
@@ -600,7 +629,8 @@ def typical_chip(title, price, pair, table):
     pct = int(round((med - price) / med * 100))
     label = {"wardbeck": "Ward Beck", "api": "API 500", "neve": "Neve module",
              "apollo": "Apollo interface", "ua": "UA module",
-             "patchbay": "patch bay", "snake": "snake"}.get(kind) or row.get("label") or kind
+             "patchbay": "patch bay", "snake": "snake", "neve_pre": "Neve preamp",
+             "api_pre": "API preamp", "isa": "Focusrite ISA"}.get(kind) or row.get("label") or kind
     money = "${:,.0f}".format(med)
     if abs(price - med) / med < 0.05:
         text = "about typical %s (%s)" % (label, money)
@@ -647,7 +677,7 @@ def value_table(lookback=365):
             "      OR LOWER(title) LIKE '%wa73%' OR LOWER(title) LIKE '%wa-73%' OR LOWER(title) LIKE '%31102%'"
             "      OR LOWER(title) LIKE '%apollo%' OR LOWER(title) LIKE '%universal audio%'"
             "      OR LOWER(title) LIKE '% ua %' OR LOWER(title) LIKE '%610%' OR LOWER(title) LIKE '%710%'"
-            "      OR LOWER(title) LIKE '%6176%'"
+            "      OR LOWER(title) LIKE '%6176%' OR LOWER(title) LIKE '%focusrite%' OR LOWER(title) LIKE '%isa%'"
             "      OR LOWER(title) LIKE '%patch bay%' OR LOWER(title) LIKE '%patchbay%' OR LOWER(title) LIKE '%patch-bay%'"
             "      OR LOWER(title) LIKE '%snake%' OR LOWER(title) LIKE '%multicore%' OR LOWER(title) LIKE '%multi-core%'"
             "      OR LOWER(title) LIKE '%multi core%' OR LOWER(title) LIKE '%multipair%' OR LOWER(title) LIKE '%multi-pair%'"

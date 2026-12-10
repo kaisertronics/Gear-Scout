@@ -1,7 +1,6 @@
-Date: 2026-12-09
-
-- Stars: 52 starred ads, median price about $760; 27 of them (about half) sit between $375 and $1,350, and 9 of the starred-ad price snapshots are over $2,000 (4 over $5,000). Reverb (20) and eBay Pro Audio (6) lead, with Facebook and Craigslist together at 26.
-- Star brands: Universal Audio/Apollo and AudioScape each appear on 6 starred ads, Ward Beck and LA-2A on 3 each, so these are the brands the owner acts on most.
-- Hides: 1,350 ads hidden in the main table (Reverb 471, eBay Pro Audio 227); the 15 recorded reasons are 8 "not studio gear" and 4 "too pricey"; the median hidden price is about $400, and 610 of 1,298 priced hides (47%) were under $375.
-- Brands hidden but never starred: Shure (55 hidden, 0 starred), AKG (121 hidden, 2 starred), Sony (32 hidden, 0 starred) and Neumann (31 hidden, 1 starred), even though the owner's buy list still asks for two Neumann U87s, so the hidden ones are most likely cheap or wrong-model listings.
-- Opens and alerts: 55 ads opened, each only once, median about $300, with 40 of 55 under $500 and only 4 also starred; of 997 push alerts sent (646 "Wanted", 299 "Other"), none is recorded as opened, so reaction to alerts is unknown.
+# Owner patterns, dated 2026-12-10
+Brands: The owner stars mostly microphones and studio gear from Universal Audio (Apollo interfaces), AudioScape, Advanced Audio, Vanguard, sE Electronics, Ward-Beck, Warm Audio, AKG and Peluso, plus a few big pieces like a Studer A80 tape machine and SSL consoles.
+Price ranges: Starred ads run from about $50 to $13,000 (average about $1,560), and most sit between roughly $200 and $2,300.
+Sources: Reverb (All Used) is the main place they star and open ads (20 stars, 14 opens), then eBay Pro Audio (6 stars) and regional Facebook Marketplace groups (about 20 stars in total), with Craigslist showing up as one-off stars.
+What they hide: They have hidden about 1,350 ads, mostly from Reverb All Used (471), eBay Pro Audio (227) and Facebook Marketplace regions, and the few hides with a stated reason are non-studio gear, prices too high, wrong model, bad sellers and already sold.
+What they ignore: Only 55 ads have ever been opened and 52 starred out of roughly 148,000 ads collected, and tags are almost unused (one tagged ad), so most of what the scrapers find is never touched.
