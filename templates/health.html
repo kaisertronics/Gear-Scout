@@ -353,6 +353,7 @@
   <section class="panel" id="push-opens">
     <h2>📲 Which pushes you open <span class="muted">— last 14 days</span></h2>
     {% if push_track %}<p class="muted">{{ '✅' if push_track.ok else '⚠️' }} {{ push_track.note }}</p>{% endif %}
+    {% if push_taps %}<p class="muted">{{ push_taps.note }}</p>{% endif %}
     {% if push_rows %}
       <table>
         <thead><tr><th>Kind of push</th><th>Sent</th><th>Opened (dashboard links only)</th></tr></thead>

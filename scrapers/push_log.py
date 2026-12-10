@@ -168,6 +168,29 @@ def tracking_check() -> dict:
                 pass
 
 
+def real_tap_status() -> dict:
+    """Read-only: how many real pushes were sent and how many were ever tapped."""
+    out = {"sent": 0, "opened": 0, "newest_opened": None, "note": "Not enough pushes yet to tell."}
+    try:
+        conn = _conn()
+        try:
+            r = conn.execute("SELECT COUNT(*), SUM(CASE WHEN opened_at IS NOT NULL THEN 1 ELSE 0 END), "
+                             "MAX(opened_at) FROM push_log").fetchone()
+        finally:
+            conn.close()
+        sent, opened, newest = int(r[0] or 0), int(r[1] or 0), r[2]
+        out.update(sent=sent, opened=opened, newest_opened=newest)
+        if opened > 0:
+            day = (newest or "")[:10]
+            out["note"] = "%d of %d pushes were tapped; newest tap %s." % (opened, sent, day or "unknown")
+        elif sent >= 100:
+            out["note"] = ("No phone-alert taps have ever been recorded after %d pushes: "
+                           "tracking may not be reaching the site." % sent)
+    except Exception:
+        pass
+    return out
+
+
 def summary(days: int = 14) -> list:
     """[{type, sent, opened}] for the last `days` days, most-sent first."""
     try:
