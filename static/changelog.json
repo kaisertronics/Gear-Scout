@@ -20,6 +20,7 @@
     "date": "2026-12-09",
     "title": "Hourly improvements",
     "items": [
+      "Mic cards now flag ads whose wording clashes with the price: \"mint\" at a price far under used value, or \"needs repair\" at nearly full price.",
       "Ads that are for a pair (\"stereo pair\", \"matched pair\", \"2 of 2\") now carry a small \"pair\" label, so a pair price isn't read as one unit.",
       "Headphones in the Local section now carry a small \"headphones\" label, so they aren't mistaken for studio gear.",
       "eBay and Reverb cards now show a small \"Trust\" score (0-100) combining the seller's rating and any scam signs; hover to see what was missing.",

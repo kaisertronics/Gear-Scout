@@ -86,6 +86,33 @@ def pair_chip(title: Optional[str]) -> Optional[str]:
     return "pair"
 
 
+_UNUSED_RE = re.compile(r"\bunused\b|\bnever used\b", re.I)
+
+
+def condition_chip(title: Optional[str], description: Optional[str], pct_under: Optional[float]) -> Optional[str]:
+    """Show-time wording-vs-price check. pct_under is the card's "% under comp" (negative when over).
+    "mint": says mint/like new/excellent/pristine/unused but the price is under ~55% of comp.
+    "repair": says broken/for parts/needs repair/not working/untested but the price is over ~85% of comp.
+    Otherwise None (also None when the wording says both, or there is no comp). Never raises."""
+    try:
+        if pct_under is None or isinstance(pct_under, bool):
+            return None
+        ratio = 1 - float(pct_under) / 100.0
+        from scrapers.market_value import _MINT
+        text = (title or "") + "\n" + (description or "")[:300]
+        mint = bool(_MINT.search(text) or _UNUSED_RE.search(text))
+        rep = needs_repair(title, (description or "")[:300])
+        if mint and rep:
+            return None
+        if mint and ratio < 0.55:
+            return "mint"
+        if rep and ratio > 0.85:
+            return "repair"
+    except Exception:
+        return None
+    return None
+
+
 def _model_tokens(text: str) -> set[str]:
     """Distinct model numbers in a piece of text ("VT-737SP", "18i20", "5150"),
     reduced to their digits so "VT-737SP" and "737 SP" count once."""

@@ -5476,6 +5476,13 @@ def _mics_ctx() -> dict:
             l["price_ctx"] = dict(l.get("price_ctx") or {}, note=(
                 f"{'New' if m['ref_kind'] == 'new' else 'Used market'} ~${m['ref']:,}: "
                 + ("about the same" if m["pct"] is not None and m["pct"] > -5 else f"{-m['pct']}% over")))
+    try:  # show-time chip when the ad's condition wording clashes with its price (item 576)
+        from scrapers.enrich import condition_chip as _condchip576m
+        for l in rows:
+            _mp = (l.get("mic") or {}).get("pct")
+            l["cond_chip"] = _condchip576m(l.get("title"), l.get("description"), _mp if _mp is not None else (l.get("comp") or {}).get("pct"))
+    except Exception:
+        app.logger.exception("mics: condition chip")
     # % brands only list their deals; one with no solid used value waits in
     # "Check these" at the end. United, Dachman and the Distressor list everything.
     check = sorted((l for l in rows if l["mic"].get("unsure")), key=lambda l: (l["mic"]["name"], l["mic"]["delivered"]))
@@ -6469,6 +6476,12 @@ def _home_page(ctx_only=False):
         for _l in list(ctx.get("new") or []) + _ns575 + list(ctx.get("hot") or []) + _hs519 + list(ctx.get("local") or []) + _ls519:
             if isinstance(_l, dict):
                 _l["pair_chip"] = _pairchip575(_l.get("title"))
+        from scrapers.enrich import condition_chip as _condchip576
+        for _l in list(ctx.get("new") or []) + _ns575 + list(ctx.get("hot") or []) + _hs519 + list(ctx.get("local") or []) + _ls519 + list(ctx.get("mic_targets") or []):
+            if isinstance(_l, dict):
+                _l["cond_chip"] = _condchip576(_l.get("title"), _l.get("description"),
+                                               (_l.get("mic") or {}).get("pct") if isinstance(_l.get("mic"), dict) and (_l.get("mic") or {}).get("pct") is not None
+                                               else (_l.get("comp") or {}).get("pct"))
         if isinstance(ctx.get("local"), list):
             ctx["local"] = _photos_first519(ctx["local"])
     except Exception:
