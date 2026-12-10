@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-10",
+    "title": "Nightly check",
+    "items": [
+      "Everything looks healthy: no crashes in either container, the feed refreshed 22 minutes ago and your Wanted terms were searched 6 minutes ago.",
+      "New ads are reaching you fast: 17 of 21 recent ads within an hour of being posted.",
+      "178 of your top 200 Feed ads were re-checked for still being for sale in the last 6 hours.",
+      "No code changes tonight. New idea on the Home page for you to Skip or leave: Instant search for new Telex terms."
+    ]
+  },
+  {
+    "date": "2026-12-10",
     "title": "Hourly improvements",
     "items": [
       "Hunt page: when a lane has no fresh ads, it now lists the last 3 past copies with their prices, clearly labelled as past ads, so you still learn what that gear goes for.",
