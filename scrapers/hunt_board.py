@@ -145,13 +145,19 @@ _TAPE_OTARI = re.compile(r"\botari\b(?=.*(?<![\w$,.])(?:mx[\s-]?(?:5050|55|70|80
 _TAPE_NOT = re.compile(r"\b(?:blank|sealed|unopened|empty|tapes? only|reels? only|head ?(?:assembly|assemblies|blocks?|stacks?)|"
                        r"heads? only|replacement heads?|belts?|pinch ?rollers?|capstans?|motors?|circuit boards?|pcbs?|"
                        r"hubs?|adapters?|cables?|cords?|manuals?|knobs?|plug-?ins?|software|emulations?|"
-                       r"clones?|replicas?|parts?|repair|for parts|not working|broken)\b|\bwant(?:ed)?\b|\bwtb\b", re.I)
+                       r"clones?|replicas?|parts?|repair|for parts|not working|broken|modules?|bias)\b|\bwant(?:ed)?\b|\bwtb\b", re.I)
+# "Ampex 350/351" is also the name of a tube mic preamp (and Warm Audio's "Ampex 351" style WA-MPX): a title about
+# a preamp / microphone that never says it is a recorder, deck or reel-to-reel is not a tape machine.
+_TAPE_PREAMP = re.compile(r"\b(?:pre-?amps?|pre-?amplifiers?|peamp|mic pre|microphones?|warm audio)\b", re.I)
+_TAPE_MACHINE_WORD = re.compile(r"\b(?:reel[\s-]?to[\s-]?reel|tape (?:machine|recorder|deck)|recorder|transport|deck)\b", re.I)
 
 
 def is_tape_machine(title) -> bool:
     """Studer, Ampex or Otari reel-to-reel machine (A80, A800, A810, A820, B67, J37, ATR-102, MM-1200, 350/351/440, MX-5050, MTR-90 ...)."""
     t = title or ""
     if _TAPE_NOT.search(t):
+        return False
+    if _TAPE_PREAMP.search(t) and not _TAPE_MACHINE_WORD.search(t):
         return False
     return bool(_TAPE_STUDER.search(t) or _TAPE_AMPEX.search(t) or _TAPE_OTARI.search(t))
 
