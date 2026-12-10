@@ -886,3 +886,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Dec 9 (~1:00AM): phone alert titles now lead with model, price and % under used (item 580). No Tracebacks. Pages: / 200 0.03s, /mics 200 0.01s. Stale ads on Home: 0 of 86. Deployed: see commit.
 - Hourly: Dec 10 (~7:40AM): Tape machines lane on /hunt (item 579, Studer/Ampex/Otari). No Tracebacks. Pages: / 200 0.02s, /mics 200 0.01s. Stale ads on Home: 0 of 85. Deployed: see next check.
 - Hourly: Dec 10 (~9AM): patch bay and snake rows in /hunt value table (item 581). No Tracebacks. Pages: /hunt 200 3.7s (before deploy). Stale ads on Home: 0 of 84. Deployed: yes.
+- Hourly: Dec 10 (~10AM): nothing built; queue empty, added items 582-583. No Tracebacks. Pages: / 200 0.13s, /mics 200 0.07s. Stale ads on Home: 0 of 84. Deployed: no (no code change). Accuracy sample not done this run.
