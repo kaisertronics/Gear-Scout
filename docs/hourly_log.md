@@ -881,3 +881,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Dec 9 (~8:30PM): shipped item 577 (rough shipping guess on light-gear ads that say they ship; scrapers/ship_estimate.py); 578 was already built, marked done. No Tracebacks. Pages: / 200 0.09s, /mics 200 0.02s. Stale ads on Home: 0 of 86. Deployed: see next line.
 - Hourly: Dec 9 (~9:30PM): no Tracebacks in either container; all queue items have ✓ or a skip reason; built nothing this run (kept lean). Pages: / 200 0.04s, /mics 200 0.03s. Stale ads on Home: 0 of 87. Deployed no.
 - Hourly: Dec 9 (~10:30PM): no Tracebacks; all queue items have ✓ or a skip reason; built nothing (kept lean). Pages: / 200 0.01s, /mics 200 0.01s. Stale ads on Home: 0 of 86. Deployed no.
+- Hourly: Dec 9 (~11:30PM): no Tracebacks; all queue items have ✓ or a skip reason; built nothing (kept lean). Pages: / 200 0.12s, /mics 200 0.07s. Stale ads on Home: 0 of 88. Deployed no.
