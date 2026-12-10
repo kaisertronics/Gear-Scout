@@ -870,9 +870,6 @@ def alert(cfg: dict) -> int:
         else:
             for r in todo:
                 m = r["mic"]
-                head = (f"pair ${m['total']:,.0f}" if (m.get("qty") or 1) > 1 else f"${m['delivered']:,.0f}") + \
-                    (f" ({m['pct']}% off {m['ref_kind']})" if m["pct"] and m["pct"] > 0 else "")
-                chk = " (double-check)" if m["check"] else ""
                 send_push(cfg, push_headline(m), f"{r['title'][:100]}\n{_line(r)}" + offers_text(r),
                           url=r["url"], tags=["microphone"], image=r.get("image_url"),
                           actions=instant_offer.push_actions(cfg, r["url"], instant_offer.suggested_for(r)))

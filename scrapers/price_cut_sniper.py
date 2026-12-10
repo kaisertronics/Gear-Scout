@@ -72,9 +72,6 @@ def alert(cfg: dict, dry_run: bool = False) -> int:
     sent = []
     for r in todo:
         m = r["mic"]
-        head = (f"pair ${m['total']:,.0f}" if (m.get("qty") or 1) > 1 else f"${m['delivered']:,.0f}") + \
-            (f" ({m['pct']}% off {m['ref_kind']})" if m["pct"] and m["pct"] > 0 else "")
-        chk = " (double-check)" if m["check"] else ""
         ok = True
         if push_enabled(cfg):
             ok = send_push(cfg, mic_focus.push_headline(m, "📉 Price cut:"),
