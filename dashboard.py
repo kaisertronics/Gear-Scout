@@ -3467,6 +3467,18 @@ def _hunt_build(cfg) -> dict:
         sections.update(_hunt_sections(hunt_board.select(rows), sections))
     except Exception:
         app.logger.exception("hunt page")
+    maker_meta = {}
+    try:  # item 584: a lane for each maker starred 2+ times that has no lane yet (stored data only)
+        from scrapers.taste_score import star_titles
+        _mk = hunt_board.starred_makers(star_titles())
+        if _mk:
+            _pk = hunt_board.maker_select(hunt_board.maker_rows(set(_mk)), _mk)
+            _pk = {"maker:" + m: v for m, v in _pk.items() if v}
+            if _pk:
+                sections.update(_hunt_sections(_pk, sections))
+                maker_meta = {"maker:" + m: (hunt_board.maker_label(m), n) for m, n in _mk.items() if "maker:" + m in _pk}
+    except Exception:
+        app.logger.exception("hunt maker lanes")
     value_table = []
     try:
         value_table = hunt_board.value_table()
@@ -3499,7 +3511,7 @@ def _hunt_build(cfg) -> dict:
     except Exception:
         app.logger.exception("hunt last seen")
     app.logger.info("hunt page built in %.2fs (%s)", time.perf_counter() - _t0, "cold" if _ran else "warm")
-    return {"sections": sections, "value_table": value_table, "empty_lines": empty_lines}
+    return {"sections": sections, "value_table": value_table, "empty_lines": empty_lines, "maker_meta": maker_meta}
 
 
 @app.route("/hunt")
@@ -3516,7 +3528,8 @@ def hunt_page():
         app.logger.exception("hunt still showing")
     hunt_total = sum(len(v) for v in sections.values())
     hunt_lanes = sum(1 for v in sections.values() if v)
-    return render_template("hunt.html", empty_lines=empty_lines, value_table=value_table,
+    maker_lanes = [("%s (you starred %d)" % (lab, n), sections[k], "", "maker") for k, (lab, n) in (data.get("maker_meta") or {}).items() if sections.get(k)]
+    return render_template("hunt.html", empty_lines=empty_lines, maker_lanes=maker_lanes, value_table=value_table,
                            hunt_total=hunt_total, hunt_lanes=hunt_lanes, u87=sections["u87"], distressors=sections["distressor"],
                            u87_single=hunt_board.U87_SINGLE, dist_single=hunt_board.DIST_SINGLE,
                            dist_pair=hunt_board.DIST_PAIR, la2a=sections["la2a"],

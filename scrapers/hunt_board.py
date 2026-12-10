@@ -495,6 +495,119 @@ def fresh_rows(cfg=None, days=10):
     return rows
 
 
+# Build item 584 (slice 1): generic maker lanes that grow from the owner's stars.
+# A maker starred 2+ times that has no Hunt lane yet gets one: cheapest, dearest and spread, no budget
+# line. Stored data only (starred titles + the listings table), freshness.keep decides what is fresh.
+MAKER_MIN_STARS = 2
+MAKER_MAX_LANES = 6
+MAKER_MAX_ADS = 12
+MAKER_DAYS = 10
+# Makers that already have their own lane (canonical_brand names); never repeated as a maker lane.
+MAKER_HAS_LANE = frozenset({"neumann", "empirical-labs", "teletronix", "urei", "universal-audio", "pultec", "api",
+                            "capi", "sony", "sony-c", "neve", "ssl", "trident", "audioscape", "golden-age",
+                            "studer", "ampex", "otari", "ward-beck"})
+# Makers canonical_brand doesn't know yet (kept local so nothing else changes).
+_MAKER_EXTRA = (
+    ("vanguard", re.compile(r"\bvanguard\b", re.I)),
+    ("se-electronics", re.compile(r"\bs\.?e\.?\s+electronics\b|\bse[\s-]?(?:2200a?|2300|4400a?|x1|rn17|v7|z5600a?|gemini|titan|voodoo|vr1|t2)\b", re.I)),
+    ("advanced-audio", re.compile(r"\badvanced audio\b", re.I)),
+)
+_MAKER_LABELS = {"se-electronics": "sE Electronics", "advanced-audio": "Advanced Audio", "warm-audio": "Warm Audio",
+                 "vanguard": "Vanguard"}
+
+
+def maker_of(title):
+    """The maker of an ad title: canonical_brand, else a few makers it doesn't list. None if unknown."""
+    try:
+        from scrapers.enrich import canonical_brand
+        b = canonical_brand(title)
+    except Exception:
+        b = None
+    if b:
+        return b
+    t = title or ""
+    for name, rx in _MAKER_EXTRA:
+        if rx.search(t):
+            return name
+    return None
+
+
+def maker_label(maker) -> str:
+    if maker in _MAKER_LABELS:
+        return _MAKER_LABELS[maker]
+    s = str(maker).replace("-", " ")
+    return s.upper() if len(s) <= 3 else s.title()
+
+
+def starred_makers(star_titles) -> dict:
+    """{maker: star count} for makers starred 2+ times that have no lane yet, most-starred first
+    (at most MAKER_MAX_LANES)."""
+    from collections import Counter
+    n = Counter()
+    for t in star_titles or []:
+        m = maker_of(t)
+        if m and m not in MAKER_HAS_LANE:
+            n[m] += 1
+    top = sorted(((m, c) for m, c in n.items() if c >= MAKER_MIN_STARS), key=lambda x: (-x[1], x[0]))
+    return dict(top[:MAKER_MAX_LANES])
+
+
+def maker_select(rows, makers, junk_fn=None):
+    """Pure. {maker: [ad copies, cheapest first]} for the given makers. Same price rules as `select`
+    (no lots, MIN..MAX price, no duplicates, no junk, no accessories) and ads that belong to an existing
+    lane are left to that lane. Freshness is NOT judged here (pass rows that went through freshness.keep)."""
+    junk_fn = _junk if junk_fn is None else junk_fn
+    out = {m: [] for m in makers}
+    seen = set()
+    for r in rows or []:
+        title = r.get("title") or ""
+        m = maker_of(title)
+        if m not in out or kind_of(title) or _LOT.search(title) or _BRAND_NOT.search(title):
+            continue
+        price = _price(r.get("price"))
+        if not price or price < MIN_PRICE or price > MAX_PRICE or junk_fn(r):
+            continue
+        key = (title.lower().strip(), round(price))
+        if key in seen:
+            continue
+        seen.add(key)
+        c = dict(r)
+        c["hunt"] = {"kind": "maker", "pair": is_pair(title), "limit": None, "in_budget": None, "price": price}
+        out[m].append(c)
+    for m in out:
+        out[m].sort(key=lambda c: (c["hunt"]["price"], str(c.get("url") or "")))
+        out[m] = out[m][:MAKER_MAX_ADS]
+    return out
+
+
+def maker_rows(makers, days=MAKER_DAYS):
+    """Fresh stored ads from the given makers: a light title scan of the last `days`, full rows only for
+    the matches, then scrapers.freshness.keep (the same freshness rule as everywhere). Newest first."""
+    from scrapers import freshness
+    from scrapers.store import _conn
+    if not makers:
+        return []
+    cut = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    base = ("FROM seen WHERE url LIKE 'http%' AND hidden = 0 AND duplicate = 0"
+            " AND COALESCE(sold, 0) = 0 AND COALESCE(pending, 0) = 0 AND price IS NOT NULL"
+            " AND price NOT LIKE 'C$%' AND (country IS NULL OR country = 'US')"
+            " AND url NOT LIKE '%search/posts%' AND COALESCE(description, '') NOT LIKE 'Auction%'"
+            " AND COALESCE(posted_at, first_seen) >= ?")
+    with _conn() as conn:
+        conn.row_factory = sqlite3.Row
+        urls = [r["url"] for r in conn.execute("SELECT url, title " + base, (cut,)) if maker_of(r["title"]) in makers]
+        rows = []
+        for i in range(0, len(urls), 200):
+            part = urls[i:i + 200]
+            rows += [dict(r) for r in conn.execute(
+                "SELECT * FROM seen WHERE url IN (%s)" % ",".join("?" * len(part)), part)]
+    for r in rows:
+        r["_when"] = r.get("posted_at") or r.get("first_seen") or ""
+    rows = freshness.keep(rows)
+    rows.sort(key=lambda r: str(r["_when"]), reverse=True)
+    return rows
+
+
 # Build item 565: vintage module value table (typical stored-ad price by module type).
 # Stored data only, read-only. Ads for a pair are left out so one number means one module.
 _NEVE_MODULE = re.compile(r"\bneve\b.*\b(?:1073|1084|1081|1066|1272|31102|31105|33609|bcm\d*)\b|"
