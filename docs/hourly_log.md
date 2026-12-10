@@ -899,3 +899,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Dec 10 (10:10AM) runner note: the nightly run (exit 0) left no log line; 1 commit(s); runner deployed dashboard.
 - Hourly: Dec 10 (10:27AM) runner note: the hourly run (exit 0) left no log line; 0 commit(s); nothing to deploy.
 - Hourly: Dec 10 (11:00AM) checked only, built nothing: no Tracebacks, build_next queue fully done/skipped, nothing safe to build. Stale count: Stale ads on Home: 0 of 79. Pages: / 200 0.02s, /mics 200 0.02s. Deployed: no.
+- Hourly: Dec 10 (12:12PM) runner note: the code-review run (exit 0) left no log line; 17 commit(s); runner deployed both.
