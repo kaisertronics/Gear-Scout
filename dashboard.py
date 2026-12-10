@@ -6534,7 +6534,7 @@ def _home_page(ctx_only=False):
             if isinstance(_l, dict):
                 _l["pair_chip"] = _pairchip575(_l.get("title"))
         from scrapers.enrich import condition_chip as _condchip576
-        for _l in list(ctx.get("new") or []) + _ns575 + list(ctx.get("hot") or []) + _hs519 + list(ctx.get("local") or []) + _ls519 + list(ctx.get("mic_targets") or []):
+        for _l in list(ctx.get("new") or []) + _ns575 + list(ctx.get("hot") or []) + _hs519 + list(ctx.get("local") or []) + _ls519:  # (mic_targets are search settings, not ads: no chip)
             if isinstance(_l, dict):
                 _l["cond_chip"] = _condchip576(_l.get("title"), _l.get("description"),
                                                (_l.get("mic") or {}).get("pct") if isinstance(_l.get("mic"), dict) and (_l.get("mic") or {}).get("pct") is not None
