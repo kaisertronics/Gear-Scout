@@ -2400,6 +2400,16 @@ def _heavy_ship(l):
         return None
 
 
+@app.template_filter("ship_estimate")
+def _ship_estimate(l):
+    """Muted 'Shipping about $X (typical for this size)' for light gear on shipping ads with no listed number (see scrapers/ship_estimate.py)."""
+    try:
+        from scrapers.ship_estimate import note
+        return note(l) or None
+    except Exception:
+        return None
+
+
 @app.template_filter("freight_quote")
 def _freight_quote(l):
     """Muted 'delivered about $X (rough freight ~$Y)' line for far big consoles (see scrapers/freight_quote.py)."""
