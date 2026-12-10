@@ -68,6 +68,11 @@
       </div>
     {% else %}
       <p class="muted">{{ empty_lines.get(lane) or empty_text }}</p>
+      {% if past and past.get(lane) %}
+      <div class="muted" style="font-size:0.85em;">Past ads, not for sale now:
+        <ul style="margin:2px 0 0 18px; padding:0;">{% for p in past.get(lane) %}<li>{{ p }}</li>{% endfor %}</ul>
+      </div>
+      {% endif %}
     {% endif %}
   </section>
   {% endfor %}

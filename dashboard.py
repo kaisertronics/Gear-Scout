@@ -3510,8 +3510,17 @@ def _hunt_build(cfg) -> dict:
                 empty_lines[k] = hunt_board.last_seen_line(d)
     except Exception:
         app.logger.exception("hunt last seen")
+    past_lines = {}
+    try:  # item 586: last 3 stored copies for each empty lane, labelled as past ads
+        if empty_lines:
+            for k, items in hunt_board.past_copies(list(empty_lines)).items():
+                if items:
+                    past_lines[k] = [hunt_board.past_line(i) for i in items]
+    except Exception:
+        app.logger.exception("hunt past ads")
     app.logger.info("hunt page built in %.2fs (%s)", time.perf_counter() - _t0, "cold" if _ran else "warm")
-    return {"sections": sections, "value_table": value_table, "empty_lines": empty_lines, "maker_meta": maker_meta}
+    return {"sections": sections, "value_table": value_table, "empty_lines": empty_lines, "maker_meta": maker_meta,
+            "past_lines": past_lines}
 
 
 @app.route("/hunt")
@@ -3538,7 +3547,7 @@ def hunt_page():
                 changes["%s (you starred %d)" % (lab, n)] = changes[k]
     except Exception:
         app.logger.exception("hunt changes line")
-    return render_template("hunt.html", changes=changes, empty_lines=empty_lines, maker_lanes=maker_lanes, value_table=value_table,
+    return render_template("hunt.html", changes=changes, empty_lines=empty_lines, past=data.get("past_lines", {}), maker_lanes=maker_lanes, value_table=value_table,
                            hunt_total=hunt_total, hunt_lanes=hunt_lanes, u87=sections["u87"], distressors=sections["distressor"],
                            u87_single=hunt_board.U87_SINGLE, dist_single=hunt_board.DIST_SINGLE,
                            dist_pair=hunt_board.DIST_PAIR, la2a=sections["la2a"],

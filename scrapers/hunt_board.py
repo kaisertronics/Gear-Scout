@@ -802,7 +802,7 @@ def value_table(lookback=365):
 
 
 _LAST_SEEN_TTL = 1800  # 30 minutes
-_last_seen_cache = {"at": 0.0, "days": {}}
+_last_seen_cache = {"at": 0.0, "days": {}, "past": {}}
 
 
 def _days_since(when, now):
@@ -831,7 +831,7 @@ def last_seen_days(kinds, lookback=120):
     with _conn() as conn:
         conn.row_factory = sqlite3.Row
         cur = conn.execute(
-            "SELECT title, description, source_name, url, COALESCE(posted_at, first_seen) AS w FROM seen"
+            "SELECT title, description, source_name, url, price, sold, COALESCE(posted_at, first_seen) AS w FROM seen"
             " WHERE url LIKE 'http%'"
             " AND (LOWER(title) LIKE '%u87%' OR LOWER(title) LIKE '%u 87%' OR LOWER(title) LIKE '%u-87%'"
             "      OR LOWER(title) LIKE '%distressor%' OR LOWER(title) LIKE '%la-2a%'"
@@ -867,6 +867,7 @@ def last_seen_days(kinds, lookback=120):
             "      OR LOWER(title) LIKE '%middle atlantic%' OR LOWER(title) LIKE '%raxxess%'"
             "      OR LOWER(title) LIKE '%studio rack%' OR LOWER(title) LIKE '%audio rack%' OR LOWER(title) LIKE '%recording rack%')"
             " AND COALESCE(posted_at, first_seen) >= ?", (cut,))
+        cands = {}
         for r in cur:
             r = dict(r)
             k = kind_of(r.get("title"))
@@ -875,10 +876,54 @@ def last_seen_days(kinds, lookback=120):
             w = str(r.get("w") or "")
             if w and w > best.get(k, ""):
                 best[k] = w
+            if w:
+                cands.setdefault(k, []).append(r)
+    past = {k: past_pick(v, now) for k, v in cands.items()}
     days = {k: (_days_since(best[k], now) if k in best else None)
             for k in ("u87", "distressor", "la2a", "c1176", "eqp1a", "console", "api500", "sonyc", "n1073", "wiring", "apollo", "ua610", "wardbeck", "audioscape", "tape", "eq")}
-    c["at"], c["days"] = now_t, days
+    c["at"], c["days"], c["past"] = now_t, days, past
     return {k: days.get(k) for k in kinds}
+
+
+PAST_MAX = 3
+PAST_MIN_PRICE = 20
+
+
+def past_pick(rows, now=None, limit=PAST_MAX):
+    """Pure. The `limit` most recent stored copies of one lane as [{title, price, days, sold}], newest first.
+    Rows need title, price, w (when). Skips no price or under $20, and repeats of the same title and price."""
+    now = now or datetime.now(timezone.utc)
+    out, seen = [], set()
+    for r in sorted(rows or [], key=lambda r: str(r.get("w") or ""), reverse=True):
+        p = _price(r.get("price"))
+        if not p or p < PAST_MIN_PRICE:
+            continue
+        title = (r.get("title") or "").strip()
+        key = (title.lower(), round(p))
+        if key in seen:
+            continue
+        seen.add(key)
+        if len(title) > 60:
+            title = title[:57].rstrip() + "..."
+        out.append({"title": title, "price": p, "days": _days_since(r.get("w"), now), "sold": bool(r.get("sold"))})
+        if len(out) >= limit:
+            break
+    return out
+
+
+def past_copies(kinds):
+    """{kind: [{title, price, days, sold}]} from the same 30-minute cache as last_seen_days (fills it if cold)."""
+    last_seen_days(kinds)
+    p = _last_seen_cache.get("past") or {}
+    return {k: list(p.get(k) or []) for k in kinds}
+
+
+def past_line(item):
+    """'Title, $1,200, 3 days ago, sold' for one past copy."""
+    d = item.get("days")
+    when = "" if d is None else (", today" if d <= 0 else ", %d day%s ago" % (d, "" if d == 1 else "s"))
+    return "%s, $%s%s%s" % (item.get("title") or "", "{:,.0f}".format(item.get("price") or 0), when,
+                            ", sold" if item.get("sold") else "")
 
 
 def last_seen_line(days):
