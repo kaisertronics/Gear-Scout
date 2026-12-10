@@ -10,6 +10,7 @@ from typing import Optional
 HEAVY_TABLE = [
     (r"\bla[- ]?2a\b|\bla[- ]?3a\b|\bfairchild\b|\bpultec\b|\bmanley\b.*\b(vari|massive)", "tube gear", 30, 80),
     (r"\bssl\b.*\b(console|desk|sl ?4\d{3}|9000|duality|awS)\b|\bneve\b.*\b(console|desk|\d{4}\b)|\bapi\b.*\b(console|desk|legacy|1608|2488)\b|\btrident\b|\bconsole\b|\bmixing (desk|console)\b", "console", 150, 400),
+    (r"\b(studer|ampex|otari)\b.*\b(a[- ]?(80|800|810|820)|b[- ]?67|j[- ]?37|atr[- ]?102|mm[- ]?1200|mx[- ]?5050|mtr[- ]?(10|90)|350|351|440)\b|\b(reel[- ]to[- ]reel|tape machine)\b.*\b(studer|ampex|otari)\b", "tape machine", 150, 300),
     (r"\bmackie\b.*\b(32|40|48|8[- ]?bus|d8b|\bdesk\b)|\b(32|40|48)[- ]?ch(annel)?\b.*\b(desk|mixer|console)\b", "big desk", 120, 300),
     (r"\bns[- ]?10\b|\bgenelec\b.*\b8[0-9]{3}\b|\bgenelec\b.*\b(8|10|12)\"|\byamaha\b.*\bhs ?8\b|\bhs ?8\b|\badam\b.*\ba7x?\b|\ba7x?\b.*\badam\b|\bmonitors?\b.*\b(pair|set)\b|\b(pair|set)\b.*\bmonitors?\b", "monitors", 50, 120),
     (r"\bpower amp(lifier)?\b|\bcrown\b.*\b(xls|macro|dc)\b|\bqsc\b.*\bpl?x?\b|\bamcron\b", "power amp", 45, 100),

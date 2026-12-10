@@ -136,6 +136,26 @@ def is_wardbeck(title) -> bool:
     return bool(_WARDBECK_YES.search(t) and not _BRAND_NOT.search(t))
 
 
+# Build item 579: pro reel-to-reel tape machines (Studer, Ampex, Otari). No budget line, cheapest and spread only.
+# Blank tape, empty reels, heads, belts, boards and other parts are out. Needs a maker name AND a real model.
+_TAPE_STUDER = re.compile(r"\bstuder\b(?=.*(?<![\w$,.])(?:a[\s-]?(?:62|80|800|807|810|812|820)|b[\s-]?(?:62|67)|c[\s-]?37|j[\s-]?37)(?![\w.,]\d))", re.I | re.S)
+_TAPE_AMPEX = re.compile(r"\bampex\b(?=.*(?<![\w$,.])(?:atr[\s-]?(?:100|102|124|700)|mm[\s-]?(?:1000|1100|1200)|ag[\s-]?(?:350|351|440)|"
+                         r"350|351|440|300)(?![\w.,]\d))", re.I | re.S)
+_TAPE_OTARI = re.compile(r"\botari\b(?=.*(?<![\w$,.])(?:mx[\s-]?(?:5050|55|70|80)|mtr[\s-]?(?:10|12|15|20|90|100))(?![\w.,]\d))", re.I | re.S)
+_TAPE_NOT = re.compile(r"\b(?:blank|sealed|unopened|empty|tapes? only|reels? only|head ?(?:assembly|assemblies|blocks?|stacks?)|"
+                       r"heads? only|replacement heads?|belts?|pinch ?rollers?|capstans?|motors?|circuit boards?|pcbs?|"
+                       r"hubs?|adapters?|cables?|cords?|manuals?|knobs?|plug-?ins?|software|emulations?|"
+                       r"clones?|replicas?|parts?|repair|for parts|not working|broken)\b|\bwant(?:ed)?\b|\bwtb\b", re.I)
+
+
+def is_tape_machine(title) -> bool:
+    """Studer, Ampex or Otari reel-to-reel machine (A80, A800, A810, A820, B67, J37, ATR-102, MM-1200, 350/351/440, MX-5050, MTR-90 ...)."""
+    t = title or ""
+    if _TAPE_NOT.search(t):
+        return False
+    return bool(_TAPE_STUDER.search(t) or _TAPE_AMPEX.search(t) or _TAPE_OTARI.search(t))
+
+
 def is_audioscape(title) -> bool:
     """AudioScape or Golden Age (Project) gear. Accessories, plugins, parts and wanted ads are out."""
     t = title or ""
@@ -270,6 +290,8 @@ def kind_of(title):
         return "wardbeck"
     if is_audioscape(t):
         return "audioscape"
+    if is_tape_machine(t):
+        return "tape"
     if is_wiring(t):
         return "wiring"
     return None
@@ -309,7 +331,7 @@ def select(rows, junk_fn=None):
     """
     junk_fn = _junk if junk_fn is None else junk_fn
     out = {"u87": [], "distressor": [], "la2a": [],
-           "c1176": [], "eqp1a": [], "console": [], "api500": [], "sonyc": [], "n1073": [], "wiring": [], "apollo": [], "ua610": [], "wardbeck": [], "audioscape": []}
+           "c1176": [], "eqp1a": [], "console": [], "api500": [], "sonyc": [], "n1073": [], "wiring": [], "apollo": [], "ua610": [], "wardbeck": [], "audioscape": [], "tape": []}
     seen = set()
     for r in rows or []:
         title = r.get("title") or ""
@@ -338,7 +360,7 @@ def select(rows, junk_fn=None):
             limit = EQP_PAIR if pair else EQP_SINGLE
         elif kind == "api500":
             limit = API500_PAIR if pair else API500_SINGLE
-        elif kind in ("sonyc", "n1073", "wiring", "apollo", "ua610", "wardbeck", "audioscape"):
+        elif kind in ("sonyc", "n1073", "wiring", "apollo", "ua610", "wardbeck", "audioscape", "tape"):
             limit = None  # no budget line for these, only cheapest and spread
         elif kind == "console":
             pair = False
@@ -425,6 +447,7 @@ def fresh_rows(cfg=None, days=10):
             "      OR (LOWER(title) LIKE '%apollo%' AND (LOWER(title) LIKE '%twin x%' OR LOWER(title) LIKE '%twin-x%'"
             "           OR LOWER(title) LIKE '%x8p%' OR LOWER(title) LIKE '%x 8p%' OR LOWER(title) LIKE '%x-8p%'))"
             "      OR LOWER(title) LIKE '%610%'"
+            "      OR LOWER(title) LIKE '%studer%' OR LOWER(title) LIKE '%ampex%' OR LOWER(title) LIKE '%otari%'"
             "      OR LOWER(title) LIKE '%ward beck%' OR LOWER(title) LIKE '%wardbeck%' OR LOWER(title) LIKE '%ward-beck%'"
             "      OR LOWER(title) LIKE '%audioscape%' OR LOWER(title) LIKE '%audio scape%' OR LOWER(title) LIKE '%goldenage%'"
             "      OR LOWER(title) LIKE '%patch bay%' OR LOWER(title) LIKE '%patchbay%' OR LOWER(title) LIKE '%patch-bay%'"
@@ -645,6 +668,7 @@ def last_seen_days(kinds, lookback=120):
             "      OR (LOWER(title) LIKE '%apollo%' AND (LOWER(title) LIKE '%twin x%' OR LOWER(title) LIKE '%twin-x%'"
             "           OR LOWER(title) LIKE '%x8p%' OR LOWER(title) LIKE '%x 8p%' OR LOWER(title) LIKE '%x-8p%'))"
             "      OR LOWER(title) LIKE '%610%'"
+            "      OR LOWER(title) LIKE '%studer%' OR LOWER(title) LIKE '%ampex%' OR LOWER(title) LIKE '%otari%'"
             "      OR LOWER(title) LIKE '%ward beck%' OR LOWER(title) LIKE '%wardbeck%' OR LOWER(title) LIKE '%ward-beck%'"
             "      OR LOWER(title) LIKE '%audioscape%' OR LOWER(title) LIKE '%audio scape%' OR LOWER(title) LIKE '%goldenage%'"
             "      OR LOWER(title) LIKE '%patch bay%' OR LOWER(title) LIKE '%patchbay%' OR LOWER(title) LIKE '%patch-bay%'"
@@ -664,7 +688,7 @@ def last_seen_days(kinds, lookback=120):
             if w and w > best.get(k, ""):
                 best[k] = w
     days = {k: (_days_since(best[k], now) if k in best else None)
-            for k in ("u87", "distressor", "la2a", "c1176", "eqp1a", "console", "api500", "sonyc", "n1073", "wiring", "apollo", "ua610", "wardbeck", "audioscape")}
+            for k in ("u87", "distressor", "la2a", "c1176", "eqp1a", "console", "api500", "sonyc", "n1073", "wiring", "apollo", "ua610", "wardbeck", "audioscape", "tape")}
     c["at"], c["days"] = now_t, days
     return {k: days.get(k) for k in kinds}
 
