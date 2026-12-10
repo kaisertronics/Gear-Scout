@@ -181,7 +181,7 @@ def tick(cfg: dict) -> dict:
             chk = " (double-check)" if m["check"] else ""
             ok = True
             if push_enabled(cfg):
-                ok = send_push(cfg, f"🎤 {m['name']}: {head}{chk}",
+                ok = send_push(cfg, mic_focus.push_headline(m),
                                f"{r['title'][:100]}\n{mic_focus._line(r)}" + mic_focus.offers_text(r),
                                url=r["url"], tags=["microphone"], image=r.get("image_url"),
                                actions=instant_offer.push_actions(cfg, r["url"], instant_offer.suggested_for(r)))

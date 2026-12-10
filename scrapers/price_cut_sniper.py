@@ -77,7 +77,7 @@ def alert(cfg: dict, dry_run: bool = False) -> int:
         chk = " (double-check)" if m["check"] else ""
         ok = True
         if push_enabled(cfg):
-            ok = send_push(cfg, f"📉 Price cut: {m['name']} {head}{chk}",
+            ok = send_push(cfg, mic_focus.push_headline(m, "📉 Price cut:"),
                            f"{r['title'][:100]}\nwas {r['previous_price']}, now {r['price']} (-{r['cut_pct']}%)\n"
                            f"{mic_focus._line(r)}" + mic_focus.offers_text(r),
                            url=r["url"], tags=["chart_with_downwards_trend"], image=r.get("image_url"),

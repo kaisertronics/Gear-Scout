@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-09",
+    "title": "Hourly improvements",
+    "items": [
+      "Phone alerts for mics now lead with the model, price and how far under used value it is, e.g. \"Neumann U87 $1,450 · 38% under used\"."
+    ]
+  },
+  {
+    "date": "2026-12-09",
     "title": "Code review",
     "items": [
       "The small \"check title/price\" hint no longer says real mics (Shure SM48, Neumann TLM107, Rode NT1A, Sennheiser e604 and similar) might be typos."

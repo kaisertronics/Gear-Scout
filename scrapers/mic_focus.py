@@ -810,6 +810,25 @@ def _line(r: dict) -> str:
            (f" · {clock}" if clock else "")
 
 
+def push_headline(m: dict, prefix: str = "🎤") -> str:
+    """Phone-alert title with the deal in it: 'Neumann U87 $1,450 · 38% under used'.
+    Falls back to the older wording when the price is unknown. Wording only."""
+    name = (m.get("name") or "").strip()
+    if (m.get("qty") or 1) > 1 and m.get("total"):
+        price = f"pair ${m['total']:,.0f}"
+    elif m.get("delivered"):
+        price = f"${m['delivered']:,.0f}"
+    else:
+        return f"{prefix} {name}".strip()
+    pct = m.get("pct")
+    kind = m.get("ref_kind")
+    tail = ""
+    if pct and pct > 0:
+        tail = f" · {pct:g}% " + (f"under {kind}" if kind in ("used", "new") else f"off {kind}" if kind else "off")
+    chk = " (double-check)" if m.get("check") else ""
+    return f"{prefix} {name} {price}{tail}{chk}"[:80]
+
+
 def offers_text(r: dict) -> str:
     """"\nOffers OK · offer ~$X" for a Reverb ad that accepts offers (the usual
     opening offer, deal_checks.offer), else nothing."""
@@ -854,7 +873,7 @@ def alert(cfg: dict) -> int:
                 head = (f"pair ${m['total']:,.0f}" if (m.get("qty") or 1) > 1 else f"${m['delivered']:,.0f}") + \
                     (f" ({m['pct']}% off {m['ref_kind']})" if m["pct"] and m["pct"] > 0 else "")
                 chk = " (double-check)" if m["check"] else ""
-                send_push(cfg, f"🎤 {m['name']}: {head}{chk}", f"{r['title'][:100]}\n{_line(r)}" + offers_text(r),
+                send_push(cfg, push_headline(m), f"{r['title'][:100]}\n{_line(r)}" + offers_text(r),
                           url=r["url"], tags=["microphone"], image=r.get("image_url"),
                           actions=instant_offer.push_actions(cfg, r["url"], instant_offer.suggested_for(r)))
                 sent += 1
