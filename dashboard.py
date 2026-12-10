@@ -3455,7 +3455,7 @@ def _swr_cached(name: str, build, ttl: float = HUNT_PAGE_TTL):
 def _hunt_build(cfg) -> dict:
     """The slow part of /hunt: find, pick, decorate every lane, price chips, empty-lane notes."""
     from scrapers import hunt_board, mic_focus
-    sections = {"u87": [], "distressor": [], "la2a": [], "c1176": [], "eqp1a": [], "console": [], "api500": [], "sonyc": [], "n1073": [], "wiring": [], "apollo": [], "ua610": [], "wardbeck": [], "audioscape": [], "tape": []}
+    sections = {"u87": [], "distressor": [], "la2a": [], "c1176": [], "eqp1a": [], "console": [], "api500": [], "sonyc": [], "n1073": [], "wiring": [], "apollo": [], "ua610": [], "wardbeck": [], "audioscape": [], "tape": [], "eq": []}
     _t0 = time.perf_counter()
     _ran = []  # filled only when the finder actually runs here (a cold build)
 
@@ -3528,7 +3528,7 @@ def hunt_page():
                            api500=sections["api500"], api500_single=hunt_board.API500_SINGLE,
                            api500_pair=hunt_board.API500_PAIR, sonyc=sections["sonyc"], n1073=sections["n1073"],
                            wiring=sections["wiring"], apollo=sections["apollo"], ua610=sections["ua610"],
-                           wardbeck=sections["wardbeck"], audioscape=sections["audioscape"], tape=sections["tape"])
+                           wardbeck=sections["wardbeck"], audioscape=sections["audioscape"], tape=sections["tape"], eq=sections["eq"])
 
 
 def _fresh_unlisted(cfg) -> list:

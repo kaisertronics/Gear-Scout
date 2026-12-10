@@ -156,6 +156,30 @@ def is_tape_machine(title) -> bool:
     return bool(_TAPE_STUDER.search(t) or _TAPE_AMPEX.search(t) or _TAPE_OTARI.search(t))
 
 
+# Build item 582: outboard equalizers (Pultec, API 550A/550B, Neve 1081/1084/1066/1073 EQ, Lang PEQ).
+# No budget line, cheapest and spread only. Lanes checked earlier (EQP-1A, API 500, Neve 1073) keep their own ads.
+_EQ_PULTEC = re.compile(r"\bpultec\b|\b(?:meq[\s-]?5|eqp[\s-]?1[ar]3?|hlf[\s-]?\d+|eqh[\s-]?2|eqm[\s-]?1|mav[\s-]?4)\b", re.I)
+_EQ_API = re.compile(r"\bapi\b(?=.*(?<![\w$,.])550[\s-]?[ab]?(?![\w.,]\d)\b)", re.I | re.S)
+_EQ_NEVE = re.compile(r"\bneve\b(?=.*(?:(?<![\w$,.])(?:1081|1084|1066|31102)(?![\w.,]\d)|(?<![\w$,.])1073\W+(?:\w+\W+){0,3}?(?:eq|equali[sz]er)\b))", re.I | re.S)
+_EQ_LANG = re.compile(r"\blang\b(?=.*\b(?:peq[\s-]?[12]|eq|equali[sz]er)\b)", re.I | re.S)
+_EQ_NOT = re.compile(r"\b(?:clones?|replicas?|inspired|style|type|like|copy|behringer|warm audio|golden ?age|"
+                     r"plug-?ins?|software|emulations?|uad|waves|softube|arturia|"
+                     r"cases?|flight ?cases?|bags?|cables?|cords?|knobs?|caps?|parts?|repair|manuals?|"
+                     r"rack ?ears?|ears?|brackets?|panels?|faceplates?|power ?supply|psu|transformers?|"
+                     r"tubes? only|replacement tubes?|set of tubes|12a[xu]7|12au7|"
+                     r"consoles?|desks?|mixers?|mixing|"
+                     r"for parts|not working|broken)\b|\bwant(?:ed)?\b|\bwtb\b", re.I)
+
+
+def is_outboard_eq(title) -> bool:
+    """Pultec, API 550 or Neve 1081/1084/1073-style EQ, or a Lang PEQ. Clones, plugins, cases, cables,
+    rack ears, tubes-only, parts and wanted ads are out."""
+    t = title or ""
+    if _EQ_NOT.search(t):
+        return False
+    return bool(_EQ_PULTEC.search(t) or _EQ_API.search(t) or _EQ_NEVE.search(t) or _EQ_LANG.search(t))
+
+
 def is_audioscape(title) -> bool:
     """AudioScape or Golden Age (Project) gear. Accessories, plugins, parts and wanted ads are out."""
     t = title or ""
@@ -292,6 +316,8 @@ def kind_of(title):
         return "audioscape"
     if is_tape_machine(t):
         return "tape"
+    if is_outboard_eq(t):
+        return "eq"
     if is_wiring(t):
         return "wiring"
     return None
@@ -331,7 +357,7 @@ def select(rows, junk_fn=None):
     """
     junk_fn = _junk if junk_fn is None else junk_fn
     out = {"u87": [], "distressor": [], "la2a": [],
-           "c1176": [], "eqp1a": [], "console": [], "api500": [], "sonyc": [], "n1073": [], "wiring": [], "apollo": [], "ua610": [], "wardbeck": [], "audioscape": [], "tape": []}
+           "c1176": [], "eqp1a": [], "console": [], "api500": [], "sonyc": [], "n1073": [], "wiring": [], "apollo": [], "ua610": [], "wardbeck": [], "audioscape": [], "tape": [], "eq": []}
     seen = set()
     for r in rows or []:
         title = r.get("title") or ""
@@ -360,7 +386,7 @@ def select(rows, junk_fn=None):
             limit = EQP_PAIR if pair else EQP_SINGLE
         elif kind == "api500":
             limit = API500_PAIR if pair else API500_SINGLE
-        elif kind in ("sonyc", "n1073", "wiring", "apollo", "ua610", "wardbeck", "audioscape", "tape"):
+        elif kind in ("sonyc", "n1073", "wiring", "apollo", "ua610", "wardbeck", "audioscape", "tape", "eq"):
             limit = None  # no budget line for these, only cheapest and spread
         elif kind == "console":
             pair = False
@@ -448,6 +474,9 @@ def fresh_rows(cfg=None, days=10):
             "           OR LOWER(title) LIKE '%x8p%' OR LOWER(title) LIKE '%x 8p%' OR LOWER(title) LIKE '%x-8p%'))"
             "      OR LOWER(title) LIKE '%610%'"
             "      OR LOWER(title) LIKE '%studer%' OR LOWER(title) LIKE '%ampex%' OR LOWER(title) LIKE '%otari%'"
+            "      OR LOWER(title) LIKE '%pultec%' OR LOWER(title) LIKE '%meq%' OR LOWER(title) LIKE '%550%'"
+            "      OR LOWER(title) LIKE '%1081%' OR LOWER(title) LIKE '%1084%' OR LOWER(title) LIKE '%1066%'"
+            "      OR LOWER(title) LIKE '%31102%' OR LOWER(title) LIKE '%lang%'"
             "      OR LOWER(title) LIKE '%ward beck%' OR LOWER(title) LIKE '%wardbeck%' OR LOWER(title) LIKE '%ward-beck%'"
             "      OR LOWER(title) LIKE '%audioscape%' OR LOWER(title) LIKE '%audio scape%' OR LOWER(title) LIKE '%goldenage%'"
             "      OR LOWER(title) LIKE '%patch bay%' OR LOWER(title) LIKE '%patchbay%' OR LOWER(title) LIKE '%patch-bay%'"
@@ -514,7 +543,7 @@ def value_kind(title):
         return "api"
     if k == "n1073":
         return "neve"
-    if k is None and _NEVE_MODULE.search(t) and not _N1073_NOT.search(t) and not _BRAND_NOT.search(t):
+    if k in (None, "eq") and _NEVE_MODULE.search(t) and not _N1073_NOT.search(t) and not _BRAND_NOT.search(t):
         return "neve"
     if k == "apollo" or (k in (None, "c1176", "ua610") and _APOLLO_ANY.search(t) and not _APOLLO_NOT.search(t)):
         return "apollo"
@@ -682,6 +711,9 @@ def last_seen_days(kinds, lookback=120):
             "           OR LOWER(title) LIKE '%x8p%' OR LOWER(title) LIKE '%x 8p%' OR LOWER(title) LIKE '%x-8p%'))"
             "      OR LOWER(title) LIKE '%610%'"
             "      OR LOWER(title) LIKE '%studer%' OR LOWER(title) LIKE '%ampex%' OR LOWER(title) LIKE '%otari%'"
+            "      OR LOWER(title) LIKE '%pultec%' OR LOWER(title) LIKE '%meq%' OR LOWER(title) LIKE '%550%'"
+            "      OR LOWER(title) LIKE '%1081%' OR LOWER(title) LIKE '%1084%' OR LOWER(title) LIKE '%1066%'"
+            "      OR LOWER(title) LIKE '%31102%' OR LOWER(title) LIKE '%lang%'"
             "      OR LOWER(title) LIKE '%ward beck%' OR LOWER(title) LIKE '%wardbeck%' OR LOWER(title) LIKE '%ward-beck%'"
             "      OR LOWER(title) LIKE '%audioscape%' OR LOWER(title) LIKE '%audio scape%' OR LOWER(title) LIKE '%goldenage%'"
             "      OR LOWER(title) LIKE '%patch bay%' OR LOWER(title) LIKE '%patchbay%' OR LOWER(title) LIKE '%patch-bay%'"
@@ -701,7 +733,7 @@ def last_seen_days(kinds, lookback=120):
             if w and w > best.get(k, ""):
                 best[k] = w
     days = {k: (_days_since(best[k], now) if k in best else None)
-            for k in ("u87", "distressor", "la2a", "c1176", "eqp1a", "console", "api500", "sonyc", "n1073", "wiring", "apollo", "ua610", "wardbeck", "audioscape", "tape")}
+            for k in ("u87", "distressor", "la2a", "c1176", "eqp1a", "console", "api500", "sonyc", "n1073", "wiring", "apollo", "ua610", "wardbeck", "audioscape", "tape", "eq")}
     c["at"], c["days"] = now_t, days
     return {k: days.get(k) for k in kinds}
 

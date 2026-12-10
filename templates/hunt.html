@@ -39,11 +39,13 @@
       ('AudioScape and Golden Age gear', audioscape,
        'No fresh AudioScape or Golden Age ad is for sale right now.', 'audioscape'),
       ('Tape machines: Studer, Ampex and Otari reel-to-reels', tape,
-       'No fresh Studer, Ampex or Otari tape machine is for sale right now.', 'tape')] %}
+       'No fresh Studer, Ampex or Otari tape machine is for sale right now.', 'tape'),
+      ('Outboard EQs: Pultec, API 550 and Neve 1073-style', eq,
+       'No fresh Pultec, API 550 or Neve-style EQ is for sale right now.', 'eq')] %}
   <section class="panel">
     <h2>{{ title }} <span class="muted">— {{ items|length }} ad{{ '' if items|length == 1 else 's' }}</span></h2>
     {% if items %}
-      {% if lane == 'api500' or lane == 'sonyc' or lane == 'n1073' or lane == 'wiring' or lane == 'apollo' or lane == 'ua610' or lane == 'wardbeck' or lane == 'audioscape' or lane == 'tape' %}
+      {% if lane == 'api500' or lane == 'sonyc' or lane == 'n1073' or lane == 'wiring' or lane == 'apollo' or lane == 'ua610' or lane == 'wardbeck' or lane == 'audioscape' or lane == 'tape' or lane == 'eq' %}
         <p class="muted">No sheet price for these. Cheapest ${{ '{:,.0f}'.format(items[0].hunt.price) }}{% if items|length > 1 %}, dearest ${{ '{:,.0f}'.format(items[-1].hunt.price) }} (spread ${{ '{:,.0f}'.format(items[-1].hunt.price - items[0].hunt.price) }}){% endif %}.</p>
       {% endif %}
       <div class="listing-grid">
