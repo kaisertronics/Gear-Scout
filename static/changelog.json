@@ -3,6 +3,7 @@
     "date": "2026-12-10",
     "title": "Code review",
     "items": [
+      "Hunt page fixed: after the new \"makers you starred\" lanes were added, every main lane (U87s, Distressors, 1176s, Apollo, tape machines and the rest) showed 0 ads even when ads existed. They show again. The Tape machines lane no longer lists Ampex 350/351 mic preamps or bias modules, and the Outboard EQs lane skips compressors and copies that only borrow the Pultec name.",
       "The Trip sheet (/trip) now shows each ad's price and how far under its used value it is. It was blank before because it could not read prices written like \"$1,499\". Placeholder $1-$5 prices and 85%+ \"savings\" no longer climb to the top of it.",
       "Ad cards can now show the small \"about $150 each\" line for lots, the \"for all 2 · ~$750 each\" line for pairs, and the rough \"delivered about $X\" freight line for big far-away consoles. They were silently never showing, for the same price-reading reason.",
       "The Hunt page's \"N new, N gone, N cut\" lines are now prepared in the background, so opening Hunt never waits on them."

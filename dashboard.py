@@ -3426,6 +3426,13 @@ def _hunt_sections(picked, sections, decorate=None):
     return out
 
 
+def _only_lanes(result: dict, picked: dict) -> dict:
+    """Just the lanes in `picked` from a _hunt_sections() answer. That answer lists EVERY lane (empty ones
+    too), so merging it whole into the page's lanes would wipe the ones filled earlier (the U87 /
+    Distressor / ... lanes were all empty on Hunt after the maker lanes were added)."""
+    return {k: v for k, v in result.items() if k in picked}
+
+
 HUNT_PAGE_TTL = 300  # item 568: decorated Hunt lanes are reused for 5 minutes
 _hunt_page_cache: dict = {}  # name -> (built_at, value)
 _hunt_page_lock = threading.Lock()
@@ -3486,7 +3493,7 @@ def _hunt_build(cfg) -> dict:
             _pk = hunt_board.maker_select(hunt_board.maker_rows(set(_mk)), _mk)
             _pk = {"maker:" + m: v for m, v in _pk.items() if v}
             if _pk:
-                sections.update(_hunt_sections(_pk, sections))
+                sections.update(_only_lanes(_hunt_sections(_pk, sections), _pk))
                 maker_meta = {"maker:" + m: (hunt_board.maker_label(m), n) for m, n in _mk.items() if "maker:" + m in _pk}
     except Exception:
         app.logger.exception("hunt maker lanes")
