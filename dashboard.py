@@ -9293,6 +9293,15 @@ def test_source():
     source = next((s for s in cfg.get("sources", []) if s.get("name") == name), None)
     if not source:
         return jsonify({"success": False, "error": "Source not found — it may have just been renamed or removed."})
+    if str(source.get("type", "")).startswith("facebook"):
+        try:
+            from scrapers.fb_posts_background import facebook_paused
+            paused = facebook_paused()
+        except Exception:
+            paused = False
+        if paused:  # Facebook asked the account to slow down: no Facebook searches, not even a test
+            return jsonify({"success": False, "error": "Facebook searching is paused for a few hours because Facebook "
+                                                       "asked the account to slow down. It resumes on its own."})
 
     start = time.time()
     try:
