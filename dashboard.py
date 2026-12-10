@@ -6464,6 +6464,11 @@ def _home_page(ctx_only=False):
         for _l in list(ctx.get("local") or []) + _ls519:
             if isinstance(_l, dict):
                 _l["kind_chip"] = _hpchip574(_l.get("title"))
+        from scrapers.enrich import pair_chip as _pairchip575
+        _ns575 = [y for s in ctx.get("new_stacks") or [] if isinstance(s, dict) for y in s.get("rows") or []]
+        for _l in list(ctx.get("new") or []) + _ns575 + list(ctx.get("hot") or []) + _hs519 + list(ctx.get("local") or []) + _ls519:
+            if isinstance(_l, dict):
+                _l["pair_chip"] = _pairchip575(_l.get("title"))
         if isinstance(ctx.get("local"), list):
             ctx["local"] = _photos_first519(ctx["local"])
     except Exception:

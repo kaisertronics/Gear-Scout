@@ -69,6 +69,23 @@ def headphones_chip(title: str) -> Optional[str]:
     return "headphones" if kinds == {"headphones"} else None
 
 
+_PAIR_RE = re.compile(r"\b(?:stereo pair|matched pair|pairs?)\b|\b2\s*of\s*2\b", re.I)
+_PAIR_OF_ACC = re.compile(
+    r"\bpairs?\s+of\s+(?:\w+\s+)?(?:headphones?|earphones?|earbuds?|cables?|cords?|gloves?|shoes|boots|socks|"
+    r"glasses|drum ?sticks?|sticks?|strings?|pads?|tips?|ear ?pads?|batteries|adapters?)\b", re.I)
+
+
+def pair_chip(title: Optional[str]) -> Optional[str]:
+    """"pair" when the title says the ad is for two units (pair, stereo pair, matched pair,
+    "2 of 2"), so the price isn't read as one. "pair of headphones/cables" gets no chip."""
+    t = title or ""
+    if not _PAIR_RE.search(t):
+        return None
+    if _PAIR_OF_ACC.search(t) and not re.search(r"\b(?:stereo|matched)\s+pair\b|\b2\s*of\s*2\b", t, re.I):
+        return None
+    return "pair"
+
+
 def _model_tokens(text: str) -> set[str]:
     """Distinct model numbers in a piece of text ("VT-737SP", "18i20", "5150"),
     reduced to their digits so "VT-737SP" and "737 SP" count once."""

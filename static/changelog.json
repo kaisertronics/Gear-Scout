@@ -20,6 +20,7 @@
     "date": "2026-12-09",
     "title": "Hourly improvements",
     "items": [
+      "Ads that are for a pair (\"stereo pair\", \"matched pair\", \"2 of 2\") now carry a small \"pair\" label, so a pair price isn't read as one unit.",
       "Headphones in the Local section now carry a small \"headphones\" label, so they aren't mistaken for studio gear.",
       "eBay and Reverb cards now show a small \"Trust\" score (0-100) combining the seller's rating and any scam signs; hover to see what was missing.",
       "Hunt page price table now includes Apollo interfaces and Universal Audio modules.",
