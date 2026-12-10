@@ -174,6 +174,8 @@ _EQ_NOT = re.compile(r"\b(?:clones?|replicas?|inspired|style|type|like|copy|behr
                      r"rack ?ears?|ears?|brackets?|panels?|faceplates?|power ?supply|psu|transformers?|"
                      r"tubes? only|replacement tubes?|set of tubes|12a[xu]7|12au7|"
                      r"consoles?|desks?|mixers?|mixing|"
+                     # ads that only borrow the Pultec name: compressors ("ssl / Pultec"), old line amps, DIY kits, 500-series copies
+                     r"compressors?|line amplifiers?|kits?|diy|lindell|igs audio|"
                      r"for parts|not working|broken)\b|\bwant(?:ed)?\b|\bwtb\b", re.I)
 
 
