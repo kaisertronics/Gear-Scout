@@ -26,8 +26,11 @@ def get(key, compute, secs, default=None):
                 result = compute()
                 with _lock:
                     st["data"] = result
-            except Exception:
-                logging.getLogger(__name__).debug("bg_cache %s failed", key, exc_info=True)
+            except Exception as e:
+                # warning, not debug: a report that keeps failing just shows empty on the page, so the log is the only clue
+                # (one short line, no traceback: it can repeat every few minutes)
+                logging.getLogger(__name__).warning("bg_cache %s failed (keeping the last answer): %s: %s",
+                                                    key, type(e).__name__, str(e)[:200])
             finally:
                 with _lock:
                     st["at"] = time.time()
