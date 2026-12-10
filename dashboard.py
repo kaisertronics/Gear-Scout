@@ -1321,8 +1321,8 @@ def _favorite_price_ceiling() -> Optional[float]:
 
 def _for_you(grouped: list[tuple], n: int = 12) -> list[dict]:
     """Really good deals on the kind of gear you favorite: like your
-    favorites (learned taste), priced well under market value (15%+, or
-    25%+ when the value is a rough estimate), and within your price range.
+    favorites (learned taste), priced 20%+ under a solid market value (rough
+    estimates are skipped), and within your price range.
     Ranked by discount, boosted by how well it matches your taste. Drawn
     from the last 7 days, not just the newest listings."""
     if _for_you_cache["items"] is not None and time.time() - _for_you_cache["at"] < 300:
@@ -2026,13 +2026,24 @@ def _lot_of_several(l):
         return False
 
 
+def _price_number(v) -> float:
+    """A card's price as a number: stored ads hold text like "$1,499" (a plain float() of that always
+    failed, so the per-piece and freight notes never showed); numbers pass straight through. 0 if none."""
+    if isinstance(v, bool) or v is None:
+        return 0.0
+    if isinstance(v, (int, float)):
+        return float(v)
+    from scrapers.enrich import parse_price
+    return float(parse_price(str(v)) or 0)
+
+
 @app.template_filter("qty_each")
 def _qty_each(l):
     """"about $450 each" for a quantity lot title with a stored price, else None (show-time only)."""
     try:
         from scrapers.mixed_lot import quantity_count
         n = quantity_count(l["title"])
-        price = float(l["price"] or 0)
+        price = _price_number(l["price"])
         if not n or price <= 0:
             return None
         return "about ${:,} each".format(int(round(price / n)))
@@ -2084,7 +2095,7 @@ def _pair_each(l):
             desc = l["description"] or ""
         except Exception:
             desc = ""
-        price = float(l["price"] or 0)
+        price = _price_number(l["price"])
         if price <= 0:
             return None
         qty = enrich.quantity(title, desc)
@@ -2418,7 +2429,7 @@ def _freight_quote(l):
         from scrapers.freight_quote import quote
         if not is_big_console(l):
             return None
-        q = quote(l.get("title"), l.get("description"), float(l.get("price")), l.get("distance"))
+        q = quote(l.get("title"), l.get("description"), _price_number(l.get("price")), l.get("distance"))
         return q["text"] if q else None
     except Exception:
         return None
@@ -4836,8 +4847,9 @@ def _trip_rows(limit: int = 12) -> list:
     out = []
     for b in bands or []:
         for l in b.get("items") or []:
-            try:
-                price = float(l.get("price")) if l.get("price") else None
+            try:  # ads store the price as text ("$1,499"), so a plain float() always failed
+                from scrapers.enrich import parse_price as _pp_trip
+                price = _pp_trip(l.get("price")) if l.get("price") else None
             except (TypeError, ValueError):
                 price = None
             pct = None
@@ -4858,6 +4870,10 @@ def _trip_rows(limit: int = 12) -> list:
                         used = v
                         pct = round((v - price) / v * 100)
             except Exception:
+                pct = None
+            # A $1-$5 "message me" price or a drop of 85%+ is almost always a placeholder or a wrong
+            # comparison, not a real saving: no % (so it can't top the sheet), the price still shows.
+            if pct is not None and (pct > 85 or (price is not None and price <= 5)):
                 pct = None
             loc = str(l.get("location") or "").split(" @")[0].strip()
             place = loc
