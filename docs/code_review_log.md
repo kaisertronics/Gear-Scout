@@ -4,7 +4,7 @@ Daily line-by-line review (scheduled task "Gear Scout daily code review", 4 AM):
 new changes since the last reviewed commit, plus a rotating full read of the
 whole codebase (about once a week).
 
-Last reviewed commit: c6e8980 (2026-12-10: reviewed bdd379f..c6e8980; the Dec 10 review commits come after it) — next run's diff starts after the "Code review (Dec 10): log" commit
+Last reviewed commit: c6e8980 (2026-12-10: reviewed bdd379f..c6e8980; the Dec 10 review commits come after it) — next run's diff starts after the last "Code review (Dec 10): …" commit (find it with `git log --grep="Code review (Dec 10)"`). Deployed Dec 10 with safe_deploy.sh both (docker must be on PATH: run it as `PATH=/Users/blakekaiser/.docker/bin:/usr/bin:/bin scripts/safe_deploy.sh both`, otherwise it prints "docker: command not found" yet still says "Deployed")
 
 ## Files — last fully read
 
