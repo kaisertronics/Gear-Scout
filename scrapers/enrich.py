@@ -62,6 +62,13 @@ _KIND = {"mics": "mic", "microphone": "mic", "microphones": "mic", "headphone": 
          "cab": "cabinet", "amplifier": "amp", "head": "amp", "combo": "amp", "stands": "stand"}
 
 
+def headphones_chip(title: str) -> Optional[str]:
+    """"headphones" when the title's only device word is headphones (so a headphone amp or
+    a "mic + headphones" kit gets no chip); otherwise None."""
+    kinds = {_KIND.get(m.group(0).lower(), m.group(0).lower()) for m in _DEVICE.finditer(title or "")}
+    return "headphones" if kinds == {"headphones"} else None
+
+
 def _model_tokens(text: str) -> set[str]:
     """Distinct model numbers in a piece of text ("VT-737SP", "18i20", "5150"),
     reduced to their digits so "VT-737SP" and "737 SP" count once."""

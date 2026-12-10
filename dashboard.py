@@ -6460,6 +6460,10 @@ def _home_page(ctx_only=False):
                     _l["untested_offer"] = _untested_offer292(_l)
                 except Exception:
                     _l["untested_offer"] = None
+        from scrapers.enrich import headphones_chip as _hpchip574
+        for _l in list(ctx.get("local") or []) + _ls519:
+            if isinstance(_l, dict):
+                _l["kind_chip"] = _hpchip574(_l.get("title"))
         if isinstance(ctx.get("local"), list):
             ctx["local"] = _photos_first519(ctx["local"])
     except Exception:
