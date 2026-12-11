@@ -4,6 +4,7 @@
   <section class="panel">
     <h2>Check an ad you found</h2>
     <p class="muted">Paste the title, price and text of any ad. You will see what the gear usually sells for used, any warning signs, and an offer to send. Nothing is looked up online, saved or sent.</p>
+    {% if note %}<p class="muted"><strong>{{ note }}</strong></p>{% endif %}
     <form method="post" action="{{ url_for('check_paste') }}">
       <p><label>Title<br><input type="text" name="title" value="{{ form.get('title', '') }}" maxlength="200" style="width:100%" required></label></p>
       <p><label>Asking price ($)<br><input type="text" name="price" value="{{ form.get('price', '') }}" inputmode="decimal" style="width:10em"></label></p>

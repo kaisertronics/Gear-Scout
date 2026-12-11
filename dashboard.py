@@ -7206,16 +7206,33 @@ def _check_similar(title, limit=3):
 def check_paste():
     """Paste an ad's title, price and text; see its used value, scam signs and a suggested offer."""
     result = None
+    src = request.args
     if request.method == "POST":
-        result = _check_paste(request.form.get("title"), request.form.get("price"),
-                              request.form.get("description"))
-        return render_template("check.html", result=result, form=request.form)
+        shot = request.files.get("screenshot")
+        if shot and shot.filename:
+            # Phone "Share" of a screenshot: read it with the free Gemini key, fill the boxes and
+            # run the normal check. The picture stays in memory only; nothing is saved or fetched.
+            from scrapers import screenshot_ad
+            got = screenshot_ad.read(shot.read(screenshot_ad.MAX_BYTES + 1), shot.mimetype or "",
+                                     load_config_raw())
+            if got:
+                result = _check_paste(got["title"], got["price"], got["description"])
+                return render_template("check.html", result=result, form=got,
+                                       note="Filled in from your screenshot. Check the boxes match the ad.")
+            return render_template("check.html", result=None, form={},
+                                   note="Could not read that screenshot (the free Gemini key is not set, "
+                                        "or it is busy). Paste the ad's title, price and text below instead.")
+        if "description" in request.form or "price" in request.form:
+            result = _check_paste(request.form.get("title"), request.form.get("price"),
+                                  request.form.get("description"))
+            return render_template("check.html", result=result, form=request.form)
+        src = request.form  # shared text / link from the phone's Share button
     # Phone "Share" button: the installed app sends the shared title / text / link here.
     # Only pre-fills the boxes; nothing is fetched from the web or saved.
     shared = {}
-    s_title = (request.args.get("title") or "").strip()
-    s_text = (request.args.get("text") or "").strip()
-    s_url = (request.args.get("url") or "").strip()
+    s_title = (src.get("title") or "").strip()
+    s_text = (src.get("text") or "").strip()
+    s_url = (src.get("url") or "").strip()
     if s_title or s_text or s_url:
         body = "\n".join(p for p in (s_text, s_url) if p and p != s_title)[:5000]
         m = re.search(r"\$\s?(\d[\d,]*(?:\.\d+)?)", " ".join((s_title, s_text)))

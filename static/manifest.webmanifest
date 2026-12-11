@@ -5,7 +5,7 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "share_target": { "action": "/check", "method": "GET", "params": { "title": "title", "text": "text", "url": "url" } },
+  "share_target": { "action": "/check", "method": "POST", "enctype": "multipart/form-data", "params": { "title": "title", "text": "text", "url": "url", "files": [ { "name": "screenshot", "accept": ["image/*"] } ] } },
   "shortcuts": [
     { "name": "Hot deals", "short_name": "Deals", "url": "/deals" },
     { "name": "Hunt", "short_name": "Hunt", "url": "/hunt" },
