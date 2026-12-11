@@ -6,6 +6,11 @@
   "scope": "/",
   "display": "standalone",
   "share_target": { "action": "/check", "method": "GET", "params": { "title": "title", "text": "text", "url": "url" } },
+  "shortcuts": [
+    { "name": "Hot deals", "short_name": "Deals", "url": "/deals" },
+    { "name": "Hunt", "short_name": "Hunt", "url": "/hunt" },
+    { "name": "Check an ad", "short_name": "Check", "url": "/check" }
+  ],
   "background_color": "#161512",
   "theme_color": "#161512",
   "icons": [
