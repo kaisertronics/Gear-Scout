@@ -5386,6 +5386,23 @@ def insurance_page():
     return render_template("insurance.html", data=data)
 
 
+@app.route("/ledger")
+def ledger_page():
+    """Read-only list of everything bought (from flips.json). Sends nothing."""
+    from scrapers import flips, ledger
+    rs = ledger.rows(flips.load())
+    return render_template("ledger.html", rows=rs, total=ledger.total(rs))
+
+
+@app.route("/ledger.csv")
+def ledger_csv():
+    """Same ledger as a spreadsheet download."""
+    from scrapers import flips, ledger
+    body = ledger.to_csv(ledger.rows(flips.load()))
+    return app.response_class(body, mimetype="text/csv",
+                              headers={"Content-Disposition": "attachment; filename=gear-scout-ledger.csv"})
+
+
 @app.route("/flips/bought", methods=["POST"])
 def flips_bought():
     """"I bought this" (only writes /data/flips.json)."""

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Purchase ledger · Gear Scout{% endblock %}
+{% block content %}
+<style>
+  .led-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .led-table th, .led-table td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--border); vertical-align: top; }
+  .led-scroll { overflow-x: auto; }
+</style>
+
+<section class="panel">
+  <h2>Purchase ledger</h2>
+  <p class="muted">Everything you marked "I bought this", newest first. Read-only; nothing is sent anywhere. <a href="{{ url_for('flips_page') }}">Back to Flips</a>{% if rows %} &middot; <a href="{{ url_for('ledger_csv') }}">Download CSV</a>{% endif %}</p>
+  {% if not rows %}
+  <p>Nothing bought yet. When you tap "I bought this" on a listing, it will show up here.</p>
+  {% else %}
+  <div class="led-scroll"><table class="led-table">
+    <tr><th>Bought</th><th>Item</th><th>Site</th><th>Seller</th><th>Paid</th><th>Est. shipping</th></tr>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.date }}</td>
+      <td>{% if r.url %}<a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a>{% else %}{{ r.title }}{% endif %}</td>
+      <td>{{ r.site }}</td>
+      <td>{{ r.seller }}</td>
+      <td>{% if r.paid is not none %}${{ '{:,.2f}'.format(r.paid) }}{% else %}&ndash;{% endif %}</td>
+      <td>{% if r.ship is number %}${{ '{:,.0f}'.format(r.ship) }}{% else %}{{ r.ship }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+    <tr><th colspan="4">Total paid ({{ rows|length }} item{{ 's' if rows|length != 1 }})</th><th>${{ '{:,.2f}'.format(total) }}</th><th></th></tr>
+  </table></div>
+  {% endif %}
+</section>
+{% endblock %}
