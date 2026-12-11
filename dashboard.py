@@ -7238,6 +7238,20 @@ def check_paste():
         m = re.search(r"\$\s?(\d[\d,]*(?:\.\d+)?)", " ".join((s_title, s_text)))
         shared = {"title": (s_title or s_text.split("\n")[0])[:200], "description": body,
                   "price": m.group(1).replace(",", "") if m else ""}
+        # A Reverb / eBay link we already have stored: fill title, price and text from it
+        # (database only; no live call). Not stored = boxes stay as shared.
+        try:
+            from scrapers import link_autofill
+            got = link_autofill.lookup_by_url(link_autofill.find_url(s_url, s_text, s_title))
+        except Exception:
+            logging.exception("Link auto-fill failed")
+            got = None
+        if got:
+            return render_template("check.html", result=None,
+                                   form={"title": got["title"], "price": got["price"],
+                                         "description": got["description"]},
+                                   note="Filled in from the ad Gear Scout already has saved. "
+                                        "Check the boxes match the ad.")
     return render_template("check.html", result=None, form=shared)
 
 

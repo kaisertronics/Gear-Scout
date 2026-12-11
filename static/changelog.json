@@ -3,6 +3,7 @@
     "date": "2026-12-11",
     "title": "Hourly improvements",
     "items": [
+      "Paste or share a Reverb or eBay link into the ad checker and, if Gear Scout has already saved that ad, the title, price and ad text fill in for you. Nothing is looked up on the web, and if the ad isn't saved the boxes stay as they were.",
       "Share a screenshot of an ad to Gear Scout: take a screenshot of any ad on your phone, tap Share and pick Gear Scout. It reads the title, price and ad text from the picture (using your free Gemini key) and runs the usual used-value and scam check. The picture is not saved or sent anywhere except to Gemini to be read. With no Gemini key set, you just get the normal ad checker with a note. (If you don't see Gear Scout for pictures, remove the home-screen icon and add it again once.)",
       "Long-press the Gear Scout icon on your phone's home screen for quick jumps to Hot deals, Hunt and the ad checker. (If you don't see them, remove the icon and add it again once.)",
       "Share an ad to Gear Scout from your phone: with the Gear Scout app installed on your home screen, tap Share on any Facebook, Craigslist or eBay ad and pick Gear Scout. The ad checker opens with the title, price and link already filled in, ready for a used-value and scam check. (If Gear Scout is not in your share list, remove the home-screen icon and add it again once.)"
