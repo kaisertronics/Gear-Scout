@@ -5,6 +5,7 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "share_target": { "action": "/check", "method": "GET", "params": { "title": "title", "text": "text", "url": "url" } },
   "background_color": "#161512",
   "theme_color": "#161512",
   "icons": [

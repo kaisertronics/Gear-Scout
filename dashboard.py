@@ -7209,7 +7209,19 @@ def check_paste():
     if request.method == "POST":
         result = _check_paste(request.form.get("title"), request.form.get("price"),
                               request.form.get("description"))
-    return render_template("check.html", result=result, form=request.form)
+        return render_template("check.html", result=result, form=request.form)
+    # Phone "Share" button: the installed app sends the shared title / text / link here.
+    # Only pre-fills the boxes; nothing is fetched from the web or saved.
+    shared = {}
+    s_title = (request.args.get("title") or "").strip()
+    s_text = (request.args.get("text") or "").strip()
+    s_url = (request.args.get("url") or "").strip()
+    if s_title or s_text or s_url:
+        body = "\n".join(p for p in (s_text, s_url) if p and p != s_title)[:5000]
+        m = re.search(r"\$\s?(\d[\d,]*(?:\.\d+)?)", " ".join((s_title, s_text)))
+        shared = {"title": (s_title or s_text.split("\n")[0])[:200], "description": body,
+                  "price": m.group(1).replace(",", "") if m else ""}
+    return render_template("check.html", result=None, form=shared)
 
 
 @app.route("/health")
