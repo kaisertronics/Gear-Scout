@@ -4,7 +4,7 @@ import csv
 import io
 from typing import Optional
 
-HEADERS = ["Date bought", "Title", "Site", "Seller", "Price paid", "Est. shipping", "Link"]
+HEADERS = ["Date bought", "Title", "Site", "Price paid", "Link"]  # bought entries carry no seller / shipping, so no columns for them
 
 
 def _num(v) -> Optional[float]:
@@ -51,7 +51,7 @@ def to_csv(rs) -> str:
     w.writerow(HEADERS)
     for r in rs:
         w.writerow([_safe(x) for x in (
-            r["date"], r["title"], r["site"], r["seller"],
-            "" if r["paid"] is None else "%.2f" % r["paid"], r["ship"], r["url"])])
-    w.writerow(["Total", "", "", "", "%.2f" % total(rs), "", ""])
+            r["date"], r["title"], r["site"],
+            "" if r["paid"] is None else "%.2f" % r["paid"], r["url"])])
+    w.writerow(["Total", "", "", "%.2f" % total(rs), ""])
     return buf.getvalue()

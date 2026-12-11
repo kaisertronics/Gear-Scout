@@ -32,7 +32,7 @@ def test_csv_escaping():
     out = ledger.to_csv(ledger.rows(flips.load()))
     assert "'=HYPERLINK(evil)" in out
     assert ",=HYPERLINK" not in out and "\r\n=" not in out
-    assert "Total,,,,1700.00" in out
+    assert "Total,,,1700.00," in out
 
 
 def test_pages():
