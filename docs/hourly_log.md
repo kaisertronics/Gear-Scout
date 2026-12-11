@@ -908,3 +908,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Dec 10 (4:10PM) built nothing: marked 588 done, skipped 589 (ad_opens has no strip info; reason on its line), added items 590-591. No Tracebacks. Stale ads on Home: 0 of 75. Pages: / 200 0.03s, /mics 200 0.01s. Deployed: no.
 - Hourly: Dec 10 (5:27PM) runner note: the hourly run (exit 0) left no log line; 0 commit(s); nothing to deploy.
 - Hourly: Dec 10 (6:10PM) shipped item 590: Home ad taps now save which strip they came from (ad_opens.strip, owner sees no change). No Tracebacks. Note: docker isn't on this runner's PATH; safe_deploy needed PATH including /Applications/Docker.app/Contents/Resources/bin (first attempt falsely said Deployed). Stale ads on Home: 0 of 80. Pages: / 200 0.04s, /mics 200 0.01s. Deployed: dashboard yes.
+- Hourly: Dec 10 (7:00PM) runner note: the block run (exit 0) left no log line; 0 commit(s); nothing to deploy.
