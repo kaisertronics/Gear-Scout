@@ -918,3 +918,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Dec 11 (hourly pass) shipped item 592: home-screen icon long-press shortcuts (Deals, Hunt, Check) in the manifest, test tests/test_manifest_shortcuts.py passes; added proposal 'Why-am-I-seeing-this line'. Note: /hunt took 215 s in a cold test copy (live not re-timed; item 591 still open). Stale ads on Home: 0 of 88. Pages: / 200 0.02s, /mics 200 0.01s. Deployed: see next line.
 - Hourly: Dec 11 deploy of item 592: deployed yes (dashboard), /login 200, no Tracebacks.
 - Hourly: Dec 11 (pm) shipped item 593: screenshot ad reader on /check (phone share a screenshot; Gemini free key; test_screenshot_ad.py passes). Stale ads on Home: 0 of 88. Deploy result on next line.
+- Hourly: Dec 11 deploy of item 593: deployed yes (dashboard), / 200 0.03s, /mics 200 0.01s, /login 200, no Tracebacks.
