@@ -612,6 +612,8 @@ _OFF_TOPIC = re.compile(
     r"smart ?glasses|ray-?ban meta|meta vanguard|oakley meta|meta glasses|"
     # fire / safety gear ("Vintage Vanguard Protection System V-2, Windup Fire Detection")
     r"fire detection|fire alarms?|smoke detectors?|heat detectors?|protection systems?|"
+    # industrial electronics ("MITSUBISHI Motor Controller Inverter 16A72-28010 PM-1000")
+    r"motor controllers?|motor drivers?|inverters?|servo (?:drives?|motors?|amplifiers?)|plc|vfd|variable frequency drives?|frequency converters?|contactors?|circuit breakers?|welding|hydraulic|"
     # plumbing / heating ("Vanguard ManaBloc Modular Manifold Plumbing System")
     r"plumbing|manabloc|(?:modular|water|pex|hydronic|radiant) manifolds?|manifolds? plumbing|"
     r"(?<![\w-])pex(?![\w-])|hydronic|radiant heat(?:ing)?|boilers?|water heaters?)\b", re.I)
