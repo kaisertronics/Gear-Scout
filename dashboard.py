@@ -955,7 +955,7 @@ def _decorate(listings: list[dict]) -> list[dict]:
     from scrapers.store import same_ad_key as _same_ad_key
     _ad_seen = set()  # one eBay ad found by two search terms shows once
     for l in listings:
-        if hidden_sel and _hs.is_hidden(l, hidden_sel):
+        if hidden_sel and not l.get("favorite") and _hs.is_hidden(l, hidden_sel):  # starred ads are never dropped (599)
             continue
         _ak = _same_ad_key(l.get("url")) if str(l.get("url") or "").lower().find("ebay.") >= 0 else None
         if _ak:

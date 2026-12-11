@@ -625,11 +625,13 @@ def set_hidden(global_id: str, hidden: bool):
             for (gid, other_url) in conn.execute("SELECT global_id, url FROM seen WHERE url LIKE ?",
                                                  (f"%{norm_url(url).split('/')[-1]}%",)).fetchall():
                 if norm_url(other_url) == norm_url(url):
-                    conn.execute("UPDATE seen SET hidden = ? WHERE global_id = ?", (1 if hidden else 0, gid))
+                    conn.execute("UPDATE seen SET hidden = ? WHERE global_id = ? AND (? = 0 OR COALESCE(favorite, 0) = 0)",
+                                 (1 if hidden else 0, gid, 1 if hidden else 0))  # other copies: never hide a starred one (599)
         if key and _is_crosspost_site(url):
             for (gid, other_url) in conn.execute("SELECT global_id, url FROM seen WHERE dup_key = ?", (key,)).fetchall():
                 if _is_crosspost_site(other_url):
-                    conn.execute("UPDATE seen SET hidden = ? WHERE global_id = ?", (1 if hidden else 0, gid))
+                    conn.execute("UPDATE seen SET hidden = ? WHERE global_id = ? AND (? = 0 OR COALESCE(favorite, 0) = 0)",
+                                 (1 if hidden else 0, gid, 1 if hidden else 0))
         conn.commit()
 
 
@@ -770,8 +772,8 @@ def favorite_listings(limit: int = 300) -> list[dict]:
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
             """SELECT * FROM seen
-               WHERE url IS NOT NULL AND url != '' AND favorite = 1 AND hidden = 0
-               ORDER BY first_seen DESC LIMIT ?""",
+               WHERE url IS NOT NULL AND url != '' AND favorite = 1
+               ORDER BY first_seen DESC LIMIT ?""",  # hidden stars stay visible (599)
             (limit,),
         ).fetchall()
         return [dict(r) for r in rows]
@@ -792,7 +794,8 @@ def set_favorite(global_id: str, favorite: bool):
             except Exception:
                 pass
             conn.execute(
-                "UPDATE seen SET starred_at = ? WHERE global_id = ? AND COALESCE(favorite, 0) = 0",
+                "UPDATE seen SET starred_at = ? WHERE global_id = ? "
+                "AND (COALESCE(favorite, 0) = 0 OR starred_at IS NULL OR starred_at = '')",
                 (datetime.now(timezone.utc).isoformat(), global_id),
             )
         conn.execute(

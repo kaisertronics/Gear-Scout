@@ -3,6 +3,7 @@
     "date": "2026-12-11",
     "title": "Hourly improvements",
     "items": [
+      "Ads you've starred now always show on your Favorites page, even if the same ad (or the same seller) was hidden. Hiding a copy elsewhere no longer hides a starred one.",
       "New Purchase ledger page (link on the Gear Flip page): every ad you marked \"Bought it\", newest first, with a total and a spreadsheet (CSV) download for your books.",
       "Your Telex List no longer shows an ad that only matches a model number but is made by a different maker (for example a Roland PM-1000 showing up for a Yamaha PM1000). Ads you've starred are never hidden by this.",
       "Paste or share a Reverb or eBay link into the ad checker and, if Gear Scout has already saved that ad, the title, price and ad text fill in for you. Nothing is looked up on the web, and if the ad isn't saved the boxes stay as they were.",
