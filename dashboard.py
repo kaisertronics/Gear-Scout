@@ -779,6 +779,15 @@ def _collision_ok(title, description=None) -> bool:
         return True
 
 
+def _wrong_brand_only(terms, title, favorite=False) -> bool:
+    """Display-time check: the ad matched only through a model number but names another maker. Fails open."""
+    try:
+        from scrapers.brand_model_guard import wrong_brand_only
+        return wrong_brand_only(terms, title, favorite)
+    except Exception:
+        return False
+
+
 def _cable_wanted(l: dict) -> bool:
     """Matches a cable / connector term on the Telex List: a cable is what was asked for, not an accessory."""
     from scrapers.wanted import is_cable_term
@@ -2627,6 +2636,10 @@ def _telex_matches(terms: list[str], per_term: int = 1000, strict: bool = False,
             # anything "for" the model) aren't the gear you're tracking.
             if is_partial(r["title"]) or is_accessory_only(r["title"]):
                 continue
+            # Same model number, different maker (a Mitsubishi PM-1000 for a
+            # "Yamaha PM1000" term): hidden unless starred.
+            if _wrong_brand_only([term], r["title"], r.get("favorite")):
+                continue
             seen_urls.add(r["url"])
             seen_ads.add(ad)
             hits.append(r)
@@ -4473,6 +4486,8 @@ def _build_feed(cfg, key) -> list[dict]:
         found = wanted.match(r.get("title"), r.get("price"), ms, r.get("source_name"))
         if not found:
             continue
+        if _wrong_brand_only(found, r.get("title"), r.get("favorite")):
+            continue  # same model number, different maker; starred ads stay
         ad = ((r.get("title") or "").lower().strip(), r.get("price"))
         if ad in seen_ads:  # the same ad stored twice (another link to it)
             continue

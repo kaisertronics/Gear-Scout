@@ -1,6 +1,6 @@
-# Owner patterns, dated 2026-12-11
-Brands: Stars and opens cluster on Universal Audio Apollo interfaces (x8p, x16, Twin X), AudioScape LA-2A-style compressors and LA-2A parts, Advanced Audio, AKG C414, Sennheiser MD 441, Serrano 87, plus a few big pieces (Studer A80, Avalon 737SP).
-Price ranges: Stars run from $75 to $13,000; most sit between $400 and $2,300, with Apollos at $1,500-$2,300 and compressors/mics at $500-$1,050.
-Sources: Reverb All Used is the biggest star source (19 of 50), then Facebook regions (about 14) and eBay Pro Audio (6); Craigslist stars are one-offs spread across many cities.
-Hides: 2,422 hidden keys (Ward Beck modules, Yamaha DM5, Avalon, SE VR2 are repeated); stated reasons are mostly not_studio (8 of 15) then too_pricey (4).
-Ignored: Only 55 ads ever opened of 150,000 seen; all 1,125 pushes logged show no opened_at, and 722 of them are Wanted pushes, so push taps are barely recorded or barely used.
+# Owner patterns, dated 2026-12-11 (block pass 2)
+Brands and gear: 52 starred ads; about half are mics, then interfaces (UA Apollo), LA-2A-style compressors, Ward Beck/SSL/Avalon pieces. Most-hidden makers: SSL, AKG, Lauten, Warm Audio, Shure; mics are the most-hidden category too.
+Price ranges: stars run $50 to $13,000, median $762; 18 of 52 sit at $500-$999, 11 at $2,000+. Hidden ads have a median of $399.
+Sources: stars come from Reverb (20), Facebook regions (~17), Craigslist (~11), eBay Pro Audio (6); hides come mostly from Reverb (471) and eBay (227).
+Data gaps: starred_at is filled for only 3 of 52 stars, star_reasons is empty, and 36 starred ads also carry a hidden flag; 0 of 1,138 pushes record an open.
+Searches: the owner types model names (Turner 87, Neve 1073, AudioScape SSL, Apollo Twin X, Warm WA-412, Ward Beck) more than brands, so model-level lanes beat brand-level ones.
