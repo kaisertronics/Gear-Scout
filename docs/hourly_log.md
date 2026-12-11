@@ -927,3 +927,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Dec 11 (afternoon) shipped item 598: /ledger page + /ledger.csv (scrapers/ledger.py, tests/test_ledger.py passes in container). Stale ads on Home: 0 of 86. / 200 0.02s, /mics 200 0.02s. Deploy result on next line.
 - Hourly: Dec 11 deploy of item 598: deployed yes (dashboard; needed docker on PATH), /login 200, no Tracebacks.
 - Hourly: Dec 11 (6:27AM) runner note: the hourly run (exit 0) left no log line; 0 commit(s); nothing to deploy.
+- Hourly: Dec 11 (evening) shipped item 599 (starred ads stay on Favorites even if hidden; hide rules skip starred; test passes). Deployed yes (both). Stale ads on Home: 0 of 86. / 200 0.04s, /mics 200 0.01s, /login 200, no Tracebacks. Home self-audit skipped this run. Note: docker is not on PATH for headless runs; use /Applications/Docker.app/Contents/Resources/bin.
