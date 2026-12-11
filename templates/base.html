@@ -287,6 +287,7 @@
       const gid = a.parentElement.querySelector('input[name=global_id]');
       if (!gid || !gid.value) return;
       const fd = new FormData(); fd.append('global_id', gid.value);
+      if (location.pathname === '/') { const p = a.closest('section.panel[id]'); if (p) fd.append('s', p.id); }
       navigator.sendBeacon('/listing/opened', fd);
     } catch (err) {}
   }, true);

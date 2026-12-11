@@ -851,13 +851,38 @@ def purge_all() -> int:
 
 # Ads you tapped to open (counted per ad, at most once per 10 minutes so a
 # double tap doesn't count twice). Used by the Second chance page.
-def record_open(global_id: str) -> int:
+#
+# Home strips a tap can be tagged with (anything else is stored as "other").
+HOME_STRIPS = frozenset({
+    "new", "swap-meets", "local", "desk-shelf", "deals", "quiet-auctions", "maker-auctions",
+    "quiet-makers", "clone-makers", "your-makers", "lot-hunter", "wanted-sniper", "fixer-uppers",
+    "modded-mics", "preamp-lane", "big-ticket", "interface-stepup", "mastering-chain", "gem-lane",
+    "monitor-strip", "parts-radar", "price-windows", "buy-sheet", "motivated-sellers", "mislabeled",
+    "proposals", "other"})
+
+
+def clean_strip(strip) -> str:
+    s = (strip or "").strip().lower()[:40]
+    if not s:
+        return ""
+    return s if s in HOME_STRIPS else "other"
+
+
+def _ensure_ad_opens(conn) -> None:
+    conn.execute("CREATE TABLE IF NOT EXISTS ad_opens (global_id TEXT PRIMARY KEY, opens INTEGER, last_open TEXT)")
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(ad_opens)")]
+    if "strip" not in cols:
+        conn.execute("ALTER TABLE ad_opens ADD COLUMN strip TEXT")
+
+
+def record_open(global_id: str, strip: str = "") -> int:
     from datetime import datetime, timezone, timedelta
     if not global_id:
         return 0
+    strip = clean_strip(strip)
     now = datetime.now(timezone.utc)
     with _conn() as conn:
-        conn.execute("CREATE TABLE IF NOT EXISTS ad_opens (global_id TEXT PRIMARY KEY, opens INTEGER, last_open TEXT)")
+        _ensure_ad_opens(conn)
         row = conn.execute("SELECT opens, last_open FROM ad_opens WHERE global_id = ?", (global_id,)).fetchone()
         if row and row[1]:
             try:
@@ -866,8 +891,10 @@ def record_open(global_id: str) -> int:
             except ValueError:
                 pass
         n = (row[0] if row else 0) + 1
-        conn.execute("INSERT OR REPLACE INTO ad_opens (global_id, opens, last_open) VALUES (?, ?, ?)",
-                     (global_id, n, now.isoformat()))
+        # Keeps the strip of the last tap; a tap outside Home leaves the earlier tag alone.
+        keep = conn.execute("SELECT strip FROM ad_opens WHERE global_id = ?", (global_id,)).fetchone()
+        conn.execute("INSERT OR REPLACE INTO ad_opens (global_id, opens, last_open, strip) VALUES (?, ?, ?, ?)",
+                     (global_id, n, now.isoformat(), strip or (keep[0] if keep else None) or None))
         conn.commit()
     return n
 

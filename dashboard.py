@@ -8052,7 +8052,7 @@ def listing_opened():
     if not request.headers.get("X-GearScout-Test"):
         try:
             from scrapers.store import record_open
-            record_open(request.form.get("global_id", ""))
+            record_open(request.form.get("global_id", ""), request.form.get("s", ""))
         except Exception:
             app.logger.exception("record ad open")
     return ("", 204)
