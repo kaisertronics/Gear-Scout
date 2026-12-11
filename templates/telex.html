@@ -59,6 +59,19 @@
         </div>
       </div>
     {% endif %}
+    {% if searched %}
+      <div class="sharper-terms">
+        <p class="muted">🔎 You searched these 2+ times — add to your Telex List?</p>
+        <div class="telex-terms">
+          {% for s in searched %}
+            <form method="post" action="{{ url_for('telex_add') }}" class="listing-telex-form" style="position:static;display:inline-block;">
+              <input type="hidden" name="terms" value="{{ s.term }}">
+              <button type="submit" class="btn btn-sm">+ {{ s.term }} <span class="muted">(searched {{ s.count }}×)</span></button>
+            </form>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
     {% if model_groups %}
       <div class="telex-terms">
         {% for g in model_groups %}

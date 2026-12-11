@@ -3877,9 +3877,15 @@ def _telex_render():
     except Exception:
         logging.exception("Sharper terms failed")
         sharper = []
+    try:
+        from scrapers.searched_suggest import suggest as searched_suggest
+        searched = searched_suggest(terms)
+    except Exception:
+        logging.exception("Searched-model suggestions failed")
+        searched = []
     from scrapers.lowest_seen import build as lowest_seen_build
     from scrapers.ad_life import build as ad_life_build
-    return render_template("telex.html", sharper=sharper, feed_counts=feed_counts, terms=terms, view=view, new_items=new_items,
+    return render_template("telex.html", sharper=sharper, searched=searched,feed_counts=feed_counts, terms=terms, view=view, new_items=new_items,
                            lowest_seen=lowest_seen_build(view), ad_life=ad_life_build(view),
                            sort=sort, total=sum(feed_counts.values()), sweep=telex_state(),
                            model_groups=_telex_group_lists(cfg), has_groups=bool(telex_groups(cfg)))

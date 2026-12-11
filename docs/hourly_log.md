@@ -928,3 +928,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Dec 11 deploy of item 598: deployed yes (dashboard; needed docker on PATH), /login 200, no Tracebacks.
 - Hourly: Dec 11 (6:27AM) runner note: the hourly run (exit 0) left no log line; 0 commit(s); nothing to deploy.
 - Hourly: Dec 11 (evening) shipped item 599 (starred ads stay on Favorites even if hidden; hide rules skip starred; test passes). Deployed yes (both). Stale ads on Home: 0 of 86. / 200 0.04s, /mics 200 0.01s, /login 200, no Tracebacks. Home self-audit skipped this run. Note: docker is not on PATH for headless runs; use /Applications/Docker.app/Contents/Resources/bin.
+- Hourly: Dec 11 (late) shipped item 600 (Telex page suggests models searched 2+ times; scrapers/searched_suggest.py, tests pass in container). Stale ads on Home: 0 of 85. / 200 0.01s, /mics 200 0.04s. Self-audit skipped. Deploy result on next line.
