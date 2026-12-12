@@ -6712,7 +6712,50 @@ def _home_page(ctx_only=False):
         Path("/data/shown_home.txt").write_text("\n".join(dict.fromkeys(shown)))
     except OSError:
         pass
+    try:  # item 607: remember which ad (url) sits in which strip, for the shown-ads log
+        m = {}
+        for _k, v in ctx.items():
+            if isinstance(v, list):
+                for x in v:
+                    if isinstance(x, dict) and x.get("url") and x.get("title"):
+                        m.setdefault(x["url"], _k)
+                    for y in (x.get("rows") or []) if isinstance(x, dict) and isinstance(x.get("rows"), list) else []:
+                        if isinstance(y, dict) and y.get("url"):
+                            m.setdefault(y["url"], _k)
+        _home_shown_last["map"] = m
+    except Exception:
+        pass
     return render_template("home.html", **ctx)
+
+
+_home_shown_last: dict = {"map": {}}
+
+
+def _log_home_shown():
+    """Item 607: log the ad ids Home just served (ids + time + strip only; best effort, in the
+    background, never for test requests). The same ad is not logged twice within an hour."""
+    try:
+        if request.headers.get("X-GearScout-Test"):
+            return
+        m = dict(_home_shown_last.get("map") or {})
+        if not m:
+            return
+
+        def work():
+            try:
+                import sqlite3
+                from scrapers import shown_ads
+                from scrapers.store import DB_PATH
+                conn = sqlite3.connect(str(DB_PATH), timeout=3)
+                try:
+                    shown_ads.record_shown(conn, m)
+                finally:
+                    conn.close()
+            except Exception:
+                pass
+        threading.Thread(target=work, name="home-shown-log", daemon=True).start()
+    except Exception:
+        pass
 
 
 _now_hot: dict = {"t": 0.0, "hot": []}
@@ -7014,7 +7057,9 @@ def feed():
     if not request.args:
         if (cfg.get("mic_focus") or {}).get("enabled"):
             return mics_page()  # Mic Focus: the mics are the front page (the inbox is at /?inbox=1)
-        return _page_fast("home", lambda: _ttl_html("home", _home_page))  # new results + smokin' hot deals; the old inbox is at /?inbox=1
+        _html = _page_fast("home", lambda: _ttl_html("home", _home_page))
+        _log_home_shown()
+        return _html  # new results + smokin' hot deals; the old inbox is at /?inbox=1
     terms = wanted.terms(cfg)
     items = _feed_items(cfg)
     if not (request.args.get("term") or request.args.get("show") or request.args.get("sort") or request.args.get("all")):
