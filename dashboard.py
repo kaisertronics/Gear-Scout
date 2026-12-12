@@ -1578,6 +1578,19 @@ def _value_basis_note(l) -> str:
 app.add_template_filter(_value_basis_note, "value_basis_note")
 
 
+def _copies_common_note(l):
+    """Item 603: 'Copies are common' warning for often-faked models (show-time only)."""
+    try:
+        from scrapers.known_fakes import copies_common_note
+        t = l.get("title") if hasattr(l, "get") else getattr(l, "title", "")
+        return copies_common_note(t)
+    except Exception:
+        return None
+
+
+app.add_template_filter(_copies_common_note, "copies_common_note")
+
+
 def _you_own(l) -> bool:
     """True when the ad's model matches gear marked bought in the flips tracker.
     Show-time only, read-only (see scrapers/own_match.py)."""
