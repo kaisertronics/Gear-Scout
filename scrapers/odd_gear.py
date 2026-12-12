@@ -558,6 +558,32 @@ def is_lookalike_name(l):
     return not _AUDIO_WORD.search(l.get("title") or "")
 
 
+# Home lighting / decor (pendant, swag, chandelier, sconce, mid-century lamps): not audio. Strong
+# phrases always match; softer ones ("light fixture", "pull chain", mid century + lamp) are
+# skipped when the title has a real audio word (mic / preamp / compressor / interface).
+_LIGHT_STRONG = re.compile(
+    r"(?<![a-z0-9])(?:pendant\s+(?:lights?|lamps?|lighting)|swag\s+(?:lights?|lamps?)|chandeliers?)(?![a-z0-9])", re.I)
+_LIGHT_SOFT = re.compile(
+    r"(?<![a-z0-9])(?:hanging\s+(?:lights?|lamps?)|lamp\s?shades?|sconces?|light\s+fixtures?|pull[\s-]chain"
+    r"|mid[\s-]?century[^,;|]{0,60}?(?:lights?|lamps?|lighting))(?![a-z0-9])", re.I)
+_LIGHT_AUDIO = re.compile(
+    r"(?<![a-z0-9])(?:mics?|microphones?|pre-?amps?|compressors?|interfaces?)(?![a-z0-9])", re.I)
+
+
+def is_lighting_decor(l):
+    t = l.get("title") or ""
+    if not t:
+        return False
+    if _LIGHT_STRONG.search(t):
+        return True
+    return bool(_LIGHT_SOFT.search(t)) and not _LIGHT_AUDIO.search(t)
+
+
+def _wanted_names_lighting(l):
+    return any(_LIGHT_STRONG.search(str(t or "")) or _LIGHT_SOFT.search(str(t or ""))
+               for t in l.get("wanted") or [])
+
+
 def drop_odd_gear(items, wanted=None, console_modules=False):
     """Returns items without synth/modular/CV-only boxes (and, when `console_modules`, console
     module / parts ads). Kept: starred, mic-focus hits (a "mic" key), and anything `wanted(item)`
@@ -581,6 +607,9 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
                 continue
             if is_midi_keyboard(l) and not l.get("favorite") and not l.get("mic") \
                     and not _wanted_names_keyboard(l):
+                continue
+            if is_lighting_decor(l) and not l.get("favorite") and not l.get("mic") \
+                    and not _wanted_names_lighting(l):
                 continue
             if is_guitar_body(l) and not l.get("favorite") and not l.get("mic") \
                     and not _wanted_names_guitar(l):
