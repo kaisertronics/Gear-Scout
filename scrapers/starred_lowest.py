@@ -108,6 +108,18 @@ def _load_rows(db_path: str) -> list:
         conn.close()
 
 
+def rows_cached(db_path: str = "/data/seen_listings.db", max_age: float = CACHE_SECONDS) -> list:
+    """The 180-day price rows (the slow database scan), kept for max_age seconds apart from the
+    page notes, so starring an ad (which changes the notes) does not rescan the table (item 616).
+    Same rows as _load_rows; the background warm-up refreshes them with a small max_age."""
+    hit = _cache.get("rows")
+    if hit and hit[0] == db_path and time.time() - hit[1] < max_age:
+        return hit[2]
+    rows = _load_rows(db_path)
+    _cache["rows"] = (db_path, time.time(), rows)
+    return rows
+
+
 def build(listings: list, db_path: str = "/data/seen_listings.db") -> dict:
     """One batched pass for the whole page, cached 10 minutes. Never raises."""
     try:
@@ -118,7 +130,7 @@ def build(listings: list, db_path: str = "/data/seen_listings.db") -> dict:
         hit = _cache.get("v")
         if hit and hit[0] == sig and time.time() - hit[1] < CACHE_SECONDS:
             return hit[2]
-        out = notes_from_rows(cards, _load_rows(db_path))
+        out = notes_from_rows(cards, rows_cached(db_path))
         _cache["v"] = (sig, time.time(), out)
         return out
     except Exception:

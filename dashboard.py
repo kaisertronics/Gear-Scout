@@ -9637,6 +9637,23 @@ def _warm_favorites() -> bool:
         return False
 
 
+def _favorites_store(html):
+    _html_ttl_cache["favorites?"] = (time.time(), html, WARM_HTML_TTL)
+
+
+def _favorites_render_warm():
+    with app.test_request_context("/favorites", headers={"X-Warm": "1"}):
+        return _favorites_render()
+
+
+def _favorites_watch():
+    """Item 616: rebuild the Starred ads page (and the relist index it needs) right after each
+    scrape finishes, so opening it never waits on a cold build."""
+    from scrapers import favorites_warm as _FW
+    time.sleep(20)
+    _FW.watch(_favorites_render_warm, _favorites_store)
+
+
 def _keep_caches_warm():
     """Pre-computes the slow parts of page loads (price history, taste,
     sale speeds, market values) at start-up and every 4 minutes, so pages
@@ -9667,6 +9684,11 @@ def _keep_caches_warm():
                     getattr(_m, "_load_blocking", _m._load)()
             except Exception:
                 logging.exception("Cache warm-up: card notes failed")
+            try:  # item 616: the relist index Favorites/Home need, refreshed before it expires
+                from scrapers import favorites_warm as _FW616
+                _FW616.prime_first_seen()
+            except Exception:
+                logging.exception("Cache warm-up: relist index failed")
             _feed_items(load_config_raw())  # the Feed (home page) first
             _page_save("home", "/", _home_page)  # these two also end the saved-copy note after a restart
             _warm_favorites()  # Starred ads: built right after Home, not behind the slow pages (491)
@@ -9862,6 +9884,7 @@ if __name__ == "__main__":
     _logfile.setup("dashboard")
     stall_watch.start()
     threading.Thread(target=_keep_caches_warm, name="cache-warm", daemon=True).start()
+    threading.Thread(target=_favorites_watch, name="favorites-watch", daemon=True).start()
     try:  # drive-or-ship and price-trend indexes: same idea, one after the other, off the page thread
         def _warm_show_indexes():
             from scrapers import drive_or_ship as _ds_boot, price_trend as _pt_boot
