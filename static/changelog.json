@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-12",
+    "title": "Hourly improvements",
+    "items": [
+      "Home no longer shows vlogging cameras sold \"with a microphone\" (for example a Sony ZV-1 kit with a mini tripod and windscreen). Real mics are untouched."
+    ]
+  },
+  {
     "date": "2026-12-11",
     "title": "Hourly improvements",
     "items": [

@@ -353,6 +353,7 @@ _JUNK = re.compile(
     r"serato|scratch live|"
     # Wi-Fi routers / range extenders ("N300 RE1000") and cameras sold with a Rode mic
     r"wi-?fi|routers?|range extenders?|mirrorless|dslr|camcorders?|vlog(?:ging)?|"
+    r"sony zv-?\w+|zv-?e10|mini tripod|vlog cameras?|action cam(?:era)?s?|gopro|"
     r"quick[\s-]release plates?|tripod (?:head|plate)s?|camera (?:mounts?|cages?|plates?|straps?|bags?|tripods?)|"
     r"multimeter|oscilloscope|signal generator|bass trainer|metronome|"
     # hi-fi turntable parts ("Audio-Technica AT-ART9XI moving coil cartridge")
