@@ -8252,6 +8252,10 @@ def _favorites_render():
         shown = _FR.keep_browsable(listings)
         hidden_n, listings = len(listings) - len(shown), shown
     listings_kept_316 = list(listings)
+    _bom_cut = (datetime.now(timezone.utc) - timedelta(days=14)).isoformat()  # "Back on the market" tag
+    for _l in listings:
+        _l["back_on_market"] = bool(_l.get("back_on_market_at") and _l["back_on_market_at"] >= _bom_cut
+                                    and not _l.get("sold") and not _l.get("pending"))
     try:
         from scrapers.store import price_history_for as _phf
         _hist = _phf([l.get("global_id") for l in listings])

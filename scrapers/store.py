@@ -82,6 +82,7 @@ def _conn() -> sqlite3.Connection:
         ("cl_region", "TEXT"),  # Craigslist region search that first found it ("US West"...); NULL = not known
         ("seller_rep", "TEXT"),  # "99.8|1200" seller rating % | sales count (eBay, Reverb); NULL = not known
         ("edited_title", "TEXT"),  # a different title a re-scrape saw (saved title is kept); NULL = unchanged
+        ("back_on_market_at", "TEXT"),  # when a sold/pending ad turned live again (UTC ISO); NULL = never
     ):
         if col not in existing_cols:
             conn.execute(f"ALTER TABLE seen ADD COLUMN {col} {ddl}")
@@ -186,6 +187,9 @@ def _record_status(conn, listing) -> None:
     Marketplace cards). None means the source doesn't say."""
     pending = getattr(listing, "pending", None)
     if pending is not None:
+        if not pending:
+            conn.execute("UPDATE seen SET back_on_market_at = ? WHERE url = ? AND pending = 1",
+                         (datetime.now(timezone.utc).isoformat(), listing.url))
         conn.execute("UPDATE seen SET pending = ? WHERE url = ?", (1 if pending else 0, listing.url))
     if getattr(listing, "sold", None):
         conn.execute("UPDATE seen SET sold = 1, sold_at = COALESCE(sold_at, ?) WHERE url = ?",
@@ -242,6 +246,9 @@ def set_shipping(url: str, shipping) -> None:
 
 def set_pending(url: str, pending: bool) -> None:
     with _conn() as conn:
+        if not pending:
+            conn.execute("UPDATE seen SET back_on_market_at = ? WHERE url = ? AND pending = 1",
+                         (datetime.now(timezone.utc).isoformat(), url))
         conn.execute("UPDATE seen SET pending = ? WHERE url = ?", (1 if pending else 0, url))
         conn.commit()
 
@@ -301,6 +308,9 @@ def mark_seen(listing, live_only: bool = False) -> str:
             conn.execute("UPDATE seen SET last_seen = ?, confirmed_live_at = ? WHERE global_id = ?",
                          (now, now, listing.global_id))
             if not getattr(listing, "sold", None):
+                conn.execute("UPDATE seen SET back_on_market_at = ? WHERE global_id = ? AND sold = 1"
+                             " AND url NOT IN (SELECT url FROM reported_gone WHERE restored_at IS NULL)",
+                             (now, listing.global_id))
                 conn.execute("UPDATE seen SET sold = 0, sold_at = NULL WHERE global_id = ? AND sold = 1"
                              " AND url NOT IN (SELECT url FROM reported_gone WHERE restored_at IS NULL)",
                              (listing.global_id,))

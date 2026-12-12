@@ -225,6 +225,7 @@
           {% if l.cuts and l.cuts >= 2 %}<span class="flag" title="Price cut {{ l.cuts }} times — a motivated seller">Cut {{ l.cuts }}x — motivated</span>{% endif %}
           {% if l.sold %}<span class="flag flag-sold">Sold / removed</span>
           {% elif l.pending %}<span class="flag flag-pending" title="The seller marked this Pending — a sale is in progress. Gear Scout re-checks it every few hours.">⏳ Pending</span>{% endif %}
+          {% if l.favorite and l.back_on_market %}<span class="flag" title="This ad was marked sold or pending earlier, but it is listed again. Worth another look.">Back on the market</span>{% endif %}
           {% if l.price_ctx and l.price_ctx.deal and not ajs %}<span class="flag flag-deal">🔥 Deal · {{ l.price_ctx.pct_under }}% under</span>{% endif %}
           {% if l.previous_price %}<span class="flag flag-drop">{{ l|drop_note or 'Price drop' }}</span>{% endif %}
           {% if l.needs_repair %}<span class="flag flag-repair">Needs repair</span>{% endif %}
