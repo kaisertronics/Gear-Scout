@@ -114,7 +114,7 @@
       </details>
     {% endfor %}
     {% if not local %}
-      <p class="muted">Nothing local in your budget right now.</p>
+      <p class="muted">Nothing local in your budget posted in the last 3 days. Older ads are left out on purpose.</p>
       {% if emptied and emptied.get('local') %}<p class="muted">{{ emptied.get('local') }} local ad{{ '' if emptied.get('local') == 1 else 's' }} {{ 'was' if emptied.get('local') == 1 else 'were' }} hidden because {{ 'it is' if emptied.get('local') == 1 else 'they are' }} older than a few days or no longer seen for sale. Fresh ones show up here as they arrive.</p>{% endif %}
     {% endif %}
   </section>
@@ -164,7 +164,7 @@
       </details>
     {% endfor %}
     {% if not hot %}
-      <p class="muted">No 50%+ deals right now. Every new one goes to your phone the moment a sweep finds it.</p>
+      <p class="muted">No 50%+ deals among fresh ads (Facebook and Craigslist: last 3 days, eBay and Reverb: last 7). Older ads are left out on purpose. Every new one goes to your phone the moment a sweep finds it.</p>
       {% if emptied and emptied.get('hot') %}<p class="muted">{{ emptied.get('hot') }} deal{{ '' if emptied.get('hot') == 1 else 's' }} {{ 'was' if emptied.get('hot') == 1 else 'were' }} hidden because {{ 'it is' if emptied.get('hot') == 1 else 'they are' }} older than a few days or no longer seen for sale. Fresh ones show up here as they arrive.</p>{% endif %}
     {% endif %}
     {% if deals_warn %}

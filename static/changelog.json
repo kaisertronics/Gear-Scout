@@ -3,6 +3,7 @@
     "date": "2026-12-11",
     "title": "Hourly improvements",
     "items": [
+      "When Home's Local or Smokin' hot deals strip is empty, it now says why: nothing fresh enough was posted (older ads are left out on purpose).",
       "Smokin' hot deals and Steals cards now show a plain line, \"Why it looks cheap\", saying what the used value is and how many sold or asking prices it rests on.",
       "Your Telex List page now suggests models you searched for two or more times that aren't on the list yet, with a one-tap \"+\" to add them.",
       "Ads you've starred now always show on your Favorites page, even if the same ad (or the same seller) was hidden. Hiding a copy elsewhere no longer hides a starred one.",
