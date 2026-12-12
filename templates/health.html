@@ -37,6 +37,9 @@
       {% if non_audio %}<li><strong>Telex words that catch non-audio ads (last 24 hours):</strong>
         {% for g in non_audio %}<span title="{{ g.reasons|join(', ') }}"><strong>{{ g.term }}</strong> ({{ g.count }}; e.g. {% for e in g.examples %}&ldquo;{{ e }}&rdquo;{% if not loop.last %}, {% endif %}{% endfor %})</span>{% if not loop.last %}; {% endif %}{% endfor %}.
         These ads matched a Telex word but look like tools, hobby gear or other non-studio items, so Home leaves them out. A word that is just a maker name tends to show up here. Just a report; your Telex List was not changed.</li>{% endif %}
+      <li><strong>Housewares word guard (Telex words behind lamps, furniture and decor, last 3 days):</strong>
+        {% if housewares %}{% for g in housewares %}<span title="{{ g.kinds|join(', ') }}"><strong>{{ g.term }}</strong> ({{ g.count }}; e.g. {% for e in g.examples %}&ldquo;{{ e }}&rdquo;{% if not loop.last %}, {% endif %}{% endfor %})</span>{% if not loop.last %}; {% endif %}{% endfor %}.
+        A word that is just a maker or brand name tends to show up here because household items share it. Just a report; your Telex List was not changed.{% else %}none right now{% endif %}</li>
       <li><strong>Home cards with words that don't belong on studio gear:</strong>
         {% if home_junk %}{% for g in home_junk %}<span><strong>{{ g.word }}</strong> ({{ g.count }}; e.g. {% for e in g.examples %}&ldquo;{{ e }}&rdquo;{% if not loop.last %}, {% endif %}{% endfor %})</span>{% if not loop.last %}; {% endif %}{% endfor %}. Just a report; nothing was hidden or changed.{% else %}none right now{% endif %}</li>
       <li><strong>Ads that may be a pair or a lot (the price might cover more than one):</strong>
