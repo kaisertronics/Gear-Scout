@@ -39,6 +39,9 @@ _BLANK_MEDIA = re.compile(
 _MEDIA_MACHINE = re.compile(r"\b(?:recorders?|decks?|machines?|players?)\b", re.I)
 
 
+_TRADE_ONLY = re.compile(r"\btrade[s]?\s*only\b|\bfor\s+trade\s+only\b|\bno\s+cash\b|\btrades?\s+only\b|\bswap\s+only\b", re.I)
+
+
 def is_gear_title(title: Optional[str]) -> bool:
     """True when the title has an audio word or a known brand and isn't a service/job ad."""
     from scrapers.wanted import _GEAR_WORD
@@ -89,6 +92,8 @@ def pick(rows: list, value_of: Callable, now: Optional[datetime] = None) -> list
         title = r.get("title") or ""
         if not is_gear_title(title):
             continue
+        if _TRADE_ONLY.search(f"{title} {(r.get('description') or '')[:300]}"):
+            continue            # "trade only" / "no cash" ads can't be bought
         kind = placeholder(r.get("price"))
         cs = cues(title, r.get("description"))
         if not kind:
