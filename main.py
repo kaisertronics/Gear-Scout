@@ -306,6 +306,11 @@ def run_scrape_cycle():
                 check_telex_lowest(load_config())
         except Exception:
             logger.exception("Telex lowest-price check failed")
+    try:
+        from scrapers.star_backfill import backfill as _star_backfill
+        _star_backfill()
+    except Exception:
+        pass
     # Recorded only once a run finishes, so a run cut short by a restart is
     # caught up on the next start (see _catch_up_missed_run).
     try:
