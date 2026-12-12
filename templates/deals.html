@@ -55,7 +55,7 @@
     <h2>🔥 Steals <span class="muted">— {{ steals_band|length }} posted this week, {{ min_pct }}%+ under used value, newest first</span></h2>
     {% if steals_band %}
       <div class="listing-grid">
-        {% for l in steals_band[:24] %}{{ listing_card(l) }}{% endfor %}
+        {% for l in steals_band[:24] %}{{ listing_card(l, why_cheap=True) }}{% endfor %}
       </div>
       {% if steals_band|length > 24 %}
         <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(steals_band[24:200])) }}">

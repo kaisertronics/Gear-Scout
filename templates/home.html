@@ -151,7 +151,7 @@
       pickup within 150 miles. The AI looks at each deal's photo, and ads that sat 3+ weeks or cut their price get a
       suggested offer you can copy. Telex List deals go back 150 days; mic deals are what's for sale now.</p>
     {% if hot %}
-      <div class="listing-grid">{% for l in hot[:24] %}{{ listing_card(l) }}{% endfor %}</div>
+      <div class="listing-grid">{% for l in hot[:24] %}{{ listing_card(l, why_cheap=True) }}{% endfor %}</div>
       {% if hot|length > 24 %}
         <details class="more-listings" data-lazy="{{ url_for('lazy_cards', token=lazy_token(hot[24:])) }}">
           <summary>Show all {{ hot|length }}</summary><div class="listing-grid"></div>

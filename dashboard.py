@@ -1560,7 +1560,7 @@ def _value_basis_note(l) -> str:
     """Tooltip sentence saying how many sold / asking prices a card's "Used
     market" value rests on. Empty when unknown. Show-time only."""
     try:
-        if not hasattr(l, "get") or (l.get("comp") or {}).get("label") != "Used market":
+        if not hasattr(l, "get") or (l.get("comp") or {}).get("label") not in ("Used market", "Sold"):
             return ""
         from scrapers import market_value
         s = market_value.value_support(l.get("title"))
