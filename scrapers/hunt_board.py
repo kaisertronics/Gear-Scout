@@ -162,6 +162,42 @@ def is_tape_machine(title) -> bool:
     return bool(_TAPE_STUDER.search(t) or _TAPE_AMPEX.search(t) or _TAPE_OTARI.search(t))
 
 
+# Build item 608: Phase-2 mic hunt. Studio-list microphones: Sony C-56, Peluso 14, Vanguard V12, Advent,
+# GAP (Great American Audio) ribbon, Neumann U47 FET. No budget line, cheapest and spread only.
+# Needs a maker AND a model. Cases, cables, shock mounts, capsules only, parts, wanted ads, clones and plug-ins are out.
+# A Sony C-56 is claimed by the Sony C-56 / C-38 / C-37 lane first (kind_of order), so it is never listed twice.
+_P2_PATTERNS = (
+    re.compile(r"\bsony\b(?=.*(?<![\w$,.])c[\s-]?56(?![\w.,]\d)\b)", re.I | re.S),
+    re.compile(r"\bpeluso\b(?=.*(?<![\w$,.])14(?![\w.,]\d)\b)", re.I | re.S),
+    re.compile(r"\bvanguard\b(?=.*(?<![\w$,.])v[\s-]?12(?![\w.,]\d)\b)", re.I | re.S),
+    re.compile(r"\badvent\b(?=.*\b(?:microphone|mic)\b)", re.I | re.S),
+    re.compile(r"\b(?:great american (?:audio|sound|recording)|gap)\b(?=.*\bribbon\b)", re.I | re.S),
+    re.compile(r"\bneumann\b(?=.*(?<![\w$,.])u[\s-]?47[\s-]?fet\b)", re.I | re.S),
+)
+# Peluso 22 47 / 2247 are other mics: a Peluso ad that names them is not the Peluso 14.
+_P2_PELUSO_OTHER = re.compile(r"\b22[\s-]?47\b|\b2247\b|\b22\s?251\b|\bp[\s-]?12\b|\bem[\s-]?172\b|\bem[\s-]?47\b", re.I)
+_P2_NOT = re.compile(
+    r"\b(?:(?:cases?|cables?|cords?|shock ?mounts?|mounts?|clips?|bags?|covers?|power ?supply|psu|stands?)\s+(?:only|for)|"
+    r"(?:only|just)\s+(?:the\s+)?(?:cases?|cables?|cords?|shock ?mounts?|mounts?|clips?|power ?supply|capsules?)|"
+    r"capsules?\s+(?:only|for)|replacement\s+capsules?|"
+    r"empty\s+(?:flight\s+)?cases?|flight\s+cases?|"
+    r"parts?|repair|for parts|not working|broken|manuals?|"
+    r"clones?|replicas?|replicates?|inspired|style|type|like(?!\s+new)|copy|k47|tlm|"
+    r"plug-?ins?|software|emulations?|uad|waves|softube|arturia|"
+    r"head ?amp|dsp|mixer|speakers?|monitors?|toys?|calendar)\b|-style\b|\bwant(?:ed)?\b|\bwtb\b|\biso\b", re.I)
+
+
+def is_phase2_mic(title) -> bool:
+    """Sony C-56, Peluso 14, Vanguard V12, Advent mic, GAP ribbon mic or Neumann U47 FET. A maker AND a model
+    are required. Accessories, capsules only, parts, wanted ads, clones and plug-ins are out."""
+    t = title or ""
+    if _P2_NOT.search(t):
+        return False
+    if _P2_PELUSO_OTHER.search(t) and re.search(r"\bpeluso\b", t, re.I):
+        return False
+    return any(p.search(t) for p in _P2_PATTERNS)
+
+
 # Build item 582: outboard equalizers (Pultec, API 550A/550B, Neve 1081/1084/1066/1073 EQ, Lang PEQ).
 # No budget line, cheapest and spread only. Lanes checked earlier (EQP-1A, API 500, Neve 1073) keep their own ads.
 _EQ_PULTEC = re.compile(r"\bpultec\b|\b(?:meq[\s-]?5|eqp[\s-]?1[ar]3?|hlf[\s-]?\d+|eqh[\s-]?2|eqm[\s-]?1|mav[\s-]?4)\b", re.I)
@@ -326,6 +362,8 @@ def kind_of(title):
         return "tape"
     if is_outboard_eq(t):
         return "eq"
+    if is_phase2_mic(t):
+        return "phase2"
     if is_wiring(t):
         return "wiring"
     return None
@@ -365,7 +403,7 @@ def select(rows, junk_fn=None):
     """
     junk_fn = _junk if junk_fn is None else junk_fn
     out = {"u87": [], "distressor": [], "la2a": [],
-           "c1176": [], "eqp1a": [], "console": [], "api500": [], "sonyc": [], "n1073": [], "wiring": [], "apollo": [], "ua610": [], "wardbeck": [], "audioscape": [], "tape": [], "eq": []}
+           "c1176": [], "eqp1a": [], "console": [], "api500": [], "sonyc": [], "n1073": [], "wiring": [], "apollo": [], "ua610": [], "wardbeck": [], "audioscape": [], "tape": [], "eq": [], "phase2": []}
     seen = set()
     for r in rows or []:
         title = r.get("title") or ""
@@ -394,7 +432,7 @@ def select(rows, junk_fn=None):
             limit = EQP_PAIR if pair else EQP_SINGLE
         elif kind == "api500":
             limit = API500_PAIR if pair else API500_SINGLE
-        elif kind in ("sonyc", "n1073", "wiring", "apollo", "ua610", "wardbeck", "audioscape", "tape", "eq"):
+        elif kind in ("sonyc", "n1073", "wiring", "apollo", "ua610", "wardbeck", "audioscape", "tape", "eq", "phase2"):
             limit = None  # no budget line for these, only cheapest and spread
         elif kind == "console":
             pair = False
@@ -482,6 +520,9 @@ def fresh_rows(cfg=None, days=10):
             "           OR LOWER(title) LIKE '%x8p%' OR LOWER(title) LIKE '%x 8p%' OR LOWER(title) LIKE '%x-8p%'))"
             "      OR LOWER(title) LIKE '%610%'"
             "      OR LOWER(title) LIKE '%studer%' OR LOWER(title) LIKE '%ampex%' OR LOWER(title) LIKE '%otari%'"
+            "      OR LOWER(title) LIKE '%peluso%' OR LOWER(title) LIKE '%vanguard%' OR LOWER(title) LIKE '%advent%'"
+            "      OR LOWER(title) LIKE '%gap ribbon%' OR LOWER(title) LIKE '%great american%'"
+            "      OR LOWER(title) LIKE '%u47%' OR LOWER(title) LIKE '%u 47%' OR LOWER(title) LIKE '%u-47%'"
             "      OR LOWER(title) LIKE '%pultec%' OR LOWER(title) LIKE '%meq%' OR LOWER(title) LIKE '%550%'"
             "      OR LOWER(title) LIKE '%1081%' OR LOWER(title) LIKE '%1084%' OR LOWER(title) LIKE '%1066%'"
             "      OR LOWER(title) LIKE '%31102%' OR LOWER(title) LIKE '%lang%'"
@@ -513,7 +554,7 @@ MAKER_DAYS = 10
 # Makers that already have their own lane (canonical_brand names); never repeated as a maker lane.
 MAKER_HAS_LANE = frozenset({"neumann", "empirical-labs", "teletronix", "urei", "universal-audio", "pultec", "api",
                             "capi", "sony", "sony-c", "neve", "ssl", "trident", "audioscape", "golden-age",
-                            "studer", "ampex", "otari", "ward-beck"})
+                            "studer", "ampex", "otari", "ward-beck", "peluso", "vanguard"})
 # Makers canonical_brand doesn't know yet (kept local so nothing else changes).
 _MAKER_EXTRA = (
     ("vanguard", re.compile(r"\bvanguard\b", re.I)),
@@ -862,6 +903,9 @@ def last_seen_days(kinds, lookback=120):
             "           OR LOWER(title) LIKE '%x8p%' OR LOWER(title) LIKE '%x 8p%' OR LOWER(title) LIKE '%x-8p%'))"
             "      OR LOWER(title) LIKE '%610%'"
             "      OR LOWER(title) LIKE '%studer%' OR LOWER(title) LIKE '%ampex%' OR LOWER(title) LIKE '%otari%'"
+            "      OR LOWER(title) LIKE '%peluso%' OR LOWER(title) LIKE '%vanguard%' OR LOWER(title) LIKE '%advent%'"
+            "      OR LOWER(title) LIKE '%gap ribbon%' OR LOWER(title) LIKE '%great american%'"
+            "      OR LOWER(title) LIKE '%u47%' OR LOWER(title) LIKE '%u 47%' OR LOWER(title) LIKE '%u-47%'"
             "      OR LOWER(title) LIKE '%pultec%' OR LOWER(title) LIKE '%meq%' OR LOWER(title) LIKE '%550%'"
             "      OR LOWER(title) LIKE '%1081%' OR LOWER(title) LIKE '%1084%' OR LOWER(title) LIKE '%1066%'"
             "      OR LOWER(title) LIKE '%31102%' OR LOWER(title) LIKE '%lang%'"
@@ -888,7 +932,7 @@ def last_seen_days(kinds, lookback=120):
                 cands.setdefault(k, []).append(r)
     past = {k: past_pick(v, now) for k, v in cands.items()}
     days = {k: (_days_since(best[k], now) if k in best else None)
-            for k in ("u87", "distressor", "la2a", "c1176", "eqp1a", "console", "api500", "sonyc", "n1073", "wiring", "apollo", "ua610", "wardbeck", "audioscape", "tape", "eq")}
+            for k in ("u87", "distressor", "la2a", "c1176", "eqp1a", "console", "api500", "sonyc", "n1073", "wiring", "apollo", "ua610", "wardbeck", "audioscape", "tape", "eq", "phase2")}
     c["at"], c["days"], c["past"] = now_t, days, past
     return {k: days.get(k) for k in kinds}
 
