@@ -7546,6 +7546,11 @@ def health():
     except Exception:
         falling = []
     try:
+        from scrapers import rising_market
+        rising = rising_market.cached_rising("/data/seen_listings.db")
+    except Exception:
+        rising = []
+    try:
         from scrapers import hidden_regret
         regret = hidden_regret.cached_regret("/data/seen_listings.db")
     except Exception:
@@ -7693,7 +7698,7 @@ def health():
             backup_line = "Last copy of your lists: not yet - first copy runs at 3:40 AM"
     except Exception:
         backup_line = ""
-    return render_template("health.html", backup_line=backup_line, reverb_towns=reverb_towns, blips=blips, arrivals=arrivals, quiet_hours=quiet_hours, missed_audit=missed_audit, gone_fast=gone_fast,cl_region_rows=cl_region_rows,fb_region_rows=fb_region_rows,open_rate_rows=open_rate_rows,habits_line=habits_line,push_rows=push_rows,push_track=push_track,push_taps=push_taps,push_rollup=push_rollup_data,gone=gone, gone_recent=gone_recent, star_habit=star_habit, dry_spell=dry_spell, quick_hide=quick_hide, dead_gear=dead_gear, maker_sources=maker_sources,peek=peek, near=near, stale=stale, learned=learned, acc_terms=acc_terms, nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, home_junk=home_junk, pair_lot=pair_lot, telex_dead=telex_dead, stale_proposals=stale_proposals_rows, succ_dip=succ_dip, phone_width=phone_width, recheck_age=recheck_age, comp_sanity=comp_sanity, comp_strength=comp_strength, coarse_keys=coarse_keys, comp_audit=comp_audit, regret=regret, junk_words=junk_words, falling=falling, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, hide_guesses=hide_guesses, push_budget_rows=push_budget_rows, sites=sites, term_rows=term_rows, fb_round_days=fb_round_days, lag=lag, checks=checks,
+    return render_template("health.html", backup_line=backup_line, reverb_towns=reverb_towns, blips=blips, arrivals=arrivals, quiet_hours=quiet_hours, missed_audit=missed_audit, gone_fast=gone_fast,cl_region_rows=cl_region_rows,fb_region_rows=fb_region_rows,open_rate_rows=open_rate_rows,habits_line=habits_line,push_rows=push_rows,push_track=push_track,push_taps=push_taps,push_rollup=push_rollup_data,gone=gone, gone_recent=gone_recent, star_habit=star_habit, dry_spell=dry_spell, quick_hide=quick_hide, dead_gear=dead_gear, maker_sources=maker_sources,peek=peek, near=near, stale=stale, learned=learned, acc_terms=acc_terms, nicknames=nicknames, quiet=quiet, lowest=lowest, effort=effort, non_audio=non_audio, home_junk=home_junk, pair_lot=pair_lot, telex_dead=telex_dead, stale_proposals=stale_proposals_rows, succ_dip=succ_dip, phone_width=phone_width, recheck_age=recheck_age, comp_sanity=comp_sanity, comp_strength=comp_strength, coarse_keys=coarse_keys, comp_audit=comp_audit, regret=regret, junk_words=junk_words, falling=falling, rising=rising, sharper_brands=sharper_brands, hide_sugg=hide_sugg, hidden_top=hidden_top, hide_guesses=hide_guesses, push_budget_rows=push_budget_rows, sites=sites, term_rows=term_rows, fb_round_days=fb_round_days, lag=lag, checks=checks,
                            gemini=gemini_pause.calls_today(), gemini_paused=gemini_pause.paused(), sweep=sweep, refresh=refresh, email=email, silent=silent, noisy=noisy,
                            fast_every=FAST_EVERY_MIN, ebay_every=EBAY_EVERY_MIN,
                            strip_drops=_health_cached("strip_drops", _strip_drops, []),

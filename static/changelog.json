@@ -3,6 +3,7 @@
     "date": "2026-12-11",
     "title": "Hourly improvements",
     "items": [
+      "New Rising-market watch on the Health page: lists starred models whose typical asking price climbed 15% or more in the last 30 days, so you can buy before they go up. It's just a report; nothing is sent or changed.",
       "Hot deals and steals cards now warn when a model is often faked (U87, SM7B, 1176...): ask for a serial-plate photo.",
       "When Home's Local or Smokin' hot deals strip is empty, it now says why: nothing fresh enough was posted (older ads are left out on purpose).",
       "Smokin' hot deals and Steals cards now show a plain line, \"Why it looks cheap\", saying what the used value is and how many sold or asking prices it rests on.",
