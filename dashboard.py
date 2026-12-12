@@ -1242,7 +1242,7 @@ def _apply_comp_rule(listings: list[dict]) -> tuple[list[dict], list[dict]]:
     from scrapers.market import load_market
     market, index, similar = load_market(), _price_index(), similar_index()
     worth, no_comp = [], []
-    _apply_comp_rule.auctions = []
+    auctions = []  # local list: two pages building at once must not mix their auctions
     for l in listings:
         if l.get("favorite"):
             worth.append(l)
@@ -1259,7 +1259,7 @@ def _apply_comp_rule(listings: list[dict]) -> tuple[list[dict], list[dict]]:
                              "label": comp[1], "est": comp[2]}
                 m = re.search(r"ends (\d{4}-\d{2}-\d{2} \d{2}:\d{2})", l.get("description") or "")
                 l["auction_ends"] = m.group(1) if m else ""
-                _apply_comp_rule.auctions.append(l)
+                auctions.append(l)
             elif not comp:
                 no_comp.append(l)
             continue
@@ -1277,6 +1277,7 @@ def _apply_comp_rule(listings: list[dict]) -> tuple[list[dict], list[dict]]:
         if ref * 0.2 <= value <= ref * 0.9 and believable(value, ref, est):
             l["comp"] = {"pct": round((1 - value / ref) * 100), "ref": f"${ref:,.0f}", "label": label, "est": est}
             worth.append(l)
+    _apply_comp_rule.auctions = auctions
     return worth, no_comp
 
 
