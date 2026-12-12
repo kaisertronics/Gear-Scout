@@ -24,6 +24,7 @@ _AUCTION = re.compile(r"hibid|municibid|shopgoodwill|auction", re.I)
 _relists = {"at": 0.0, "first": {}}
 _matchers = {"at": 0.0, "ms": None}
 _lock = threading.Lock()
+_build_lock = threading.Lock()  # held during the long relist scan; _lock (matchers) is never held that long
 
 
 def _ts(v) -> Optional[datetime]:
@@ -50,10 +51,14 @@ def is_auction(r: dict) -> bool:
     return bool(_AUCTION.search(r.get("source_name") or "")) or (r.get("description") or "").startswith("Auction")
 
 
-def _first_seen_by_sig() -> dict:
-    """(title, seller or town) -> earliest first_seen over 120 days; refreshed every 15 minutes."""
-    with _lock:
-        if time.time() - _relists["at"] < 900:
+def _first_seen_by_sig(force: bool = False) -> dict:
+    """(title, seller or town) -> earliest first_seen over 120 days; refreshed every 15 minutes.
+    force=True rebuilds even while the copy is still fresh (the background warm-up uses it, so
+    pages keep reading the old copy instead of waiting on the long scan)."""
+    if not force and time.time() - _relists["at"] < 900:
+        return _relists["first"]
+    with _build_lock:
+        if not force and time.time() - _relists["at"] < 900:
             return _relists["first"]
         from scrapers.store import _conn
         since = (datetime.now(timezone.utc) - timedelta(days=120)).isoformat()

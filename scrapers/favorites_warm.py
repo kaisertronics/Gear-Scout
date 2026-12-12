@@ -27,9 +27,7 @@ def prime_first_seen(max_age: float = REFRESH_AFTER) -> bool:
     age = time.time() - FR._relists["at"]
     if age < max_age:
         return False
-    with FR._lock:
-        FR._relists["at"] = 0.0  # make the next call rebuild instead of reusing
-    FR._first_seen_by_sig()
+    FR._first_seen_by_sig(force=True)  # pages keep using the old copy until the new one is ready
     return True
 
 

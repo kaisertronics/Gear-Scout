@@ -13,7 +13,7 @@ FR._relists.update(at=0.0, first={})
 orig = FR._first_seen_by_sig
 
 
-def fake():
+def fake(force=False):
     calls.append(1)
     FR._relists.update(at=time.time(), first={("x", "y"): "2026-01-01"})
     return FR._relists["first"]
