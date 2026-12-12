@@ -967,3 +967,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Dec 12 (11:00AM) runner note: the block run (exit 0) left no log line; 0 commit(s); nothing to deploy.
 - Hourly (Dec 12 ~12:30): shipped 618: headset and clip-on mics kept off Home (odd_gear.is_headset_mic, scrapers/test_headset_mic.py); added items 619-620. No Tracebacks. Stale ads on Home: 0 of 85. Pages: / 200 0.03s, /mics 200 0.01s, /login 200. Deployed: yes (dashboard; needed full Docker path in PATH for safe_deploy.sh since docker is not on this shell's PATH).
 - Hourly: Dec 12 (11:41AM) runner note: the code-review run (exit 0) left no log line; 3 commit(s); runner deployed both.
+- Hourly (Dec 12 ~1:30): shipped 619: reel-to-reel, tape machines and cassette decks kept off the main Home strips (odd_gear.is_tape_machine, scrapers/test_tape_machine.py). No Tracebacks. Stale ads on Home: 0 of 83. Pages: / 200 0.03s, /mics 200 0.03s, /login 200. Deployed: yes (both).
