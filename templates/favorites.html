@@ -103,6 +103,7 @@
         {% if starred_lowest and starred_lowest.get(l.global_id) %}<div class="listing-each muted" style="margin-top:.3em;font-size:.85em">{{ starred_lowest[l.global_id] }}</div>{% endif %}
         {% if seller_activity and seller_activity.get(l.global_id) %}<div class="listing-each" style="margin-top:.3em;color:#888">{{ seller_activity[l.global_id] }}</div>{% endif %}
         {% if opened_once and opened_once.get(l.global_id) %}<div class="listing-each" style="margin-top:.3em;color:#888">{{ opened_once[l.global_id] }}</div>{% endif %}
+        {% if repeat_look and repeat_look.get(l.global_id) %}<div class="listing-each" style="margin-top:.3em;color:#888">{{ repeat_look[l.global_id] }}</div>{% endif %}
         {% if opened_price_cut and opened_price_cut.get(l.global_id) %}<div class="listing-each" style="margin-top:.3em;color:#888">{{ opened_price_cut[l.global_id] }}</div>{% endif %}
         {% if act_by_notes and act_by_notes.get(l.global_id) %}<div class="listing-each muted" style="margin-top:.3em;font-size:.85em">{{ act_by_notes[l.global_id] }}</div>{% endif %}
         {% if drop_odds and drop_odds.get(l.global_id) %}<div class="listing-each" style="margin-top:.3em;color:#666;font-size:.85em">{{ drop_odds[l.global_id] }}</div>{% endif %}

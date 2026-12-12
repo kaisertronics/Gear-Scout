@@ -8271,6 +8271,12 @@ def _favorites_render():
         app.logger.exception("opened once")
         opened_once = {}
     try:
+        from scrapers import repeat_look as _RL
+        repeat_look = _RL.notes_for(listings)
+    except Exception:
+        app.logger.exception("repeat look")
+        repeat_look = {}
+    try:
         from scrapers import opened_price_cut as _OPC
         opened_price_cut = _OPC.notes_for(listings)
     except Exception:
@@ -8469,6 +8475,7 @@ def _favorites_render():
         star_drops=star_drops,
         seller_activity=seller_activity,
         opened_once=opened_once,
+        repeat_look=repeat_look,
         opened_price_cut=opened_price_cut,
         sort_active=sort_active,
         sort_cuts=sort_cuts,
