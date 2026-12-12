@@ -170,6 +170,21 @@ def is_headset_mic(l):
     return bool(_HEADSET_MIC.search(t))
 
 
+# Tape machines (reel-to-reel, cassette decks, ReVox, Studer A8xx / C27x): not what Home is for, so
+# they go to the parts / odd strips. A Telex term that names them still keeps them. Mics never match.
+_TAPE_MACHINE = re.compile(
+    r"(?<![a-z0-9])(?:reel[\s-]?to[\s-]?reel|tape\s+(?:machine|deck|recorder)s?|cassette\s+(?:deck|player|recorder)s?"
+    r"|re[\s-]?vox|studer\s+[ac][\s-]?(?:8\d\d|27\d))(?![a-z0-9])", re.I)
+_TAPE_NOT = re.compile(r"(?<![a-z0-9])(?:microphones?|mics?|plug-?ins?|emulation)(?![a-z0-9])", re.I)
+
+
+def is_tape_machine(l):
+    t = l.get("title") or ""
+    if not t or _TAPE_NOT.search(t):
+        return False
+    return bool(_TAPE_MACHINE.search(t))
+
+
 # Mic room-treatment accessories (SE Reflexion Filter, vocal booths, isolation / vocal shields):
 # not a microphone, so they leave the mic strips (Home New / Local) and stay on the parts /
 # accessory pages. A Telex term that names them still keeps them. Real mics never match.
@@ -571,7 +586,7 @@ def drop_odd_gear(items, wanted=None, console_modules=False):
                     and not _wanted_names_guitar(l):
                 continue
             odd = is_odd_gear(l) or is_field_recorder(l) or is_small_hobby_mixer(l) or is_headphone_or_single_speaker(l) \
-                or is_conference_mic(l) or is_shotgun_mic(l) or is_usb_controller(l) or is_mic_shell(l) or is_handheld_vocal_mic(l) or is_headset_mic(l) or is_guitar_amp_gear(l) or is_pa_install_gear(l) or is_power_tool(l) or is_camera_aviation_gear(l) or is_mic_accessory(l) or (console_modules and is_console_module(l))
+                or is_conference_mic(l) or is_shotgun_mic(l) or is_usb_controller(l) or is_mic_shell(l) or is_handheld_vocal_mic(l) or is_headset_mic(l) or is_tape_machine(l) or is_guitar_amp_gear(l) or is_pa_install_gear(l) or is_power_tool(l) or is_camera_aviation_gear(l) or is_mic_accessory(l) or (console_modules and is_console_module(l))
             # A Telex term (e.g. "Pm1000") must not rescue a console part / channel-strip pair (item 180).
             if console_modules and is_console_module(l) and not (l.get("favorite") or l.get("mic")):
                 continue
