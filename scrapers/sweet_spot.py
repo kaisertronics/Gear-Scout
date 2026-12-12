@@ -66,6 +66,52 @@ def pick(candidates: Iterable[dict], band_map: dict, brand_of: Callable, exclude
     return out
 
 
+def in_band(listing: dict, band_map: dict, brand_of: Callable) -> bool:
+    """True when the ad's price is inside its maker's starred-ads band. No band/price -> False."""
+    try:
+        if not band_map or not isinstance(listing, dict):
+            return False
+        b = brand_of(listing.get("title"))
+        band = band_map.get(b) if b else None
+        p = _price(listing.get("price"))
+        return bool(band) and p > 0 and band[0] <= p <= band[1]
+    except Exception:
+        return False
+
+
+_BAND_CACHE: dict = {"t": 0.0, "map": {}}
+_BAND_TTL = 600  # seconds; stars change rarely
+
+
+def cached_bands() -> dict:
+    """Per-maker bands from starred ads, rebuilt at most every 10 minutes (one small query)."""
+    import time
+    if time.time() - _BAND_CACHE["t"] < _BAND_TTL:
+        return _BAND_CACHE["map"]
+    try:
+        from scrapers.enrich import canonical_brand
+        from scrapers.store import favorite_listings
+        _BAND_CACHE["map"] = bands(favorite_listings(limit=300), canonical_brand)
+    except Exception:
+        logging.exception("usual range bands")
+        _BAND_CACHE["map"] = {}
+    _BAND_CACHE["t"] = time.time()
+    return _BAND_CACHE["map"]
+
+
+def tag_usual_range(items: list, band_map: Optional[dict] = None, brand_of: Optional[Callable] = None) -> None:
+    """Show-time flag: sets usual_range True/False on each card dict (in place). Never raises."""
+    try:
+        bm = cached_bands() if band_map is None else band_map
+        if brand_of is None:
+            from scrapers.enrich import canonical_brand as brand_of
+        for x in items or []:
+            if isinstance(x, dict):
+                x["usual_range"] = in_band(x, bm, brand_of)
+    except Exception:
+        logging.exception("usual range tag")
+
+
 def panel(starred: list) -> list:
     """Page-time entry point. Any failure shows nothing."""
     try:

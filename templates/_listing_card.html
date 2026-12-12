@@ -190,7 +190,7 @@
       {% if l.sale and not l.sale.fast %}
         <div class="listing-typical" title="Median price of {{ l.sale.n }} listings of this model Gear Scout watched sell">went for ~{{ l.sale.price }} ({{ l.sale.n }} sold)</div>
       {% endif %}
-      {% if l.stuffed_title or l.kind_chip or l.pair_chip or l.cond_chip or l.no_photo_tag or l.stolen_photo_tag or l.untested_tag or l.ship_status or l.ship_warn or l.watched_auction or l.bundle or l.lot or l.resale or l.no_acc or l.mic_case or l.serial_note or l.serial_repeat or l.sold_before or l.cond_grade or l.missing_parts or l.serviced or l.needs_repair or (l.price_ctx and l.price_ctx.deal) or l.previous_price or l.sold or l.pending or (l.sale and l.sale.fast) or l.stale or l.offers_ok or l.motivated or l.closeout or l.new_cheaper or (l.seller_other and l.seller_other >= 2) %}
+      {% if l.usual_range or l.stuffed_title or l.kind_chip or l.pair_chip or l.cond_chip or l.no_photo_tag or l.stolen_photo_tag or l.untested_tag or l.ship_status or l.ship_warn or l.watched_auction or l.bundle or l.lot or l.resale or l.no_acc or l.mic_case or l.serial_note or l.serial_repeat or l.sold_before or l.cond_grade or l.missing_parts or l.serviced or l.needs_repair or (l.price_ctx and l.price_ctx.deal) or l.previous_price or l.sold or l.pending or (l.sale and l.sale.fast) or l.stale or l.offers_ok or l.motivated or l.closeout or l.new_cheaper or (l.seller_other and l.seller_other >= 2) %}
         <div class="listing-flags">
           {% if l.ship_status == 'ships' %}<span class="flag flag-deal" title="The ad says the seller will ship (from its wording, not verified)">Ships</span>{% elif l.ship_status == 'pickup' %}<span class="flag flag-stale" title="The ad says local pickup only (from its wording, not verified)">Pickup only</span>{% endif %}
           {% if l.watched_auction %}<span class="flag flag-deal" title="An auction from a seller you watch is ending soon">⏱ Watched seller auction · <span class="gs-countdown{% if l.watched_auction.urgent %} gs-urgent{% endif %}" data-end-ts="{{ l.watched_auction.ts }}">{{ l.watched_auction.label }}</span></span>{% endif %}
@@ -225,6 +225,7 @@
           {% if l.cuts and l.cuts >= 2 %}<span class="flag" title="Price cut {{ l.cuts }} times — a motivated seller">Cut {{ l.cuts }}x — motivated</span>{% endif %}
           {% if l.sold %}<span class="flag flag-sold">Sold / removed</span>
           {% elif l.pending %}<span class="flag flag-pending" title="The seller marked this Pending — a sale is in progress. Gear Scout re-checks it every few hours.">⏳ Pending</span>{% endif %}
+          {% if l.usual_range %}<span class="flag" title="The price is inside the middle range of what you starred for this maker.">in your usual range</span>{% endif %}
           {% if l.favorite and l.back_on_market %}<span class="flag" title="This ad was marked sold or pending earlier, but it is listed again. Worth another look.">Back on the market</span>{% endif %}
           {% if l.price_ctx and l.price_ctx.deal and not ajs %}<span class="flag flag-deal">🔥 Deal · {{ l.price_ctx.pct_under }}% under</span>{% endif %}
           {% if l.previous_price %}<span class="flag flag-drop">{{ l|drop_note or 'Price drop' }}</span>{% endif %}

@@ -6725,6 +6725,18 @@ def _home_page(ctx_only=False):
         _home_shown_last["map"] = m
     except Exception:
         pass
+    try:  # item 615: "in your usual range" chip, Home only, show-time flag (no reorder/filter)
+        from scrapers import sweet_spot as _SS615
+        _bm615 = _SS615.cached_bands()
+        if _bm615:
+            for _v in ctx.values():
+                if isinstance(_v, list):
+                    _SS615.tag_usual_range(_v, _bm615)
+                    for _x in _v:
+                        if isinstance(_x, dict) and isinstance(_x.get("rows"), list):
+                            _SS615.tag_usual_range(_x["rows"], _bm615)
+    except Exception:
+        logging.exception("Home: usual range chip failed")
     return render_template("home.html", **ctx)
 
 
