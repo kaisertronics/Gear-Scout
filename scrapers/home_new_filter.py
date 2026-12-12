@@ -360,6 +360,21 @@ def is_entry_interface(title):
     return bool(_ENTRY_INTERFACE.search(t)) and not _PRO_INTERFACE.search(t)
 
 
+_CONSUMER_HIFI = re.compile(
+    r"\bbose\s+(?:(?:model|no\.?|#)\s*)?9\d{2}\b|\bbose\b.*\b(?:equali[sz]er|eq)\b"
+    r"|\b(?:equali[sz]er|eq)\b.*\bbose\b", re.I)
+
+
+def is_consumer_hifi_or_headphones(title):
+    """True for consumer hi-fi (Bose 901 / model 9xx, Bose equalizers) or an ad whose only device
+    is headphones ("Sennheiser HD 620S Headphones"); headphone amps and mic kits are not (item 612)."""
+    t = str(title or "")
+    if _CONSUMER_HIFI.search(t):
+        return True
+    from scrapers.enrich import headphones_chip
+    return headphones_chip(t) == "headphones"
+
+
 def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names=None, hide_accessories=True):
     """THE shared show-time junk filter every Home strip calls (nothing is deleted, ads just
     don't show there). Chains: off-topic / non-gear, accessory-only ads (not for strips that
@@ -391,6 +406,11 @@ def strip_filter(items, strip, is_accessory=None, cable_wanted=None, telex_names
                  or not (is_amp_led_bundle(l.get("title")) or is_entry_interface(l.get("title")))]
     except Exception:
         logging.exception("Home strip %s: cheap-junk filter failed", strip)
+    try:  # consumer hi-fi (Bose 901 EQ) and headphone-only ads (item 612); only starred / Telex-named ads stay (a mic tag does not rescue)
+        items = [l for l in items if l.get("favorite") or _telex_named(l)
+                 or not is_consumer_hifi_or_headphones(l.get("title"))]
+    except Exception:
+        logging.exception("Home strip %s: hi-fi / headphones filter failed", strip)
     try:  # cheap non-studio mixers (a $100 digital mixer) stay off every strip; starred and mic ads stay (item 407)
         from scrapers.cheap_mixer import keep_rows
         from scrapers.finder_rows import total_cost
