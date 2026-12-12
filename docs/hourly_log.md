@@ -943,3 +943,4 @@ Hourly: accuracy ~85% (about 54/64 cards, stale 0 of 93); added items 142 (read 
 - Hourly: Dec 11 (4:27PM) runner note: the hourly run (exit 0) left no log line; 0 commit(s); nothing to deploy.
 - Hourly: Dec 11 (4:50PM) check only, nothing built: containers up, no Traceback in either container, build_next had no open items so two new ones were added. Stale ads on Home: 0 of 97. / 200 0.10s, /mics 200 0.10s. Deployed: no.
 - Hourly: Dec 11 (6:27PM) runner note: the hourly run (exit 0) left no log line; 0 commit(s); nothing to deploy.
+- Hourly: Dec 11 (7:38PM) runner note: the hourly run left unfinished code (dashboard.py static/changelog.json templates/_listing_card.html); set aside as git stash "left by the hourly run 2026-12-11 19:38" so later runs aren't blocked.
