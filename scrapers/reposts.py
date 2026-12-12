@@ -203,12 +203,27 @@ def drop_dupes_final(ctx, order=HOME_FINAL_ORDER):
         from scrapers.enrich import dup_key
         key = lambda l: dup_key(l.get("title"), l.get("price")) or "u|" + str(l.get("url"))
         plain = lambda l: isinstance(l, dict) and "rows" not in l and "items" not in l and (l.get("url") or l.get("title"))
+        from scrapers.enrich import normalize_title, parse_price, source_family
         seen, seen_urls, out = set(), set(), {}
+        by_title = {}  # (site family, seller, normalized title) -> prices already shown
+
+        def near_repost(l):
+            """Same site, same named seller, same title, price within 3%: a re-list
+            at a slightly different price. Different sellers/prices never match."""
+            s, t, p = _seller(l), normalize_title(l.get("title")), parse_price(l.get("price"))
+            if not s or not t or not p or p <= 0 or not l.get("url"):
+                return None
+            return (source_family(l.get("url")), s, t), float(p)
 
         def fresh(l):
             k, u = key(l), l.get("url")
             if k in seen or (u and u in seen_urls):
                 return False
+            nr = near_repost(l)
+            if nr:
+                if any(abs(nr[1] - q) <= 0.03 * max(nr[1], q) for q in by_title.get(nr[0], ())):
+                    return False
+                by_title.setdefault(nr[0], []).append(nr[1])
             seen.add(k)
             if u:
                 seen_urls.add(u)
