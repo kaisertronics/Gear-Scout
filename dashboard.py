@@ -6738,6 +6738,19 @@ def _home_page(ctx_only=False):
                             _SS615.tag_usual_range(_x["rows"], _bm615)
     except Exception:
         logging.exception("Home: usual range chip failed")
+    try:  # item 623: "2 sellers, same price" chip, Home only, show-time flag
+        from scrapers.same_price_pair import tag_same_price_pairs as _tp623
+        _c623, _u623 = [], set()
+        for _v in ctx.values():
+            if isinstance(_v, list):
+                for _x in _v:
+                    for _y in ([_x] + (_x.get("rows") or [] if isinstance(_x, dict) and isinstance(_x.get("rows"), list) else [])):
+                        if isinstance(_y, dict) and _y.get("url") and _y.get("title") and _y["url"] not in _u623:
+                            _u623.add(_y["url"])
+                            _c623.append(_y)
+        _tp623(_c623)
+    except Exception:
+        logging.exception("Home: same price pair chip failed")
     return render_template("home.html", **ctx)
 
 

@@ -3,6 +3,7 @@
     "date": "2026-12-12",
     "title": "Hourly improvements",
     "items": [
+      "When two sellers list the same model at nearly the same price (within 5%), both Home cards get a small \"2 sellers, same price\" note.",
       "The Health page has a new \"Housewares word guard\" line that lists which Telex words are pulling in lamps, furniture and decor ads, so brand-only words that clash with household items are easy to spot. It's only a report; your Telex List is untouched.",
       "Headset and clip-on (lavalier/lapel) microphones no longer show up on Home beside studio mics.",
       "Home cards priced in your usual range for that maker get a small \"in your usual range\" chip.",
